@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import PageHeader from '../../components/ui/PageHeader.jsx';
 import { useSchoolBranding } from '../../context/SchoolBrandingContext.jsx';
+import { bg, border, shadow, text } from '@/theme/color';
 
 import IdCardsModule from './components/IdCardsModule.jsx';
 import CertificatesModule from './components/CertificatesModule.jsx';
@@ -161,7 +162,7 @@ export default function CertificatesManagement() {
       />
 
       {/* Modern Navigation Tabs */}
-      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 p-1.5 bg-slate-900/70 border border-slate-800 rounded-2xl backdrop-blur-md shadow-lg">
+      <div className={`flex flex-wrap items-center gap-1.5 sm:gap-2 p-1.5 bg-[#f5efeb]/90 dark:bg-slate-900/70 border ${border.default} rounded-2xl backdrop-blur-md ${shadow.sm} dark:shadow-lg`}>
         {visibleTabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -173,8 +174,8 @@ export default function CertificatesManagement() {
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-bold transition cursor-pointer relative ${
                 isActive
-                  ? 'bg-slate-800 text-white shadow-md border border-slate-700/80'
-                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+                  ? `${bg.card} ${text.primary} shadow-sm border ${border.default} dark:border-slate-700/80`
+                  : `${text.secondary} hover:text-stone-900 dark:hover:text-slate-200 hover:bg-white/70 dark:hover:bg-slate-800/40 border border-transparent`
               }`}
             >
               <Icon
@@ -182,21 +183,21 @@ export default function CertificatesManagement() {
                 className={
                   isActive
                     ? tab.color === 'sky'
-                      ? 'text-sky-400'
+                      ? 'text-orange-600 dark:text-sky-400'
                       : tab.color === 'amber'
-                      ? 'text-amber-400'
+                      ? 'text-amber-600 dark:text-amber-400'
                       : tab.color === 'violet'
-                      ? 'text-violet-400'
-                      : 'text-emerald-400'
-                    : 'text-slate-400'
+                      ? 'text-violet-600 dark:text-violet-400'
+                      : 'text-emerald-600 dark:text-emerald-400'
+                    : text.secondary
                 }
               />
               <span>{tab.label}</span>
               <span
-                className={`text-[10px] font-normal px-2 py-0.5 rounded-full ${
+                className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${
                   isActive
-                    ? 'bg-slate-900/80 text-slate-300 border border-slate-700'
-                    : 'bg-slate-950/40 text-slate-500'
+                    ? `${bg.surface} ${text.secondary} border ${border.default} dark:border-slate-700`
+                    : 'bg-white/70 dark:bg-slate-950/40 text-stone-600 dark:text-slate-400 border border-[#efe8dd]/80 dark:border-transparent'
                 }`}
               >
                 {tab.badge}
@@ -205,7 +206,7 @@ export default function CertificatesManagement() {
               {isActive && (
                 <motion.div
                   layoutId="activeTabPill"
-                  className="absolute bottom-0 left-3 right-3 h-[2px] bg-gradient-to-r from-sky-400 via-indigo-400 to-amber-400 rounded-full"
+                  className="absolute bottom-0 left-3 right-3 h-[2px] bg-gradient-to-r from-orange-500 via-amber-500 to-orange-400 dark:from-sky-400 dark:via-indigo-400 dark:to-amber-400 rounded-full"
                 />
               )}
             </button>

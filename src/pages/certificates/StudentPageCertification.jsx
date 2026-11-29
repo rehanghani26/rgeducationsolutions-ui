@@ -602,12 +602,12 @@ export default function StudentPageCertification({ authUser: propAuthUser = null
         title={
           activePreviewCert ? (
             <div className="flex items-center gap-3">
-              <Award size={18} className="text-amber-400" />
+              <Award size={18} className="text-amber-500 dark:text-amber-400" />
               <div>
-                <h3 className="text-sm font-bold text-white">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                   {activePreviewCert.certificateType} Certificate
                 </h3>
-                <span className="text-[10px] text-slate-400 font-mono">
+                <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
                   {activePreviewCert.certificateNumber}
                 </span>
               </div>
@@ -619,14 +619,14 @@ export default function StudentPageCertification({ authUser: propAuthUser = null
             <button
               type="button"
               onClick={() => handlePrintCertificate(activePreviewCert)}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold rounded-xl transition cursor-pointer mr-1"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-500 hover:bg-amber-600 dark:hover:bg-amber-400 text-white dark:text-slate-950 text-xs font-bold rounded-xl transition cursor-pointer mr-1"
             >
               <Printer size={14} />
               <span>Open Full Document</span>
             </button>
           ) : null
         }
-        contentClassName="bg-slate-950/40"
+        contentClassName="bg-[#faf7f2] dark:bg-slate-950/40"
       >
         {activePreviewCert && (
           <CertificatePreview

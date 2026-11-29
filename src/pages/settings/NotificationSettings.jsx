@@ -1,44 +1,614 @@
-import { Bell, Mail, MessageSquare, Send } from 'lucide-react';
-import { SwitchInput } from '../../components/ui/FormControls.jsx';
+import { useCallback, useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
+import { toast } from 'react-toastify';
+import {
+  Bell,
+  BellRing,
+  CalendarCheck,
+  CheckCircle2,
+  Mail,
+  MessageSquare,
+  Palmtree,
+  Send,
+  Smartphone,
+  Sparkles,
+  WifiOff,
+} from 'lucide-react';
+import { Input, SelectInput, SwitchInput } from '../../components/ui/FormControls.jsx';
+import { useNotifications } from '../../context/NotificationContext.jsx';
+import {
+  getNotificationPreferences,
+  sendTestNotification,
+  updateNotificationPreferences,
+} from '../../services/notificationService.js';
 
 const channels = [
   {
+    name: 'enableInAppNotifications',
+    label: 'In-app & real-time bell alerts',
+    description: 'Store alerts in the Notification Center and push live updates to active sessions.',
+    icon: Bell,
+    defaultChecked: true,
+  },
+  {
     name: 'enableEmailAlerts',
-    label: 'Email notifications',
-    description: 'Send automated fee receipts, attendance summaries, and exam schedules by email.',
+    label: 'Email notifications (AWS SES)',
+    description: 'Send attendance alerts, leave decisions, and summaries via AWS SES SMTP.',
     icon: Mail,
+    defaultChecked: true,
   },
   {
     name: 'enableSmsAlerts',
-    label: 'SMS alerts',
-    description: 'Send emergency notices and absence alerts through the SMS gateway.',
+    label: 'SMS alerts (AWS SNS)',
+    description: 'Deliver absence and urgent leave alerts via Amazon SNS Text Messaging.',
     icon: MessageSquare,
+    defaultChecked: false,
   },
   {
     name: 'enablePushNotifications',
-    label: 'Browser and app notifications',
-    description: 'Deliver push alerts to active dashboard sessions.',
+    label: 'Browser & mobile push notifications',
+    description: 'Deliver browser Web Push (VAPID) and mobile device push via Amazon SNS.',
     icon: Send,
+    defaultChecked: true,
   },
 ];
 
-export default function NotificationSettings({ settings = {}, handleChange }) {
-  return <section className="max-w-3xl space-y-3">
-    <h3 className="flex items-center gap-2 border-b border-[var(--border-color)] pb-3 text-base font-bold">
-      <Bell size={18} className="text-[var(--brand-primary)]" aria-hidden="true" /> Notification channels
-    </h3>
-    <div className="grid gap-2">
-      {channels.map(({ name, label, description, icon: Icon }) =>
-        <SwitchInput
-          key={name}
-          name={name}
-          label={<span className="flex items-center gap-2"><Icon size={14} aria-hidden="true" /> {label}</span>}
-          description={description}
-          checked={Boolean(settings[name])}
-          onChange={handleChange}
-          className="w-full justify-between rounded-xl border border-[var(--border-color)] bg-[var(--surface-1)] p-3"
-        />
-      )}
+const StatusPill = ({ ready, label }) => (
+  <span
+    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+      ready
+        ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+        : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+    }`}
+  >
+    {ready ? <CheckCircle2 size={12} /> : <WifiOff size={12} />}
+    {label}
+  </span>
+);
+
+export default function NotificationSettings({ settings = {}, setSettings, handleChange }) {
+  const authUser = useSelector((state) => state.auth?.user);
+  const normalizedRole = String(authUser?.role || '').toLowerCase().replace(/_/g, '-');
+  const isAdmin = ['super-admin', 'superadmin', 'school-admin', 'admin'].includes(normalizedRole);
+
+  const {
+    pushConfig,
+    browserPushState,
+    pushBusy,
+    enableBrowserPush,
+    disableBrowserPush,
+    refreshPushConfig,
+  } = useNotifications();
+
+  const [personalPref, setPersonalPref] = useState(null);
+  const [savingPref, setSavingPref] = useState(false);
+
+  const [testChannels, setTestChannels] = useState({
+    inApp: true,
+    push: true,
+    email: false,
+    sms: false,
+  });
+  const [testEmail, setTestEmail] = useState(authUser?.email || '');
+  const [testPhone, setTestPhone] = useState(authUser?.phone || '');
+  const [testing, setTesting] = useState(false);
+  const [testResult, setTestResult] = useState(null);
+
+  useEffect(() => {
+    refreshPushConfig();
+    getNotificationPreferences()
+      .then((res) => {
+        if (res?.preference) setPersonalPref(res.preference);
+      })
+      .catch(() => {});
+  }, [refreshPushConfig]);
+
+  const moduleSettings = settings?.notificationModuleSettings || {};
+  const attendanceCfg = {
+    enabled: true,
+    studentAbsentOrLate: true,
+    staffAbsentOrLate: true,
+    ...(moduleSettings.attendance || {}),
+  };
+  const leaveCfg = {
+    enabled: true,
+    onApply: true,
+    onReview: true,
+    onCancel: true,
+    onAttendanceSync: true,
+    ...(moduleSettings.leave || {}),
+  };
+
+  const updateModuleFlag = useCallback(
+    (moduleKey, field, checked) => {
+      if (typeof setSettings === 'function') {
+        setSettings((prev) => {
+          const prevMod = prev?.notificationModuleSettings?.[moduleKey] || {};
+          return {
+            ...prev,
+            notificationModuleSettings: {
+              ...(prev?.notificationModuleSettings || {}),
+              [moduleKey]: {
+                ...prevMod,
+                [field]: checked,
+              },
+            },
+          };
+        });
+      } else if (typeof handleChange === 'function') {
+        handleChange({
+          target: {
+            name: 'notificationModuleSettings',
+            type: 'text',
+            value: {
+              ...moduleSettings,
+              [moduleKey]: {
+                ...(moduleSettings[moduleKey] || {}),
+                [field]: checked,
+              },
+            },
+          },
+        });
+      }
+    },
+    [setSettings, handleChange, moduleSettings]
+  );
+
+  const handlePersonalChannelToggle = async (channelKey, checked) => {
+    setSavingPref(true);
+    try {
+      const next = {
+        channels: {
+          ...(personalPref?.channels || { inApp: true, email: true, sms: true, push: true }),
+          [channelKey]: checked,
+        },
+      };
+      const res = await updateNotificationPreferences(next);
+      setPersonalPref(res?.preference || next);
+      toast.success('Personal notification preference updated.');
+    } catch {
+      toast.error('Unable to update personal preference.');
+    } finally {
+      setSavingPref(false);
+    }
+  };
+
+  const handleRunTest = async () => {
+    const selected = Object.entries(testChannels)
+      .filter(([, v]) => v)
+      .map(([k]) => k);
+    if (selected.length === 0) {
+      toast.warning('Select at least one channel to test.');
+      return;
+    }
+    setTesting(true);
+    setTestResult(null);
+    try {
+      const res = await sendTestNotification({
+        channels: selected,
+        testEmail,
+        testPhone,
+        module: 'attendance',
+      });
+      setTestResult(res?.delivery || { inApp: true });
+      toast.success('Test notification dispatched!');
+    } catch (err) {
+      toast.error(err?.response?.data?.message || err?.message || 'Test notification failed.');
+    } finally {
+      setTesting(false);
+    }
+  };
+
+  const channelHealth = pushConfig?.channels || {};
+  const modulesCatalog = pushConfig?.modules || [];
+
+  return (
+    <div className="max-w-4xl space-y-6">
+      {/* 1. Personal Device & Browser Push */}
+      <section className="space-y-3">
+        <h3 className="flex items-center gap-2 border-b border-[var(--border-color)] pb-3 text-base font-bold">
+          <BellRing size={18} className="text-[var(--brand-primary)]" aria-hidden="true" /> This device & personal preferences
+        </h3>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-color)] bg-[var(--surface-1)] p-4">
+          <div className="space-y-1">
+            <p className="text-sm font-bold">Browser Push Notifications (Web Push VAPID)</p>
+            <p className="text-xs text-slate-500">
+              {browserPushState === 'unsupported'
+                ? 'Your current browser does not support Web Push.'
+                : browserPushState === 'denied'
+                  ? 'Notifications are blocked in your browser site settings. Allow notifications in the address bar and retry.'
+                  : browserPushState === 'subscribed'
+                    ? 'This browser is subscribed and will receive instant Attendance & Leave push alerts even when the tab is in the background.'
+                    : browserPushState === 'desktop_only'
+                      ? 'Desktop notifications are active while the portal tab is open. (Background Push Service was blocked — if using Brave, turn on "Use Google services for push messaging" in brave://settings/privacy, or avoid Incognito/VPNs.)'
+                      : 'Subscribe this browser to receive desktop/mobile web push alerts even when the tab is in the background.'}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {browserPushState === 'desktop_only' && (
+              <button
+                type="button"
+                disabled={pushBusy}
+                onClick={enableBrowserPush}
+                className="rounded-xl border border-[var(--border-color)] px-3 py-2 text-xs font-semibold hover:border-orange-500/40 disabled:opacity-60"
+              >
+                Retry background push
+              </button>
+            )}
+            {browserPushState === 'subscribed' || browserPushState === 'desktop_only' ? (
+              <button
+                type="button"
+                disabled={pushBusy}
+                onClick={disableBrowserPush}
+                className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-xs font-bold text-rose-600 hover:bg-rose-500/20 disabled:opacity-60"
+              >
+                {pushBusy ? 'Updating…' : 'Disable on this browser'}
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={pushBusy || browserPushState === 'unsupported' || browserPushState === 'denied'}
+                onClick={enableBrowserPush}
+                className="rounded-xl bg-orange-500 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-orange-600 disabled:opacity-50"
+              >
+                {pushBusy ? 'Subscribing…' : 'Enable on this browser'}
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="grid gap-2 sm:grid-cols-2">
+          {[
+            { key: 'inApp', label: 'Personal in-app alerts' },
+            { key: 'email', label: 'Personal email alerts' },
+            { key: 'push', label: 'Personal push alerts' },
+            { key: 'sms', label: 'Personal SMS alerts' },
+          ].map(({ key, label }) => (
+            <SwitchInput
+              key={key}
+              name={`personal_${key}`}
+              label={label}
+              disabled={savingPref}
+              checked={personalPref?.channels?.[key] ?? true}
+              onChange={(e) => handlePersonalChannelToggle(key, e.target.checked)}
+              className="w-full justify-between rounded-xl border border-[var(--border-color)] bg-[var(--surface-1)] p-3"
+            />
+          ))}
+        </div>
+      </section>
+
+      {/* 2. Institution Channels (Admin Configurable) */}
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-color)] pb-3">
+          <h3 className="flex items-center gap-2 text-base font-bold">
+            <Bell size={18} className="text-[var(--brand-primary)]" aria-hidden="true" /> School notification channels
+          </h3>
+          {!isAdmin && (
+            <span className="text-[11px] font-semibold text-slate-500">
+              View-only (School Admin can save global rules)
+            </span>
+          )}
+        </div>
+
+        <div className="grid gap-2">
+          {channels.map(({ name, label, description, icon: Icon, defaultChecked }) => (
+            <SwitchInput
+              key={name}
+              name={name}
+              disabled={!isAdmin}
+              label={
+                <span className="flex items-center gap-2">
+                  <Icon size={14} aria-hidden="true" /> {label}
+                </span>
+              }
+              description={description}
+              checked={
+                settings[name] !== undefined ? Boolean(settings[name]) : defaultChecked
+              }
+              onChange={handleChange}
+              className="w-full justify-between rounded-xl border border-[var(--border-color)] bg-[var(--surface-1)] p-3"
+            />
+          ))}
+        </div>
+      </section>
+
+      {/* 3. Active Modules: Attendance & Leave */}
+      <section className="space-y-3">
+        <h3 className="flex items-center gap-2 border-b border-[var(--border-color)] pb-3 text-base font-bold">
+          <Sparkles size={18} className="text-[var(--brand-primary)]" aria-hidden="true" /> Connected modules & rules
+        </h3>
+
+        <div className="grid gap-3 md:grid-cols-2">
+          {/* Attendance Rules */}
+          <div className="space-y-2.5 rounded-xl border border-[var(--border-color)] bg-[var(--surface-1)] p-4">
+            <div className="flex items-center justify-between">
+              <span className="flex items-center gap-2 text-sm font-bold">
+                <CalendarCheck size={16} className="text-amber-500" /> Attendance Alerts
+              </span>
+              <StatusPill ready={attendanceCfg.enabled !== false} label={attendanceCfg.enabled !== false ? 'Active' : 'Paused'} />
+            </div>
+
+            <SwitchInput
+              name="att_enabled"
+              disabled={!isAdmin}
+              label="Enable Attendance notifications"
+              checked={attendanceCfg.enabled !== false}
+              onChange={(e) => updateModuleFlag('attendance', 'enabled', e.target.checked)}
+              className="w-full justify-between text-xs"
+            />
+            <SwitchInput
+              name="att_student"
+              disabled={!isAdmin}
+              label="Alert on Student Absent / Late"
+              checked={attendanceCfg.studentAbsentOrLate !== false}
+              onChange={(e) => updateModuleFlag('attendance', 'studentAbsentOrLate', e.target.checked)}
+              className="w-full justify-between text-xs"
+            />
+            <SwitchInput
+              name="att_staff"
+              disabled={!isAdmin}
+              label="Alert on Staff Absent / Late"
+              checked={attendanceCfg.staffAbsentOrLate !== false}
+              onChange={(e) => updateModuleFlag('attendance', 'staffAbsentOrLate', e.target.checked)}
+              className="w-full justify-between text-xs"
+            />
+            <SwitchInput
+              name="notifyParentOnAbsence"
+              disabled={!isAdmin}
+              label="Notify Parents via Email / SMS"
+              checked={settings.notifyParentOnAbsence !== false}
+              onChange={handleChange}
+              className="w-full justify-between text-xs"
+            />
+          </div>
+
+          {/* Leave Rules */}
+          <div className="space-y-2.5 rounded-xl border border-[var(--border-color)] bg-[var(--surface-1)] p-4">
+            <div className="flex items-center justify-between">
+              <span className="flex items-center gap-2 text-sm font-bold">
+                <Palmtree size={16} className="text-indigo-500" /> Leave Management Alerts
+              </span>
+              <StatusPill ready={leaveCfg.enabled !== false} label={leaveCfg.enabled !== false ? 'Active' : 'Paused'} />
+            </div>
+
+            <SwitchInput
+              name="leave_enabled"
+              disabled={!isAdmin}
+              label="Enable Leave notifications"
+              checked={leaveCfg.enabled !== false}
+              onChange={(e) => updateModuleFlag('leave', 'enabled', e.target.checked)}
+              className="w-full justify-between text-xs"
+            />
+            <SwitchInput
+              name="leave_apply"
+              disabled={!isAdmin}
+              label="On Leave Applied (Class Teacher & Admin)"
+              checked={leaveCfg.onApply !== false}
+              onChange={(e) => updateModuleFlag('leave', 'onApply', e.target.checked)}
+              className="w-full justify-between text-xs"
+            />
+            <SwitchInput
+              name="leave_review"
+              disabled={!isAdmin}
+              label="On Approved / Rejected (Applicant)"
+              checked={leaveCfg.onReview !== false}
+              onChange={(e) => updateModuleFlag('leave', 'onReview', e.target.checked)}
+              className="w-full justify-between text-xs"
+            />
+            <SwitchInput
+              name="leave_cancel"
+              disabled={!isAdmin}
+              label="On Leave Cancelled"
+              checked={leaveCfg.onCancel !== false}
+              onChange={(e) => updateModuleFlag('leave', 'onCancel', e.target.checked)}
+              className="w-full justify-between text-xs"
+            />
+            <SwitchInput
+              name="leave_sync"
+              disabled={!isAdmin}
+              label="On Approved Leave Synced to Attendance"
+              checked={leaveCfg.onAttendanceSync !== false}
+              onChange={(e) => updateModuleFlag('leave', 'onAttendanceSync', e.target.checked)}
+              className="w-full justify-between text-xs"
+            />
+            <SwitchInput
+              name="notifyParentOnLeaveReview"
+              disabled={!isAdmin}
+              label="Notify Parents on Student Leave Decision"
+              checked={settings.notifyParentOnLeaveReview !== false}
+              onChange={handleChange}
+              className="w-full justify-between text-xs"
+            />
+          </div>
+        </div>
+
+        {/* Future Module Readiness */}
+        {modulesCatalog.length > 0 && (
+          <div className="rounded-xl border border-[var(--border-color)] bg-[var(--surface-1)] p-3.5">
+            <p className="mb-2 text-xs font-bold text-slate-500">
+              Modular Event Hub Coverage (plug-and-play ready for upcoming modules)
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {modulesCatalog.map((m) => (
+                <span
+                  key={m.key}
+                  className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold ${
+                    m.active
+                      ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                      : 'border-[var(--border-color)] text-slate-500'
+                  }`}
+                >
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      m.active ? 'bg-emerald-500' : 'bg-slate-400'
+                    }`}
+                  />
+                  {m.label}
+                  {!m.active && <span className="text-[10px] opacity-75">(Ready)</span>}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* 4. AWS SNS & Gateway Status */}
+      <section className="space-y-3">
+        <h3 className="flex items-center gap-2 border-b border-[var(--border-color)] pb-3 text-base font-bold">
+          <Smartphone size={18} className="text-[var(--brand-primary)]" aria-hidden="true" /> AWS SNS & Gateway Status
+        </h3>
+
+        <div className="grid gap-2 sm:grid-cols-2">
+          <div className="flex items-center justify-between rounded-xl border border-[var(--border-color)] bg-[var(--surface-1)] p-3">
+            <div>
+              <p className="text-xs font-bold">AWS SES Email</p>
+              <p className="text-[11px] text-slate-500">Transactional SMTP</p>
+            </div>
+            <StatusPill
+              ready={Boolean(channelHealth.email?.ready)}
+              label={channelHealth.email?.ready ? 'Connected' : 'Missing SES vars'}
+            />
+          </div>
+
+          <div className="flex items-center justify-between rounded-xl border border-[var(--border-color)] bg-[var(--surface-1)] p-3">
+            <div>
+              <p className="text-xs font-bold">Browser Web Push</p>
+              <p className="text-[11px] text-slate-500">VAPID ({channelHealth.browserPush?.keySource || 'auto'})</p>
+            </div>
+            <StatusPill
+              ready={Boolean(channelHealth.browserPush?.ready)}
+              label={channelHealth.browserPush?.ready ? 'Ready' : 'Unavailable'}
+            />
+          </div>
+
+          <div className="flex items-center justify-between rounded-xl border border-[var(--border-color)] bg-[var(--surface-1)] p-3">
+            <div>
+              <p className="text-xs font-bold">AWS SNS Text Messaging (SMS)</p>
+              <p className="text-[11px] text-slate-500">
+                Region: {channelHealth.snsSms?.region || 'not set'}
+              </p>
+            </div>
+            <StatusPill
+              ready={Boolean(channelHealth.snsSms?.ready)}
+              label={channelHealth.snsSms?.ready ? 'AWS Ready' : 'Missing AWS keys'}
+            />
+          </div>
+
+          <div className="flex items-center justify-between rounded-xl border border-[var(--border-color)] bg-[var(--surface-1)] p-3">
+            <div>
+              <p className="text-xs font-bold">AWS SNS Mobile Push</p>
+              <p className="text-[11px] text-slate-500">FCM / APNs Platform Applications</p>
+            </div>
+            <StatusPill
+              ready={Boolean(channelHealth.snsMobilePush?.ready)}
+              label={channelHealth.snsMobilePush?.ready ? 'ARN Configured' : 'Needs Platform ARN'}
+            />
+          </div>
+        </div>
+
+        {isAdmin && (
+          <div className="grid gap-3 rounded-xl border border-[var(--border-color)] bg-[var(--surface-1)] p-4 sm:grid-cols-2">
+            <Input
+              name="snsSmsSenderId"
+              label="AWS SNS SMS Sender ID"
+              placeholder="e.g. RGES"
+              maxLength={11}
+              value={settings.snsSmsSenderId ?? 'RGES'}
+              onChange={handleChange}
+              hint="Up to 11 alphanumeric characters (subject to country regulations)"
+            />
+            <SelectInput
+              name="snsSmsType"
+              label="AWS SNS SMS Delivery Type"
+              value={settings.snsSmsType || 'Transactional'}
+              onChange={handleChange}
+              options={[
+                { value: 'Transactional', label: 'Transactional (High Reliability)' },
+                { value: 'Promotional', label: 'Promotional' },
+              ]}
+            />
+            <Input
+              name="snsPlatformApplicationArn"
+              label="AWS SNS Android / FCM Platform Application ARN"
+              placeholder="arn:aws:sns:ap-south-1:...:app/GCM/..."
+              value={settings.snsPlatformApplicationArn || ''}
+              onChange={handleChange}
+              hint="Paste the Platform Application ARN once created in Amazon SNS Console"
+            />
+            <Input
+              name="snsPlatformApplicationArnIos"
+              label="AWS SNS iOS / APNs Platform Application ARN"
+              placeholder="arn:aws:sns:ap-south-1:...:app/APNS/..."
+              value={settings.snsPlatformApplicationArnIos || ''}
+              onChange={handleChange}
+              hint="Optional iOS APNs Platform Application ARN for mobile apps"
+            />
+          </div>
+        )}
+      </section>
+
+      {/* 5. Test Notification Tool */}
+      <section className="space-y-3 rounded-xl border border-[var(--border-color)] bg-[var(--surface-1)] p-4">
+        <h3 className="text-sm font-bold">Test Notification Pipeline</h3>
+        <div className="flex flex-wrap gap-3 text-xs">
+          {[
+            { key: 'inApp', label: 'In-App + Bell' },
+            { key: 'push', label: 'Browser / Mobile Push' },
+            { key: 'email', label: 'Email (AWS SES)' },
+            { key: 'sms', label: 'SMS (AWS SNS)' },
+          ].map(({ key, label }) => (
+            <label key={key} className="inline-flex items-center gap-1.5 font-semibold cursor-pointer">
+              <input
+                type="checkbox"
+                checked={Boolean(testChannels[key])}
+                onChange={(e) =>
+                  setTestChannels((prev) => ({ ...prev, [key]: e.target.checked }))
+                }
+              />
+              {label}
+            </label>
+          ))}
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          {testChannels.email && (
+            <Input
+              label="Test Recipient Email"
+              type="email"
+              value={testEmail}
+              onChange={(e) => setTestEmail(e.target.value)}
+              placeholder="name@example.com"
+            />
+          )}
+          {testChannels.sms && (
+            <Input
+              label="Test Recipient Mobile (E.164 or 10-digit)"
+              value={testPhone}
+              onChange={(e) => setTestPhone(e.target.value)}
+              placeholder="+919876543210"
+            />
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            disabled={testing}
+            onClick={handleRunTest}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-50 dark:bg-slate-100 dark:text-slate-900"
+          >
+            <Send size={13} /> {testing ? 'Sending test…' : 'Send Test Notification'}
+          </button>
+
+          {testResult && (
+            <span className="text-xs text-slate-500">
+              Result: In-App sent • Email ({testResult.email?.sent || 0} sent / {testResult.email?.failed || 0} failed) • Push ({testResult.push?.sent || 0} sent / {testResult.push?.failed || 0} failed) • SMS ({testResult.sms?.sent || 0} sent / {testResult.sms?.failed || 0} failed)
+            </span>
+          )}
+        </div>
+      </section>
     </div>
-  </section>;
+  );
 }

@@ -27,6 +27,7 @@ import Modal from '../../../components/ui/Modal.jsx';
 import IdCardPreview from './IdCardPreview.jsx';
 import CertificatePreview from './CertificatePreview.jsx';
 import { MOCK_STUDENT_DATA, MOCK_CERTIFICATE_DATA } from '../constants/documentConstants.js';
+import { bg, border, shadow, text, button } from '@/theme/color';
 
 export default function TemplatesModule({ schoolSettings = {}, userRole = '' }) {
   const [selectedCategory, setSelectedCategory] = useState('ALL');
@@ -98,13 +99,13 @@ export default function TemplatesModule({ schoolSettings = {}, userRole = '' }) 
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-slate-900/60 p-4 rounded-2xl border border-slate-800">
+      <div className={`flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 ${bg.card} p-4 rounded-2xl border ${border.default} ${shadow.sm}`}>
         <div>
-          <h3 className="text-base font-bold text-white flex items-center gap-2">
-            <Layout size={18} className="text-violet-400" />
+          <h3 className={`text-base font-bold ${text.primary} flex items-center gap-2`}>
+            <Layout size={18} className="text-violet-600 dark:text-violet-400" />
             Template Gallery & Studio
           </h3>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className={`text-xs ${text.secondary} mt-0.5`}>
             20 professional built-in templates + unlimited custom branded variations
           </p>
         </div>
@@ -140,10 +141,10 @@ export default function TemplatesModule({ schoolSettings = {}, userRole = '' }) 
               key={tab.id}
               type="button"
               onClick={() => setSelectedCategory(tab.id)}
-              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition border ${
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition border cursor-pointer ${
                 isActive
                   ? 'bg-violet-600 text-white border-violet-500 shadow-md shadow-violet-500/20'
-                  : 'bg-slate-900/60 text-slate-400 border-slate-800 hover:text-white hover:border-slate-700'
+                  : `${bg.card} ${text.secondary} ${border.default} hover:text-stone-900 dark:hover:text-white ${border.hover}`
               }`}
             >
               <Icon size={14} />
@@ -160,38 +161,38 @@ export default function TemplatesModule({ schoolSettings = {}, userRole = '' }) 
           return (
             <div
               key={template.id}
-              className="bg-slate-900/60 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between hover:border-slate-700 transition shadow-lg group"
+              className={`${bg.card} border ${border.default} rounded-2xl p-4 flex flex-col justify-between hover:border-violet-400 dark:hover:border-slate-700 transition ${shadow.sm} dark:shadow-lg group`}
             >
               <div>
                 {/* Badges row */}
                 <div className="flex items-center justify-between gap-2 mb-3">
-                  <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700">
+                  <span className={`text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-md ${bg.surface} ${text.secondary} border ${border.default}`}>
                     {template.category.replace(/-/g, ' ')}
                   </span>
                   {template.isCustom ? (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-violet-500/20 text-violet-300 border border-violet-500/30 flex items-center gap-1">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-violet-500/15 text-violet-700 dark:text-violet-300 border border-violet-500/30 flex items-center gap-1">
                       <Sparkles size={10} />
                       Custom
                     </span>
                   ) : (
-                    <span className="text-[10px] text-slate-500 font-medium">Built-in</span>
+                    <span className={`text-[10px] ${text.muted} font-medium`}>Built-in</span>
                   )}
                 </div>
 
-                <h4 className="text-sm font-bold text-white group-hover:text-violet-400 transition">
+                <h4 className={`text-sm font-bold ${text.primary} group-hover:text-violet-600 dark:group-hover:text-violet-400 transition`}>
                   {template.name}
                 </h4>
-                <div className="text-[11px] text-slate-400 mt-1 capitalize">
+                <div className={`text-[11px] ${text.secondary} mt-1 capitalize`}>
                   Layout: {template.orientation || 'Standard'}
                 </div>
               </div>
 
               {/* Actions Footer */}
-              <div className="pt-4 mt-4 border-t border-slate-800/80 flex items-center justify-between gap-2">
+              <div className={`pt-4 mt-4 border-t ${border.default} flex items-center justify-between gap-2`}>
                 <button
                   type="button"
                   onClick={() => setPreviewingTemplate(template)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg transition cursor-pointer"
+                  className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold ${button.secondary} rounded-lg`}
                 >
                   <Eye size={13} />
                   Preview
@@ -221,7 +222,7 @@ export default function TemplatesModule({ schoolSettings = {}, userRole = '' }) 
                         }
                         setIsCustomizerOpen(true);
                       }}
-                      className="p-1.5 text-slate-400 hover:text-violet-400 hover:bg-slate-800 rounded-lg transition"
+                      className={`p-1.5 ${text.secondary} hover:text-violet-600 dark:hover:text-violet-400 hover:bg-[#f5efeb] dark:hover:bg-slate-800 rounded-lg transition cursor-pointer`}
                       title="Customize / Clone"
                     >
                       <Palette size={15} />
@@ -232,7 +233,7 @@ export default function TemplatesModule({ schoolSettings = {}, userRole = '' }) 
                     <button
                       type="button"
                       onClick={() => handleDeleteCustom(template.rawCustomId, template.name)}
-                      className="p-1.5 text-slate-400 hover:text-rose-400 hover:bg-slate-800 rounded-lg transition"
+                      className={`p-1.5 ${text.secondary} hover:text-rose-600 dark:hover:text-rose-400 hover:bg-[#f5efeb] dark:hover:bg-slate-800 rounded-lg transition cursor-pointer`}
                       title="Delete Custom Template"
                     >
                       <Trash2 size={15} />

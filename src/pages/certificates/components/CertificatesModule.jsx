@@ -34,6 +34,7 @@ import { getVerificationUrl } from '../utils/qrUtils.js';
 import { renderTemplate, prepareTemplateData } from '../utils/templateRenderer.js';
 import { openDocumentInNewTab } from '../utils/printUtils.js';
 import { SelectInput } from '../../../components/ui/FormControls.jsx';
+import { bg, border, shadow, text, input } from '@/theme/color';
 
 export default function CertificatesModule({ schoolSettings = {}, userRole = '', authUser = null }) {
   const [certificates, setCertificates] = useState([]);
@@ -131,66 +132,66 @@ export default function CertificatesModule({ schoolSettings = {}, userRole = '',
     <div className="space-y-6">
       {/* Top Banner & Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <div className="sm:col-span-1 bg-slate-900/60 p-4 rounded-2xl border border-slate-800 flex items-center justify-between">
+        <div className={`sm:col-span-1 ${bg.card} p-4 rounded-2xl border ${border.default} ${shadow.sm} flex items-center justify-between`}>
           <div>
-            <div className="text-[11px] text-slate-400 font-semibold uppercase tracking-wider">
+            <div className={`text-[11px] ${text.secondary} font-semibold uppercase tracking-wider`}>
               {isStudent ? 'My Certificates' : isParent ? 'Child Certificates' : 'Total Issued'}
             </div>
-            <div className="text-2xl font-bold text-white mt-1">{stats.total}</div>
+            <div className={`text-2xl font-bold ${text.primary} mt-1`}>{stats.total}</div>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25 flex items-center justify-center">
             <Award size={20} />
           </div>
         </div>
 
-        <div className="sm:col-span-1 bg-slate-900/60 p-4 rounded-2xl border border-slate-800 flex items-center justify-between">
+        <div className={`sm:col-span-1 ${bg.card} p-4 rounded-2xl border ${border.default} ${shadow.sm} flex items-center justify-between`}>
           <div>
-            <div className="text-[11px] text-emerald-400 font-semibold uppercase tracking-wider">
+            <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold uppercase tracking-wider">
               Active Valid
             </div>
-            <div className="text-2xl font-bold text-emerald-400 mt-1">{stats.valid}</div>
+            <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">{stats.valid}</div>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 flex items-center justify-center">
             <CheckCircle2 size={20} />
           </div>
         </div>
 
-        <div className="sm:col-span-1 bg-slate-900/60 p-4 rounded-2xl border border-slate-800 flex items-center justify-between">
+        <div className={`sm:col-span-1 ${bg.card} p-4 rounded-2xl border ${border.default} ${shadow.sm} flex items-center justify-between`}>
           <div>
-            <div className="text-[11px] text-rose-400 font-semibold uppercase tracking-wider">
+            <div className="text-[11px] text-rose-600 dark:text-rose-400 font-semibold uppercase tracking-wider">
               Revoked
             </div>
-            <div className="text-2xl font-bold text-rose-400 mt-1">{stats.revoked}</div>
+            <div className="text-2xl font-bold text-rose-600 dark:text-rose-400 mt-1">{stats.revoked}</div>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-400 border border-rose-500/20 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/25 flex items-center justify-center">
             <XCircle size={20} />
           </div>
         </div>
 
-        <div className="sm:col-span-1 bg-slate-900/60 p-3 rounded-2xl border border-slate-800 flex items-center justify-center">
+        <div className={`sm:col-span-1 ${bg.card} p-3 rounded-2xl border ${border.default} ${shadow.sm} flex items-center justify-center`}>
           {canIssue ? (
             <button
               type="button"
               onClick={() => setIsIssueModalOpen(true)}
-              className="w-full h-full flex items-center justify-center gap-2 py-3 px-4 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 text-xs font-bold rounded-xl shadow-lg hover:shadow-amber-500/20 transition cursor-pointer"
+              className="w-full h-full flex items-center justify-center gap-2 py-3 px-4 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white text-xs font-bold rounded-xl shadow-md hover:shadow-orange-500/25 transition cursor-pointer"
             >
               <Plus size={16} strokeWidth={2.5} />
               <span>Issue New Certificate</span>
             </button>
           ) : isStudent ? (
-            <div className="flex items-center gap-2.5 text-xs text-sky-400 p-2">
+            <div className="flex items-center gap-2.5 text-xs text-orange-600 dark:text-sky-400 p-2">
               <ShieldCheck size={20} className="flex-shrink-0" />
               <div>
-                <span className="font-bold text-white block text-xs">Official Credentials</span>
-                <span className="text-[10px] text-slate-400">Verifiable via Smart QR</span>
+                <span className={`font-bold ${text.primary} block text-xs`}>Official Credentials</span>
+                <span className={`text-[10px] ${text.secondary}`}>Verifiable via Smart QR</span>
               </div>
             </div>
           ) : (
-            <div className="flex items-center gap-2.5 text-xs text-amber-400 p-2">
+            <div className="flex items-center gap-2.5 text-xs text-amber-600 dark:text-amber-400 p-2">
               <Award size={20} className="flex-shrink-0" />
               <div>
-                <span className="font-bold text-white block text-xs">Parent Registry</span>
-                <span className="text-[10px] text-slate-400">Authorized Records</span>
+                <span className={`font-bold ${text.primary} block text-xs`}>Parent Registry</span>
+                <span className={`text-[10px] ${text.secondary}`}>Authorized Records</span>
               </div>
             </div>
           )}
@@ -198,9 +199,9 @@ export default function CertificatesModule({ schoolSettings = {}, userRole = '',
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-900/60 p-3 rounded-2xl border border-slate-800">
+      <div className={`flex flex-col sm:flex-row items-center justify-between gap-3 ${bg.card} p-3 rounded-2xl border ${border.default} ${shadow.sm}`}>
         <div className="flex-1 w-full relative">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search size={14} className={`absolute left-3 top-1/2 -translate-y-1/2 ${text.muted}`} />
           <input
             type="text"
             value={searchQuery}
@@ -212,7 +213,7 @@ export default function CertificatesModule({ schoolSettings = {}, userRole = '',
                 ? 'Search child certificates by number or type...'
                 : 'Search by Certificate #, Student Name, or Admission ID...'
             }
-            className="w-full bg-slate-950/80 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500"
+            className={`${input.base} pl-9 pr-3 py-2 text-xs`}
           />
         </div>
 
@@ -220,7 +221,7 @@ export default function CertificatesModule({ schoolSettings = {}, userRole = '',
           <SelectInput
             value={selectedType}
             onChange={(e) => setSelectedType(e.target.value)}
-            className="bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500"
+            className="bg-[#f7f4ee] dark:bg-[#242220] border border-[#ebe3d7] dark:border-[#33302d] rounded-xl px-3 py-2 text-xs text-stone-900 dark:text-stone-100 focus:outline-none focus:border-orange-500 min-w-[140px]"
           >
             <option value="ALL">All Types</option>
             {Object.entries(CERTIFICATE_TYPES).map(([k, v]) => (
@@ -233,7 +234,7 @@ export default function CertificatesModule({ schoolSettings = {}, userRole = '',
           <SelectInput
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
-            className="bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500"
+            className="bg-[#f7f4ee] dark:bg-[#242220] border border-[#ebe3d7] dark:border-[#33302d] rounded-xl px-3 py-2 text-xs text-stone-900 dark:text-stone-100 focus:outline-none focus:border-orange-500 min-w-[130px]"
           >
             <option value="ALL">All Statuses</option>
             <option value="VALID">Valid</option>
@@ -243,10 +244,10 @@ export default function CertificatesModule({ schoolSettings = {}, userRole = '',
       </div>
 
       {/* Table & Live Preview Split (or Table view) */}
-      <div className="bg-slate-900/60 rounded-2xl border border-slate-800 overflow-hidden shadow-xl">
+      <div className={`${bg.card} rounded-2xl border ${border.default} overflow-hidden ${shadow.sm} dark:shadow-xl`}>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-950/60 border-b border-slate-800 text-slate-400 font-semibold uppercase tracking-wider text-[10px]">
+            <thead className={`${bg.surface} border-b ${border.default} ${text.secondary} font-semibold uppercase tracking-wider text-[10px]`}>
               <tr>
                 <th className="px-4 py-3">Certificate Number</th>
                 <th className="px-4 py-3">Recipient Details</th>
@@ -257,19 +258,19 @@ export default function CertificatesModule({ schoolSettings = {}, userRole = '',
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60">
+            <tbody className={`divide-y ${border.divider}`}>
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="p-8 text-center text-slate-400">
+                  <td colSpan={7} className={`p-8 text-center ${text.secondary}`}>
                     <div className="flex items-center justify-center gap-2">
-                      <Loader2 size={16} className="animate-spin text-amber-400" />
+                      <Loader2 size={16} className="animate-spin text-amber-500 dark:text-amber-400" />
                       Loading certificate registry...
                     </div>
                   </td>
                 </tr>
               ) : filteredCertificates.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="p-8 text-center text-slate-500">
+                  <td colSpan={7} className={`p-8 text-center ${text.secondary}`}>
                     {isStudent
                       ? 'No certificates have been issued to your student profile yet. When an official credential (such as Bonafide, Character, or Transfer Certificate) is issued by the school administration, it will appear here with instant preview and verification.'
                       : isParent
@@ -283,41 +284,41 @@ export default function CertificatesModule({ schoolSettings = {}, userRole = '',
                   return (
                     <tr
                       key={cert._id}
-                      className="hover:bg-slate-800/40 transition group cursor-pointer"
+                      className={`${bg.hover} transition group cursor-pointer`}
                       onClick={() => setActivePreviewCert(cert)}
                     >
-                      <td className="px-4 py-3 font-mono font-bold text-amber-400">
+                      <td className="px-4 py-3 font-mono font-bold text-amber-600 dark:text-amber-400">
                         {cert.certificateNumber}
                       </td>
                       <td className="px-4 py-3">
-                        <div className="font-semibold text-white">
+                        <div className={`font-semibold ${text.primary}`}>
                           {cert.recipientNameSnapshot}
                         </div>
-                        <div className="text-[10px] text-slate-500 font-mono">
+                        <div className={`text-[10px] ${text.secondary} font-mono`}>
                           {cert.recipientIdSnapshot}
                           {cert.additionalSnapshot?.class ? ` • ${cert.additionalSnapshot.class}` : ''}
                         </div>
                       </td>
                       <td className="px-4 py-3">
-                        <span className="bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full text-[10px] font-medium border border-slate-700">
+                        <span className={`${bg.surface} ${text.primary} px-2 py-0.5 rounded-full text-[10px] font-medium border ${border.default}`}>
                           {cert.certificateType}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-slate-400">
+                      <td className={`px-4 py-3 ${text.secondary}`}>
                         {cert.academicSession || '—'}
                       </td>
-                      <td className="px-4 py-3 text-slate-400">
+                      <td className={`px-4 py-3 ${text.secondary}`}>
                         {formatDate(cert.issuedAt)}
                       </td>
                       <td className="px-4 py-3">
                         {isValid ? (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/25">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400"></span>
                             VALID
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded-full border border-rose-500/20">
-                            <span className="w-1.5 h-1.5 rounded-full bg-rose-400"></span>
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-rose-700 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded-full border border-rose-500/25">
+                            <span className="w-1.5 h-1.5 rounded-full bg-rose-500 dark:bg-rose-400"></span>
                             REVOKED
                           </span>
                         )}
@@ -331,7 +332,7 @@ export default function CertificatesModule({ schoolSettings = {}, userRole = '',
                           <button
                             type="button"
                             onClick={() => setActivePreviewCert(cert)}
-                            className="p-1.5 text-slate-400 hover:text-amber-400 hover:bg-slate-800 rounded-lg transition"
+                            className={`p-1.5 ${text.secondary} hover:text-amber-600 dark:hover:text-amber-400 hover:bg-[#f5efeb] dark:hover:bg-slate-800 rounded-lg transition cursor-pointer`}
                             title="Preview Modal"
                           >
                             <Eye size={15} />
@@ -341,7 +342,7 @@ export default function CertificatesModule({ schoolSettings = {}, userRole = '',
                           <button
                             type="button"
                             onClick={() => handleOpenCertInNewTab(cert)}
-                            className="p-1.5 text-slate-400 hover:text-amber-400 hover:bg-slate-800 rounded-lg transition"
+                            className={`p-1.5 ${text.secondary} hover:text-amber-600 dark:hover:text-amber-400 hover:bg-[#f5efeb] dark:hover:bg-slate-800 rounded-lg transition cursor-pointer`}
                             title="Open Standalone in New Tab"
                           >
                             <Printer size={15} />
@@ -353,7 +354,7 @@ export default function CertificatesModule({ schoolSettings = {}, userRole = '',
                               href={getVerificationUrl(cert.verificationToken)}
                               target="_blank"
                               rel="noreferrer"
-                              className="p-1.5 text-slate-400 hover:text-sky-400 hover:bg-slate-800 rounded-lg transition"
+                              className={`p-1.5 ${text.secondary} hover:text-orange-600 dark:hover:text-sky-400 hover:bg-[#f5efeb] dark:hover:bg-slate-800 rounded-lg transition`}
                               title="Public Verification Link"
                             >
                               <ExternalLink size={15} />
@@ -365,7 +366,7 @@ export default function CertificatesModule({ schoolSettings = {}, userRole = '',
                             <button
                               type="button"
                               onClick={() => setRevokingCert(cert)}
-                              className="p-1.5 text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition"
+                              className={`p-1.5 ${text.secondary} hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition cursor-pointer`}
                               title="Revoke Certificate"
                             >
                               <Ban size={15} />
@@ -389,8 +390,8 @@ export default function CertificatesModule({ schoolSettings = {}, userRole = '',
         size="2xl"
         title={
           activePreviewCert ? (
-            <div className="flex items-center gap-2 text-xs font-semibold text-white">
-              <ShieldCheck size={16} className="text-amber-400" />
+            <div className={`flex items-center gap-2 text-xs font-semibold ${text.primary}`}>
+              <ShieldCheck size={16} className="text-amber-500 dark:text-amber-400" />
               <span>Certificate Live Render — {activePreviewCert.certificateNumber}</span>
             </div>
           ) : null
@@ -415,12 +416,12 @@ export default function CertificatesModule({ schoolSettings = {}, userRole = '',
         title={
           revokingCert ? (
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center">
                 <Ban size={20} />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-white">Revoke Certificate</h3>
-                <p className="text-xs text-slate-400 font-mono font-normal">
+                <h3 className={`text-sm font-bold ${text.primary}`}>Revoke Certificate</h3>
+                <p className={`text-xs ${text.secondary} font-mono font-normal`}>
                   {revokingCert.certificateNumber}
                 </p>
               </div>
@@ -430,15 +431,15 @@ export default function CertificatesModule({ schoolSettings = {}, userRole = '',
       >
         {revokingCert && (
           <div className="space-y-4">
-            <p className="text-xs text-slate-300">
+            <p className={`text-xs ${text.secondary}`}>
               Are you sure you want to revoke this certificate for{' '}
-              <strong className="text-white">{revokingCert.recipientNameSnapshot}</strong>? Once revoked, the
+              <strong className={text.primary}>{revokingCert.recipientNameSnapshot}</strong>? Once revoked, the
               public verification page will immediately show <strong>REVOKED</strong>. This action cannot be undone.
             </p>
 
             <form onSubmit={handleRevokeConfirm} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">
+                <label className={`block text-xs font-medium ${text.primary} mb-1`}>
                   Revocation Reason (Audit Log)
                 </label>
                 <input
@@ -446,7 +447,7 @@ export default function CertificatesModule({ schoolSettings = {}, userRole = '',
                   value={revocationReason}
                   onChange={(e) => setRevocationReason(e.target.value)}
                   placeholder="e.g. Disciplinary action / Error in issuance / Expired"
-                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-rose-500"
+                  className={`${input.base} px-3 py-2 text-xs focus:border-rose-500`}
                   required
                 />
               </div>
@@ -455,7 +456,7 @@ export default function CertificatesModule({ schoolSettings = {}, userRole = '',
                 <button
                   type="button"
                   onClick={() => setRevokingCert(null)}
-                  className="px-4 py-2 text-xs text-slate-400 hover:text-white transition"
+                  className={`px-4 py-2 text-xs ${text.secondary} hover:text-stone-900 dark:hover:text-white transition cursor-pointer`}
                 >
                   Cancel
                 </button>

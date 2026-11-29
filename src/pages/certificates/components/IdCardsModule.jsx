@@ -40,6 +40,7 @@ import { getClasses } from '../../../services/erpService.js';
 import { getCustomTemplates, getDefaultTemplate, setDefaultTemplate } from '../services/documentService.js';
 import { MOCK_STUDENT_DATA, MOCK_TEACHER_DATA, MOCK_STAFF_DATA } from '../constants/documentConstants.js';
 import { SelectInput } from '../../../components/ui/FormControls.jsx';
+import { bg, border, shadow, text, input } from '@/theme/color';
 
 export default function IdCardsModule({ schoolSettings = {}, userRole = '', authUser = null }) {
   const normalizedRole = String(userRole || authUser?.role || 'student').toLowerCase();
@@ -347,28 +348,28 @@ export default function IdCardsModule({ schoolSettings = {}, userRole = '', auth
   return (
     <div className="space-y-6">
       {/* ─── TOP CONTROLS & HEADER ────────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-slate-900/60 p-4 rounded-2xl border border-slate-800">
+      <div className={`flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 ${bg.card} p-4 rounded-2xl border ${border.default} ${shadow.sm}`}>
         
         {/* If Student: Show clean badge */}
         {isStudent && (
-          <div className="flex items-center gap-2.5 px-3.5 py-2 bg-sky-500/10 border border-sky-500/25 rounded-xl text-sky-400 text-xs font-bold">
+          <div className="flex items-center gap-2.5 px-3.5 py-2 bg-amber-500/10 border border-amber-500/25 rounded-xl text-amber-700 dark:text-sky-400 text-xs font-bold">
             <GraduationCap size={16} />
             <span>Official Student Identity Document</span>
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse ml-1" />
-            <span className="text-[10px] text-emerald-400 font-semibold uppercase">Verified</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse ml-1" />
+            <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold uppercase">Verified</span>
           </div>
         )}
 
         {/* If Parent: Show child switcher or badge */}
         {isParent && (
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-2 px-3 py-1.5 bg-amber-500/10 border border-amber-500/25 rounded-xl text-amber-300 text-xs font-bold">
+            <div className="flex items-center gap-2 px-3 py-1.5 bg-amber-500/10 border border-amber-500/25 rounded-xl text-amber-700 dark:text-amber-300 text-xs font-bold">
               <Users size={15} />
               <span>Enrolled Child Identity:</span>
             </div>
 
             {recipients.length > 1 ? (
-              <div className="flex items-center gap-1.5 bg-slate-950/70 p-1 rounded-xl border border-slate-800">
+              <div className={`flex items-center gap-1.5 ${bg.surface} p-1 rounded-xl border ${border.default}`}>
                 {recipients.map((child) => {
                   const isSel = selectedRecipient?._id === child._id;
                   return (
@@ -376,10 +377,10 @@ export default function IdCardsModule({ schoolSettings = {}, userRole = '', auth
                       key={child._id || child.admissionNumber}
                       type="button"
                       onClick={() => setSelectedRecipient(child)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                         isSel
-                          ? 'bg-amber-500 text-slate-950 font-bold shadow-md shadow-amber-500/20'
-                          : 'text-slate-400 hover:text-white'
+                          ? 'bg-amber-500 text-white dark:text-slate-950 font-bold shadow-md shadow-amber-500/20'
+                          : `${text.secondary} hover:text-stone-900 dark:hover:text-white`
                       }`}
                     >
                       {child.name || `${child.firstName || ''} ${child.lastName || ''}`} ({child.class || child.className || 'Class'})
@@ -388,7 +389,7 @@ export default function IdCardsModule({ schoolSettings = {}, userRole = '', auth
                 })}
               </div>
             ) : (
-              <span className="text-xs font-bold text-white px-2 py-1 bg-slate-800 rounded-lg border border-slate-700">
+              <span className={`text-xs font-bold ${text.primary} px-2.5 py-1 ${bg.surface} rounded-lg border ${border.default}`}>
                 {selectedRecipient?.name || 'My Child'}
               </span>
             )}
@@ -397,14 +398,14 @@ export default function IdCardsModule({ schoolSettings = {}, userRole = '', auth
 
         {/* If Teacher: Toggle between Faculty Card and Class Students */}
         {isTeacher && (
-          <div className="flex items-center gap-1.5 p-1 bg-slate-950/70 rounded-xl border border-slate-800">
+          <div className={`flex items-center gap-1.5 p-1 ${bg.surface} rounded-xl border ${border.default}`}>
             <button
               type="button"
               onClick={() => setTeacherMode('faculty')}
-              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${
+              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                 teacherMode === 'faculty'
                   ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20'
-                  : 'text-slate-400 hover:text-white'
+                  : `${text.secondary} hover:text-stone-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/40`
               }`}
             >
               <User size={15} />
@@ -413,10 +414,10 @@ export default function IdCardsModule({ schoolSettings = {}, userRole = '', auth
             <button
               type="button"
               onClick={() => setTeacherMode('students')}
-              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${
+              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                 teacherMode === 'students'
                   ? 'bg-sky-500 text-white shadow-md shadow-sky-500/20'
-                  : 'text-slate-400 hover:text-white'
+                  : `${text.secondary} hover:text-stone-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/40`
               }`}
             >
               <GraduationCap size={15} />
@@ -427,14 +428,14 @@ export default function IdCardsModule({ schoolSettings = {}, userRole = '', auth
 
         {/* If Admin: Category Selector (Students, Teachers, Staff) */}
         {isAdmin && (
-          <div className="flex items-center gap-1.5 p-1 bg-slate-950/70 rounded-xl border border-slate-800">
+          <div className={`flex items-center gap-1.5 p-1 ${bg.surface} rounded-xl border ${border.default}`}>
             <button
               type="button"
               onClick={() => setRecipientType('student')}
-              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${
+              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                 recipientType === 'student'
                   ? 'bg-sky-500 text-white shadow-md shadow-sky-500/20'
-                  : 'text-slate-400 hover:text-white'
+                  : `${text.secondary} hover:text-stone-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/40`
               }`}
             >
               <GraduationCap size={15} />
@@ -443,10 +444,10 @@ export default function IdCardsModule({ schoolSettings = {}, userRole = '', auth
             <button
               type="button"
               onClick={() => setRecipientType('teacher')}
-              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${
+              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                 recipientType === 'teacher'
                   ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20'
-                  : 'text-slate-400 hover:text-white'
+                  : `${text.secondary} hover:text-stone-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/40`
               }`}
             >
               <Users size={15} />
@@ -455,10 +456,10 @@ export default function IdCardsModule({ schoolSettings = {}, userRole = '', auth
             <button
               type="button"
               onClick={() => setRecipientType('staff')}
-              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${
+              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                 recipientType === 'staff'
                   ? 'bg-emerald-600 text-white shadow-md shadow-emerald-500/20'
-                  : 'text-slate-400 hover:text-white'
+                  : `${text.secondary} hover:text-stone-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/40`
               }`}
             >
               <Briefcase size={15} />
@@ -474,10 +475,10 @@ export default function IdCardsModule({ schoolSettings = {}, userRole = '', auth
               type="button"
               onClick={handleFinalizeDefault}
               disabled={isFinalizing || isCurrentlyFinalized}
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition shadow-sm ${
+              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition shadow-xs ${
                 isCurrentlyFinalized
-                  ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 cursor-default'
-                  : 'bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 cursor-pointer shadow-amber-500/20'
+                  ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/40 cursor-default'
+                  : 'bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white cursor-pointer shadow-orange-500/20'
               }`}
               title={
                 isCurrentlyFinalized
@@ -487,7 +488,7 @@ export default function IdCardsModule({ schoolSettings = {}, userRole = '', auth
             >
               {isCurrentlyFinalized ? (
                 <>
-                  <CheckCircle2 size={14} className="text-emerald-400" />
+                  <CheckCircle2 size={14} className="text-emerald-600 dark:text-emerald-400" />
                   <span>Finalized School Format</span>
                 </>
               ) : (
@@ -505,7 +506,7 @@ export default function IdCardsModule({ schoolSettings = {}, userRole = '', auth
               type="button"
               onClick={handleBatchPrint}
               disabled={checkedIds.length === 0}
-              className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white text-xs font-bold rounded-xl shadow-lg hover:shadow-sky-500/25 transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white text-xs font-bold rounded-xl shadow-md shadow-orange-500/20 transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
               <Printer size={15} />
               <span>Batch Print A4 ({checkedIds.length})</span>
@@ -521,13 +522,13 @@ export default function IdCardsModule({ schoolSettings = {}, userRole = '', auth
         <div className="lg:col-span-7 space-y-4">
           
           {/* Template Carousel Selector */}
-          <div className="bg-slate-900/60 p-4 rounded-2xl border border-slate-800 space-y-3">
-            <div className="flex items-center justify-between">
+          <div className={`${bg.card} p-4 rounded-2xl border ${border.default} ${shadow.sm} space-y-3`}>
+            <div className="flex items-center justify-between gap-2">
               <div>
-                <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider">
+                <label className={`block text-xs font-bold ${text.primary} uppercase tracking-wider`}>
                   Select {effectiveRecipientType.toUpperCase()} ID Card Layout ({categoryTemplates.length} Available)
                 </label>
-                <p className="text-[11px] text-slate-400 mt-0.5">
+                <p className={`text-[11px] ${text.secondary} mt-0.5`}>
                   Choose a format to preview or inspect
                 </p>
               </div>
@@ -539,8 +540,8 @@ export default function IdCardsModule({ schoolSettings = {}, userRole = '', auth
                   onClick={() => setPreviewWithDummy((prev) => !prev)}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer ${
                     previewWithDummy
-                      ? 'bg-amber-500/20 border-amber-500/50 text-amber-300'
-                      : 'bg-slate-950/70 border-slate-800 text-slate-400 hover:text-white'
+                      ? 'bg-amber-50 dark:bg-amber-500/20 border-amber-300 dark:border-amber-500/50 text-amber-800 dark:text-amber-300'
+                      : `${bg.surface} ${border.default} ${text.secondary} hover:text-stone-900 dark:hover:text-white ${border.hover}`
                   }`}
                   title="Toggle between sample placeholder preview and real data"
                 >
@@ -552,14 +553,14 @@ export default function IdCardsModule({ schoolSettings = {}, userRole = '', auth
 
             {/* Finalized Banner if currently active */}
             {isCurrentlyFinalized && (
-              <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between text-xs text-emerald-300">
+              <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 flex items-center justify-between gap-2 text-xs text-emerald-800 dark:text-emerald-300">
                 <div className="flex items-center gap-2">
-                  <Star size={14} className="text-emerald-400 fill-emerald-400" />
+                  <Star size={14} className="text-emerald-600 dark:text-emerald-400 fill-emerald-500 dark:fill-emerald-400 shrink-0" />
                   <span>
                     <strong>{activeTemplate?.name}</strong> is currently the <strong>Active Finalized Format</strong>.
                   </span>
                 </div>
-                <span className="text-[10px] font-mono uppercase bg-emerald-500/20 px-2 py-0.5 rounded-full border border-emerald-500/40">
+                <span className="text-[10px] font-mono uppercase bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-500/30 dark:border-emerald-500/40 font-semibold whitespace-nowrap">
                   Locked Default
                 </span>
               </div>
@@ -576,26 +577,26 @@ export default function IdCardsModule({ schoolSettings = {}, userRole = '', auth
                     key={t.id}
                     type="button"
                     onClick={() => setSelectedTemplateId(t.id)}
-                    className={`flex-shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition border relative ${
+                    className={`flex-shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition border relative text-left cursor-pointer ${
                       selectedTemplateId === t.id
-                        ? 'bg-sky-500/20 text-sky-300 border-sky-500 shadow-sm'
-                        : 'bg-slate-950/60 text-slate-400 border-slate-800 hover:border-slate-700'
+                        ? 'bg-amber-50 dark:bg-sky-500/20 text-amber-800 dark:text-sky-300 border-amber-500 dark:border-sky-500 shadow-xs'
+                        : `${bg.surfaceSubtle} dark:bg-slate-950/60 ${text.primary} ${border.default} ${border.hover} hover:bg-white dark:hover:bg-slate-900/70`
                     }`}
                   >
                     <div className="flex items-center gap-1.5">
                       <span>{t.name}</span>
                       {isDefaultMatch && (
                         <span
-                          className="w-2 h-2 rounded-full bg-amber-400"
+                          className="w-2 h-2 rounded-full bg-amber-500 dark:bg-amber-400"
                           title="Finalized School Default"
                         />
                       )}
                     </div>
-                    <div className="flex items-center justify-between gap-2 text-[10px] font-normal text-slate-500 mt-0.5">
+                    <div className={`flex items-center justify-between gap-2 text-[10px] font-normal ${text.secondary} mt-0.5`}>
                       <span>{t.orientation}</span>
                       {isDefaultMatch && (
-                        <span className="text-amber-400 font-bold flex items-center gap-0.5">
-                          <Star size={9} className="fill-amber-400" /> Default
+                        <span className="text-amber-600 dark:text-amber-400 font-bold flex items-center gap-0.5">
+                          <Star size={9} className="fill-amber-500 dark:fill-amber-400" /> Default
                         </span>
                       )}
                     </div>
@@ -607,17 +608,17 @@ export default function IdCardsModule({ schoolSettings = {}, userRole = '', auth
 
           {/* ─── CASE A: STUDENT / PARENT / TEACHER FACULTY SUMMARY CARD ─── */}
           {(isStudent || isParent || (isTeacher && teacherMode === 'faculty')) ? (
-            <div className="bg-slate-900/60 rounded-2xl border border-slate-800 p-5 space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div className={`${bg.card} rounded-2xl border ${border.default} ${shadow.sm} p-5 space-y-4`}>
+              <div className={`flex items-center justify-between border-b ${border.default} pb-3`}>
                 <div className="flex items-center gap-3">
                   <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white font-bold text-lg shadow-md">
                     {currentRecipient?.name ? currentRecipient.name.charAt(0) : 'U'}
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-white">
+                    <h3 className={`text-sm font-bold ${text.primary}`}>
                       {currentRecipient?.name || 'Credential Recipient'}
                     </h3>
-                    <p className="text-[11px] text-slate-400 font-mono">
+                    <p className={`text-[11px] ${text.secondary} font-mono`}>
                       {isStudent || isParent
                         ? `Adm No: ${currentRecipient?.admissionNumber || 'STD-2026-001'}`
                         : `Employee ID: ${currentRecipient?.employeeId || 'EMP-2026-01'}`}
@@ -626,7 +627,7 @@ export default function IdCardsModule({ schoolSettings = {}, userRole = '', auth
                 </div>
 
                 <div className="text-right">
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/30">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/30">
                     <CheckCircle2 size={13} /> Active Valid
                   </span>
                 </div>
@@ -636,58 +637,58 @@ export default function IdCardsModule({ schoolSettings = {}, userRole = '', auth
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
                 {isStudent || isParent ? (
                   <>
-                    <div className="p-3 bg-slate-950/60 rounded-xl border border-slate-800/80">
-                      <span className="text-[10px] text-slate-500 uppercase block font-semibold">Class & Section</span>
-                      <span className="font-bold text-slate-200">
+                    <div className={`p-3 ${bg.surfaceSubtle} rounded-xl border ${border.default}`}>
+                      <span className={`text-[10px] ${text.secondary} uppercase block font-semibold`}>Class & Section</span>
+                      <span className={`font-bold ${text.primary}`}>
                         {currentRecipient?.class || currentRecipient?.className || 'Class 10'} - {currentRecipient?.section || currentRecipient?.sectionName || 'A'}
                       </span>
                     </div>
-                    <div className="p-3 bg-slate-950/60 rounded-xl border border-slate-800/80">
-                      <span className="text-[10px] text-slate-500 uppercase block font-semibold">Roll Number</span>
-                      <span className="font-bold text-slate-200">
+                    <div className={`p-3 ${bg.surfaceSubtle} rounded-xl border ${border.default}`}>
+                      <span className={`text-[10px] ${text.secondary} uppercase block font-semibold`}>Roll Number</span>
+                      <span className={`font-bold ${text.primary}`}>
                         {currentRecipient?.rollNumber || '01'}
                       </span>
                     </div>
-                    <div className="p-3 bg-slate-950/60 rounded-xl border border-slate-800/80">
-                      <span className="text-[10px] text-slate-500 uppercase block font-semibold">Blood Group</span>
-                      <span className="font-bold text-rose-400">
+                    <div className={`p-3 ${bg.surfaceSubtle} rounded-xl border ${border.default}`}>
+                      <span className={`text-[10px] ${text.secondary} uppercase block font-semibold`}>Blood Group</span>
+                      <span className="font-bold text-rose-600 dark:text-rose-400">
                         {currentRecipient?.bloodGroup || 'O+'}
                       </span>
                     </div>
-                    <div className="p-3 bg-slate-950/60 rounded-xl border border-slate-800/80">
-                      <span className="text-[10px] text-slate-500 uppercase block font-semibold">Parent / Guardian</span>
-                      <span className="font-bold text-slate-200 truncate block">
+                    <div className={`p-3 ${bg.surfaceSubtle} rounded-xl border ${border.default}`}>
+                      <span className={`text-[10px] ${text.secondary} uppercase block font-semibold`}>Parent / Guardian</span>
+                      <span className={`font-bold ${text.primary} truncate block`}>
                         {currentRecipient?.parentName || 'Authorized Guardian'}
                       </span>
                     </div>
-                    <div className="p-3 bg-slate-950/60 rounded-xl border border-slate-800/80">
-                      <span className="text-[10px] text-slate-500 uppercase block font-semibold">Academic Session</span>
-                      <span className="font-bold text-indigo-400">2025-2026</span>
+                    <div className={`p-3 ${bg.surfaceSubtle} rounded-xl border ${border.default}`}>
+                      <span className={`text-[10px] ${text.secondary} uppercase block font-semibold`}>Academic Session</span>
+                      <span className="font-bold text-orange-600 dark:text-indigo-400">2025-2026</span>
                     </div>
-                    <div className="p-3 bg-slate-950/60 rounded-xl border border-slate-800/80">
-                      <span className="text-[10px] text-slate-500 uppercase block font-semibold">Security QR</span>
-                      <span className="font-bold text-emerald-400 flex items-center gap-1">
+                    <div className={`p-3 ${bg.surfaceSubtle} rounded-xl border ${border.default}`}>
+                      <span className={`text-[10px] ${text.secondary} uppercase block font-semibold`}>Security QR</span>
+                      <span className="font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
                         <ShieldCheck size={13} /> Tamper-Proof
                       </span>
                     </div>
                   </>
                 ) : (
                   <>
-                    <div className="p-3 bg-slate-950/60 rounded-xl border border-slate-800/80">
-                      <span className="text-[10px] text-slate-500 uppercase block font-semibold">Designation</span>
-                      <span className="font-bold text-slate-200">
+                    <div className={`p-3 ${bg.surfaceSubtle} rounded-xl border ${border.default}`}>
+                      <span className={`text-[10px] ${text.secondary} uppercase block font-semibold`}>Designation</span>
+                      <span className={`font-bold ${text.primary}`}>
                         {currentRecipient?.designation || 'Lecturer / Teacher'}
                       </span>
                     </div>
-                    <div className="p-3 bg-slate-950/60 rounded-xl border border-slate-800/80">
-                      <span className="text-[10px] text-slate-500 uppercase block font-semibold">Department</span>
-                      <span className="font-bold text-slate-200">
+                    <div className={`p-3 ${bg.surfaceSubtle} rounded-xl border ${border.default}`}>
+                      <span className={`text-[10px] ${text.secondary} uppercase block font-semibold`}>Department</span>
+                      <span className={`font-bold ${text.primary}`}>
                         {currentRecipient?.department || 'Faculty'}
                       </span>
                     </div>
-                    <div className="p-3 bg-slate-950/60 rounded-xl border border-slate-800/80">
-                      <span className="text-[10px] text-slate-500 uppercase block font-semibold">Security Token</span>
-                      <span className="font-bold text-emerald-400 flex items-center gap-1">
+                    <div className={`p-3 ${bg.surfaceSubtle} rounded-xl border ${border.default}`}>
+                      <span className={`text-[10px] ${text.secondary} uppercase block font-semibold`}>Security Token</span>
+                      <span className="font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
                         <ShieldCheck size={13} /> Verified
                       </span>
                     </div>
@@ -696,11 +697,11 @@ export default function IdCardsModule({ schoolSettings = {}, userRole = '', auth
               </div>
 
               {/* Informative Security Banner */}
-              <div className="p-3.5 bg-gradient-to-r from-sky-500/10 via-indigo-500/10 to-transparent border border-sky-500/20 rounded-xl flex items-start gap-3 text-xs text-slate-300">
-                <ShieldCheck size={18} className="text-sky-400 flex-shrink-0 mt-0.5" />
+              <div className={`p-3.5 bg-orange-50/80 dark:bg-gradient-to-r dark:from-sky-500/10 dark:via-indigo-500/10 dark:to-transparent border border-orange-200/80 dark:border-sky-500/20 rounded-xl flex items-start gap-3 text-xs ${text.secondary}`}>
+                <ShieldCheck size={18} className="text-orange-600 dark:text-sky-400 flex-shrink-0 mt-0.5" />
                 <div>
-                  <span className="font-bold text-white block">Official Institutional Identity</span>
-                  <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                  <span className={`font-bold ${text.primary} block`}>Official Institutional Identity</span>
+                  <p className={`text-[11px] ${text.secondary} mt-0.5 leading-relaxed`}>
                     This digital ID card is synced with verified school records. Use the interactive 3D / Flip card on the right to review both Front and Back sides, or click <strong>Print Card</strong> to generate a print-ready document.
                   </p>
                 </div>
@@ -710,15 +711,15 @@ export default function IdCardsModule({ schoolSettings = {}, userRole = '', auth
             /* ─── CASE B: ADMIN OR TEACHER STUDENT TABLE ─── */
             <>
               {/* Search & Class Filter */}
-              <div className="flex items-center gap-3 bg-slate-900/60 p-3 rounded-2xl border border-slate-800">
+              <div className={`flex items-center gap-3 ${bg.card} p-3 rounded-2xl border ${border.default} ${shadow.sm}`}>
                 <div className="flex-1 relative">
-                  <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <Search size={14} className={`absolute left-3 top-1/2 -translate-y-1/2 ${text.muted}`} />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder={`Search ${effectiveRecipientType} by name or ID...`}
-                    className="w-full bg-slate-950/80 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500"
+                    className={`${input.base} pl-9 pr-3 py-2 text-xs`}
                   />
                 </div>
 
@@ -726,7 +727,7 @@ export default function IdCardsModule({ schoolSettings = {}, userRole = '', auth
                   <SelectInput
                     value={selectedClass}
                     onChange={(e) => setSelectedClass(e.target.value)}
-                    className="bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500"
+                    className="bg-[#f7f4ee] dark:bg-[#242220] border border-[#ebe3d7] dark:border-[#33302d] rounded-xl px-3 py-2 text-xs text-stone-900 dark:text-stone-100 focus:outline-none focus:border-orange-500 min-w-[140px]"
                   >
                     <option value="">All Classes</option>
                     {classes.map((c) => (
@@ -739,37 +740,37 @@ export default function IdCardsModule({ schoolSettings = {}, userRole = '', auth
               </div>
 
               {/* Recipient Table */}
-              <div className="bg-slate-900/60 rounded-2xl border border-slate-800 overflow-hidden">
-                <div className="flex items-center justify-between px-4 py-3 bg-slate-950/50 border-b border-slate-800 text-xs">
+              <div className={`${bg.card} rounded-2xl border ${border.default} ${shadow.sm} overflow-hidden`}>
+                <div className={`flex items-center justify-between px-4 py-3 ${bg.surface} border-b ${border.default} text-xs`}>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={handleSelectAll}
-                      className="text-slate-400 hover:text-white"
+                      className={`${text.secondary} hover:text-stone-900 dark:hover:text-white cursor-pointer`}
                     >
                       {checkedIds.length === filteredRecipients.length && filteredRecipients.length > 0 ? (
-                        <CheckSquare size={16} className="text-sky-400" />
+                        <CheckSquare size={16} className="text-orange-500 dark:text-sky-400" />
                       ) : (
                         <Square size={16} />
                       )}
                     </button>
-                    <span className="font-semibold text-slate-300">
+                    <span className={`font-semibold ${text.primary}`}>
                       {filteredRecipients.length} {effectiveRecipientType}(s) Found
                     </span>
                   </div>
-                  <span className="text-[11px] text-slate-500">
+                  <span className={`text-[11px] ${text.secondary}`}>
                     {checkedIds.length} Selected for Batch Print
                   </span>
                 </div>
 
-                <div className="max-h-[460px] overflow-y-auto divide-y divide-slate-800/60">
+                <div className={`max-h-[460px] overflow-y-auto divide-y ${border.divider}`}>
                   {loading ? (
-                    <div className="p-8 flex items-center justify-center gap-2 text-xs text-slate-400">
-                      <Loader2 size={16} className="animate-spin text-sky-400" />
+                    <div className={`p-8 flex items-center justify-center gap-2 text-xs ${text.secondary}`}>
+                      <Loader2 size={16} className="animate-spin text-orange-500 dark:text-sky-400" />
                       Loading {effectiveRecipientType} records...
                     </div>
                   ) : filteredRecipients.length === 0 ? (
-                    <div className="p-8 text-center text-xs text-slate-500">
+                    <div className={`p-8 text-center text-xs ${text.secondary}`}>
                       No {effectiveRecipientType} records found matching the criteria.
                     </div>
                   ) : (
@@ -784,8 +785,8 @@ export default function IdCardsModule({ schoolSettings = {}, userRole = '', auth
                           onClick={() => setSelectedRecipient(r)}
                           className={`flex items-center justify-between px-4 py-3 cursor-pointer transition ${
                             isSelected
-                              ? 'bg-sky-500/10 border-l-4 border-l-sky-500 text-white'
-                              : 'hover:bg-slate-800/40 text-slate-300'
+                              ? `bg-orange-500/10 dark:bg-sky-500/10 border-l-4 border-l-orange-500 dark:border-l-sky-500 ${text.primary}`
+                              : `${bg.hover} ${text.primary}`
                           }`}
                         >
                           <div className="flex items-center gap-3">
@@ -794,10 +795,10 @@ export default function IdCardsModule({ schoolSettings = {}, userRole = '', auth
                                 e.stopPropagation();
                                 handleToggleCheck(idKey);
                               }}
-                              className="text-slate-400 hover:text-sky-400 cursor-pointer"
+                              className={`${text.muted} hover:text-orange-500 dark:hover:text-sky-400 cursor-pointer`}
                             >
                               {isChecked ? (
-                                <CheckSquare size={16} className="text-sky-400" />
+                                <CheckSquare size={16} className="text-orange-500 dark:text-sky-400" />
                               ) : (
                                 <Square size={16} />
                               )}
@@ -807,7 +808,7 @@ export default function IdCardsModule({ schoolSettings = {}, userRole = '', auth
                               <div className="text-xs font-semibold">
                                 {r.name || `${r.firstName || ''} ${r.lastName || ''}`}
                               </div>
-                              <div className="text-[10px] text-slate-500 font-mono">
+                              <div className={`text-[10px] ${text.secondary} font-mono`}>
                                 {r.admissionNumber || r.employeeId || 'ID: ' + String(idKey).slice(-5)}
                                 {r.class ? ` • Class: ${r.class}` : ''}
                                 {r.department ? ` • Dept: ${r.department}` : ''}
@@ -817,11 +818,11 @@ export default function IdCardsModule({ schoolSettings = {}, userRole = '', auth
 
                           <div className="flex items-center gap-2">
                             {isSelected && (
-                              <span className="text-[10px] bg-sky-500/20 text-sky-400 px-2 py-0.5 rounded-full font-medium">
+                              <span className="text-[10px] bg-orange-500/15 dark:bg-sky-500/20 text-orange-700 dark:text-sky-300 border border-orange-500/30 dark:border-sky-500/30 px-2 py-0.5 rounded-full font-medium">
                                 Active Preview
                               </span>
                             )}
-                            <Eye size={15} className={isSelected ? 'text-sky-400' : 'text-slate-500'} />
+                            <Eye size={15} className={isSelected ? 'text-orange-600 dark:text-sky-400' : text.muted} />
                           </div>
                         </div>
                       );

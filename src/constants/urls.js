@@ -187,6 +187,22 @@ export const LEAVE_URLS = {
   ACTIVE_ON_DATE: '/leaves/active-on-date',
 };
 
+// ─── Notifications ────────────────────────────────────────────────────────────
+export const NOTIFICATION_URLS = {
+  BASE:             '/notifications',
+  UNREAD_COUNT:     '/notifications/unread-count',
+  STREAM:           '/notifications/stream',
+  READ_ALL:         '/notifications/read-all',
+  READ:             (id) => `/notifications/${id}/read`,
+  BY_ID:            (id) => `/notifications/${id}`,
+  PREFERENCES:      '/notifications/preferences',
+  MODULES:          '/notifications/modules',
+  PUSH_CONFIG:      '/notifications/push/config',
+  PUSH_SUBSCRIBE:   '/notifications/push/subscribe',
+  PUSH_UNSUBSCRIBE: '/notifications/push/unsubscribe',
+  TEST:             '/notifications/test',
+};
+
 // ─── Aggregated export ────────────────────────────────────────────────────────
 export const API_URLS = {
   AUTH:           AUTH_URLS,
@@ -202,6 +218,7 @@ export const API_URLS = {
   SYLLABUS:       SYLLABUS_URLS,
   ATTENDANCE:     ATTENDANCE_URLS,
   LEAVES:         LEAVE_URLS,
+  NOTIFICATIONS:  NOTIFICATION_URLS,
   AUDIT_LOGS:     AUDIT_LOG_URLS,
   ERP:            ERP_URLS,
   ONLINE_CLASSES: ONLINE_CLASS_URLS,

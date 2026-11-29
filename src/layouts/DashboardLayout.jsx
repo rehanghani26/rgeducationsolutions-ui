@@ -22,6 +22,10 @@ import {
   CalendarDays,
   Sparkles,
   Bell,
+  BellRing,
+  CheckCheck,
+  CalendarCheck,
+  Palmtree,
   Maximize2,
   Minimize2,
   Settings,
@@ -31,6 +35,7 @@ import { ROUTES } from "../routes/routes.js";
 import rgLogo from "../assets/logo/RGLOGO.png";
 import { useSchoolBranding } from "../context/SchoolBrandingContext.jsx";
 import { AcademicSessionProvider, useAcademicSession } from "../context/AcademicSessionContext.jsx";
+import { NotificationProvider, useNotifications } from "../context/NotificationContext.jsx";
 import useHostelData from "../hooks/useHostelData.js";
 
 const resolveUserImageUrl = (userObj) => {
@@ -86,9 +91,22 @@ const DashboardLayout = () => {
   const [collapsedSections, setCollapsedSections] = useState({});
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
+  const [bellDropdownOpen, setBellDropdownOpen] = useState(false);
   const [avatarImgError, setAvatarImgError] = useState(false);
 
   const dropdownRef = useRef(null);
+  const bellDropdownRef = useRef(null);
+
+  const {
+    notifications: recentNotifications,
+    unreadCount,
+    browserPushState,
+    pushBusy,
+    markRead,
+    markAllRead,
+    enableBrowserPush,
+    refreshNotifications,
+  } = useNotifications();
 
   const { user } = useSelector((state) => state.auth);
   const hostelAccess = useHostelData("/access", {
@@ -112,6 +130,7 @@ const DashboardLayout = () => {
   useEffect(() => {
     setMobileDrawerOpen(false);
     setUserDropdownOpen(false);
+    setBellDropdownOpen(false);
   }, [location.pathname]);
 
   // Close dropdowns on outside click
@@ -119,6 +138,9 @@ const DashboardLayout = () => {
     const handleClick = (e) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
         setUserDropdownOpen(false);
+      }
+      if (bellDropdownRef.current && !bellDropdownRef.current.contains(e.target)) {
+        setBellDropdownOpen(false);
       }
     };
     document.addEventListener("mousedown", handleClick);
@@ -558,16 +580,166 @@ const DashboardLayout = () => {
               </button>
 
               {/* Notification Bell */}
-              <button
-                type="button"
-                className={`relative rounded-lg p-1.5 sm:p-2 ${button.ghost}`}
-                title="Notifications"
-              >
-                <Bell size={17} />
-                <span className="absolute top-1 right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-rose-500 text-[8px] font-black text-white">
-                  3
-                </span>
-              </button>
+              <div className="relative" ref={bellDropdownRef}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = !bellDropdownOpen;
+                    setBellDropdownOpen(next);
+                    if (next) refreshNotifications();
+                  }}
+                  className={`relative rounded-lg p-1.5 sm:p-2 ${button.ghost}`}
+                  title="Notifications"
+                  aria-expanded={bellDropdownOpen}
+                  aria-label="Notifications"
+                >
+                  <Bell size={17} />
+                  {unreadCount > 0 && (
+                    <span className="absolute -top-0.5 -right-0.5 flex min-w-[16px] h-4 px-1 items-center justify-center rounded-full bg-rose-500 text-[9px] font-black text-white shadow-xs">
+                      {unreadCount > 99 ? "99+" : unreadCount}
+                    </span>
+                  )}
+                </button>
+
+                {bellDropdownOpen && (
+                  <div
+                    className={`absolute right-0 top-full mt-2 w-80 sm:w-96 rounded-2xl ${bg.card} shadow-2xl border ${border.default} z-50 overflow-hidden`}
+                  >
+                    <div className={`flex items-center justify-between px-4 py-3 border-b ${border.default}`}>
+                      <div className="flex items-center gap-2">
+                        <span className={`text-xs font-extrabold ${text.primary}`}>
+                          Notifications
+                        </span>
+                        {unreadCount > 0 && (
+                          <span className="rounded-full bg-rose-500/15 px-2 py-0.5 text-[10px] font-bold text-rose-600 dark:text-rose-400">
+                            {unreadCount} new
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        {unreadCount > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => markAllRead()}
+                            className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-orange-600 hover:bg-orange-500/10 dark:text-orange-400"
+                          >
+                            <CheckCheck size={12} /> Mark all read
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    {browserPushState === "unsubscribed" && (
+                      <div className={`flex items-center justify-between gap-2 px-4 py-2 border-b ${border.default} bg-orange-500/5`}>
+                        <span className={`text-[11px] font-medium ${text.secondary}`}>
+                          Get browser alerts for attendance & leave
+                        </span>
+                        <button
+                          type="button"
+                          disabled={pushBusy}
+                          onClick={enableBrowserPush}
+                          className="inline-flex items-center gap-1 rounded-lg bg-orange-500 px-2.5 py-1 text-[10px] font-bold text-white hover:bg-orange-600 disabled:opacity-60 shrink-0"
+                        >
+                          <BellRing size={11} /> {pushBusy ? "Enabling…" : "Enable"}
+                        </button>
+                      </div>
+                    )}
+
+                    <div className="max-h-80 overflow-y-auto divide-y divide-stone-100 dark:divide-stone-800/80">
+                      {recentNotifications.length === 0 ? (
+                        <div className="px-4 py-8 text-center">
+                          <Bell size={22} className="mx-auto mb-2 text-stone-400 opacity-60" />
+                          <p className={`text-xs font-semibold ${text.secondary}`}>
+                            You&apos;re all caught up
+                          </p>
+                          <p className={`text-[11px] ${text.muted} mt-0.5`}>
+                            Attendance & leave alerts will appear here.
+                          </p>
+                        </div>
+                      ) : (
+                        recentNotifications.slice(0, 8).map((item) => {
+                          const nid = item._id || item.id;
+                          const mod = String(item.module || item.type || "general").toLowerCase();
+                          const Icon =
+                            mod === "attendance"
+                              ? CalendarCheck
+                              : mod === "leave"
+                                ? Palmtree
+                                : Bell;
+                          return (
+                            <button
+                              key={nid}
+                              type="button"
+                              onClick={async () => {
+                                if (!item.isRead) await markRead(nid);
+                                setBellDropdownOpen(false);
+                                navigate(item.actionUrl || ROUTES.NOTIFICATIONS);
+                              }}
+                              className={`w-full text-left flex items-start gap-2.5 px-4 py-3 transition-colors ${bg.hover} ${
+                                !item.isRead ? "bg-orange-500/[0.04]" : ""
+                              }`}
+                            >
+                              <span
+                                className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
+                                  mod === "attendance"
+                                    ? "bg-amber-500/15 text-amber-600 dark:text-amber-400"
+                                    : mod === "leave"
+                                      ? "bg-indigo-500/15 text-indigo-600 dark:text-indigo-400"
+                                      : "bg-stone-500/15 text-stone-600 dark:text-stone-300"
+                                }`}
+                              >
+                                <Icon size={14} />
+                              </span>
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center justify-between gap-2">
+                                  <p className={`truncate text-xs font-bold ${text.primary}`}>
+                                    {item.title}
+                                  </p>
+                                  {!item.isRead && (
+                                    <span className="h-2 w-2 shrink-0 rounded-full bg-orange-500" />
+                                  )}
+                                </div>
+                                <p className={`mt-0.5 text-[11px] leading-snug line-clamp-2 ${text.secondary}`}>
+                                  {item.message}
+                                </p>
+                                <div className="mt-1 flex items-center gap-2 text-[10px] text-stone-400">
+                                  <span className="uppercase font-semibold">{mod}</span>
+                                  <span>•</span>
+                                  <span>
+                                    {new Date(item.date || item.createdAt).toLocaleString(undefined, {
+                                      month: "short",
+                                      day: "numeric",
+                                      hour: "2-digit",
+                                      minute: "2-digit",
+                                    })}
+                                  </span>
+                                </div>
+                              </div>
+                            </button>
+                          );
+                        })
+                      )}
+                    </div>
+
+                    <div className={`flex items-center justify-between border-t ${border.default} px-4 py-2.5`}>
+                      <Link
+                        to="/settings/notifications"
+                        onClick={() => setBellDropdownOpen(false)}
+                        className={`text-[11px] font-semibold ${text.muted} hover:text-orange-500`}
+                      >
+                        Channel settings
+                      </Link>
+                      <Link
+                        to={ROUTES.NOTIFICATIONS}
+                        onClick={() => setBellDropdownOpen(false)}
+                        className="text-xs font-bold text-orange-600 hover:text-orange-500 dark:text-orange-400"
+                      >
+                        View all →
+                      </Link>
+                    </div>
+                  </div>
+                )}
+              </div>
 
               {/* Theme Toggle */}
               <ThemeToggle />
@@ -747,5 +919,11 @@ const DashboardLayout = () => {
 };
 
 export default function DashboardWithAcademicSession() {
-  return <AcademicSessionProvider><DashboardLayout /></AcademicSessionProvider>;
+  return (
+    <AcademicSessionProvider>
+      <NotificationProvider>
+        <DashboardLayout />
+      </NotificationProvider>
+    </AcademicSessionProvider>
+  );
 }

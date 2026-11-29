@@ -13,6 +13,7 @@ import { getTeachers } from '../../../services/teacherService.js';
 import { getClasses } from '../../../services/erpService.js';
 import Modal from '../../../components/ui/Modal.jsx';
 import { SelectInput } from '../../../components/ui/FormControls.jsx';
+import { bg, border, text, input } from '@/theme/color';
 
 export default function IssueModal({
   isOpen,
@@ -163,38 +164,38 @@ export default function IssueModal({
       size="lg"
       noPadding
       showCloseButton={false}
-      className="bg-slate-900 border-slate-800 text-white"
+      className={`${bg.card} ${border.default} ${text.primary}`}
     >
-      <div className="w-full flex flex-col overflow-hidden text-white">
+      <div className={`w-full flex flex-col overflow-hidden ${text.primary}`}>
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-slate-900/50">
+        <div className={`flex items-center justify-between px-6 py-4 border-b ${border.default} ${bg.surfaceSubtle}`}>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 flex items-center justify-center">
               <Award size={20} />
             </div>
             <div>
-              <h2 className="text-base font-bold text-white">Issue Official Certificate</h2>
-              <p className="text-xs text-slate-400">Generate verifiable institutional certificate</p>
+              <h2 className={`text-base font-bold ${text.primary}`}>Issue Official Certificate</h2>
+              <p className={`text-xs ${text.secondary}`}>Generate verifiable institutional certificate</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition"
+            className={`p-1.5 ${text.secondary} hover:text-stone-900 dark:hover:text-white hover:bg-[#f5efeb] dark:hover:bg-slate-800 rounded-lg transition cursor-pointer`}
           >
             <X size={18} />
           </button>
         </div>
 
         {/* Mode Selector Tabs */}
-        <div className="flex border-b border-slate-800 bg-slate-950/40 px-6 pt-3">
+        <div className={`flex border-b ${border.default} ${bg.surface} px-6 pt-3`}>
           <button
             type="button"
             onClick={() => setMode('single')}
-            className={`flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-t-lg transition border-b-2 ${
+            className={`flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-t-lg transition border-b-2 cursor-pointer ${
               mode === 'single'
-                ? 'border-amber-500 text-amber-400 bg-slate-900'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
+                ? `border-amber-500 text-amber-600 dark:text-amber-400 ${bg.card}`
+                : `border-transparent ${text.secondary} hover:text-stone-900 dark:hover:text-slate-200`
             }`}
           >
             <User size={14} />
@@ -203,10 +204,10 @@ export default function IssueModal({
           <button
             type="button"
             onClick={() => setMode('bulk')}
-            className={`flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-t-lg transition border-b-2 ${
+            className={`flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-t-lg transition border-b-2 cursor-pointer ${
               mode === 'bulk'
-                ? 'border-amber-500 text-amber-400 bg-slate-900'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
+                ? `border-amber-500 text-amber-600 dark:text-amber-400 ${bg.card}`
+                : `border-transparent ${text.secondary} hover:text-stone-900 dark:hover:text-slate-200`
             }`}
           >
             <Users size={14} />
@@ -219,7 +220,7 @@ export default function IssueModal({
           {/* Row 1: Recipient Type & Certificate Type */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">Recipient Category</label>
+              <label className={`block text-xs font-medium ${text.primary} mb-1.5`}>Recipient Category</label>
               <SelectInput
                 value={recipientType}
                 onChange={(e) => {
@@ -227,7 +228,7 @@ export default function IssueModal({
                   setSelectedRecipientId('');
                   setSelectedBulkIds([]);
                 }}
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500"
+                className={`${input.select} px-3 py-2 text-xs`}
               >
                 <option value="student">Student</option>
                 <option value="teacher">Teacher / Faculty</option>
@@ -236,11 +237,11 @@ export default function IssueModal({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">Certificate Type</label>
+              <label className={`block text-xs font-medium ${text.primary} mb-1.5`}>Certificate Type</label>
               <SelectInput
                 value={certificateType}
                 onChange={(e) => setCertificateType(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500"
+                className={`${input.select} px-3 py-2 text-xs`}
               >
                 {Object.entries(CERTIFICATE_TYPES).map(([key, label]) => (
                   <option key={key} value={key}>
@@ -254,11 +255,11 @@ export default function IssueModal({
           {/* Row 2: Template Selection & Academic Session */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">Certificate Template</label>
+              <label className={`block text-xs font-medium ${text.primary} mb-1.5`}>Certificate Template</label>
               <SelectInput
                 value={templateId}
                 onChange={(e) => setTemplateId(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500"
+                className={`${input.select} px-3 py-2 text-xs`}
               >
                 {certTemplates.map((t) => (
                   <option key={t.id} value={t.id}>
@@ -269,13 +270,13 @@ export default function IssueModal({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">Academic Session</label>
+              <label className={`block text-xs font-medium ${text.primary} mb-1.5`}>Academic Session</label>
               <input
                 type="text"
                 value={academicSession}
                 onChange={(e) => setAcademicSession(e.target.value)}
                 placeholder="2025-2026"
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500"
+                className={`${input.base} px-3 py-2 text-xs`}
               />
             </div>
           </div>
@@ -283,11 +284,11 @@ export default function IssueModal({
           {/* Recipient Filter / Selection */}
           {recipientType === 'student' && (
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">Filter by Class</label>
+              <label className={`block text-xs font-medium ${text.primary} mb-1.5`}>Filter by Class</label>
               <SelectInput
                 value={selectedClass}
                 onChange={(e) => setSelectedClass(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500"
+                className={`${input.select} px-3 py-2 text-xs`}
               >
                 <option value="">All Classes</option>
                 {classes.map((c) => (
@@ -302,19 +303,19 @@ export default function IssueModal({
           {/* Single Recipient Picker */}
           {mode === 'single' ? (
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
+              <label className={`block text-xs font-medium ${text.primary} mb-1.5`}>
                 Select Recipient ({recipientsList.length} available)
               </label>
               {loadingRecipients ? (
-                <div className="flex items-center gap-2 text-xs text-slate-400 py-3">
-                  <Loader2 size={14} className="animate-spin text-amber-400" />
+                <div className={`flex items-center gap-2 text-xs ${text.secondary} py-3`}>
+                  <Loader2 size={14} className="animate-spin text-amber-500 dark:text-amber-400" />
                   Loading recipients...
                 </div>
               ) : (
                 <SelectInput
                   value={selectedRecipientId}
                   onChange={(e) => setSelectedRecipientId(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500"
+                  className={`${input.select} px-3 py-2 text-xs`}
                   required
                 >
                   <option value="">-- Choose Recipient --</option>
@@ -335,23 +336,23 @@ export default function IssueModal({
             /* Bulk Recipient Checkbox List */
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-medium text-slate-300">
+                <label className={`text-xs font-medium ${text.primary}`}>
                   Select Recipients ({selectedBulkIds.length} of {recipientsList.length} selected)
                 </label>
                 <button
                   type="button"
                   onClick={handleSelectAllBulk}
-                  className="text-[11px] text-amber-400 hover:underline"
+                  className="text-[11px] text-amber-600 dark:text-amber-400 hover:underline cursor-pointer"
                 >
                   {selectedBulkIds.length === recipientsList.length ? 'Deselect All' : 'Select All'}
                 </button>
               </div>
 
-              <div className="max-h-48 overflow-y-auto border border-slate-800 rounded-xl bg-slate-950/60 p-2 space-y-1">
+              <div className={`max-h-48 overflow-y-auto border ${border.default} rounded-xl ${bg.surfaceSubtle} p-2 space-y-1`}>
                 {loadingRecipients ? (
-                  <div className="p-4 text-center text-xs text-slate-400">Loading...</div>
+                  <div className={`p-4 text-center text-xs ${text.secondary}`}>Loading...</div>
                 ) : recipientsList.length === 0 ? (
-                  <div className="p-4 text-center text-xs text-slate-500">No recipients found</div>
+                  <div className={`p-4 text-center text-xs ${text.secondary}`}>No recipients found</div>
                 ) : (
                   recipientsList.map((r) => {
                     const idVal = r._id || r.id;
@@ -362,16 +363,16 @@ export default function IssueModal({
                         onClick={() => handleBulkToggle(idVal)}
                         className={`flex items-center justify-between p-2 rounded-lg cursor-pointer text-xs transition ${
                           isSelected
-                            ? 'bg-amber-500/15 border border-amber-500/30 text-amber-200'
-                            : 'hover:bg-slate-800/60 text-slate-300 border border-transparent'
+                            ? 'bg-amber-500/15 border border-amber-500/35 text-amber-900 dark:text-amber-200'
+                            : `${bg.hover} ${text.primary} border border-transparent`
                         }`}
                       >
                         <div className="flex items-center gap-2">
                           <div
                             className={`w-4 h-4 rounded flex items-center justify-center border ${
                               isSelected
-                                ? 'bg-amber-500 border-amber-500 text-slate-950'
-                                : 'border-slate-600 bg-slate-900'
+                                ? 'bg-amber-500 border-amber-500 text-white dark:text-slate-950'
+                                : 'border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-900'
                             }`}
                           >
                             {isSelected && <Check size={12} strokeWidth={3} />}
@@ -380,7 +381,7 @@ export default function IssueModal({
                             {r.name || `${r.firstName || ''} ${r.lastName || ''}`}
                           </span>
                         </div>
-                        <span className="text-[10px] text-slate-400 font-mono">
+                        <span className={`text-[10px] ${text.secondary} font-mono`}>
                           {r.admissionNumber || r.employeeId || ''} {r.class ? `• ${r.class}` : ''}
                         </span>
                       </div>
@@ -393,7 +394,7 @@ export default function IssueModal({
 
           {/* Purpose / Remarks */}
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">
+            <label className={`block text-xs font-medium ${text.primary} mb-1.5`}>
               Purpose / Reason Note (Optional)
             </label>
             <input
@@ -401,12 +402,12 @@ export default function IssueModal({
               value={purposeNote}
               onChange={(e) => setPurposeNote(e.target.value)}
               placeholder="e.g. For Passport Application / Higher Studies / Annual Award"
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500"
+              className={`${input.base} px-3 py-2 text-xs`}
             />
           </div>
 
-          <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl flex items-start gap-2.5 text-[11px] text-amber-200/90">
-            <AlertCircle size={15} className="text-amber-400 flex-shrink-0 mt-0.5" />
+          <div className="p-3 bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/25 rounded-xl flex items-start gap-2.5 text-[11px] text-amber-900 dark:text-amber-200/90">
+            <AlertCircle size={15} className="text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
             <span>
               Generated certificates are assigned a unique sequence number and cryptographic QR token.
               The HTML/PDF is rendered dynamically on-demand and is <strong>never stored</strong> in the database.
@@ -414,18 +415,18 @@ export default function IssueModal({
           </div>
 
           {/* Actions */}
-          <div className="pt-2 flex items-center justify-end gap-3 border-t border-slate-800">
+          <div className={`pt-2 flex items-center justify-end gap-3 border-t ${border.default}`}>
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-semibold text-slate-400 hover:text-white transition"
+              className={`px-4 py-2 text-xs font-semibold ${text.secondary} hover:text-stone-900 dark:hover:text-white transition cursor-pointer`}
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 text-xs font-bold rounded-xl shadow-lg hover:shadow-amber-500/20 transition disabled:opacity-50 cursor-pointer"
+              className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white text-xs font-bold rounded-xl shadow-md hover:shadow-orange-500/25 transition disabled:opacity-50 cursor-pointer"
             >
               {submitting ? (
                 <>
