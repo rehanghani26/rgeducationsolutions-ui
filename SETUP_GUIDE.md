@@ -83,7 +83,7 @@ No migration needed - new fields will have default empty values.
 
 - [Frontend/src/pages/Settings.jsx](../../Frontend/src/pages/Settings.jsx) - Main settings wrapper
 - [Frontend/src/pages/settings/SchoolProfileSettings.jsx](../../Frontend/src/pages/settings/SchoolProfileSettings.jsx) - Enhanced school profile form
-- [Frontend/.env.example](.env.example) - Environment variables template
+- [Frontend/.env](.env) - Local frontend configuration
 
 ### Backend Changes:
 

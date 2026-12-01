@@ -1,3 +1,4 @@
+import { formatStoredAddress } from "./addressReference.js";
 import { dateOnly } from './formatters.js';
 
 export const currentAcademicYear = (now = new Date()) => {
@@ -58,9 +59,7 @@ export function studentToForm(student) {
   const aadhaarDocument = student.aadhaarDocument || student.AdharRef?.pdf || student.aadhaarPdf || student.adharPdf || '';
   const status = String(student.status || '').toLowerCase().replace(/\s/g, '');
   const gender = String(student.gender || '').toLowerCase();
-  const address = typeof student.address === 'object'
-    ? [student.address?.street, student.address?.city].filter(Boolean).join(', ')
-    : student.address;
+  const address = formatStoredAddress(student.address);
 
   return {
     ...defaults,

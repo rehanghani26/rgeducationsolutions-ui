@@ -1,3 +1,4 @@
+import AddressPicker from "../components/ui/AddressPicker.jsx";
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
@@ -1251,14 +1252,11 @@ const UserDetailPage = () => {
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-              Residential Address
-            </label>
-            <textarea
-              rows={2}
+            <AddressPicker
+              label="Residential Address"
+              name="address"
               value={editForm.address}
-              onChange={(e) => setEditForm({ ...editForm, address: e.target.value })}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              onChange={(event) => setEditForm((current) => ({ ...current, address: event.target.value }))}
             />
           </div>
 

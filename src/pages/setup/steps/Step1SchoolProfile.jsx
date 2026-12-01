@@ -1,3 +1,4 @@
+import AddressPicker from '../../../components/ui/AddressPicker.jsx';
 import React, { useState, useEffect } from 'react';
 import { Building2, Mail, Phone, MapPin, Globe, Award, Sparkles, Check, ArrowRight, Loader2 } from 'lucide-react';
 import { toast } from 'react-toastify';
@@ -5,6 +6,7 @@ import setupService from '../../../services/setupService.js';
 import api from '../../../services/api.js';
 import { Input, SelectInput } from '../../../components/ui/FormControls.jsx';
 import { notifyApiError } from '../../../services/apiErrors.js';
+import { setGlobalCampusAddress } from '../../../utils/globalAddress.js';
 
 export default function Step1SchoolProfile({ onComplete, onNext }) {
   const [loading, setLoading] = useState(false);
@@ -78,6 +80,7 @@ export default function Step1SchoolProfile({ onComplete, onNext }) {
     try {
       setLoading(true);
       await setupService.saveSchoolProfile(form);
+      setGlobalCampusAddress(form);
       toast.success('School profile saved successfully!');
       if (onComplete) await onComplete('schoolProfile');
       if (onNext) onNext();
@@ -170,21 +173,25 @@ export default function Step1SchoolProfile({ onComplete, onNext }) {
         </div>
 
         <div className="md:col-span-2">
-          <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-            Campus Street Address <span className="text-rose-500">*</span>
-          </label>
-          <div className="relative">
-            <MapPin className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
-            <Input
-              type="text"
-              name="addressLine1"
-              value={form.addressLine1}
-              onChange={handleChange}
-              placeholder="Plot No. 42, Knowledge Park III"
-              className="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 outline-none"
-              required
-            />
-          </div>
+          <AddressPicker
+            label="Campus Street Address"
+            name="addressLine1"
+            value={form.addressLine1}
+            onChange={handleChange}
+            onSelectAddress={(picked) => {
+              if (!picked) return;
+              setForm((prev) => ({
+                ...prev,
+                addressLine1: picked.label,
+                ...(picked.city && { city: picked.city }),
+                ...(picked.state && { state: picked.state }),
+                ...(picked.country && { country: picked.country }),
+                ...(picked.postalCode && { postalCode: picked.postalCode }),
+              }));
+            }}
+            placeholder="Plot No. 42, Knowledge Park III"
+            required
+          />
         </div>
 
         <div>

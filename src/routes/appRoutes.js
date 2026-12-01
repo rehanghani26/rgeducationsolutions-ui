@@ -127,6 +127,8 @@ const appRoutes = [
   { path: ROUTES.LIBRARY, element: LibraryManagement, name: 'library', module: 'library' },
   { path: ROUTES.LIBRARY_BOOK_LISTS, element: LibraryBookLists, name: 'prescribed-book-lists', module: 'library' },
   { path: ROUTES.TRANSPORT, element: TransportManagement, name: 'transport', module: 'transport' },
+  { path: ROUTES.TRANSPORT + '/vehicles/:vehicleId', element: TransportManagement, name: 'transport-vehicle', module: 'transport' },
+  { path: ROUTES.TRANSPORT + '/routes/:routeId', element: TransportManagement, name: 'transport-route', module: 'transport' },
   { path: ROUTES.HOSTEL, element: HostelManagement, name: 'hostel' },
   { path: ROUTES.HOSTEL + '/:hostelId', element: HostelManagement, name: 'hostel-details' },
   { path: ROUTES.CERTIFICATES, element: CertificatesManagement, name: 'certificates', module: 'certificates' },

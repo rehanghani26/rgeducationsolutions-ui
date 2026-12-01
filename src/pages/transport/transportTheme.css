@@ -1,0 +1,203 @@
+@property --rges-border-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.transport-vehicle-summary {
+  background:
+    radial-gradient(ellipse at top right, color-mix(in srgb, var(--brand-accent) 14%, transparent), transparent 58%),
+    linear-gradient(120deg, color-mix(in srgb, var(--brand-primary) 5%, var(--surface-1)), var(--surface-1) 65%);
+}
+
+@keyframes rgesBorderSpin {
+  0% {
+    --rges-border-angle: 0deg;
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    --rges-border-angle: 360deg;
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes rgesFlowDown {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.95;
+  }
+  80% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(250%);
+    opacity: 0;
+  }
+}
+
+@keyframes rgesDashFlow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@keyframes rgesPinPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 11px rgba(249, 115, 22, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(249, 115, 22, 0);
+  }
+}
+
+@keyframes rgesProgressSlide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+/* Warm Sunset Orange/Amber Animated Border Wrapper */
+.rges-animated-border {
+  position: relative;
+  border-radius: 1rem;
+  padding: 1.5px;
+  background: linear-gradient(
+    135deg,
+    var(--brand-primary, #f97316),
+    var(--brand-accent, #f59e0b),
+    #ffedd5,
+    #ea580c,
+    var(--brand-primary, #f97316)
+  );
+  background-size: 260% 260%;
+  animation: rgesBorderSpin 5s linear infinite;
+  box-shadow: 0 8px 26px -8px rgba(249, 115, 22, 0.25);
+}
+
+@supports (background: conic-gradient(from 0deg, red, blue)) {
+  .rges-animated-border {
+    background: conic-gradient(
+      from var(--rges-border-angle),
+      rgba(249, 115, 22, 0.25) 0deg,
+      rgba(249, 115, 22, 0.95) 60deg,
+      rgba(245, 158, 11, 0.95) 125deg,
+      rgba(255, 237, 213, 0.85) 160deg,
+      rgba(249, 115, 22, 0.25) 230deg,
+      rgba(234, 88, 12, 0.85) 310deg,
+      rgba(249, 115, 22, 0.25) 360deg
+    );
+  }
+}
+
+.rges-animated-border-subtle {
+  position: relative;
+  border-radius: 1rem;
+  padding: 1px;
+  background: linear-gradient(
+    120deg,
+    rgba(249, 115, 22, 0.35),
+    rgba(245, 158, 11, 0.75),
+    rgba(234, 88, 12, 0.2),
+    rgba(249, 115, 22, 0.55)
+  );
+  background-size: 240% 240%;
+  animation: rgesBorderSpin 7s ease infinite;
+}
+
+.rges-animated-border-inner {
+  border-radius: calc(1rem - 1.5px);
+  background: var(--surface-1, #ffffff);
+}
+
+.dark .rges-animated-border-inner {
+  background: var(--surface-1, #1c1b1a);
+}
+
+/* Vertical Animated Progress Spine between Stops */
+.rges-route-spine {
+  position: relative;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: linear-gradient(
+    180deg,
+    rgba(16, 185, 129, 0.45) 0%,
+    rgba(249, 115, 22, 0.7) 50%,
+    rgba(225, 29, 72, 0.5) 100%
+  );
+}
+
+.rges-route-spine::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 45%;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgba(255, 247, 237, 0.95),
+    var(--brand-primary, #f97316),
+    transparent
+  );
+  animation: rgesFlowDown 2.2s ease-in-out infinite;
+}
+
+.rges-route-spine--active {
+  background: linear-gradient(180deg, #10b981, var(--brand-primary, #f97316), var(--brand-accent, #f59e0b));
+}
+
+/* Horizontal Animated Progress Connector */
+.rges-progress-track {
+  position: relative;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--brand-primary, #f97316) 18%, var(--border-color, #efe8dd));
+}
+
+.rges-progress-track--active {
+  background: linear-gradient(90deg, var(--brand-primary, #f97316), var(--brand-accent, #f59e0b));
+}
+
+.rges-progress-track--active::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 247, 237, 0.9), transparent);
+  animation: rgesProgressSlide 1.8s linear infinite;
+}
+
+/* SVG Animated Flowing Route Polyline */
+.rges-svg-route-flow {
+  stroke-dasharray: 9 9;
+  animation: rgesDashFlow 0.9s linear infinite;
+}
+
+/* Active Map Marker Pulse */
+.rges-pin-pulse {
+  animation: rgesPinPulse 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rges-animated-border,
+  .rges-animated-border-subtle,
+  .rges-route-spine::after,
+  .rges-progress-track--active::after,
+  .rges-svg-route-flow,
+  .rges-pin-pulse {
+    animation: none;
+  }
+}

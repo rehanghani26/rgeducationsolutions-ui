@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from "react";
 import api from "../services/api.js";
+import { setGlobalCampusAddress } from "../utils/globalAddress.js";
 
 const BRANDING_STORAGE_KEY = "rg_school_branding";
 
@@ -95,6 +96,17 @@ export const SchoolBrandingProvider = ({ children }) => {
         const name = sch.schoolName || s.schoolName || defaultBranding.schoolName;
         const motto = sch.schoolMotto || s.schoolMotto || defaultBranding.schoolMotto;
         updateBranding({ schoolLogo: logo, schoolName: name, schoolMotto: motto });
+        if (s.addressLine1 || s.city || s.state || s.postalCode || s.country) {
+          setGlobalCampusAddress({
+            schoolName: name,
+            addressLine1: s.addressLine1,
+            addressLine2: s.addressLine2,
+            city: s.city,
+            state: s.state,
+            country: s.country,
+            postalCode: s.postalCode,
+          });
+        }
       }
     } catch {
       // ignore

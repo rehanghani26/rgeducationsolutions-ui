@@ -1,3 +1,4 @@
+import { formatStoredAddress } from "../../../utils/addressReference.js";
 import React, { useState, useMemo } from "react";
 import {
   CreditCard,
@@ -58,7 +59,7 @@ export default function AiStudentIdCard({
     contactNumber: student.contactNumber || initialCardData.contactNumber || "",
     parentName: student.parentName || initialCardData.parentName || "",
     parentContact: student.parentContact || initialCardData.parentContact || "",
-    address: student.address || initialCardData.address || "",
+    address: formatStoredAddress(student.address) || formatStoredAddress(initialCardData.address),
     dob: student.dob ? String(student.dob).split("T")[0] : "",
     photo: student.photo || initialCardData.photo || "",
   });

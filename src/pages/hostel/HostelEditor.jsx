@@ -1,3 +1,4 @@
+import AddressPicker from '../../components/ui/AddressPicker.jsx';
 import { useState } from 'react';
 import FormInput from '../../components/ui/FormInput.jsx';
 import FormSelect from '../../components/ui/FormSelect.jsx';
@@ -33,7 +34,7 @@ export default function HostelEditor({ hostel, staff, onClose, onSave }) {
       <FormSelect label="For" required options={hostelCategories} {...field('category')} />
       <FormInput label="Capacity" type="number" min={1} step={1} required {...field('capacity')} />
     </div>
-    <FormTextarea label="Address" rows={2} required maxLength={500} {...field('address')} />
+    <AddressPicker label="Address" required maxLength={500} {...field('address')} />
     <FormInput label="Public contact phone" type="tel" maxLength={40} {...field('contactPhone')} />
     <FormTextarea label="Description" rows={3} maxLength={1000} {...field('description')} />
   </HostelFormDialog>;

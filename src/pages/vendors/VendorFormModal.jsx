@@ -1,3 +1,4 @@
+import AddressPicker from '../../components/ui/AddressPicker.jsx';
 import { useState } from 'react';
 import { Building2, CreditCard, MapPin } from 'lucide-react';
 import Modal from '../../components/ui/Modal.jsx';
@@ -65,7 +66,23 @@ export default function VendorFormModal({ vendor, onClose, onSaved }) {
         <div className="proc-heading"><span className="proc-icon"><MapPin size={17} /></span><h2>Contacts and address</h2></div>
         <div className="proc-fields proc-fields-3">
           {contactFields.map(([key, label, type]) => <Field label={label} key={key}><Input type={type || 'text'} value={form[key] || ''} onChange={field(key)} /></Field>)}
-          <Field label="Address" wide><TextareaInput rows={2} value={form.address || ''} onChange={field('address')} /></Field>
+          <Field label="Address" wide>
+            <AddressPicker
+              name="address"
+              value={form.address || ''}
+              onChange={field('address')}
+              onSelectAddress={(picked) => {
+                if (!picked) return;
+                setForm((current) => ({
+                  ...current,
+                  address: picked.label,
+                  ...(picked.city && { city: picked.city }),
+                  ...(picked.state && { state: picked.state }),
+                  ...(picked.postalCode && { pincode: picked.postalCode }),
+                }));
+              }}
+            />
+          </Field>
           {['City', 'State', 'Pincode'].map((label) => {
             const key = label.toLowerCase();
             return <Field label={label} key={key}><Input value={form[key] || ''} onChange={field(key)} /></Field>;

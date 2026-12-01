@@ -43,6 +43,7 @@ import StudentProfileView from "./students/StudentProfileView.jsx";
 import { getUserFromStorage } from "../config/access.jsx";
 import SetupWizardPage from "./setup/SetupWizardPage.jsx";
 import { notifyApiError } from "../services/apiErrors.js";
+import { setGlobalCampusAddress } from "../utils/globalAddress.js";
 
 // Re-export all SVG icons following requested pattern
 export * from "./settings/settingIcons";
@@ -409,6 +410,17 @@ const Settings = () => {
             schoolLogo: s.companyLogo || s.schoolLogo || "",
             schoolMotto: s.schoolMotto,
           });
+          if (s.addressLine1 || s.city || s.state || s.postalCode || s.country) {
+            setGlobalCampusAddress({
+              schoolName: s.schoolName,
+              addressLine1: s.addressLine1,
+              addressLine2: s.addressLine2,
+              city: s.city,
+              state: s.state,
+              country: s.country,
+              postalCode: s.postalCode,
+            });
+          }
         }
       })
       .catch(() => {})
@@ -483,6 +495,18 @@ const Settings = () => {
               "",
             schoolMotto: res.data.settings.schoolMotto,
           });
+          const s = res.data.settings;
+          if (s.addressLine1 || s.city || s.state || s.postalCode || s.country) {
+            setGlobalCampusAddress({
+              schoolName: s.schoolName,
+              addressLine1: s.addressLine1,
+              addressLine2: s.addressLine2,
+              city: s.city,
+              state: s.state,
+              country: s.country,
+              postalCode: s.postalCode,
+            });
+          }
         }
       } catch (err) {
         notifyApiError(err, "Failed to save settings.");

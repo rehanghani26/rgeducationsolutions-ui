@@ -1,3 +1,4 @@
+import { formatStoredAddress } from "../../utils/addressReference.js";
 /**
  * @file StudentProfileView.jsx
  * @description Dedicated, comprehensive "My Profile" dashboard for logged-in students.
@@ -157,7 +158,7 @@ export default function StudentProfileView({ authUser: propAuthUser = null }) {
         alternatePhone: data?.alternatePhone || '—',
         email: data?.email || user?.email || user?.username || '—',
         isEmailVerified: data?.isEmailVerified !== undefined ? data.isEmailVerified : Boolean(user?.email),
-        address: data?.address || user?.address || '—',
+        address: formatStoredAddress(data?.address) || formatStoredAddress(user?.address) || '—',
         joiningDate: data?.admissionDate || data?.joiningDate || user?.admissionDate || user?.joiningDate || '2025-04-01',
         admissionDate: data?.admissionDate || data?.joiningDate || user?.admissionDate || user?.joiningDate || '2025-04-01',
         admissionType: data?.admissionType || 'New Admission',

@@ -1,3 +1,4 @@
+import AddressPicker from '../../components/ui/AddressPicker.jsx';
 import React, { useState } from "react";
 import { useSelector } from "react-redux";
 import {
@@ -511,16 +512,26 @@ const SchoolProfileSettings = ({ settings, handleChange }) => {
         </h3>
 
         <div>
-          <label className="block font-semibold text-slate-600 dark:text-slate-300 mb-2 text-xs">
-            Address Line 1 <span className="text-rose-500 font-bold">*</span>
-          </label>
-          <Input
-            type="text"
+          <AddressPicker
+            label="Address Line 1"
+            required
             name="addressLine1"
             value={settings.addressLine1 || ""}
             onChange={handleChange}
-            placeholder="Street address"
-            className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-3 focus:ring-2 focus:ring-indigo-500 focus:border-transparent dark:text-white text-sm"
+            onSelectAddress={(picked) => {
+              if (!picked) return;
+              const updates = {
+                addressLine1: picked.label,
+                ...(picked.city && { city: picked.city }),
+                ...(picked.state && { state: picked.state }),
+                ...(picked.country && { country: picked.country }),
+                ...(picked.postalCode && { postalCode: picked.postalCode }),
+              };
+              Object.entries(updates).forEach(([fieldName, fieldValue]) => {
+                handleChange({ target: { name: fieldName, value: fieldValue, type: "text" } });
+              });
+            }}
+            placeholder="Search campus street address, landmark, or city..."
           />
         </div>
 

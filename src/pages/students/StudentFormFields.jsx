@@ -1,3 +1,4 @@
+import AddressPicker from '../../components/ui/AddressPicker.jsx';
 import { useState } from 'react';
 import { Check, FileText, Image, Plus, RefreshCw, Trash2, Upload } from 'lucide-react';
 import {
@@ -18,6 +19,7 @@ export function Field({ label, name, value, onChange, error, required, options, 
     required, errorMessage: error, errorClassName: 'student-error',
     className: wide ? 'student-field student-wide' : 'student-field', ...props,
   };
+  if (['address', 'guardianAddress'].includes(name)) return <AddressPicker {...settings} />;
   if (options) return <SelectInput {...settings} options={options} selectClassName={control} preserveValue emptyMessage="" />;
   if (type === 'textarea') return <TextareaInput {...settings} textareaClassName={control} rows={2} />;
   return <Input {...settings} type={type} inputClassName={control} />;

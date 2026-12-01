@@ -1,3 +1,5 @@
+import { formatStoredAddress } from "../../../utils/addressReference.js";
+import AddressPicker from "../../../components/ui/AddressPicker.jsx";
 import React, { useState } from "react";
 import {
   X,
@@ -38,7 +40,7 @@ export default function AiStudentEditModal({
     parentContact: student.parentContact && student.parentContact !== "—" ? student.parentContact : "",
     parentEmail: student.parentEmail && student.parentEmail !== "—" ? student.parentEmail : "",
     email: student.email && student.email !== "—" ? student.email : "",
-    address: student.address && student.address !== "—" ? student.address : "",
+    address: student.address && student.address !== "—" ? formatStoredAddress(student.address) : "",
     status: student.status || "active",
     photo: student.photo || "",
   });
@@ -280,14 +282,11 @@ export default function AiStudentEditModal({
 
             {/* Residential Address */}
             <div className="sm:col-span-2">
-              <label className={`block text-[11px] font-bold uppercase ${text.muted} mb-1`}>
-                Residential Address
-              </label>
-              <input
-                type="text"
+              <AddressPicker
+                label="Residential Address"
+                name="address"
                 value={formData.address}
-                onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                className={`w-full rounded-xl border ${border.default} ${bg.input} px-3 py-1.5 text-xs ${text.primary} focus:ring-1 focus:ring-orange-500`}
+                onChange={(event) => setFormData((current) => ({ ...current, address: event.target.value }))}
               />
             </div>
 

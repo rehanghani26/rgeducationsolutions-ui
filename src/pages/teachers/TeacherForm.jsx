@@ -1,3 +1,4 @@
+import AddressPicker from '../../components/ui/AddressPicker.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { Briefcase, FileCheck, FileText, LockKeyhole, UserRound, Wand2 } from 'lucide-react';
 import ConfirmationBox from '../../components/ui/ConfirmationBox.jsx';
@@ -108,7 +109,7 @@ export default function TeacherForm({ form, onChange, files, onFilesChange, reco
           <Input label="Date of birth" type="date" {...field('dob')} />
           <SelectInput label="Blood group" options={BLOOD_GROUP_OPTIONS} preserveValue {...field('bloodGroup')} />
           <Input label="Alternate phone" type="tel" {...field('alternatePhone')} />
-          <TextareaInput label="Address" rows={2} className="teacher-field-wide" {...field('address')} />
+          <AddressPicker label="Address" className="teacher-field-wide" {...field('address')} />
           <Input label="Emergency contact name" {...field('emergencyContactName')} />
           <Input label="Emergency contact phone" type="tel" {...field('emergencyContactPhone')} />
           <Input label="Emergency contact relationship" {...field('emergencyContactRelation')} />

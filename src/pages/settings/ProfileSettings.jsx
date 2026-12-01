@@ -1,3 +1,4 @@
+import AddressPicker from "../../components/ui/AddressPicker.jsx";
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
@@ -221,6 +222,7 @@ const ProfileSettings = () => {
 
   // Editable Form Data state (holding S3 imagesRef & password)
   const [formData, setFormData] = useState({
+    address: "",
     avatar: "",
     imagesRef: { id: "", img: "" },
     currentPassword: "",
@@ -252,6 +254,7 @@ const ProfileSettings = () => {
 
         setFormData((prev) => ({
           ...prev,
+          address: prof.address || "",
           avatar: resolvedAvatar,
           imagesRef: imagesRefObj,
         }));
@@ -276,6 +279,7 @@ const ProfileSettings = () => {
 
         setFormData((prev) => ({
           ...prev,
+          address: authUser.address || "",
           avatar: resolvedAvatar,
           imagesRef: imagesRefObj,
         }));
@@ -295,6 +299,7 @@ const ProfileSettings = () => {
     const currentImg = profile?.imagesRef?.img || profile?.avatar || "";
     const currentId = profile?.imagesRef?.id || "";
     setFormData({
+      address: profile?.address || "",
       avatar: currentImg,
       imagesRef: { id: currentId, img: currentImg },
       currentPassword: "",
@@ -309,6 +314,7 @@ const ProfileSettings = () => {
     const currentImg = profile?.imagesRef?.img || profile?.avatar || "";
     const currentId = profile?.imagesRef?.id || "";
     setFormData({
+      address: profile?.address || "",
       avatar: currentImg,
       imagesRef: { id: currentId, img: currentImg },
       currentPassword: "",
@@ -441,6 +447,12 @@ const ProfileSettings = () => {
           photo: finalUrl,
           imagesRef: finalRef,
         }));
+      }
+
+      if (formData.address !== (profile?.address || "")) {
+        const { data } = await api.patch("/profile/address", { address: formData.address });
+        setProfile((prev) => ({ ...prev, address: data.address }));
+        dispatch(updateUserProfile({ address: data.address }));
       }
 
       // Save password if provided
@@ -694,7 +706,7 @@ const ProfileSettings = () => {
           <div className="px-4 sm:px-5 py-2.5 bg-indigo-900/60 border-t border-indigo-500/30 flex items-center justify-between text-xs text-indigo-200">
             <span className="flex items-center gap-1.5 font-bold">
               <Sparkles size={14} className="text-indigo-400" />
-              <span>Editing Mode Active: You can upload your profile photo and update your password.</span>
+              <span>Editing Mode Active: You can update your residential address, profile photo, and password.</span>
             </span>
             <span className="text-[11px] text-indigo-300/80">Remember to click &quot;Save Profile&quot; when finished</span>
           </div>
@@ -704,6 +716,8 @@ const ProfileSettings = () => {
       {/* ── EDIT MODE VIEW (When isEditing === true) ─────────────────────────── */}
       {isEditing && (
         <form onSubmit={handleSaveProfile} className="space-y-4">
+          <AddressPicker label="Residential Address" name="address" value={formData.address}
+            onChange={(event) => setFormData((current) => ({ ...current, address: event.target.value }))} />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* 1. Profile Photo Upload Studio (Like StudentForm.jsx) */}
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs space-y-3.5">
@@ -1088,7 +1102,7 @@ const ProfileSettings = () => {
             <div className="flex items-center gap-2.5">
               <Sparkles size={16} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
               <p className="text-xs text-slate-600 dark:text-slate-400">
-                Want to change your profile picture or update your password?
+                Want to update your address, profile picture, or password?
               </p>
             </div>
             <button

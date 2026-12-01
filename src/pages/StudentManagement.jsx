@@ -1,3 +1,4 @@
+import AddressPicker from '../components/ui/AddressPicker.jsx';
 import { useAcademicSession } from '../context/AcademicSessionContext.jsx';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -321,7 +322,7 @@ const StudentManagement = () => {
                 </div>
                 <div><label className={labelCls}>Phone Number</label><Input required className={inputCls} value={form.contactNumber} onChange={(e) => updateField('contactNumber', e.target.value)} /></div>
                 <div><label className={labelCls}>Alternate Phone</label><Input className={inputCls} value={form.alternatePhone} onChange={(e) => updateField('alternatePhone', e.target.value)} /></div>
-                <div><label className={labelCls}>Address</label><TextareaInput className={inputCls} value={form.address} onChange={(e) => updateField('address', e.target.value)} /></div>
+                <AddressPicker label="Address" name="address" value={form.address} onChange={(e) => updateField('address', e.target.value)} />
               </section>
 
               <section className="space-y-3">

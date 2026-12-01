@@ -1,3 +1,5 @@
+import { formatStoredAddress } from "../../../utils/addressReference.js";
+import AddressPicker from "../../../components/ui/AddressPicker.jsx";
 import React, { useState } from "react";
 import {
   UserPlus,
@@ -8,7 +10,6 @@ import {
   GraduationCap,
   Phone,
   Mail,
-  MapPin,
   Calendar,
   Droplet,
   Sparkles,
@@ -46,7 +47,7 @@ export default function AiStudentEnrollCard({
     parentName: defaultValues.parentName || "",
     parentContact: defaultValues.parentContact || "",
     parentEmail: defaultValues.parentEmail || "",
-    address: defaultValues.address || "",
+    address: formatStoredAddress(defaultValues.address),
     academicYear: defaultValues.academicYear || "2026-27",
   });
 
@@ -392,19 +393,12 @@ export default function AiStudentEnrollCard({
 
           {/* Residential Address */}
           <div className="sm:col-span-3">
-            <label className={`block text-xs font-semibold ${text.primary} mb-1`}>
-              Residential Address
-            </label>
-            <div className="relative">
-              <MapPin className="absolute left-3 top-2.5 h-4 w-4 text-stone-400" />
-              <input
-                type="text"
-                value={formData.address}
-                onChange={(e) => handleChange("address", e.target.value)}
-                placeholder="Street address, city, pin code"
-                className={`w-full rounded-xl border ${border.default} ${bg.input} pl-9 pr-3 py-2 text-xs ${text.primary} focus:border-orange-500 focus:outline-hidden`}
-              />
-            </div>
+            <AddressPicker
+              label="Residential Address"
+              name="address"
+              value={formData.address}
+              onChange={(event) => handleChange("address", event.target.value)}
+            />
           </div>
         </div>
 

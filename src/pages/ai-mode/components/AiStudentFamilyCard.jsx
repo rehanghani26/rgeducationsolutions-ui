@@ -1,3 +1,4 @@
+import { formatStoredAddress } from "../../../utils/addressReference.js";
 import React from "react";
 import {
   Users,
@@ -54,7 +55,7 @@ export default function AiStudentFamilyCard({
               <p className={`text-xs font-bold ${text.primary}`}>
                 {primaryGuardian.name || student.parentName || "Parent / Guardian"} ({primaryGuardian.relation || "Parent"})
               </p>
-              <p className={`text-[11px] ${text.muted}`}>{primaryGuardian.address || student.address}</p>
+              <p className={`text-[11px] ${text.muted}`}>{formatStoredAddress(primaryGuardian.address) || formatStoredAddress(student.address)}</p>
             </div>
             <div className="flex items-center gap-2 text-xs">
               <span className="font-mono text-stone-400">{primaryGuardian.phone || student.parentContact}</span>

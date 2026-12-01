@@ -1,3 +1,4 @@
+import { formatStoredAddress } from "../../../utils/addressReference.js";
 import React from "react";
 import {
   User,
@@ -199,7 +200,7 @@ export default function AiStudentProfileCard({
             <MapPin className="h-3.5 w-3.5 text-orange-500 flex-shrink-0" />
             <span>Address:</span>
             <span className="font-semibold text-stone-800 dark:text-stone-100 truncate">
-              {student.address || "—"}
+              {formatStoredAddress(student.address) || "—"}
             </span>
           </div>
         </div>

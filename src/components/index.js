@@ -5,6 +5,7 @@
  */
 
 export { default as ActivityTimeline }  from './ui/ActivityTimeline.jsx';
+export { default as AddressPicker }     from './ui/AddressPicker.jsx';
 export { default as Button }            from './ui/Button.jsx';
 export { default as ConfirmDialog }     from './ui/ConfirmDialog.jsx';
 export { default as DataTable }         from './ui/DataTable.jsx';

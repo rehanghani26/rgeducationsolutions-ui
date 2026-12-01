@@ -515,7 +515,6 @@ export default function AIResponseRenderer({
               <AiStudentTransportCard
                 student={data.student}
                 transport={data.transport}
-                onAskAiPrompt={onAskAiPrompt}
               />
             </div>
           );

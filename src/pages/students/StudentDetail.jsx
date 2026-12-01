@@ -1,3 +1,4 @@
+import { formatStoredAddress } from "../../utils/addressReference.js";
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useSelector } from "react-redux";
 import {
@@ -66,6 +67,7 @@ import {
   Users,
   GraduationCap,
   BedDouble,
+  Bus,
 } from "lucide-react";
 import ActivityTimeline from "../../components/ui/ActivityTimeline.jsx";
 import StatusBadge from "../../components/ui/StatusBadge.jsx";
@@ -76,6 +78,7 @@ import EmbeddedPdfViewer from "../../components/ui/EmbeddedPdfViewer.jsx";
 import PdfViewerModal from "../../components/ui/PdfViewerModal.jsx";
 import ResetStudentPasswordModal from "./ResetStudentPasswordModal.jsx";
 import StudentHostelPlacement from "../hostel/HostelPlacement.jsx";
+import StudentTransport from "../transport/StudentTransport.jsx";
 import {
   getStudentById,
   getStudentActivity,
@@ -546,6 +549,12 @@ const StudentDetail = () => {
       shortLabel: "Hostel",
       icon: BedDouble,
     },
+    ...(["student", "super-admin", "superadmin", "school-admin", "admin", "principal"].includes(userRole.replaceAll("_", "-")) ? [{
+      id: "transport",
+      label: "Transport",
+      shortLabel: "Transport",
+      icon: Bus,
+    }] : []),
     {
       id: "id-card",
       label: "Student ID Card",
@@ -1025,6 +1034,9 @@ const StudentDetail = () => {
           {activeTab === "hostel" && (
             <StudentHostelPlacement key={studentId} studentId={student._id || student.id || studentId} />
           )}
+          {activeTab === "transport" && (
+            <StudentTransport studentId={String(student._id || student.id || studentId)} />
+          )}
 
           {/* ── 1. OVERVIEW TAB ──────────────────────────────────────────── */}
           {activeTab === "overview" && (
@@ -1277,11 +1289,7 @@ const StudentDetail = () => {
                       <span>Residential Address</span>
                     </span>
                     <p className="font-semibold text-slate-700 dark:text-slate-200 leading-relaxed">
-                      {typeof student.address === "object"
-                        ? student.address?.street ||
-                          student.address?.city ||
-                          "—"
-                        : student.address || "No address specified"}
+                      {formatStoredAddress(student.address) || "No address specified"}
                     </p>
                   </div>
                 </div>
