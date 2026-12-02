@@ -1,3 +1,4 @@
+import { postalSelection } from '../../utils/addressReference.js';
 import AddressPicker from '../../components/ui/AddressPicker.jsx';
 import { useState } from 'react';
 import { Building2, CreditCard, MapPin } from 'lucide-react';
@@ -31,11 +32,11 @@ export default function VendorFormModal({ vendor, onClose, onSaved }) {
     setSaving(true);
     setError(null);
     const {
-      name, vendorCode, category, status, paymentTerms, rating, address, city, state, pincode,
+      name, vendorCode, category, status, paymentTerms, rating, address, addressLine2, city, state, pincode, country, addressDetails,
       gstin, pan, notes, email, billingEmail, contactPerson, phone, altPhone, website, leadTimeDays, bankDetails,
     } = form;
     const data = {
-      name, vendorCode, category, status, paymentTerms, rating, address, city, state, pincode,
+      name, vendorCode, category, status, paymentTerms, rating, address, addressLine2, city, state, pincode, country, addressDetails,
       gstin, pan, notes, email, billingEmail, contactPerson, phone, altPhone, website, leadTimeDays, bankDetails,
     };
     try {
@@ -70,21 +71,18 @@ export default function VendorFormModal({ vendor, onClose, onSaved }) {
             <AddressPicker
               name="address"
               value={form.address || ''}
-              onChange={field('address')}
               onSelectAddress={(picked) => {
-                if (!picked) return;
+                const { addressLine1: address, postalCode, ...parts } = postalSelection(picked);
                 setForm((current) => ({
                   ...current,
-                  address: picked.label,
-                  ...(picked.city && { city: picked.city }),
-                  ...(picked.state && { state: picked.state }),
-                  ...(picked.postalCode && { pincode: picked.postalCode }),
+                  ...parts,
+                  address,
+                  ...(postalCode !== undefined && { pincode: postalCode }),
                 }));
               }}
             />
           </Field>
-          {['City', 'State', 'Pincode'].map((label) => {
-            const key = label.toLowerCase();
+          {[['addressLine2', 'Address line 2'], ['city', 'City'], ['state', 'State'], ['pincode', 'Postal code'], ['country', 'Country']].map(([key, label]) => {
             return <Field label={label} key={key}><Input value={form[key] || ''} onChange={field(key)} /></Field>;
           })}
         </div>

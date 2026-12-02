@@ -19,7 +19,7 @@ export function Field({ label, name, value, onChange, error, required, options, 
     required, errorMessage: error, errorClassName: 'student-error',
     className: wide ? 'student-field student-wide' : 'student-field', ...props,
   };
-  if (['address', 'guardianAddress'].includes(name)) return <AddressPicker {...settings} />;
+  if (['address', 'guardianAddress'].includes(name)) return <AddressPicker {...settings} onChange={undefined} onAddressChange={onChange} />;
   if (options) return <SelectInput {...settings} options={options} selectClassName={control} preserveValue emptyMessage="" />;
   if (type === 'textarea') return <TextareaInput {...settings} textareaClassName={control} rows={2} />;
   return <Input {...settings} type={type} inputClassName={control} />;

@@ -1,3 +1,4 @@
+import { addressValue, formatStoredAddress } from '../../utils/addressReference.js';
 import AddressPicker from '../../components/ui/AddressPicker.jsx';
 import { useState } from 'react';
 import FormInput from '../../components/ui/FormInput.jsx';
@@ -10,7 +11,7 @@ import { hostelCategories } from './hostelView.js';
 
 export default function HostelEditor({ hostel, staff, onClose, onSave }) {
   const [form, setForm] = useState(() => ({
-    name: hostel?.name || '', wardens: hostel?.wardens || [], address: hostel?.address || '',
+    name: hostel?.name || '', wardens: hostel?.wardens || [], address: addressValue(hostel),
     category: hostel?.category || '', capacity: hostel?.capacity ?? '', description: hostel?.description || '',
     contactPhone: hostel?.contactPhone || '',
   }));
@@ -26,7 +27,7 @@ export default function HostelEditor({ hostel, staff, onClose, onSave }) {
   }
 
   return <HostelFormDialog title={hostel ? 'Edit hostel' : 'Create hostel'} onClose={onClose} onSave={onSave}
-    submit={submit} disabled={!form.wardens.length || !form.category || !form.name.trim() || !form.address.trim()}
+    submit={submit} disabled={!form.wardens.length || !form.category || !form.name.trim() || !formatStoredAddress(form.address)}
     submitLabel={hostel ? 'Save changes' : 'Create hostel'}>
     <FormInput label="Hostel name" required maxLength={100} {...field('name')} />
     <MultiSelect label="Wardens" required options={staffOptions} value={form.wardens} onChange={(value) => set('wardens', value)} />
@@ -34,7 +35,8 @@ export default function HostelEditor({ hostel, staff, onClose, onSave }) {
       <FormSelect label="For" required options={hostelCategories} {...field('category')} />
       <FormInput label="Capacity" type="number" min={1} step={1} required {...field('capacity')} />
     </div>
-    <AddressPicker label="Address" required maxLength={500} {...field('address')} />
+    <AddressPicker label="Address" name="address" required value={form.address}
+      onAddressChange={(address) => set('address', address)} />
     <FormInput label="Public contact phone" type="tel" maxLength={40} {...field('contactPhone')} />
     <FormTextarea label="Description" rows={3} maxLength={1000} {...field('description')} />
   </HostelFormDialog>;

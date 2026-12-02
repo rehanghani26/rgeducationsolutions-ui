@@ -1,5 +1,5 @@
 import AddressPicker from '../../components/ui/AddressPicker.jsx';
-import { addressPrefix, addressReference, readAddressPin } from '../../utils/addressReference.js';
+import { addressDetails, addressPrefix, addressReference, readAddressPin } from '../../utils/addressReference.js';
 
 export default function TransportPlaceInput({ point, label, bias, onSelect }) {
   const typed =
@@ -13,12 +13,11 @@ export default function TransportPlaceInput({ point, label, bias, onSelect }) {
       label={label + ' address'}
       value={address}
       bias={bias}
-      liveOnly
       placeholder="Search area, school stop, landmark, or pick global address..."
       onChange={(event, option) => {
         const nextAddress = event.target.value;
         if (!nextAddress) {
-          onSelect({ address: '', label: '', placeId: '', location: null });
+          onSelect({ address: '', label: '', placeId: '', location: null, addressDetails: null });
           return;
         }
         const location = option?.location || readAddressPin(option?.placeId) || null;
@@ -28,6 +27,7 @@ export default function TransportPlaceInput({ point, label, bias, onSelect }) {
           label: nextAddress,
           placeId,
           location,
+          addressDetails: addressDetails(option),
           ...(!point.streetAddress && option?.streetAddress ? { streetAddress: option.streetAddress } : {}),
         });
       }}

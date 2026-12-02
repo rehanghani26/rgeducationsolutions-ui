@@ -23,13 +23,53 @@ export function addressReference(label, location) {
 
 export function formatAddressLine(street, ...parts) {
   const line = typeof street === 'string' ? street.trim() : '';
-  const tail = parts.map((part) => String(part ?? '').trim())
-    .filter((part) => part && !line.toLowerCase().includes(part.toLowerCase()));
+  const seen = new Set(line.split(',').map((part) => part.trim().toLowerCase()));
+  const tail = parts.map((part) => String(part ?? '').trim()).filter((part) => {
+    if (!part || seen.has(part.toLowerCase())) return false;
+    seen.add(part.toLowerCase());
+    return true;
+  });
   return [line, ...tail].filter(Boolean).join(', ');
 }
 
 export function formatStoredAddress(address) {
-  if (!address || typeof address === 'string') return address?.trim() || '';
-  return address.label || formatAddressLine(address.street || address.streetAddress || address.addressLine1,
+  if (typeof address === 'string') return address.trim();
+  if (!address || typeof address !== 'object') return '';
+  return (typeof address.label === 'string' && address.label.trim()) ||
+    formatAddressLine(address.addressLine1 || address.streetAddress || address.street,
     address.addressLine2, address.city, address.state, address.postalCode || address.pincode, address.country);
+}
+
+export function addressValue(record, key = 'address') {
+  const value = record?.[key];
+  const details = record?.[key + 'Details'];
+  return details?.label && (value == null || details.label === formatStoredAddress(value)) ? details : value ?? '';
+}
+
+export function addressDetails(option) {
+  if (!option) return null;
+  return {
+    label: formatStoredAddress(option),
+    addressLine1: option.addressLine1 || option.streetAddress || '',
+    addressLine2: option.addressLine2 || '',
+    city: option.city || '',
+    state: option.state || '',
+    postalCode: option.postalCode || '',
+    country: option.country || '',
+    location: validLocation(option.location) ? option.location : null,
+  };
+}
+
+export function postalSelection(option) {
+  if (option?.source === 'manual') return { addressLine1: option.label, addressDetails: null };
+  const details = addressDetails(option);
+  const fields = {
+    addressLine1: details?.addressLine1 || details?.label || '',
+    addressLine2: details?.addressLine2 || '',
+    city: details?.city || '',
+    state: details?.state || '',
+    postalCode: details?.postalCode || '',
+    country: details?.country || '',
+  };
+  return { ...fields, addressDetails: details && { ...details, ...fields } };
 }

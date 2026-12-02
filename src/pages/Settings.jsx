@@ -405,22 +405,13 @@ const Settings = () => {
         if (res.data?.settings) {
           setSettings((prev) => ({ ...prev, ...res.data.settings }));
           const s = res.data.settings;
+          const campus = setGlobalCampusAddress(s);
           updateBranding({
             schoolName: s.schoolName,
             schoolLogo: s.companyLogo || s.schoolLogo || "",
             schoolMotto: s.schoolMotto,
+            schoolAddress: campus?.label || "",
           });
-          if (s.addressLine1 || s.city || s.state || s.postalCode || s.country) {
-            setGlobalCampusAddress({
-              schoolName: s.schoolName,
-              addressLine1: s.addressLine1,
-              addressLine2: s.addressLine2,
-              city: s.city,
-              state: s.state,
-              country: s.country,
-              postalCode: s.postalCode,
-            });
-          }
         }
       })
       .catch(() => {})
@@ -487,6 +478,7 @@ const Settings = () => {
 
         if (res.data?.settings) {
           setSettings((prev) => ({ ...prev, ...res.data.settings }));
+          const campus = setGlobalCampusAddress(res.data.settings);
           updateBranding({
             schoolName: res.data.settings.schoolName,
             schoolLogo:
@@ -494,19 +486,8 @@ const Settings = () => {
               res.data.settings.schoolLogo ||
               "",
             schoolMotto: res.data.settings.schoolMotto,
+            schoolAddress: campus?.label || "",
           });
-          const s = res.data.settings;
-          if (s.addressLine1 || s.city || s.state || s.postalCode || s.country) {
-            setGlobalCampusAddress({
-              schoolName: s.schoolName,
-              addressLine1: s.addressLine1,
-              addressLine2: s.addressLine2,
-              city: s.city,
-              state: s.state,
-              country: s.country,
-              postalCode: s.postalCode,
-            });
-          }
         }
       } catch (err) {
         notifyApiError(err, "Failed to save settings.");

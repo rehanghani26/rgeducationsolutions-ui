@@ -10,7 +10,7 @@ import { ROUTES } from '../../routes/routes.js';
 import { formatCurrency, formatDate } from '../../utils';
 import { invoiceNumber, recordId, STOCK_LABELS } from '../../utils/procurement.js';
 import VendorFormModal from './VendorFormModal.jsx';
-import { formatAddressLine } from '../../utils/addressReference.js';
+import { formatStoredAddress } from '../../utils/addressReference.js';
 import VendorPaymentModal from './VendorPaymentModal.jsx';
 import PurchaseReceipt from './PurchaseReceipt.jsx';
 
@@ -37,7 +37,7 @@ function VendorProfile({ vendor }) {
     ['Contact person', vendor.contactPerson], ['Phone', vendor.phone], ['Alternate phone', vendor.altPhone],
     ['Contact email', vendor.email], ['Billing email', vendor.billingEmail],
     ['Website', /^https?:\/\//i.test(vendor.website || '') && <a className="proc-link" href={vendor.website} rel="noopener noreferrer" target="_blank">{vendor.website}</a>],
-    ['Address', formatAddressLine(vendor.address, vendor.city, vendor.state, vendor.pincode)],
+    ['Address', formatStoredAddress(vendor.addressDetails || { ...vendor, addressLine1: vendor.address })],
     ['Payment terms', vendor.paymentTerms], ['Lead time', vendor.leadTimeDays == null ? '' : vendor.leadTimeDays + ' days'],
     ['GSTIN', vendor.gstin], ['PAN', vendor.pan], ['Rating', vendor.rating ? vendor.rating + ' / 5' : ''],
   ];

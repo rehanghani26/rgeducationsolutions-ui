@@ -7,13 +7,30 @@ import api from '../../services/api.js';
 import studentService from '../../services/studentService.js';
 import { clearStudentDraft, emptyStudentForm, getStudentDraft, saveStudentDraft, studentFormPayload, studentToForm } from '../../utils/studentForm.js';
 import StudentForm from './StudentForm.jsx';
+import { useAcademicSession } from '../../context/AcademicSessionContext.jsx';
+import { SECTION_OPTIONS } from '../../constants/academicOptions.js';
+
+function formFromIntake(intake) {
+  const [firstName, ...lastName] = intake.name.trim().split(/\s+/);
+  const { gender, dob, bloodGroup, contactNumber, address, email, parentName, parentContact, parentEmail } = intake;
+  return {
+    ...emptyStudentForm(),
+    firstName, lastName: lastName.join(' '), gender, dob, bloodGroup, contactNumber, address, email,
+    parentName, parentContact, parentEmail,
+  };
+}
 
 function StudentEditor({ studentId }) {
   const editing = Boolean(studentId);
   const navigate = useNavigate();
   const { state } = useLocation();
+  const { classOptions } = useAcademicSession();
+  const intakePlacementLoaded = useRef(false);
   const [draft, setDraft] = useState(() => editing ? null : getStudentDraft());
-  const [form, setForm] = useState(() => state?.resumeDraft && draft ? { ...emptyStudentForm(), ...draft.form } : emptyStudentForm());
+  const [form, setForm] = useState(() => {
+    if (state?.resumeDraft && draft) return { ...emptyStudentForm(), ...draft.form };
+    return !editing && state?.studentIntake?.name ? formFromIntake(state.studentIntake) : emptyStudentForm();
+  });
   const [stepIndex, setStepIndex] = useState(() => state?.resumeDraft ? draft?.step || 0 : 0);
   const [studentName, setStudentName] = useState('');
   const [loading, setLoading] = useState(editing);
@@ -26,6 +43,19 @@ function StudentEditor({ studentId }) {
   const activeSession = useRef(null);
   const saving = useRef(false);
   const cancelPath = editing ? ROUTES.STUDENTS.detail(studentId) : ROUTES.STUDENTS.LIST;
+
+  useEffect(() => {
+    const intake = state?.studentIntake;
+    if (editing || !intake || !classOptions.length || intakePlacementLoaded.current) return;
+    intakePlacementLoaded.current = true;
+    const grade = classOptions.find(({ id, name }) => id === intake.class || name === intake.class);
+    if (!grade) return;
+    const section = SECTION_OPTIONS.find(({ id, name }) => id === intake.section || name === intake.section || name === 'Section ' + intake.section);
+    setForm((current) => current.classId ? current : {
+      ...current, classId: grade.id, class: grade.name, className: grade.name,
+      sectionId: section?.id || '', section: section?.name || '', sectionName: section?.name || '',
+    });
+  }, [classOptions, editing, state]);
 
   useEffect(() => {
     let active = true;

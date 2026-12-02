@@ -70,12 +70,12 @@ export function splitAddressLabel(label, explicitTitle = '') {
 export function normalizeAddressOption(raw = {}, source = raw.source || 'search') {
   const location = validLocation(raw.location) ? { lng: Number(raw.location.lng), lat: Number(raw.location.lat) } : null;
   const label = cleanText(
-    raw.label || [raw.title, raw.subtitle, raw.streetAddress, raw.city, raw.state, raw.postalCode, raw.country].filter(Boolean).join(', ')
+    raw.label || [raw.title, raw.subtitle, raw.addressLine1 || raw.streetAddress, raw.city, raw.state, raw.postalCode, raw.country].filter(Boolean).join(', ')
   );
   if (!label) return null;
 
   const { title, subtitle } = splitAddressLabel(label, raw.title);
-  const streetAddress = cleanText(raw.streetAddress);
+  const streetAddress = cleanText(raw.addressLine1 || raw.streetAddress);
   const city = cleanText(raw.city);
   const state = cleanText(raw.state);
   const country = cleanText(raw.country);
@@ -88,6 +88,7 @@ export function normalizeAddressOption(raw = {}, source = raw.source || 'search'
     title: title || label,
     subtitle: cleanText(raw.subtitle) || subtitle,
     streetAddress,
+    addressLine2: cleanText(raw.addressLine2),
     city,
     state,
     country,
@@ -116,13 +117,14 @@ export function setGlobalCampusAddress(input) {
     return null;
   }
 
-  const label = cleanText(input.label || formatCampusAddress(input));
-  if (!label) return null;
+  const label = cleanText(input.addressDetails?.label || input.label || formatCampusAddress(input));
+  if (!label) return setGlobalCampusAddress(null);
 
   const existing = getGlobalCampusAddress();
-  const location = validLocation(input.location)
-    ? input.location
-    : existing?.label?.toLowerCase() === label.toLowerCase()
+  const persistedLocation = input.addressDetails?.location ?? input.location;
+  const location = validLocation(persistedLocation)
+    ? persistedLocation
+    : !Object.hasOwn(input, 'addressDetails') && existing?.label?.toLowerCase() === label.toLowerCase()
       ? existing.location
       : null;
 

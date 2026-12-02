@@ -1,3 +1,4 @@
+import { addressValue } from '../utils/addressReference.js';
 import AddressPicker from '../components/ui/AddressPicker.jsx';
 import { useAcademicSession } from '../context/AcademicSessionContext.jsx';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -104,6 +105,7 @@ const StudentManagement = () => {
     setForm({
       ...blankForm,
       ...student,
+      address: addressValue(student),
       dob: student.dob?.slice?.(0, 10) || '',
       accountExpiryDate: student.accountExpiryDate?.slice?.(0, 10) || '',
       permissions: student.permissions?.length ? student.permissions : blankForm.permissions,
@@ -127,7 +129,7 @@ const StudentManagement = () => {
     sectionId: form.sectionId.trim(),
     contactNumber: form.contactNumber.trim(),
     alternatePhone: form.alternatePhone.trim(),
-    address: form.address.trim(),
+    address: form.address,
     parentName: form.parentName.trim(),
     parentContact: form.parentContact.trim(),
     parentEmail: form.parentEmail.trim(),
@@ -322,7 +324,7 @@ const StudentManagement = () => {
                 </div>
                 <div><label className={labelCls}>Phone Number</label><Input required className={inputCls} value={form.contactNumber} onChange={(e) => updateField('contactNumber', e.target.value)} /></div>
                 <div><label className={labelCls}>Alternate Phone</label><Input className={inputCls} value={form.alternatePhone} onChange={(e) => updateField('alternatePhone', e.target.value)} /></div>
-                <AddressPicker label="Address" name="address" value={form.address} onChange={(e) => updateField('address', e.target.value)} />
+                <AddressPicker label="Address" name="address" value={form.address} onAddressChange={(address) => updateField('address', address)} />
               </section>
 
               <section className="space-y-3">

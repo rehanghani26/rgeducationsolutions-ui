@@ -1,3 +1,4 @@
+import { formatStoredAddress } from '../../../utils/addressReference.js';
 /**
  * @file templateRenderer.js
  * @description Master data preparation & template rendering utility.
@@ -25,6 +26,7 @@ export function formatDisplayDate(dateStr) {
  * @param {object} extraMeta - Additional metadata (cert number, token, date, etc.)
  */
 export function prepareTemplateData(recipient = {}, recipientType = 'student', schoolSettings = {}, extraMeta = {}) {
+  const schoolAddress = formatStoredAddress(schoolSettings.address || schoolSettings.schoolAddress || schoolSettings);
   // If recipient is already an IssuedCertificate record with snapshots:
   if (recipient.recipientNameSnapshot) {
     const extra = recipient.additionalSnapshot || {};
@@ -32,7 +34,7 @@ export function prepareTemplateData(recipient = {}, recipientType = 'student', s
       // School Info
       schoolName: schoolSettings.schoolName || schoolSettings.name || 'RGES International Academy',
       schoolLogo: schoolSettings.logo || schoolSettings.schoolLogo || '',
-      schoolAddress: schoolSettings.address || schoolSettings.schoolAddress || '',
+      schoolAddress,
       schoolPhone: schoolSettings.phone || schoolSettings.schoolPhone || '',
       schoolEmail: schoolSettings.email || schoolSettings.schoolEmail || '',
       schoolWebsite: schoolSettings.website || schoolSettings.schoolWebsite || '',
@@ -81,7 +83,7 @@ export function prepareTemplateData(recipient = {}, recipientType = 'student', s
     // School branding
     schoolName: schoolSettings.schoolName || schoolSettings.name || 'RGES International Academy',
     schoolLogo: schoolSettings.logo || schoolSettings.schoolLogo || '',
-    schoolAddress: schoolSettings.address || schoolSettings.schoolAddress || '',
+    schoolAddress,
     schoolPhone: schoolSettings.phone || schoolSettings.schoolPhone || '',
     schoolEmail: schoolSettings.email || schoolSettings.schoolEmail || '',
     schoolWebsite: schoolSettings.website || schoolSettings.schoolWebsite || '',

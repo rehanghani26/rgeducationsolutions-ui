@@ -1,3 +1,4 @@
+import { postalSelection } from '../../utils/addressReference.js';
 import AddressPicker from '../../components/ui/AddressPicker.jsx';
 import React, { useState } from "react";
 import { useSelector } from "react-redux";
@@ -22,7 +23,7 @@ import { getUserFromStorage } from "../../config/access.jsx";
 import { Input, SelectInput } from '../../components/ui/FormControls.jsx';
 import { notifyApiError } from "../../services/apiErrors.js";
 
-const SchoolProfileSettings = ({ settings, handleChange }) => {
+const SchoolProfileSettings = ({ settings, setSettings, handleChange }) => {
   const { updateBranding } = useSchoolBranding();
   const authUser = useSelector((state) => state.auth?.user);
   const userRole = (authUser?.role || getUserFromStorage()?.role || "").toLowerCase().replace(/_/g, '-');
@@ -517,20 +518,7 @@ const SchoolProfileSettings = ({ settings, handleChange }) => {
             required
             name="addressLine1"
             value={settings.addressLine1 || ""}
-            onChange={handleChange}
-            onSelectAddress={(picked) => {
-              if (!picked) return;
-              const updates = {
-                addressLine1: picked.label,
-                ...(picked.city && { city: picked.city }),
-                ...(picked.state && { state: picked.state }),
-                ...(picked.country && { country: picked.country }),
-                ...(picked.postalCode && { postalCode: picked.postalCode }),
-              };
-              Object.entries(updates).forEach(([fieldName, fieldValue]) => {
-                handleChange({ target: { name: fieldName, value: fieldValue, type: "text" } });
-              });
-            }}
+            onSelectAddress={(picked) => setSettings((current) => ({ ...current, ...postalSelection(picked) }))}
             placeholder="Search campus street address, landmark, or city..."
           />
         </div>

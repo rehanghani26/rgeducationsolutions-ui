@@ -1,3 +1,5 @@
+import AddressPicker from '../../components/ui/AddressPicker.jsx';
+import { addressValue } from '../../utils/addressReference.js';
 import React, { useState, useEffect } from "react";
 import {
   Globe,
@@ -340,7 +342,7 @@ const DEFAULT_PORTAL_CONFIG = {
     },
   ],
   contact: {
-    address: "124 Academic Enclave, Knowledge Park, City Center",
+    address: "",
     phone: "+1 (555) 234-5678",
     email: "admissions@apexschool.edu",
     timing:
@@ -1522,17 +1524,8 @@ const PortalManagementSettings = ({ settings, handleChange }) => {
               </h4>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase mb-1">
-                  School Physical Address *
-                </label>
-                <TextareaInput
-                  rows={2}
-                  value={portal.contact.address}
-                  onChange={(e) =>
-                    handleContactChange("address", e.target.value)
-                  }
-                  className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-900 dark:text-white"
-                />
+                <AddressPicker label="School Physical Address" name="address" value={addressValue(portal.contact)}
+                  onAddressChange={(address) => handleContactChange('address', address)} />
               </div>
 
               <div>

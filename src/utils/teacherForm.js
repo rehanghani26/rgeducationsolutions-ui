@@ -1,3 +1,4 @@
+import { addressValue } from './addressReference.js';
 import { dateOnly } from './formatters.js';
 
 export const teacherManagerRoles = ['super-admin', 'school-admin', 'admin', 'principal'];
@@ -29,6 +30,7 @@ export function teacherDraftFromRecord(teacher, defaults = blankTeacherForm) {
     firstName: teacher.firstName || givenName,
     lastName: teacher.lastName || surname.join(' '),
     phone: teacher.phone || teacher.contactNumber || '',
+    address: addressValue(teacher),
     dob: teacher.dob ? dateOnly(teacher.dob) : '',
     joiningDate: teacher.joiningDate ? dateOnly(teacher.joiningDate) : '',
     accountExpiryDate: teacher.accountExpiryDate ? dateOnly(teacher.accountExpiryDate) : '',

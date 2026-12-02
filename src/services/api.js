@@ -9,11 +9,10 @@ import {
 const local_url = "http://localhost:5000/api/v1";
 const dev_url = "https://inventorymanagementserver-9tyo.onrender.com/api/v1";
 
-// Change this to local_url or dev_url as needed:
-local_url;
-export const API_BASE_URL = (
-  import.meta.env?.VITE_API_BASE_URL?.trim() || url
-).replace(/\/+$/, "");
+// Choose local_url or dev_url.
+const url = local_url;
+
+export const API_BASE_URL = url;
 export const API_HEALTH_URL =
   API_BASE_URL.replace(/\/api(?:\/v\d+)?$/, "") + "/api/health";
 

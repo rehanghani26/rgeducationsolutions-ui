@@ -2323,7 +2323,7 @@ const StudentDetail = () => {
                   <div className="p-2.5 sm:p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 space-y-1">
                     <span className="text-[10px] font-bold text-slate-400 uppercase">Alternate Address</span>
                     <p className="font-extrabold text-slate-900 dark:text-white truncate">
-                      {student.guardianAddress || "—"}
+                      {formatStoredAddress(student.guardianAddress) || "—"}
                     </p>
                   </div>
                 </div>

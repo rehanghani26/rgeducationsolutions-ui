@@ -1,5 +1,6 @@
-import { formatStoredAddress } from "../../../utils/addressReference.js";
+import { addressValue } from "../../../utils/addressReference.js";
 import AddressPicker from "../../../components/ui/AddressPicker.jsx";
+import { notifyApiError } from "../../../services/apiErrors.js";
 import React, { useState } from "react";
 import {
   X,
@@ -40,7 +41,7 @@ export default function AiStudentEditModal({
     parentContact: student.parentContact && student.parentContact !== "—" ? student.parentContact : "",
     parentEmail: student.parentEmail && student.parentEmail !== "—" ? student.parentEmail : "",
     email: student.email && student.email !== "—" ? student.email : "",
-    address: student.address && student.address !== "—" ? formatStoredAddress(student.address) : "",
+    address: student.address && student.address !== "—" ? addressValue(student) : "",
     status: student.status || "active",
     photo: student.photo || "",
   });
@@ -55,24 +56,16 @@ export default function AiStudentEditModal({
 
     const studentId = student.id || student._id;
     try {
-      if (studentId) {
-        await api.put(`/students/${studentId}`, formData);
-      }
+      if (!studentId) throw new Error("Student record is missing.");
+      const { data } = await api.put(`/students/${studentId}`, formData);
       setSuccess(true);
       setTimeout(() => {
         setSuccess(false);
-        if (onStudentUpdated) onStudentUpdated({ ...student, ...formData });
+        onStudentUpdated?.(data.student);
         onClose();
       }, 1000);
     } catch (err) {
-      console.warn("Failed to update student via api:", err);
-      // Optimistic update
-      setSuccess(true);
-      setTimeout(() => {
-        setSuccess(false);
-        if (onStudentUpdated) onStudentUpdated({ ...student, ...formData });
-        onClose();
-      }, 1000);
+      notifyApiError(err, "Could not save the student record.");
     } finally {
       setSaving(false);
     }
@@ -286,7 +279,7 @@ export default function AiStudentEditModal({
                 label="Residential Address"
                 name="address"
                 value={formData.address}
-                onChange={(event) => setFormData((current) => ({ ...current, address: event.target.value }))}
+                onAddressChange={(address) => setFormData((current) => ({ ...current, address }))}
               />
             </div>
 

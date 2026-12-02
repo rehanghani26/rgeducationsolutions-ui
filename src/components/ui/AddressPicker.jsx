@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Building2, CheckCircle2, Loader2, MapPin, Navigation, Plus } from 'lucide-react';
 import ReactSelect from './ReactSelect.jsx';
 import { addressSearch } from '../../services/addressSearch/index.js';
-import { validLocation } from '../../utils/addressReference.js';
+import { addressDetails, formatStoredAddress, validLocation } from '../../utils/addressReference.js';
 import {
   normalizeAddressOption,
   setGlobalCampusAddress,
@@ -66,10 +66,11 @@ export default function AddressPicker({
   value,
   onChange,
   onSelectAddress,
+  onAddressChange,
   required,
   className,
   errorMessage,
-  maxLength = 490,
+  maxLength = 500,
   bias,
   savedOptions = [],
   liveOnly = false,
@@ -156,6 +157,7 @@ export default function AddressPicker({
       setResolving(false);
       onChange?.({ target: { name, value: '', type: 'text' } }, null);
       onSelectAddress?.(null);
+      onAddressChange?.('');
       return;
     }
 
@@ -173,8 +175,13 @@ export default function AddressPicker({
 
       if (request.signal.aborted) return;
       const canonical = normalizeAddressOption(selected, selected?.source || option.source || 'search');
+      if (canonical && canonical.label.length > maxLength) {
+        setMessage('Choose an address of up to ' + maxLength + ' characters.');
+        return;
+      }
       onChange?.({ target: { name, value: canonical?.label || '', type: 'text' } }, canonical);
       onSelectAddress?.(canonical);
+      onAddressChange?.(addressDetails(canonical) || '');
       setQuery('');
     } catch (error) {
       if (!request.signal.aborted) {
@@ -226,7 +233,10 @@ export default function AddressPicker({
   }, [text, savedOptions, results, globalAddress, liveOnly]);
 
   const currentOption = useMemo(
-    () => (value ? normalizeAddressOption({ label: value, value }, 'current') : null),
+    () => {
+      const label = formatStoredAddress(value);
+      return label ? normalizeAddressOption({ ...(typeof value === 'object' ? value : {}), label, value: label }, 'current') : null;
+    },
     [value]
   );
 

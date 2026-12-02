@@ -1,3 +1,4 @@
+import AddressPicker from '../components/ui/AddressPicker.jsx';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
@@ -113,6 +114,7 @@ const initialFormData = {
   role: 'teacher',
   employeeId: '',
   phone: '',
+  address: '',
   designation: '',
   department: '',
   qualification: '',
@@ -809,6 +811,9 @@ const UserManagement = () => {
               />
             </div>
           </div>
+
+          <AddressPicker label="Residential Address" name="address" value={formData.address}
+            onAddressChange={(address) => setFormData((current) => ({ ...current, address }))} />
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>

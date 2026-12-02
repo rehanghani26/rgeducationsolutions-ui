@@ -1,3 +1,4 @@
+import { postalSelection } from '../../../utils/addressReference.js';
 import AddressPicker from '../../../components/ui/AddressPicker.jsx';
 import React, { useState, useEffect } from 'react';
 import { Building2, Mail, Phone, MapPin, Globe, Award, Sparkles, Check, ArrowRight, Loader2 } from 'lucide-react';
@@ -16,6 +17,8 @@ export default function Step1SchoolProfile({ onComplete, onNext }) {
     contactEmail: '',
     schoolPhone: '',
     addressLine1: '',
+    addressLine2: '',
+    addressDetails: null,
     city: '',
     state: '',
     country: 'India',
@@ -37,6 +40,8 @@ export default function Step1SchoolProfile({ onComplete, onNext }) {
           contactEmail: s.contactEmail || '',
           schoolPhone: s.schoolPhone || '',
           addressLine1: s.addressLine1 || '',
+          addressLine2: s.addressLine2 || '',
+          addressDetails: s.addressDetails || null,
           city: s.city || '',
           state: s.state || '',
           country: s.country || 'India',
@@ -79,8 +84,8 @@ export default function Step1SchoolProfile({ onComplete, onNext }) {
 
     try {
       setLoading(true);
-      await setupService.saveSchoolProfile(form);
-      setGlobalCampusAddress(form);
+      const saved = await setupService.saveSchoolProfile(form);
+      setGlobalCampusAddress(saved.settings);
       toast.success('School profile saved successfully!');
       if (onComplete) await onComplete('schoolProfile');
       if (onNext) onNext();
@@ -177,18 +182,7 @@ export default function Step1SchoolProfile({ onComplete, onNext }) {
             label="Campus Street Address"
             name="addressLine1"
             value={form.addressLine1}
-            onChange={handleChange}
-            onSelectAddress={(picked) => {
-              if (!picked) return;
-              setForm((prev) => ({
-                ...prev,
-                addressLine1: picked.label,
-                ...(picked.city && { city: picked.city }),
-                ...(picked.state && { state: picked.state }),
-                ...(picked.country && { country: picked.country }),
-                ...(picked.postalCode && { postalCode: picked.postalCode }),
-              }));
-            }}
+            onSelectAddress={(picked) => setForm((current) => ({ ...current, ...postalSelection(picked) }))}
             placeholder="Plot No. 42, Knowledge Park III"
             required
           />

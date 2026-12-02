@@ -1,3 +1,4 @@
+import { addressValue, formatStoredAddress } from '../utils/addressReference.js';
 import AddressPicker from "../components/ui/AddressPicker.jsx";
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
@@ -172,7 +173,7 @@ const UserDetailPage = () => {
           alternatePhone: targetUser.alternatePhone || '',
           gender: targetUser.gender || '',
           dob: targetUser.dob ? new Date(targetUser.dob).toISOString().slice(0, 10) : '',
-          address: targetUser.address || '',
+          address: addressValue(targetUser),
           qualification: targetUser.qualification || '',
           designation: targetUser.designation || '',
           department: targetUser.department || '',
@@ -229,7 +230,7 @@ const UserDetailPage = () => {
       alternatePhone: user.alternatePhone || '',
       gender: user.gender || '',
       dob: safeDateStr(user.dob),
-      address: user.address || '',
+      address: addressValue(user),
       qualification: user.qualification || '',
       designation: user.designation || '',
       department: user.department || '',
@@ -630,7 +631,7 @@ const UserDetailPage = () => {
                 </div>
                 <div>
                   <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Residential Address</span>
-                  <p className="mt-0.5 font-medium text-slate-800 dark:text-slate-200">{user.address || 'Not provided'}</p>
+                  <p className="mt-0.5 font-medium text-slate-800 dark:text-slate-200">{formatStoredAddress(addressValue(user)) || 'Not provided'}</p>
                 </div>
               </div>
             </div>
@@ -1256,7 +1257,7 @@ const UserDetailPage = () => {
               label="Residential Address"
               name="address"
               value={editForm.address}
-              onChange={(event) => setEditForm((current) => ({ ...current, address: event.target.value }))}
+              onAddressChange={(address) => setEditForm((current) => ({ ...current, address }))}
             />
           </div>
 

@@ -1,3 +1,4 @@
+import { addressValue, formatStoredAddress } from '../../utils/addressReference.js';
 import AddressPicker from "../../components/ui/AddressPicker.jsx";
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
@@ -254,7 +255,7 @@ const ProfileSettings = () => {
 
         setFormData((prev) => ({
           ...prev,
-          address: prof.address || "",
+          address: addressValue(prof),
           avatar: resolvedAvatar,
           imagesRef: imagesRefObj,
         }));
@@ -279,7 +280,7 @@ const ProfileSettings = () => {
 
         setFormData((prev) => ({
           ...prev,
-          address: authUser.address || "",
+          address: addressValue(authUser),
           avatar: resolvedAvatar,
           imagesRef: imagesRefObj,
         }));
@@ -299,7 +300,7 @@ const ProfileSettings = () => {
     const currentImg = profile?.imagesRef?.img || profile?.avatar || "";
     const currentId = profile?.imagesRef?.id || "";
     setFormData({
-      address: profile?.address || "",
+      address: addressValue(profile),
       avatar: currentImg,
       imagesRef: { id: currentId, img: currentImg },
       currentPassword: "",
@@ -314,7 +315,7 @@ const ProfileSettings = () => {
     const currentImg = profile?.imagesRef?.img || profile?.avatar || "";
     const currentId = profile?.imagesRef?.id || "";
     setFormData({
-      address: profile?.address || "",
+      address: addressValue(profile),
       avatar: currentImg,
       imagesRef: { id: currentId, img: currentImg },
       currentPassword: "",
@@ -449,10 +450,11 @@ const ProfileSettings = () => {
         }));
       }
 
-      if (formData.address !== (profile?.address || "")) {
+      if (formData.address !== addressValue(profile)) {
         const { data } = await api.patch("/profile/address", { address: formData.address });
-        setProfile((prev) => ({ ...prev, address: data.address }));
-        dispatch(updateUserProfile({ address: data.address }));
+        const address = { address: data.address, addressDetails: data.addressDetails };
+        setProfile((prev) => ({ ...prev, ...address }));
+        dispatch(updateUserProfile(address));
       }
 
       // Save password if provided
@@ -717,7 +719,7 @@ const ProfileSettings = () => {
       {isEditing && (
         <form onSubmit={handleSaveProfile} className="space-y-4">
           <AddressPicker label="Residential Address" name="address" value={formData.address}
-            onChange={(event) => setFormData((current) => ({ ...current, address: event.target.value }))} />
+            onAddressChange={(address) => setFormData((current) => ({ ...current, address }))} />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* 1. Profile Photo Upload Studio (Like StudentForm.jsx) */}
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs space-y-3.5">
@@ -1009,7 +1011,7 @@ const ProfileSettings = () => {
                 <InfoTile icon={Mail} label="Email Address" value={p.email} copyable />
                 <InfoTile icon={Phone} label="Contact Phone" value={p.phone} copyable />
                 <div className="sm:col-span-2">
-                  <InfoTile icon={MapPin} label="Residential Address" value={p.address} />
+                  <InfoTile icon={MapPin} label="Residential Address" value={formatStoredAddress(addressValue(p))} />
                 </div>
               </div>
             </div>

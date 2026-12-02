@@ -1,4 +1,6 @@
-import { formatStoredAddress } from "../../../utils/addressReference.js";
+import AddressPicker from '../../../components/ui/AddressPicker.jsx';
+import { notifyApiError } from '../../../services/apiErrors.js';
+import { addressValue, formatStoredAddress } from "../../../utils/addressReference.js";
 import React, { useState, useMemo } from "react";
 import {
   CreditCard,
@@ -59,7 +61,7 @@ export default function AiStudentIdCard({
     contactNumber: student.contactNumber || initialCardData.contactNumber || "",
     parentName: student.parentName || initialCardData.parentName || "",
     parentContact: student.parentContact || initialCardData.parentContact || "",
-    address: formatStoredAddress(student.address) || formatStoredAddress(initialCardData.address),
+    address: addressValue(student) || addressValue(initialCardData),
     dob: student.dob ? String(student.dob).split("T")[0] : "",
     photo: student.photo || initialCardData.photo || "",
   });
@@ -81,7 +83,7 @@ export default function AiStudentIdCard({
       contactNumber: formData.contactNumber,
       parentName: formData.parentName,
       parentContact: formData.parentContact,
-      address: formData.address,
+      address: formatStoredAddress(formData.address),
       dob: formData.dob,
       photo: formData.photo,
       admissionNumber: student.admissionNumber || initialCardData.admissionNumber || "STD-2026-0001",
@@ -126,23 +128,18 @@ export default function AiStudentIdCard({
         photo: formData.photo,
       };
 
-      if (studentId) {
-        await api.put(`/students/${studentId}`, payload);
-      }
+      if (!studentId) throw new Error("Student record is missing.");
+      const { data } = await api.put(`/students/${studentId}`, payload);
 
-      setStudent((prev) => ({ ...prev, ...payload }));
+      setStudent(data.student);
       setSavedSuccess(true);
       setTimeout(() => setSavedSuccess(false), 3000);
 
       if (onUpdated) {
-        onUpdated({ ...student, ...payload });
+        onUpdated(data.student);
       }
     } catch (err) {
-      console.warn("Update via API had error, updated locally:", err);
-      // Fallback local update
-      setStudent((prev) => ({ ...prev, ...formData }));
-      setSavedSuccess(true);
-      setTimeout(() => setSavedSuccess(false), 3000);
+      notifyApiError(err, "Could not save the student ID card.");
     } finally {
       setSaving(false);
     }
@@ -339,6 +336,9 @@ export default function AiStudentIdCard({
                 className={`w-full rounded-lg border ${border.default} ${bg.input} px-2.5 py-1 text-xs ${text.primary} focus:ring-1 focus:ring-orange-500`}
               />
             </div>
+
+            <AddressPicker label="Residential Address" name="address" value={formData.address} className="sm:col-span-2"
+              onAddressChange={(address) => setFormData((current) => ({ ...current, address }))} />
 
             {/* Photo URL */}
             <div className="sm:col-span-2">

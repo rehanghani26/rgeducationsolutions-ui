@@ -1,4 +1,4 @@
-import { formatStoredAddress } from "../../utils/addressReference.js";
+import { addressValue, formatStoredAddress } from "../../utils/addressReference.js";
 /**
  * @file StudentProfileView.jsx
  * @description Dedicated, comprehensive "My Profile" dashboard for logged-in students.
@@ -182,7 +182,7 @@ export default function StudentProfileView({ authUser: propAuthUser = null }) {
         motherContact: data?.motherContact || '',
         motherOccupation: data?.motherOccupation || '',
         guardianRelation: data?.guardianRelation || '',
-        guardianAddress: data?.guardianAddress || '',
+        guardianAddress: formatStoredAddress(addressValue(data, 'guardianAddress')),
         academicYear: data?.academicYear || '2025-2026',
         parentName: data?.parentName || user?.parentName || 'Authorized Guardian',
         parentContact: data?.parentContact || data?.guardianContact || '—',

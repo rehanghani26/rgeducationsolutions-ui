@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from "react";
 import api from "../services/api.js";
-import { setGlobalCampusAddress } from "../utils/globalAddress.js";
+import { getGlobalCampusAddress, setGlobalCampusAddress } from "../utils/globalAddress.js";
 
 const BRANDING_STORAGE_KEY = "rg_school_branding";
 
@@ -8,6 +8,7 @@ const defaultBranding = {
   schoolLogo: "",
   schoolName: "RG EduCore",
   schoolMotto: "School ERP",
+  schoolAddress: "",
 };
 
 const getStoredBranding = () => {
@@ -21,6 +22,7 @@ const getStoredBranding = () => {
           schoolLogo: parsedSchool.schoolLogo || "",
           schoolName: parsedSchool.schoolName,
           schoolMotto: parsedSchool.schoolMotto || defaultBranding.schoolMotto,
+          schoolAddress: getGlobalCampusAddress()?.label || "",
         };
       }
     }
@@ -32,6 +34,7 @@ const getStoredBranding = () => {
         schoolLogo: parsed.schoolLogo || "",
         schoolName: parsed.schoolName || defaultBranding.schoolName,
         schoolMotto: parsed.schoolMotto || defaultBranding.schoolMotto,
+        schoolAddress: getGlobalCampusAddress()?.label || "",
       };
     }
   } catch (err) {
@@ -64,6 +67,7 @@ export const SchoolBrandingProvider = ({ children }) => {
           newValues.schoolMotto !== undefined
             ? newValues.schoolMotto
             : prev.schoolMotto,
+        schoolAddress: newValues.schoolAddress ?? prev.schoolAddress,
       };
 
       try {
@@ -95,18 +99,8 @@ export const SchoolBrandingProvider = ({ children }) => {
         const logo = sch.schoolLogo || s.schoolLogo || s.companyLogo || "";
         const name = sch.schoolName || s.schoolName || defaultBranding.schoolName;
         const motto = sch.schoolMotto || s.schoolMotto || defaultBranding.schoolMotto;
-        updateBranding({ schoolLogo: logo, schoolName: name, schoolMotto: motto });
-        if (s.addressLine1 || s.city || s.state || s.postalCode || s.country) {
-          setGlobalCampusAddress({
-            schoolName: name,
-            addressLine1: s.addressLine1,
-            addressLine2: s.addressLine2,
-            city: s.city,
-            state: s.state,
-            country: s.country,
-            postalCode: s.postalCode,
-          });
-        }
+        const campus = setGlobalCampusAddress({ ...s, schoolName: name });
+        updateBranding({ schoolLogo: logo, schoolName: name, schoolMotto: motto, schoolAddress: campus?.label || "" });
       }
     } catch {
       // ignore

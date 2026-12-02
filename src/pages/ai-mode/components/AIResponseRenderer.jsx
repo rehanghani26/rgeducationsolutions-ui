@@ -319,13 +319,6 @@ export default function AIResponseRenderer({
                 defaultValues={data.defaultValues || act.args || {}}
                 availableClasses={data.availableClasses}
                 availableSections={data.availableSections}
-                onStudentEnrolled={(newStudent) =>
-                  onAskAiPrompt &&
-                  onAskAiPrompt(
-                    `Student ${newStudent.name} enrolled with ID ${newStudent.admissionNumber}. Show updated student profile.`
-                  )
-                }
-                onAskAiPrompt={onAskAiPrompt}
               />
             </div>
           );

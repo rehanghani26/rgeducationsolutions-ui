@@ -128,8 +128,8 @@ export function RouteEditor({ route, oldRoute, vehicle, sessionId, searchArea, o
 
   const points = useMemo(() => {
     if (!sameEndpoint) return draftPoints;
-    const { label, address, streetAddress, placeId } = draftPoints[0];
-    return [...draftPoints.slice(0, -1), { ...draftPoints.at(-1), label, address, streetAddress, placeId }];
+    const { label, address, streetAddress, placeId, addressDetails } = draftPoints[0];
+    return [...draftPoints.slice(0, -1), { ...draftPoints.at(-1), label, address, streetAddress, placeId, addressDetails }];
   }, [draftPoints, sameEndpoint]);
 
   useEffect(() => {
@@ -164,7 +164,8 @@ export function RouteEditor({ route, oldRoute, vehicle, sessionId, searchArea, o
 
   function dropPin(location) {
     const label = pinPoint.address || pinPoint.streetAddress?.trim() || pinPoint.label;
-    update(pinId, { address: label, label, placeId: addressReference(label, location) });
+    const addressDetails = { ...pinPoint.addressDetails, label, addressLine1: pinPoint.streetAddress || pinPoint.addressDetails?.addressLine1 || '', location };
+    update(pinId, { address: label, label, placeId: addressReference(label, location), addressDetails });
     setSelectedId(pinId);
     setPinId('');
   }

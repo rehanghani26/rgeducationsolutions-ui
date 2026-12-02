@@ -1,3 +1,4 @@
+import { addressValue, formatStoredAddress } from '../../utils/addressReference.js';
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
@@ -40,7 +41,7 @@ function ProfileOverview({ teacher }) {
       <TeacherFacts items={[
         ['Email', teacher.email], ['Phone', teacher.phone || teacher.contactNumber], ['Alternate phone', teacher.alternatePhone],
         ['Date of birth', formatDateShort(teacher.dob)], ['Gender', teacher.gender], ['Blood group', teacher.bloodGroup],
-        ['Address', teacher.address],
+        ['Address', formatStoredAddress(addressValue(teacher))],
       ]} />
       <h2>Emergency contact</h2>
       <TeacherFacts items={[

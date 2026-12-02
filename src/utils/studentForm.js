@@ -1,4 +1,4 @@
-import { formatStoredAddress } from "./addressReference.js";
+import { addressValue } from "./addressReference.js";
 import { dateOnly } from './formatters.js';
 
 export const currentAcademicYear = (now = new Date()) => {
@@ -59,7 +59,6 @@ export function studentToForm(student) {
   const aadhaarDocument = student.aadhaarDocument || student.AdharRef?.pdf || student.aadhaarPdf || student.adharPdf || '';
   const status = String(student.status || '').toLowerCase().replace(/\s/g, '');
   const gender = String(student.gender || '').toLowerCase();
-  const address = formatStoredAddress(student.address);
 
   return {
     ...defaults,
@@ -68,7 +67,8 @@ export function studentToForm(student) {
     lastName: student.lastName ?? lastNames.join(' '),
     gender: { female: 'Female', other: 'Other' }[gender] || 'Male',
     bloodGroup: String(student.bloodGroup || '').trim().toUpperCase(),
-    address: address || '',
+    address: addressValue(student),
+    guardianAddress: addressValue(student, 'guardianAddress'),
     classId: recordId(student.classId) || (className === 'N/A' ? '' : className),
     class: className === 'N/A' ? '' : className, className: className === 'N/A' ? '' : className,
     sectionId: recordId(student.sectionId) || (sectionName === 'N/A' ? '' : sectionName),
