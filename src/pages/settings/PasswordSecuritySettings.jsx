@@ -1,3 +1,4 @@
+import { CanButton } from '../../config/access.jsx';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -56,8 +57,8 @@ export default function PasswordSecuritySettings() {
   const [activeTab, setActiveTab] = useState(isSuperAdmin ? 'pending' : 'request');
   const [requests, setRequests] = useState([]);
   const [stats, setStats] = useState({ total: 0, pending: 0, approved: 0, rejected: 0 });
-  const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
+  const [isLoading, setLoading] = useState(true);
+  const [isSubmitting, setSubmitting] = useState(false);
   const [reviewingId, setReviewingId] = useState(null);
 
   // Form State for Student/User Request
@@ -76,10 +77,10 @@ export default function PasswordSecuritySettings() {
     newPassword: '',
     adminNotes: 'Direct Administrative Reset by Super Admin',
   });
-  const [directResetSubmitting, setDirectResetSubmitting] = useState(false);
+  const [isDirectResetSubmitting, setDirectResetSubmitting] = useState(false);
   const [studentSearchQuery, setStudentSearchQuery] = useState('');
   const [studentSearchResults, setStudentSearchResults] = useState([]);
-  const [searchingStudents, setSearchingStudents] = useState(false);
+  const [isSearchingStudents, setSearchingStudents] = useState(false);
 
   // Admin Review Modal state
   const [reviewModal, setReviewModal] = useState({
@@ -439,11 +440,11 @@ export default function PasswordSecuritySettings() {
             <button
               type="button"
               onClick={fetchRequests}
-              disabled={loading}
+              disabled={isLoading}
               className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer"
               title="Refresh requests"
             >
-              <RefreshCw size={13} className={loading ? 'animate-spin text-sky-400' : ''} />
+              <RefreshCw size={13} className={isLoading ? 'animate-spin text-sky-400' : ''} />
               <span>Refresh</span>
             </button>
             {isSuperAdmin && (
@@ -578,7 +579,7 @@ export default function PasswordSecuritySettings() {
             </h3>
           </div>
 
-          {loading ? (
+          {isLoading ? (
             <div className="py-16 text-center text-slate-400 text-xs flex flex-col items-center gap-2">
               <RefreshCw size={24} className="animate-spin text-indigo-400" />
               <span>Loading student password change requests...</span>
@@ -651,7 +652,7 @@ export default function PasswordSecuritySettings() {
                     </button>
 
                     <div className="flex items-center gap-2.5">
-                      <button
+                      <CanButton id="REVIEW_PASSWORD_REQUESTS"><button
                         type="button"
                         onClick={() => handleOpenReview(req, 'reject')}
                         disabled={reviewingId === (req._id || req.id)}
@@ -659,9 +660,9 @@ export default function PasswordSecuritySettings() {
                       >
                         <X size={14} />
                         <span>Reject Request</span>
-                      </button>
+                      </button></CanButton>
 
-                      <button
+                      <CanButton id="REVIEW_PASSWORD_REQUESTS"><button
                         type="button"
                         onClick={() => handleOpenReview(req, 'approve')}
                         disabled={reviewingId === (req._id || req.id)}
@@ -669,7 +670,7 @@ export default function PasswordSecuritySettings() {
                       >
                         <Check size={14} />
                         <span>Accept & Apply Password</span>
-                      </button>
+                      </button></CanButton>
                     </div>
                   </div>
                 </div>
@@ -735,7 +736,7 @@ export default function PasswordSecuritySettings() {
             </div>
           </div>
 
-          {loading ? (
+          {isLoading ? (
             <div className="py-16 text-center text-slate-400 text-xs flex flex-col items-center gap-2">
               <RefreshCw size={24} className="animate-spin text-indigo-400" />
               <span>Loading request history records...</span>
@@ -835,20 +836,20 @@ export default function PasswordSecuritySettings() {
                     {/* Quick actions for Super Admin if pending */}
                     {isSuperAdmin && req.status === 'pending' && (
                       <div className="flex items-center gap-2">
-                        <button
+                        <CanButton id="REVIEW_PASSWORD_REQUESTS"><button
                           type="button"
                           onClick={() => handleOpenReview(req, 'reject')}
                           className="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 transition cursor-pointer"
                         >
                           Reject
-                        </button>
-                        <button
+                        </button></CanButton>
+                        <CanButton id="REVIEW_PASSWORD_REQUESTS"><button
                           type="button"
                           onClick={() => handleOpenReview(req, 'approve')}
                           className="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer"
                         >
                           Accept & Apply
-                        </button>
+                        </button></CanButton>
                       </div>
                     )}
                   </div>
@@ -872,7 +873,7 @@ export default function PasswordSecuritySettings() {
             </p>
           </div>
 
-          <form onSubmit={handleSubmitDirectReset} className="space-y-4">
+          <CanButton id="DIRECT_PASSWORD_RESET"><form onSubmit={handleSubmitDirectReset} className="space-y-4">
             {/* Step 1: Select Student / User */}
             <div className="space-y-2">
               <label className="text-xs font-bold text-slate-300 block">
@@ -919,7 +920,7 @@ export default function PasswordSecuritySettings() {
                     placeholder="Type student name, email, or admission number (e.g. STD-2026-0001)..."
                     className="w-full rounded-xl bg-slate-950 border border-slate-800 pl-10 pr-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
                   />
-                  {searchingStudents && (
+                  {isSearchingStudents && (
                     <RefreshCw size={14} className="animate-spin text-sky-400 absolute right-3.5 top-1/2 -translate-y-1/2" />
                   )}
 
@@ -988,10 +989,10 @@ export default function PasswordSecuritySettings() {
 
             <button
               type="submit"
-              disabled={directResetSubmitting || !directReset.targetUserId}
+              disabled={isDirectResetSubmitting || !directReset.targetUserId}
               className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-bold text-xs shadow-lg shadow-indigo-600/20 transition cursor-pointer"
             >
-              {directResetSubmitting ? (
+              {isDirectResetSubmitting ? (
                 <>
                   <RefreshCw size={14} className="animate-spin" />
                   <span>Updating Password & Recording Audit...</span>
@@ -1003,7 +1004,7 @@ export default function PasswordSecuritySettings() {
                 </>
               )}
             </button>
-          </form>
+          </form></CanButton>
         </div>
       )}
 
@@ -1020,7 +1021,7 @@ export default function PasswordSecuritySettings() {
             </p>
           </div>
 
-          <form onSubmit={handleSubmitRequest} className="space-y-4">
+          <CanButton id="REQUEST_PASSWORD_RESET"><form onSubmit={handleSubmitRequest} className="space-y-4">
             {/* New Password */}
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-slate-300 block">
@@ -1109,10 +1110,10 @@ export default function PasswordSecuritySettings() {
             <div className="pt-3">
               <button
                 type="submit"
-                disabled={submitting}
+                disabled={isSubmitting}
                 className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-bold text-xs shadow-lg shadow-indigo-600/20 transition cursor-pointer"
               >
-                {submitting ? (
+                {isSubmitting ? (
                   <>
                     <RefreshCw size={14} className="animate-spin" />
                     <span>Submitting Request...</span>
@@ -1125,7 +1126,7 @@ export default function PasswordSecuritySettings() {
                 )}
               </button>
             </div>
-          </form>
+          </form></CanButton>
         </div>
       )}
 
@@ -1196,7 +1197,7 @@ export default function PasswordSecuritySettings() {
               >
                 Cancel
               </button>
-              <button
+              <CanButton id="REVIEW_PASSWORD_REQUESTS"><button
                 type="button"
                 onClick={handleConfirmReview}
                 className={`px-4 py-2 rounded-xl text-xs font-bold text-white transition cursor-pointer ${
@@ -1206,7 +1207,7 @@ export default function PasswordSecuritySettings() {
                 }`}
               >
                 Confirm {reviewModal.action === 'approve' ? 'Approval' : 'Rejection'}
-              </button>
+              </button></CanButton>
             </div>
           </div>
         )}

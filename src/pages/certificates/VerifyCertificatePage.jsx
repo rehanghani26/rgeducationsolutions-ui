@@ -25,7 +25,7 @@ import { bg, border, shadow, text } from '@/theme/color';
 
 export default function VerifyCertificatePage() {
   const { token } = useParams();
-  const [loading, setLoading] = useState(true);
+  const [isLoading, setLoading] = useState(true);
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
 
@@ -72,7 +72,7 @@ export default function VerifyCertificatePage() {
 
         {/* Status Card */}
         <div className={`${bg.card} border ${border.default} rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 ${shadow.xl} backdrop-blur-xl`}>
-          {loading ? (
+          {isLoading ? (
             <div className="py-12 text-center space-y-3">
               <Loader2 size={32} className="animate-spin text-orange-500 dark:text-sky-400 mx-auto" />
               <p className={`text-xs ${text.secondary} font-medium`}>Validating cryptographic token...</p>

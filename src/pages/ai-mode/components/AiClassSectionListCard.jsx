@@ -103,6 +103,31 @@ export default function AiClassSectionListCard({
     return activeList.slice(start, start + pageSize);
   }, [activeList, page, pageSize]);
 
+  const handleSearchTermChange = (e) => {
+    setSearchTerm(e.target.value);
+    setPage(1);
+  };
+
+  const handleActiveTabChange = () => {
+    setActiveTab("classes");
+    setPage(1);
+  };
+
+  const handleActiveTabChange2 = () => {
+    setActiveTab("sections");
+    setPage(1);
+  };
+
+  const handleActiveTabChange3 = () => {
+    setActiveTab("subjects");
+    setPage(1);
+  };
+
+  const handleActiveTabChange4 = () => {
+    setActiveTab("students");
+    setPage(1);
+  };
+
   return (
     <div className="my-3 overflow-hidden rounded-2xl border border-[#303030] bg-[#161616] shadow-xl transition-all">
       {/* ── Card Header ── */}
@@ -131,10 +156,7 @@ export default function AiClassSectionListCard({
           {(classes.length > 0 || (!subjects.length && !classStudents)) && (
             <button
               type="button"
-              onClick={() => {
-                setActiveTab("classes");
-                setPage(1);
-              }}
+              onClick={handleActiveTabChange}
               className={`px-3 py-1 rounded-md transition cursor-pointer font-medium ${
                 activeTab === "classes"
                   ? "bg-[#FF7900] text-white shadow-xs"
@@ -148,10 +170,7 @@ export default function AiClassSectionListCard({
           {sections.length > 0 && (
             <button
               type="button"
-              onClick={() => {
-                setActiveTab("sections");
-                setPage(1);
-              }}
+              onClick={handleActiveTabChange2}
               className={`px-3 py-1 rounded-md transition cursor-pointer font-medium ${
                 activeTab === "sections"
                   ? "bg-[#FF7900] text-white shadow-xs"
@@ -165,10 +184,7 @@ export default function AiClassSectionListCard({
           {subjects.length > 0 && (
             <button
               type="button"
-              onClick={() => {
-                setActiveTab("subjects");
-                setPage(1);
-              }}
+              onClick={handleActiveTabChange3}
               className={`px-3 py-1 rounded-md transition cursor-pointer font-medium ${
                 activeTab === "subjects"
                   ? "bg-[#FF7900] text-white shadow-xs"
@@ -182,10 +198,7 @@ export default function AiClassSectionListCard({
           {studentList.length > 0 && (
             <button
               type="button"
-              onClick={() => {
-                setActiveTab("students");
-                setPage(1);
-              }}
+              onClick={handleActiveTabChange4}
               className={`px-3 py-1 rounded-md transition cursor-pointer font-medium ${
                 activeTab === "students"
                   ? "bg-[#FF7900] text-white shadow-xs"
@@ -205,10 +218,7 @@ export default function AiClassSectionListCard({
           <input
             type="text"
             value={searchTerm}
-            onChange={(e) => {
-              setSearchTerm(e.target.value);
-              setPage(1);
-            }}
+            onChange={handleSearchTermChange}
             placeholder={`Search ${activeTab}...`}
             className="w-full rounded-lg border border-[#303030] bg-[#1A1A1A] pl-8 pr-3 py-1 text-xs text-[#FFFFFF] placeholder:text-[#71717A] focus:outline-none focus:border-[#FF7900] transition"
           />

@@ -1,3 +1,2 @@
-export { default as VendorManagement } from './VendorManagement.jsx';
-export { default as VendorDetail } from './VendorDetail.jsx';
-
+export { default as AllVendors } from './AllVendors.jsx';
+export { default as VendorDetails } from './VendorDetails.jsx';

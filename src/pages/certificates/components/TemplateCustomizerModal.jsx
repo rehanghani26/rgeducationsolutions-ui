@@ -13,6 +13,7 @@ import { MOCK_STUDENT_DATA, MOCK_CERTIFICATE_DATA } from '../constants/documentC
 import Modal from '../../../components/ui/Modal.jsx';
 import { SelectInput } from '../../../components/ui/FormControls.jsx';
 import { bg, border, text, input, shadow } from '@/theme/color';
+import { toast } from 'react-toastify';
 
 export default function TemplateCustomizerModal({
   isOpen,
@@ -39,7 +40,7 @@ export default function TemplateCustomizerModal({
   const [showQRCode, setShowQRCode] = useState(initialConfig.showQRCode !== false);
   const [showPhoto, setShowPhoto] = useState(initialConfig.showPhoto !== false);
   const [showSignature, setShowSignature] = useState(initialConfig.showSignature !== false);
-  const [saving, setSaving] = useState(false);
+  const [isSaving, setSaving] = useState(false);
 
   const selectedBaseTemplate = useMemo(() => {
     return getTemplateById(baseTemplateId);
@@ -66,7 +67,7 @@ export default function TemplateCustomizerModal({
   const handleSave = async (e) => {
     e.preventDefault();
     if (!name.trim()) {
-      alert('Please enter a template name');
+      toast.error('Please enter a template name');
       return;
     }
 
@@ -268,11 +269,11 @@ export default function TemplateCustomizerModal({
               <button
                 type="button"
                 onClick={handleSave}
-                disabled={saving}
+                disabled={isSaving}
                 className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white text-xs font-bold rounded-xl shadow-md hover:shadow-orange-500/20 transition cursor-pointer disabled:opacity-50"
               >
                 <Save size={15} />
-                <span>{saving ? 'Saving...' : 'Save Custom Template'}</span>
+                <span>{isSaving ? 'Saving...' : 'Save Custom Template'}</span>
               </button>
             </div>
           </div>

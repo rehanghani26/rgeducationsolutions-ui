@@ -17,7 +17,7 @@ function RangeForm({ busy, setBusy, onClose, refresh }) {
   const master = useProcurementResource(getClassMaster);
   const [startClassId, setStart] = useState('');
   const [endClassId, setEnd] = useState('');
-  const [confirm, setConfirm] = useState(false);
+  const [isConfirming, setConfirm] = useState(false);
   const [error, setError] = useState(null);
   const classes = master.data || [];
   const first = classes.findIndex((grade) => grade.id === startClassId);
@@ -41,11 +41,13 @@ function RangeForm({ busy, setBusy, onClose, refresh }) {
     }
   }
 
+  const handleConfirmChange = (event) => {
+    event.preventDefault();
+    if (range.length) setConfirm(true);
+  };
+
   return (
-    <form className="proc-form border-t border-[var(--border-color)] pt-3" onSubmit={(event) => {
-      event.preventDefault();
-      if (range.length) setConfirm(true);
-    }}>
+    <form className="proc-form border-t border-[var(--border-color)] pt-3" onSubmit={handleConfirmChange}>
       <fieldset disabled={busy} className="grid gap-3 sm:grid-cols-2">
         <SelectInput required label="Starting Class" name="startClassId" value={startClassId} options={options}
           onChange={(event) => setStart(event.target.value)} disabled={!classes.length} />
@@ -62,7 +64,7 @@ function RangeForm({ busy, setBusy, onClose, refresh }) {
         <button type="button" className="proc-btn" disabled={busy} onClick={onClose}>Cancel</button>
         <button type="submit" className="proc-btn proc-primary" disabled={busy || !range.length}>Save School Classes</button>
       </div>
-      {confirm && <ConfirmationBox
+      {isConfirming && <ConfirmationBox
         heading="Set School Classes"
         confirmationMessage={`Set ${range[0].name} through ${range.at(-1).name} as the one-time class range for all academic sessions?`}
         leftButtonName="Cancel"
@@ -81,7 +83,7 @@ function RangeForm({ busy, setBusy, onClose, refresh }) {
 export default function SchoolClasses({ canManage, open, busy, setBusy, onOpen, onClose }) {
   const { schoolClasses, refreshSchoolClasses } = useAcademicSession();
   const { classes, classRange, loading, error } = schoolClasses;
-  const [showClasses, setShowClasses] = useState(false);
+  const [shouldShowClasses, setShowClasses] = useState(false);
   const range = classRange && classes.length
     ? classes[0].name + ' – ' + classes.at(-1).name
     : 'Set the range for all sessions';
@@ -96,8 +98,8 @@ export default function SchoolClasses({ canManage, open, busy, setBusy, onOpen, 
         </div>
         {classRange && classes.length > 0 && (
           <button type="button" className="session-icon-button session-classes-toggle"
-            aria-label={showClasses ? 'Hide school classes' : 'View school classes'}
-            aria-expanded={showClasses} aria-controls="session-school-class-list" onClick={() => setShowClasses((visible) => !visible)}>
+            aria-label={shouldShowClasses ? 'Hide school classes' : 'View school classes'}
+            aria-expanded={shouldShowClasses} aria-controls="session-school-class-list" onClick={() => setShowClasses((visible) => !visible)}>
             <ChevronDown size={17} aria-hidden="true" />
           </button>
         )}
@@ -106,7 +108,7 @@ export default function SchoolClasses({ canManage, open, busy, setBusy, onOpen, 
         <button type="button" className="proc-btn proc-btn-sm" onClick={onOpen} disabled={busy}>Set School Classes</button>
       )}
       {classRange && classes.length > 0 && (
-        <ul id="session-school-class-list" className="session-school-class-list" hidden={!showClasses}>
+        <ul id="session-school-class-list" className="session-school-class-list" hidden={!shouldShowClasses}>
           {classes.map((grade) => <li key={grade.id} className="session-class-chip">{grade.name}</li>)}
         </ul>
       )}

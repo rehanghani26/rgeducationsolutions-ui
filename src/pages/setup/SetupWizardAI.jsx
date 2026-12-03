@@ -32,18 +32,18 @@ export default function SetupWizardAI({ onStepCompleted, onStatusRefresh, status
     },
   ]);
   const [input, setInput] = useState('');
-  const [sending, setSending] = useState(false);
+  const [isSending, setSending] = useState(false);
   const scrollRef = useRef(null);
 
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [messages, sending]);
+  }, [messages, isSending]);
 
   const handleSend = async (messageText) => {
     const textToSend = (messageText || input).trim();
-    if (!textToSend || sending) return;
+    if (!textToSend || isSending) return;
 
     setInput('');
     const userMsg = {
@@ -91,6 +91,11 @@ export default function SetupWizardAI({ onStepCompleted, onStatusRefresh, status
     } finally {
       setSending(false);
     }
+  };
+
+  const handleSendAction = (e) => {
+    e.preventDefault();
+    handleSend();
   };
 
   return (
@@ -173,7 +178,7 @@ export default function SetupWizardAI({ onStepCompleted, onStatusRefresh, status
           </div>
         ))}
 
-        {sending && (
+        {isSending && (
           <div className="flex items-center gap-3">
             <div className="w-7 h-7 rounded-xl bg-purple-600 text-white flex items-center justify-center">
               <Bot className="w-4 h-4" />
@@ -196,7 +201,7 @@ export default function SetupWizardAI({ onStepCompleted, onStatusRefresh, status
             <button
               key={i}
               type="button"
-              disabled={sending}
+              disabled={isSending}
               onClick={() => handleSend(prompt)}
               className="px-2.5 py-1 text-[11px] rounded-lg bg-slate-800 hover:bg-indigo-600/30 hover:border-indigo-500 border border-slate-700 text-slate-300 hover:text-white transition cursor-pointer"
             >
@@ -209,26 +214,23 @@ export default function SetupWizardAI({ onStepCompleted, onStatusRefresh, status
       {/* Input Box */}
       <div className="p-3 bg-slate-950 border-t border-slate-800/80">
         <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            handleSend();
-          }}
+          onSubmit={handleSendAction}
           className="flex items-center gap-2"
         >
           <Input
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            disabled={sending}
+            disabled={isSending}
             placeholder="Ask AI to setup anything (e.g. 'Set our school name to Delhi Public School')..."
             className="flex-1 px-3.5 py-2 text-xs rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
           <button
             type="submit"
-            disabled={sending || !input.trim()}
+            disabled={isSending || !input.trim()}
             className="p-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 active:scale-95 disabled:opacity-40 text-white rounded-xl shadow-lg transition cursor-pointer"
           >
-            {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+            {isSending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
           </button>
         </form>
       </div>

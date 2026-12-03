@@ -19,7 +19,7 @@ const TeacherDashboard = () => {
   const user = authUser || getUserFromStorage() || {};
 
   const [timetables, setTimetables] = useState([]);
-  const [loadingSchedule, setLoadingSchedule] = useState(true);
+  const [isLoadingSchedule, setLoadingSchedule] = useState(true);
 
   useEffect(() => {
     let isMounted = true;

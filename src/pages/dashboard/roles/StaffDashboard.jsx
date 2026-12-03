@@ -29,7 +29,7 @@ const StaffDashboard = () => {
   const [payrollData, setPayrollData] = useState(null);
   const [leaveStats, setLeaveStats] = useState({ approved: 0, pending: 0, total: 0 });
   const [attStats, setAttStats] = useState({ present: 0, total: 0, percentage: "N/A" });
-  const [loading, setLoading] = useState(true);
+  const [isLoading, setLoading] = useState(true);
 
   useEffect(() => {
     let isMounted = true;
@@ -88,6 +88,13 @@ const StaffDashboard = () => {
   const roleLabel = (user.designation || user.role || "Staff Member")
     .replace(/-/g, " ")
     .toUpperCase();
+
+  const formattedAdjustedNetPay = formatCurrency(
+    payrollData?.salaryStructure?.adjustedNetPay ||
+    payrollData?.salaryStructure?.netPay ||
+    user.salary ||
+    0
+    );
 
   return (
     <div className="space-y-4">
@@ -151,12 +158,7 @@ const StaffDashboard = () => {
             </div>
           </div>
           <h3 className="text-base sm:text-lg md:text-xl font-black text-slate-900 dark:text-white mt-1 truncate leading-tight">
-            {formatCurrency(
-              payrollData?.salaryStructure?.adjustedNetPay ||
-                payrollData?.salaryStructure?.netPay ||
-                user.salary ||
-                0
-            )}
+            {formattedAdjustedNetPay}
           </h3>
           <p className="text-[9.5px] sm:text-[11px] text-slate-500 mt-1 font-semibold truncate">
             Status:{" "}

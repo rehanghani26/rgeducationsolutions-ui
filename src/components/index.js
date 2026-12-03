@@ -21,7 +21,6 @@ export { default as MultiSelect }       from './ui/MultiSelect.jsx';
 export { default as Loader }            from './ui/Loader.jsx';
 export { default as Modal }             from './ui/Modal.jsx';
 export { default as PageHeader }        from './ui/PageHeader.jsx';
-export { default as PermissionMatrix }  from './ui/PermissionMatrix.jsx';
 export { default as SearchFilters }     from './ui/SearchFilters.jsx';
 export { default as StatsCard }         from './ui/StatsCard.jsx';
 export { default as StatusBadge }       from './ui/StatusBadge.jsx';

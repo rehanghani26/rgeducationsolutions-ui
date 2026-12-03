@@ -14,8 +14,8 @@ const CompanyLogoUpload = ({ companyLogo, onLogoChange }) => {
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(companyLogo || "");
   const [isDragging, setIsDragging] = useState(false);
-  const [uploading, setUploading] = useState(false);
-  const [removing, setRemoving] = useState(false);
+  const [isUploading, setUploading] = useState(false);
+  const [isRemoving, setRemoving] = useState(false);
   const [progress, setProgress] = useState(0);
 
   const isLocalPreview = useMemo(
@@ -119,6 +119,11 @@ const CompanyLogoUpload = ({ companyLogo, onLogoChange }) => {
     }
   };
 
+  const handleIsDraggingChange = (event) => {
+    event.preventDefault();
+    setIsDragging(true);
+  };
+
   return (
     <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-4 space-y-4">
       <div className="flex items-center justify-between gap-3">
@@ -135,7 +140,7 @@ const CompanyLogoUpload = ({ companyLogo, onLogoChange }) => {
           <button
             type="button"
             onClick={selectedFile ? cancelSelection : removeLogo}
-            disabled={uploading || removing}
+            disabled={isUploading || isRemoving}
             className="p-2 rounded-lg hover:bg-red-500/10 text-red-500 disabled:opacity-50"
             title={selectedFile ? "Cancel selection" : "Remove logo"}
           >
@@ -145,10 +150,7 @@ const CompanyLogoUpload = ({ companyLogo, onLogoChange }) => {
       </div>
 
       <div
-        onDragOver={(event) => {
-          event.preventDefault();
-          setIsDragging(true);
-        }}
+        onDragOver={handleIsDraggingChange}
         onDragLeave={() => setIsDragging(false)}
         onDrop={handleDrop}
         className={`border-2 border-dashed rounded-xl p-5 text-center transition ${
@@ -189,7 +191,7 @@ const CompanyLogoUpload = ({ companyLogo, onLogoChange }) => {
         </label>
       </div>
 
-      {uploading && (
+      {isUploading && (
         <div className="space-y-2">
           <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
             <div
@@ -208,10 +210,10 @@ const CompanyLogoUpload = ({ companyLogo, onLogoChange }) => {
           <button
             type="button"
             onClick={uploadLogo}
-            disabled={uploading}
+            disabled={isUploading}
             className="inline-flex items-center gap-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold py-2.5 px-4 rounded-lg text-xs shadow-sm shadow-orange-500/25 disabled:opacity-50"
           >
-            {uploading ? <Loader2 className="animate-spin" size={15} /> : <UploadCloud size={15} />}
+            {isUploading ? <Loader2 className="animate-spin" size={15} /> : <UploadCloud size={15} />}
             Upload Logo
           </button>
         )}
@@ -220,10 +222,10 @@ const CompanyLogoUpload = ({ companyLogo, onLogoChange }) => {
           <button
             type="button"
             onClick={removeLogo}
-            disabled={removing}
+            disabled={isRemoving}
             className="inline-flex items-center gap-2 border border-red-200 dark:border-red-900/50 text-red-600 dark:text-red-400 font-bold py-2.5 px-4 rounded-lg text-xs disabled:opacity-50"
           >
-            {removing ? <Loader2 className="animate-spin" size={15} /> : <Trash2 size={15} />}
+            {isRemoving ? <Loader2 className="animate-spin" size={15} /> : <Trash2 size={15} />}
             Remove Logo
           </button>
         )}

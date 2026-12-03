@@ -18,7 +18,7 @@ const MultiSelect = forwardRef(function MultiSelect({
   const popupId = uid + '-choices';
   const hintId = helpText ? uid + '-hint' : undefined;
   const errorId = errorMessage ? uid + '-error' : undefined;
-  const [open, setOpen] = useState(false);
+  const [isOpen, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   useImperativeHandle(ref, () => trigger.current);
 
@@ -30,7 +30,7 @@ const MultiSelect = forwardRef(function MultiSelect({
   const term = query.trim().toLowerCase();
   const matches = choices.filter((entry) =>
     (typeof entry.label === 'string' ? entry.label : entry.key).toLowerCase().includes(term));
-  const showChoices = open && !disabled && !readOnly;
+  const showChoices = isOpen && !disabled && !readOnly;
 
   useEffect(() => {
     if (!showChoices) return undefined;
@@ -55,22 +55,26 @@ const MultiSelect = forwardRef(function MultiSelect({
   const caption = readOnly ? names || 'Not specified' : selected.length ? selected.length + ' selected' : placeholder;
   const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined;
 
-  return <div className={'form-field form-multi ' + className} ref={root} onBlur={(event) => {
-    if (showChoices && event.relatedTarget && !root.current?.contains(event.relatedTarget)) setOpen(false);
-  }} onKeyDown={(event) => {
+  const handleOpenChange = (event) => {
     if (event.key !== 'Escape' || !showChoices) return;
     event.preventDefault();
     event.stopPropagation();
     setOpen(false);
     trigger.current?.focus();
-  }}>
+  };
+
+  const handleQueryChange = () => { setQuery(''); setOpen(!isOpen); };
+
+  return <div className={'form-field form-multi ' + className} ref={root} onBlur={(event) => {
+    if (showChoices && event.relatedTarget && !root.current?.contains(event.relatedTarget)) setOpen(false);
+  }} onKeyDown={handleOpenChange}>
     <FieldLabel htmlFor={fieldId} required={required} className={labelClassName} icon={icon}>{label}</FieldLabel>
     {readOnly ? <output id={fieldId} className="form-control form-control--default form-readonly" aria-describedby={describedBy}>{caption}</output> :
       <button id={fieldId} ref={trigger} className="form-control form-control--default form-multi__trigger" type="button" title={title || names || caption}
         disabled={disabled} aria-label={label ? undefined : placeholder}
         aria-controls={showChoices ? popupId : undefined} aria-expanded={showChoices}
         aria-describedby={describedBy} aria-invalid={errorMessage ? true : undefined}
-        onClick={() => { setQuery(''); setOpen(!open); }}>
+        onClick={handleQueryChange}>
         <span>{caption}</span><ChevronDown size={15} aria-hidden="true" />
       </button>}
     {!readOnly && selected.length > 0 && <ul aria-label="Selected options" className="form-multi__chips">

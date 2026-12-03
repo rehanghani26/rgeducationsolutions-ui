@@ -25,15 +25,19 @@ export default function ReportsManagement() {
               {['Class', 'Students', 'Passout', 'Attendance', 'Fees paid', 'Passed results'].map((label) =>
                 <th className="p-3" key={label}>{label}</th>)}
             </tr></thead>
-            <tbody>{rows.map((row) =>
+            <tbody>{rows.map((row) => {
+              const formattedAmountPaid = formatCurrency(row.amountPaid);
+
+              return (
               <tr className="border-t dark:border-slate-700" key={row.classId}>
                 <th className="p-3 font-semibold">{row.className}</th>
                 <td className="p-3">{row.students}</td>
                 <td className="p-3">{row.passout}</td>
                 <td className="p-3">{row.attendanceTotal ? Math.round(100 * row.present / row.attendanceTotal) + '%' : '—'}</td>
-                <td className="p-3">{formatCurrency(row.amountPaid)}</td>
+                <td className="p-3">{formattedAmountPaid}</td>
                 <td className="p-3">{row.passed} / {row.graded}</td>
-              </tr>
+              </tr>);
+            }
             )}</tbody>
           </table>
         </div>}

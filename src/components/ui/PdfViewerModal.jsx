@@ -79,7 +79,7 @@ export default function PdfViewerModal({
   refId = '',
 }) {
   const [viewerMode, setViewerMode] = useState('native'); // 'native' | 'gdocs'
-  const [loadError, setLoadError] = useState(false);
+  const [hasLoadError, setLoadError] = useState(false);
 
   const safeUrl = useMemo(() => resolvePdfUrl(url), [url]);
   const gdocsUrl = useMemo(() => getGoogleDocsViewerUrl(url), [url]);
@@ -105,6 +105,26 @@ export default function PdfViewerModal({
         }
       }, 1000);
     }
+  };
+
+  const handleViewerModeChange = () => {
+    setViewerMode('native');
+    setLoadError(false);
+  };
+
+  const handleGoogleDocsEmbeddedViewerFallback = () => {
+    setViewerMode('gdocs');
+    setLoadError(false);
+  };
+
+  const handleViewerModeChange2 = () => {
+    setViewerMode('gdocs');
+    setLoadError(false);
+  };
+
+  const handleViewerModeChange3 = () => {
+    setViewerMode(viewerMode === 'native' ? 'gdocs' : 'native');
+    setLoadError(false);
   };
 
   return (
@@ -142,10 +162,7 @@ export default function PdfViewerModal({
             <div className="flex items-center bg-slate-800/80 p-0.5 rounded-lg border border-slate-700 text-xs">
               <button
                 type="button"
-                onClick={() => {
-                  setViewerMode('native');
-                  setLoadError(false);
-                }}
+                onClick={handleViewerModeChange}
                 className={`px-2.5 py-1 rounded-md font-bold transition ${
                   viewerMode === 'native'
                     ? 'bg-indigo-600 text-white shadow-sm'
@@ -156,10 +173,7 @@ export default function PdfViewerModal({
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  setViewerMode('gdocs');
-                  setLoadError(false);
-                }}
+                onClick={handleGoogleDocsEmbeddedViewerFallback}
                 className={`px-2.5 py-1 rounded-md font-bold transition ${
                   viewerMode === 'gdocs'
                     ? 'bg-indigo-600 text-white shadow-sm'
@@ -217,7 +231,7 @@ export default function PdfViewerModal({
 
         {/* ── Main Iframe Container ─────────────────────────────────────── */}
         <div className="flex-1 w-full h-full bg-slate-950 relative overflow-hidden">
-          {loadError ? (
+          {hasLoadError ? (
             <div className="flex flex-col items-center justify-center h-full text-center p-6 space-y-3">
               <div className="p-3 rounded-2xl bg-amber-500/10 text-amber-400 border border-amber-500/20">
                 <AlertCircle size={32} />
@@ -231,10 +245,7 @@ export default function PdfViewerModal({
               <div className="flex items-center gap-2 pt-2">
                 <button
                   type="button"
-                  onClick={() => {
-                    setViewerMode('gdocs');
-                    setLoadError(false);
-                  }}
+                  onClick={handleViewerModeChange2}
                   className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition flex items-center gap-1.5"
                 >
                   <RefreshCw size={13} />
@@ -274,10 +285,7 @@ export default function PdfViewerModal({
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={() => {
-                setViewerMode(viewerMode === 'native' ? 'gdocs' : 'native');
-                setLoadError(false);
-              }}
+              onClick={handleViewerModeChange3}
               className="text-indigo-400 hover:underline font-bold"
             >
               Not loading? Switch to {viewerMode === 'native' ? 'Google Docs Viewer' : 'Native Viewer'}

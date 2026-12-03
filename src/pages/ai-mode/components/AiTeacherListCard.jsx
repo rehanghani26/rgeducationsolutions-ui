@@ -87,6 +87,21 @@ export default function AiTeacherListCard({
 
   const hasActiveFilters = searchTerm || selectedDept !== "all" || selectedDesignation !== "all";
 
+  const handleSearchTermChange = (e) => {
+    setSearchTerm(e.target.value);
+    setPage(1);
+  };
+
+  const handleSelectedDeptChange = (e) => {
+    setSelectedDept(e.target.value);
+    setPage(1);
+  };
+
+  const handleSelectedDesignationChange = (e) => {
+    setSelectedDesignation(e.target.value);
+    setPage(1);
+  };
+
   return (
     <div className="my-3 overflow-hidden rounded-2xl border border-[#303030] bg-[#161616] shadow-xl transition-all">
       {/* ── Card Header ── */}
@@ -159,10 +174,7 @@ export default function AiTeacherListCard({
           <input
             type="text"
             value={searchTerm}
-            onChange={(e) => {
-              setSearchTerm(e.target.value);
-              setPage(1);
-            }}
+            onChange={handleSearchTermChange}
             placeholder="Search by teacher name, email, phone or subject..."
             className="w-full rounded-xl border border-[#303030] bg-[#1A1A1A] pl-8 pr-3 py-1.5 text-xs text-[#FFFFFF] placeholder:text-[#71717A] focus:outline-none focus:border-[#FF7900] transition"
           />
@@ -175,10 +187,7 @@ export default function AiTeacherListCard({
             </label>
             <select
               value={selectedDept}
-              onChange={(e) => {
-                setSelectedDept(e.target.value);
-                setPage(1);
-              }}
+              onChange={handleSelectedDeptChange}
               className="w-full rounded-lg border border-[#303030] bg-[#1A1A1A] px-2 py-1 text-xs text-[#FFFFFF] focus:outline-none focus:border-[#FF7900]"
             >
               <option value="all">All Departments</option>
@@ -196,10 +205,7 @@ export default function AiTeacherListCard({
             </label>
             <select
               value={selectedDesignation}
-              onChange={(e) => {
-                setSelectedDesignation(e.target.value);
-                setPage(1);
-              }}
+              onChange={handleSelectedDesignationChange}
               className="w-full rounded-lg border border-[#303030] bg-[#1A1A1A] px-2 py-1 text-xs text-[#FFFFFF] focus:outline-none focus:border-[#FF7900]"
             >
               <option value="all">All Roles</option>

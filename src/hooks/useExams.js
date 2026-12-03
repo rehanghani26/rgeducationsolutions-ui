@@ -12,7 +12,7 @@ import examService from '../services/examService.js';
 // ─── useExams ─────────────────────────────────────────────────────────────────
 export const useExams = (params = {}) => {
   const [data, setData]       = useState({ exams: [], pagination: { total: 0, page: 1, pages: 1 } });
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   const fetch = useCallback(async () => {
@@ -40,13 +40,13 @@ export const useExams = (params = {}) => {
 
   useEffect(() => { fetch(); }, [fetch]);
 
-  return { data, loading, error, refetch: fetch };
+  return { data, loading: isLoading, error, refetch: fetch };
 };
 
 // ─── useExam (single) ─────────────────────────────────────────────────────────
 export const useExam = (id) => {
   const [data, setData]       = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   useEffect(() => {
@@ -64,13 +64,13 @@ export const useExam = (id) => {
       .finally(() => setLoading(false));
   }, [id]);
 
-  return { data, loading, error };
+  return { data, loading: isLoading, error };
 };
 
 // ─── useExamActivity ──────────────────────────────────────────────────────────
 export const useExamActivity = (id) => {
   const [data, setData]       = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   useEffect(() => {
@@ -82,12 +82,12 @@ export const useExamActivity = (id) => {
       .finally(() => setLoading(false));
   }, [id]);
 
-  return { data, loading, error };
+  return { data, loading: isLoading, error };
 };
 
 // ─── Mutation helpers ─────────────────────────────────────────────────────────
 export const useCreateExam = () => {
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   const mutate = async (data, { onSuccess } = {}) => {
@@ -99,11 +99,11 @@ export const useCreateExam = () => {
     } catch (err) { setError(err); throw err; }
     finally { setLoading(false); }
   };
-  return { mutate, loading, error };
+  return { mutate, loading: isLoading, error };
 };
 
 export const useUpdateExam = () => {
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   const mutate = async ({ id, data }, { onSuccess } = {}) => {
@@ -115,11 +115,11 @@ export const useUpdateExam = () => {
     } catch (err) { setError(err); throw err; }
     finally { setLoading(false); }
   };
-  return { mutate, loading, error };
+  return { mutate, loading: isLoading, error };
 };
 
 export const useDeleteExam = () => {
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   const mutate = async (id, { onSuccess } = {}) => {
@@ -131,5 +131,5 @@ export const useDeleteExam = () => {
     } catch (err) { setError(err); throw err; }
     finally { setLoading(false); }
   };
-  return { mutate, loading, error };
+  return { mutate, loading: isLoading, error };
 };

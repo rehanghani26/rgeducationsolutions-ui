@@ -21,8 +21,8 @@ function getUserInitials(name = "", username = "") {
 export default function AIUserMessage({ message, user: propUser }) {
   const authUser = useSelector((state) => state?.auth?.user);
   const user = propUser || authUser;
-  const [imgError, setImgError] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [hasImageError, setImgError] = useState(false);
+  const [hasCopied, setCopied] = useState(false);
 
   const handleCopy = (e) => {
     e.stopPropagation();
@@ -71,7 +71,7 @@ export default function AIUserMessage({ message, user: propUser }) {
             className="flex items-center gap-1 rounded-md px-1 py-0.5 text-[10.5px] text-[#A1A1AA] opacity-0 group-hover:opacity-100 hover:bg-[#1D1D20] hover:text-white transition-all cursor-pointer"
             title="Copy message"
           >
-            {copied ? (
+            {hasCopied ? (
               <>
                 <Check className="h-3 w-3 text-emerald-400" />
                 <span className="text-emerald-400 text-[10px]">Copied</span>
@@ -85,7 +85,7 @@ export default function AIUserMessage({ message, user: propUser }) {
 
       {/* User Avatar: Profile Photo if available, otherwise stylish Initials */}
       <div className="relative flex h-8.5 w-8.5 sm:h-9 sm:w-9 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#FF7900] to-[#FFA000] p-0.5 shadow-md shadow-[#FF7900]/25 overflow-hidden">
-        {photo && !imgError ? (
+        {photo && !hasImageError ? (
           <img
             src={photo}
             alt={user?.name || "User"}

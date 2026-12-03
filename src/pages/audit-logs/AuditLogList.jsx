@@ -14,7 +14,7 @@ const AuditLogList = () => {
   const [action, setAction] = useState("");
   const [logs, setLogs] = useState([]);
   const [pagination, setPagination] = useState({ total: 0, page: 1, pages: 1 });
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
 
   // Direct useEffect API Fetch
   useEffect(() => {
@@ -68,6 +68,18 @@ const AuditLogList = () => {
     { key: "ipAddress", label: "IP" },
   ];
 
+  const handleSearchChange = (v) => {
+    setSearch(v);
+    setPage(1);
+  };
+
+  const handleSearchChange2 = () => {
+    setSearch("");
+    setModule("");
+    setAction("");
+    setPage(1);
+  };
+
   return (
     <div className="space-y-4 pb-8">
       <PageHeader
@@ -79,10 +91,7 @@ const AuditLogList = () => {
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-sm">
         <SearchFilters
           search={search}
-          onSearchChange={(v) => {
-            setSearch(v);
-            setPage(1);
-          }}
+          onSearchChange={handleSearchChange}
           placeholder="Search activity details..."
           filters={[
             {
@@ -119,21 +128,16 @@ const AuditLogList = () => {
               ],
             },
           ]}
-          onClear={() => {
-            setSearch("");
-            setModule("");
-            setAction("");
-            setPage(1);
-          }}
+          onClear={handleSearchChange2}
         />
 
-        {loading ? (
+        {isLoading ? (
           <Loader fullPage size="lg" text="Fetching audit logs directly from API..." />
         ) : (
           <DataTable
             columns={columns}
             data={logs}
-            loading={loading}
+            loading={isLoading}
             pagination={pagination}
             onPageChange={setPage}
           />

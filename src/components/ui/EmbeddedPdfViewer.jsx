@@ -22,9 +22,9 @@ export default function EmbeddedPdfViewer({
   className = '',
   height = '520px',
 }) {
-  const [modalOpen, setModalOpen] = useState(false);
+  const [isModalOpen, setModalOpen] = useState(false);
   const [viewerMode, setViewerMode] = useState('native'); // 'native' | 'gdocs'
-  const [loadError, setLoadError] = useState(false);
+  const [hasLoadError, setLoadError] = useState(false);
 
   const safeUrl = useMemo(() => resolvePdfUrl(url), [url]);
   const gdocsUrl = useMemo(() => getGoogleDocsViewerUrl(url), [url]);
@@ -49,6 +49,21 @@ export default function EmbeddedPdfViewer({
       </div>
     );
   }
+
+  const handleViewerModeChange = () => {
+    setViewerMode('native');
+    setLoadError(false);
+  };
+
+  const handleGoogleDocsViewerFallback = () => {
+    setViewerMode('gdocs');
+    setLoadError(false);
+  };
+
+  const handleViewerModeChange2 = () => {
+    setViewerMode('gdocs');
+    setLoadError(false);
+  };
 
   return (
     <>
@@ -77,10 +92,7 @@ export default function EmbeddedPdfViewer({
             <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg text-[11px]">
               <button
                 type="button"
-                onClick={() => {
-                  setViewerMode('native');
-                  setLoadError(false);
-                }}
+                onClick={handleViewerModeChange}
                 className={`px-2 py-0.5 rounded-md font-bold transition ${
                   viewerMode === 'native'
                     ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-xs'
@@ -91,10 +103,7 @@ export default function EmbeddedPdfViewer({
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  setViewerMode('gdocs');
-                  setLoadError(false);
-                }}
+                onClick={handleGoogleDocsViewerFallback}
                 className={`px-2 py-0.5 rounded-md font-bold transition ${
                   viewerMode === 'gdocs'
                     ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-xs'
@@ -143,7 +152,7 @@ export default function EmbeddedPdfViewer({
 
         {/* ── Embedded Viewer Frame ──────────────────────────────────────── */}
         <div style={{ height }} className="w-full relative bg-slate-100 dark:bg-slate-950 overflow-hidden">
-          {loadError ? (
+          {hasLoadError ? (
             <div className="flex flex-col items-center justify-center h-full p-6 text-center space-y-3">
               <AlertCircle size={28} className="text-amber-500" />
               <div>
@@ -157,10 +166,7 @@ export default function EmbeddedPdfViewer({
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => {
-                    setViewerMode('gdocs');
-                    setLoadError(false);
-                  }}
+                  onClick={handleViewerModeChange2}
                   className="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold"
                 >
                   Use Docs Viewer
@@ -203,7 +209,7 @@ export default function EmbeddedPdfViewer({
 
       {/* Full Screen Modal */}
       <PdfViewerModal
-        open={modalOpen}
+        open={isModalOpen}
         onClose={() => setModalOpen(false)}
         url={url}
         title={title}

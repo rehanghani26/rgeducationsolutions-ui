@@ -1,3 +1,4 @@
+import { CanButton } from '../../config/access.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -59,7 +60,7 @@ export default function NotificationsManagement() {
   } = useNotifications();
 
   const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [isLoading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [moduleFilter, setModuleFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -127,6 +128,11 @@ export default function NotificationsManagement() {
     }
   };
 
+  const handleSearchChange = (e) => {
+    setSearch(e.target.value);
+    setPage(1);
+  };
+
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -141,17 +147,17 @@ export default function NotificationsManagement() {
 
         <div className="flex flex-wrap items-center gap-2">
           {browserPushState === 'unsubscribed' && (
-            <button
+            <CanButton id="SUBSCRIBE_PUSH"><button
               type="button"
               disabled={pushBusy}
               onClick={enableBrowserPush}
               className="inline-flex items-center gap-1.5 rounded-xl bg-orange-500 px-3 py-2 text-xs font-bold text-white shadow-xs hover:bg-orange-600 disabled:opacity-60"
             >
               <BellRing size={14} /> {pushBusy ? 'Enabling…' : 'Enable Browser Push'}
-            </button>
+            </button></CanButton>
           )}
           {(browserPushState === 'subscribed' || browserPushState === 'desktop_only') && (
-            <button
+            <CanButton id="UNSUBSCRIBE_PUSH"><button
               type="button"
               disabled={pushBusy}
               onClick={disableBrowserPush}
@@ -164,16 +170,16 @@ export default function NotificationsManagement() {
             >
               <BellOff size={14} />{' '}
               {browserPushState === 'desktop_only' ? 'Desktop Alerts Active' : 'Browser Push Active'}
-            </button>
+            </button></CanButton>
           )}
           {unreadCount > 0 && (
-            <button
+            <CanButton id="MARK_ALL_AS_READ"><button
               type="button"
               onClick={handleMarkAllRead}
               className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-color)] bg-[var(--surface-1)] px-3 py-2 text-xs font-semibold hover:border-orange-500/40"
             >
               <CheckCheck size={14} /> Mark all read
-            </button>
+            </button></CanButton>
           )}
           <button
             type="button"
@@ -188,7 +194,7 @@ export default function NotificationsManagement() {
             className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-color)] bg-[var(--surface-1)] px-3 py-2 text-xs font-semibold hover:border-orange-500/40"
             title="Refresh notifications"
           >
-            <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
+            <RefreshCw size={14} className={isLoading ? 'animate-spin' : ''} />
           </button>
         </div>
       </div>
@@ -196,14 +202,17 @@ export default function NotificationsManagement() {
       {/* Filters Bar */}
       <div className="flex flex-col gap-3 rounded-2xl border border-[var(--border-color)] bg-[var(--surface-1)] p-3.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-1.5">
-          {MODULE_TABS.map((tab) => (
+          {MODULE_TABS.map((tab) => {
+            const handleModuleFilterChange = () => {
+              setModuleFilter(tab.key);
+              setPage(1);
+            };
+
+            return  (
             <button
               key={tab.key}
               type="button"
-              onClick={() => {
-                setModuleFilter(tab.key);
-                setPage(1);
-              }}
+              onClick={handleModuleFilterChange}
               className={`rounded-lg px-2.5 py-1.5 text-xs font-bold transition-colors ${
                 moduleFilter === tab.key
                   ? 'bg-orange-500 text-white shadow-xs'
@@ -212,19 +221,23 @@ export default function NotificationsManagement() {
             >
               {tab.label}
             </button>
-          ))}
+          );
+          })}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="inline-flex rounded-xl border border-[var(--border-color)] p-0.5">
-            {STATUS_TABS.map((tab) => (
+            {STATUS_TABS.map((tab) => {
+              const handleStatusFilterChange = () => {
+                setStatusFilter(tab.key);
+                setPage(1);
+              };
+
+              return  (
               <button
                 key={tab.key}
                 type="button"
-                onClick={() => {
-                  setStatusFilter(tab.key);
-                  setPage(1);
-                }}
+                onClick={handleStatusFilterChange}
                 className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
                   statusFilter === tab.key
                     ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
@@ -233,7 +246,8 @@ export default function NotificationsManagement() {
               >
                 {tab.label}
               </button>
-            ))}
+            );
+            })}
           </div>
 
           <div className="relative">
@@ -244,10 +258,7 @@ export default function NotificationsManagement() {
             <input
               type="search"
               value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
+              onChange={handleSearchChange}
               placeholder="Search alerts…"
               className="w-48 rounded-xl border border-[var(--border-color)] bg-transparent py-1.5 pl-8 pr-3 text-xs focus:border-orange-500 focus:outline-none"
             />
@@ -260,7 +271,7 @@ export default function NotificationsManagement() {
         <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-600 dark:text-rose-400" role="alert">
           {error}
         </div>
-      ) : loading && items.length === 0 ? (
+      ) : isLoading && items.length === 0 ? (
         <div className="rounded-2xl border border-[var(--border-color)] bg-[var(--surface-1)] p-8 text-center text-sm text-slate-500" role="status">
           Loading notifications…
         </div>
@@ -283,6 +294,8 @@ export default function NotificationsManagement() {
                 : mod === 'leave'
                   ? Palmtree
                   : Bell;
+            const formattedDate = formatDate(item.date || item.createdAt);
+
             return (
               <li
                 key={nid}
@@ -329,7 +342,7 @@ export default function NotificationsManagement() {
                     <p className="text-sm text-slate-600 dark:text-slate-300">{item.message}</p>
 
                     <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
-                      <span>{formatDate(item.date || item.createdAt)}</span>
+                      <span>{formattedDate}</span>
                       {item.actor?.name && <span>By {item.actor.name}</span>}
                       {item.actionUrl && item.actionUrl !== '/notifications' && (
                         <span className="inline-flex items-center gap-1 font-semibold text-orange-600 dark:text-orange-400">
@@ -342,16 +355,16 @@ export default function NotificationsManagement() {
 
                 <div className="flex shrink-0 items-center gap-1.5 self-end sm:self-start">
                   {!item.isRead && (
-                    <button
+                    <CanButton id="MARK_AS_READ"><button
                       type="button"
                       onClick={() => handleMarkRead(item)}
                       className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-color)] px-2.5 py-1.5 text-xs font-semibold hover:border-orange-500/40"
                       title="Mark as read"
                     >
                       <Check size={13} /> Read
-                    </button>
+                    </button></CanButton>
                   )}
-                  <button
+                  <CanButton id="DELETE_NOTIFICATION"><button
                     type="button"
                     onClick={() => handleDismiss(nid)}
                     className="inline-flex items-center rounded-lg border border-[var(--border-color)] p-1.5 text-slate-400 hover:border-rose-500/40 hover:text-rose-500"
@@ -359,7 +372,7 @@ export default function NotificationsManagement() {
                     aria-label="Dismiss notification"
                   >
                     <Trash2 size={14} />
-                  </button>
+                  </button></CanButton>
                 </div>
               </li>
             );

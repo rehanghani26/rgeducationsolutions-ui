@@ -39,6 +39,7 @@ import { WEEKDAYS as DEFAULT_DAYS,
 import { getUserFromStorage, getUserRole } from "../../config/access.jsx";
 import { notifyApiError } from '../../services/apiErrors.js';
 import { SelectInput } from '../../components/ui/FormControls.jsx';
+import { useConfirmation } from '../../hooks/useConfirmation.jsx';
 
 // Category meta definitions matching Master Period settings
 const PERIOD_META = {
@@ -174,6 +175,7 @@ const TimetableManagement = () => {
   }, [currentUser]);
 
   // Filters & State
+  const { requestConfirmation, confirmationDialog } = useConfirmation();
   const [selectedClass, setSelectedClass] = useState(() =>
     isStudent ? studentEnrolledClass : "Class 10"
   );
@@ -197,18 +199,18 @@ const TimetableManagement = () => {
 
   // Fetched Master Period Data
   const [masterSchedule, setMasterSchedule] = useState(null);
-  const [loadingSchedule, setLoadingSchedule] = useState(true);
+  const [isLoadingSchedule, setLoadingSchedule] = useState(true);
 
   // Fetched Teachers & Subjects Options
   const [teachersList, setTeachersList] = useState([]);
   const [subjectsList, setSubjectsList] = useState([]);
-  const [loadingOptions, setLoadingOptions] = useState(true);
+  const [isLoadingOptions, setLoadingOptions] = useState(true);
 
   // Current Timetable Allocations (for the class/section)
   // Mapping: { [day_periodIndex]: { subject, teacherId, teacherName, roomNo } }
   const [allocations, setAllocations] = useState({});
   const [allTimetables, setAllTimetables] = useState([]);
-  const [saving, setSaving] = useState(false);
+  const [isSaving, setSaving] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
 
   // Slot Editor Modal State
@@ -643,9 +645,9 @@ const TimetableManagement = () => {
   // Delete Timetable for Selected Class
   const handleDeleteClassTimetable = async () => {
     if (
-      !window.confirm(
+      !(await requestConfirmation(
         `Are you sure you want to delete the entire timetable for ${selectedClass}?`
-      )
+      ))
     ) {
       return;
     }
@@ -843,8 +845,22 @@ const TimetableManagement = () => {
     );
   };
 
+  const handleSlotFormChange = (e) => {
+    const id = e.target.value;
+    const selectedObj = teachersList.find(
+      (t) => String(t._id || t.id) === String(id)
+    );
+    setSlotForm((prev) => ({
+      ...prev,
+      teacherId: id,
+      teacherName: selectedObj ? selectedObj.name : "",
+    }));
+  };
+
   return (
-    <motion.div
+    <>
+      {confirmationDialog}
+      <motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       className="space-y-4 pb-8"
@@ -867,19 +883,19 @@ const TimetableManagement = () => {
               <button
                 type="button"
                 onClick={handleSaveClassTimetable}
-                disabled={saving}
+                disabled={isSaving}
                 className={`flex items-center gap-2 text-white font-bold px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl shadow-md transition-all text-xs ${
                   isDirty
                     ? "bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 shadow-emerald-500/20 animate-pulse"
                     : "bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 shadow-indigo-500/20"
                 }`}
               >
-                {saving ? (
+                {isSaving ? (
                   <RefreshCw size={15} className="animate-spin" />
                 ) : (
                   <Save size={15} />
                 )}
-                {saving
+                {isSaving
                   ? "Saving..."
                   : isDirty
                     ? "Save Timetable (Unsaved Changes)"
@@ -1076,7 +1092,7 @@ const TimetableManagement = () => {
       </div>
 
       {/* View Content Loading state */}
-      {loadingSchedule ? (
+      {isLoadingSchedule ? (
         <div className="py-20 flex flex-col items-center justify-center gap-3 text-slate-400 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
           <RefreshCw size={24} className="animate-spin text-indigo-500" />
           <p className="text-sm font-semibold">
@@ -1206,19 +1222,19 @@ const TimetableManagement = () => {
                     <button
                       type="button"
                       onClick={handleSaveClassTimetable}
-                      disabled={saving}
+                      disabled={isSaving}
                       className={`flex items-center gap-2 text-white font-extrabold px-5 py-2 rounded-xl shadow-md transition-all text-xs ${
                         isDirty
                           ? "bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 shadow-emerald-500/20 animate-pulse"
                           : "bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 shadow-indigo-500/20"
                       }`}
                     >
-                      {saving ? (
+                      {isSaving ? (
                         <RefreshCw size={14} className="animate-spin" />
                       ) : (
                         <Save size={14} />
                       )}
-                      {saving ? "Saving..." : "Save Timetable"}
+                      {isSaving ? "Saving..." : "Save Timetable"}
                     </button>
                   )}
                   {!canEdit && (
@@ -1673,7 +1689,7 @@ const TimetableManagement = () => {
                 <div>
                   <label className="text-xs font-extrabold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5 flex items-center justify-between">
                     <span>Select Assigned Teacher</span>
-                    {loadingOptions && (
+                    {isLoadingOptions && (
                       <span className="text-[10px] text-indigo-500 font-medium">
                         Loading teachers...
                       </span>
@@ -1682,17 +1698,7 @@ const TimetableManagement = () => {
 
                   <SelectInput
                     value={slotForm.teacherId}
-                    onChange={(e) => {
-                      const id = e.target.value;
-                      const selectedObj = teachersList.find(
-                        (t) => String(t._id || t.id) === String(id)
-                      );
-                      setSlotForm((prev) => ({
-                        ...prev,
-                        teacherId: id,
-                        teacherName: selectedObj ? selectedObj.name : "",
-                      }));
-                    }}
+                    onChange={handleSlotFormChange}
                     className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-3.5 py-2.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   >
                     <option value="">
@@ -1839,6 +1845,7 @@ const TimetableManagement = () => {
         </div>
       </Modal>
     </motion.div>
+    </>
   );
 };
 

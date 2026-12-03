@@ -70,6 +70,19 @@ export default function AIChatMessages({
     setIsEditModalOpen(true);
   };
 
+  const handleIsEditModalOpenChange = () => {
+    setIsEditModalOpen(false);
+    setEditingStudent(null);
+  };
+
+  const handleIsEditModalOpenChange2 = (updated) => {
+    setIsEditModalOpen(false);
+    setEditingStudent(null);
+    onAskAiPrompt?.(
+      `Student ${updated?.name || "record"} has been updated. Show refreshed student details.`
+    );
+  };
+
   return (
     <div className="w-full max-w-4xl mx-auto px-3.5 sm:px-6 py-6 space-y-6">
       <AnimatePresence initial={false}>
@@ -166,17 +179,8 @@ export default function AIChatMessages({
         <AiStudentEditModal
           isOpen={isEditModalOpen}
           student={editingStudent}
-          onClose={() => {
-            setIsEditModalOpen(false);
-            setEditingStudent(null);
-          }}
-          onSuccess={(updated) => {
-            setIsEditModalOpen(false);
-            setEditingStudent(null);
-            onAskAiPrompt?.(
-              `Student ${updated?.name || "record"} has been updated. Show refreshed student details.`
-            );
-          }}
+          onClose={handleIsEditModalOpenChange}
+          onSuccess={handleIsEditModalOpenChange2}
         />
       )}
     </div>

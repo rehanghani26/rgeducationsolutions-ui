@@ -68,8 +68,8 @@ export default function ServerMaintenance({ errorInfo = null, onRetry = null }) 
 
   const [isChecking, setIsChecking] = useState(false);
   const [countdown, setCountdown] = useState(30);
-  const [copied, setCopied] = useState(false);
-  const [showDiag, setShowDiag] = useState(false);
+  const [hasCopied, setCopied] = useState(false);
+  const [shouldShowDiag, setShowDiag] = useState(false);
   const [checkResult, setCheckResult] = useState(null);
   const [pingTime, setPingTime] = useState(null);
 
@@ -130,7 +130,7 @@ export default function ServerMaintenance({ errorInfo = null, onRetry = null }) 
           {
             timestamp: new Date().toISOString(),
             url: window.location.href,
-            backendUrl: BACKEND_URL,
+            backendUrl: API_BASE_URL,
             error: errorInfo?.message || "ERR_CONNECTION_REFUSED",
             status: errorInfo?.status || 0,
             userAgent: navigator.userAgent,
@@ -149,6 +149,7 @@ export default function ServerMaintenance({ errorInfo = null, onRetry = null }) 
   const progress = ((30 - countdown) / 30) * 100;
   const circumference = 2 * Math.PI * 18;
   const strokeDashoffset = circumference - (progress / 100) * circumference;
+  const diagnosticTime = shouldShowDiag ? new Date().toLocaleTimeString() : "";
 
   return (
     <div
@@ -467,7 +468,7 @@ export default function ServerMaintenance({ errorInfo = null, onRetry = null }) 
                 <div>
                   <button
                     type="button"
-                    onClick={() => setShowDiag(!showDiag)}
+                    onClick={() => setShowDiag(!shouldShowDiag)}
                     className={`w-full flex items-center justify-between text-[11px] font-semibold py-0.5 transition-colors cursor-pointer ${
                       isDark
                         ? "text-slate-500 hover:text-slate-300"
@@ -478,11 +479,11 @@ export default function ServerMaintenance({ errorInfo = null, onRetry = null }) 
                       <Settings size={11} />
                       Error diagnostics
                     </span>
-                    {showDiag ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+                    {shouldShowDiag ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
                   </button>
 
                   <AnimatePresence>
-                    {showDiag && (
+                    {shouldShowDiag && (
                       <motion.div
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: "auto", opacity: 1 }}
@@ -499,27 +500,27 @@ export default function ServerMaintenance({ errorInfo = null, onRetry = null }) 
                             }`}
                           >
                             <div className={isDark ? "text-slate-600" : "text-slate-500"}>
-                              # {BACKEND_URL}/api/v1
+                              # {API_BASE_URL}
                             </div>
                             <div className="text-amber-400">
                               {errorInfo?.message || "ERR_CONNECTION_REFUSED — No response from server."}
                             </div>
                             <div className={isDark ? "text-slate-600" : "text-slate-500"}>
-                              @ {new Date().toLocaleTimeString()}
+                              @ {diagnosticTime}
                             </div>
                           </div>
                           <button
                             type="button"
                             onClick={handleCopyDiag}
                             className={`inline-flex items-center gap-1.5 text-[11px] font-bold transition-colors cursor-pointer ${
-                              copied
+                              hasCopied
                                 ? "text-emerald-400"
                                 : isDark
                                 ? "text-violet-400 hover:text-violet-300"
                                 : "text-violet-600 hover:text-violet-700"
                             }`}
                           >
-                            {copied ? (
+                            {hasCopied ? (
                               <><Check size={11} /> Copied!</>
                             ) : (
                               <><Copy size={11} /> Copy report</>

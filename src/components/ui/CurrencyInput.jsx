@@ -245,16 +245,20 @@ export const CurrencyInput = forwardRef(({
             <span className="text-[9px] font-extrabold uppercase tracking-wider text-slate-400 mr-0.5">
               Quick +
             </span>
-            {quickPresets.map((preset) => (
+            {quickPresets.map((preset) => {
+              const formattedPreset = toCompactIndianCurrency(preset);
+
+              return ( (
               <button
                 key={preset}
                 type="button"
                 onClick={() => handlePresetClick(preset)}
                 className="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-slate-100 hover:bg-orange-50 dark:bg-slate-800 dark:hover:bg-orange-950/40 text-slate-600 hover:text-orange-600 dark:text-slate-300 dark:hover:text-orange-400 border border-slate-200 dark:border-slate-700 transition cursor-pointer"
               >
-                +{toCompactIndianCurrency(preset)}
+                +{formattedPreset}
               </button>
-            ))}
+            ));
+            })}
           </div>
         )}
       </div>

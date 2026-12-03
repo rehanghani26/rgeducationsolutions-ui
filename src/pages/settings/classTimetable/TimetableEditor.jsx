@@ -44,12 +44,12 @@ export default function TimetableEditor({
   const saveInProgress = useRef(false);
   const saved = useMemo(() => readAllocations(timetable), [timetable]);
   const [draft, setDraft] = useState(startEditing ? saved : null);
-  const [saving, setSaving] = useState(false);
+  const [isSaving, setSaving] = useState(false);
   const [view, setView] = useState(() => window.matchMedia('(max-width: 900px)').matches ? 'day' : 'week');
   const [dayId, setDayId] = useState('');
   const [teacher, setTeacher] = useState('');
   const [slot, setSlot] = useState(null);
-  const [showSyllabus, setShowSyllabus] = useState(false);
+  const [shouldShowSyllabus, setShowSyllabus] = useState(false);
   const [options, setOptions] = useState(loadingOptions);
   const [optionsRequest, setOptionsRequest] = useState(0);
   const [confirmation, setConfirmation] = useState(null);
@@ -64,7 +64,7 @@ export default function TimetableEditor({
   const bulk = sections.length > 1;
   const name = bulk ? identity.className + ' - ' + sections.length + ' sections' : classLabel(identity);
   const classIdentifier = identity.classId || identity.className;
-  const needOptions = editing || showSyllabus;
+  const needOptions = editing || shouldShowSyllabus;
 
   useEffect(() => { heading.current?.focus(); }, []);
 
@@ -96,7 +96,7 @@ export default function TimetableEditor({
   }, [needOptions, classIdentifier, optionsRequest]);
 
   function leave(action) {
-    if (saving) return;
+    if (isSaving) return;
     if (dirty) {
       setConfirmation({
         heading: 'Discard unsaved changes?',
@@ -108,7 +108,7 @@ export default function TimetableEditor({
   }
 
   function applyAssignment(value, copy) {
-    if (!editing || saving) return;
+    if (!editing || isSaving) return;
     const key = slot.slot.key;
     const otherDays = copy ? copyTeachingPeriods(days, slot.day, { [key]: value }) : {};
     setDraft((current) => ({ ...current, ...otherDays, [key]: value }));
@@ -116,7 +116,7 @@ export default function TimetableEditor({
   }
 
   function copyDay() {
-    if (!editing || saving) return;
+    if (!editing || isSaving) return;
     const copies = copyTeachingPeriods(days, day, assignments);
     const changes = Object.entries(copies).filter(([key, value]) => Object.keys(emptyAllocation).some((field) =>
       (assignments[key]?.[field] || '') !== (value[field] || '')));
@@ -172,13 +172,17 @@ export default function TimetableEditor({
 
   function retryOptions() { setOptionsRequest((request) => request + 1); }
   function openAssignment(selectedDay, selectedSlot) { setSlot({ day: selectedDay, slot: selectedSlot }); }
-  const gridProps = { days, assignments, editing, disabled: saving, onAssign: openAssignment };
+  const gridProps = { days, assignments, editing, disabled: isSaving, onAssign: openAssignment };
+
+  const handleNavigate = () => { setShowSyllabus(false); leave(() => navigate('/settings/syllabus')); };
+
+  const handleConfirmationChange = () => { setConfirmation(null); confirmation.action(); };
 
   return (
-    <section className="ct-panel ct-editor" aria-labelledby="ct-editor-title" aria-busy={saving}>
+    <section className="ct-panel ct-editor" aria-labelledby="ct-editor-title" aria-busy={isSaving}>
       <div className="ct-editor-heading">
         <div>
-          <button type="button" className="ct-back" onClick={() => leave(onClose)} disabled={saving}>
+          <button type="button" className="ct-back" onClick={() => leave(onClose)} disabled={isSaving}>
             <ArrowLeft size={15} /> All timetables
           </button>
           <h2 id="ct-editor-title" ref={heading} tabIndex={-1}>{name}</h2>
@@ -186,9 +190,9 @@ export default function TimetableEditor({
         <div className="proc-actions">
           {dirty && <span className="ct-unsaved" role="status">Unsaved changes</span>}
           {editing ? <>
-            <button type="button" className="proc-btn" disabled={saving} onClick={() => leave(timetable ? () => setDraft(null) : onClose)}>Cancel</button>
-            <button type="button" className="proc-btn proc-primary" disabled={saving || !hasSchedule} onClick={save}>
-              <Save size={15} /> {saving ? 'Saving…' : bulk ? 'Save ' + sections.length + ' timetables' : 'Save timetable'}
+            <button type="button" className="proc-btn" disabled={isSaving} onClick={() => leave(timetable ? () => setDraft(null) : onClose)}>Cancel</button>
+            <button type="button" className="proc-btn proc-primary" disabled={isSaving || !hasSchedule} onClick={save}>
+              <Save size={15} /> {isSaving ? 'Saving…' : bulk ? 'Save ' + sections.length + ' timetables' : 'Save timetable'}
             </button>
           </> : canEdit && hasSchedule && (
             <button type="button" className="proc-btn proc-primary" onClick={() => setDraft(saved)}><Pencil size={15} /> Edit timetable</button>
@@ -226,8 +230,8 @@ export default function TimetableEditor({
             </button>)}
           </div>
           <div className="proc-actions">
-            <button type="button" className="proc-btn" disabled={saving} onClick={() => setShowSyllabus(true)}><BookOpen size={15} /> Syllabus & books</button>
-            <button type="button" className="proc-btn" disabled={saving} onClick={() => downloadTimetable(name, days, assignments)}><Download size={15} /> Export CSV</button>
+            <button type="button" className="proc-btn" disabled={isSaving} onClick={() => setShowSyllabus(true)}><BookOpen size={15} /> Syllabus & books</button>
+            <button type="button" className="proc-btn" disabled={isSaving} onClick={() => downloadTimetable(name, days, assignments)}><Download size={15} /> Export CSV</button>
           </div>
         </div>
         {view === 'week' && <WeekSchedule {...gridProps} />}
@@ -239,9 +243,9 @@ export default function TimetableEditor({
         canCopy={days.some((item) => item.id !== slot.day.id && item.slots.some((period) => period.number === slot.slot.number))}
         onRetry={retryOptions} onApply={applyAssignment} onClose={() => setSlot(null)}
       />}
-      {showSyllabus && <SyllabusDialog
+      {shouldShowSyllabus && <SyllabusDialog
         className={identity.className} options={options} onClose={() => setShowSyllabus(false)} onRetry={retryOptions}
-        onOpenSettings={() => { setShowSyllabus(false); leave(() => navigate('/settings/syllabus')); }}
+        onOpenSettings={handleNavigate}
       />}
       {confirmation && <ConfirmationBox
         heading={confirmation.heading}
@@ -249,7 +253,7 @@ export default function TimetableEditor({
         leftButtonName="Cancel"
         rightButtonName={confirmation.button}
         onLeftButtonClick={() => setConfirmation(null)}
-        onRightButtonClick={() => { setConfirmation(null); confirmation.action(); }}
+        onRightButtonClick={handleConfirmationChange}
       />}
     </section>
   );

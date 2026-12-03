@@ -46,8 +46,8 @@ export default function AiStudentEditModal({
     photo: student.photo || "",
   });
 
-  const [saving, setSaving] = useState(false);
-  const [success, setSuccess] = useState(false);
+  const [isSaving, setSaving] = useState(false);
+  const [hasSucceeded, setSuccess] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -301,7 +301,7 @@ export default function AiStudentEditModal({
           {/* Footer Actions */}
           <div className="flex items-center justify-between pt-3 border-t border-stone-200 dark:border-stone-800">
             <div>
-              {success && (
+              {hasSucceeded && (
                 <span className="text-xs font-bold text-emerald-600 flex items-center gap-1">
                   <Check className="h-4 w-4" /> Student saved successfully!
                 </span>
@@ -318,10 +318,10 @@ export default function AiStudentEditModal({
               </button>
               <button
                 type="submit"
-                disabled={saving}
+                disabled={isSaving}
                 className={`flex items-center gap-1.5 rounded-xl ${bg.brandGradient} px-5 py-2 text-xs font-bold text-white shadow-sm disabled:opacity-50`}
               >
-                {saving ? (
+                {isSaving ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" /> Saving...
                   </>

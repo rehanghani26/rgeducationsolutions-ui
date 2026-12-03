@@ -5,7 +5,7 @@ import { AlertCircle, CalendarDays, CalendarClock, ChevronDown, HelpCircle, Plus
 import { toast } from 'react-toastify';
 import Table from '../../components/Table/Table.jsx';
 import { ErrorMessage, Pending } from '../../components/ui/ProcurementUI.jsx';
-import { getUserRole } from '../../config/access.jsx';
+import { useRoleAccess } from '../../config/access.jsx';
 import { useAcademicSession } from '../../context/AcademicSessionContext.jsx';
 import { useProcurementAccess, useProcurementResource } from '../../hooks/useProcurement.js';
 import api from '../../services/api.js';
@@ -21,7 +21,6 @@ import {
 } from './session/sessionValues.js';
 import './session/sessionManagement.css';
 
-const permissions = ['super-admin', 'school-admin', 'principal', 'admin'];
 const statusOrder = Object.keys(SESSION_STATUS);
 const filters = { all: 'All Sessions', ...SESSION_STATUS };
 
@@ -31,12 +30,13 @@ export default function SessionManagementSettings() {
   const [filter, setFilter] = useState('all');
   const [openId, setOpenId] = useState('');
   const [panel, setPanel] = useState(null);
-  const [helpOpen, setHelpOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [isHelpOpen, setHelpOpen] = useState(false);
+  const [isBusy, setBusy] = useState(false);
   const { refresh: refreshSessionChoices, schoolClasses } = useAcademicSession();
-  const canManage = useSelector((state) => permissions.includes(getUserRole(state.auth?.user)));
+  const { can } = useRoleAccess();
+  const canManage = ['CREATE_ACADEMIC_SESSION', 'UPDATE_ACADEMIC_SESSION', 'ACTIVATE_ACADEMIC_SESSION', 'DELETE_ACADEMIC_SESSION', 'SAVE_SCHEDULE'].some(can);
   const { canReadBudget } = useProcurementAccess();
-  const rollover = useProcurementResource(getRolloverSettings, canManage);
+  const rollover = useProcurementResource(getRolloverSettings, can('VIEW_ROLLOVER_SCHEDULE'));
   const { sessions, loading, error } = list;
   const activeSession = sessions.find((session) => session.isCurrent);
   const nextSession = nextSessionFor(activeSession, sessions);
@@ -49,7 +49,7 @@ export default function SessionManagementSettings() {
         let schedule = await getAcademicSessions();
         if (controller.signal.aborted) return;
         const current = schedule.find((item) => item.isCurrent);
-        if (canManage && current && !sessionNeighbors(schedule, current).following.length) {
+        if (can('ENSURE_UPCOMING_ACADEMIC_SESSION') && current && !sessionNeighbors(schedule, current).following.length) {
           setList({ sessions: schedule, loading: true, error: null });
           const { data } = await api.post('/sessions/upcoming', {}, { signal: controller.signal });
           if (controller.signal.aborted) return;
@@ -99,7 +99,7 @@ export default function SessionManagementSettings() {
   }
 
   function toggleRow(row) {
-    if (busy) return;
+    if (isBusy) return;
     setPanel(null);
     setOpenId((id) => id === row.id ? '' : row.id);
   }
@@ -168,7 +168,7 @@ export default function SessionManagementSettings() {
       showOnMobile: true,
       bodyData: (session) => {
         const expanded = openId === session.id;
-        return <button type="button" className="proc-btn proc-btn-sm session-row-disclosure" disabled={busy}
+        return <button type="button" className="proc-btn proc-btn-sm session-row-disclosure" disabled={isBusy}
           aria-label={`${expanded ? 'Hide' : 'View'} ${session.sessionName} session details`}
           aria-expanded={expanded} aria-controls={expanded ? 'session-details-' + session.id : undefined}
           onClick={() => toggleRow(session)}>
@@ -177,6 +177,13 @@ export default function SessionManagementSettings() {
       },
     },
   ];
+
+  const handlePanelChange = () => { rollover.refresh(); setPanel(null); };
+
+  const handleSessionFormSaved = (saved, shifted) => {
+    sessionChanged(saved, shifted);
+    toast.success(panel === 'new' ? 'Session created.' : 'Session dates updated.');
+  };
 
   return (
     <MotionConfig reducedMotion="user">
@@ -187,13 +194,13 @@ export default function SessionManagementSettings() {
             <h1 id="academic-session-list">Academic Sessions</h1>
           </div>
           <div className="proc-actions">
-            <button type="button" className="proc-btn session-help-button" onClick={() => setHelpOpen((open) => !open)} disabled={busy}
-              aria-expanded={helpOpen} aria-controls={helpOpen ? 'session-guide' : undefined}>
+            <button type="button" className="proc-btn session-help-button" onClick={() => setHelpOpen((open) => !open)} disabled={isBusy}
+              aria-expanded={isHelpOpen} aria-controls={isHelpOpen ? 'session-guide' : undefined}>
               <HelpCircle size={16} aria-hidden="true" /> How it works
             </button>
             {canManage && (
               <button type="button" className="proc-btn proc-primary" onClick={() => togglePanel('new')}
-                disabled={busy || !schoolClasses.classRange || loading || Boolean(error)}
+                disabled={isBusy || !schoolClasses.classRange || loading || Boolean(error)}
                 aria-expanded={panel === 'new'} aria-controls={panel === 'new' ? 'session-date-form' : undefined}>
                 <Plus size={16} aria-hidden="true" /> New Session
               </button>
@@ -201,7 +208,7 @@ export default function SessionManagementSettings() {
           </div>
         </header>
 
-        {helpOpen && (
+        {isHelpOpen && (
           <section className="session-guide" id="session-guide" aria-label="How academic sessions work">
             <p>Each academic session groups the school year’s enrollments, attendance, and results.</p>
             <p>The next session is created automatically. It starts the day after the current session ends and runs for one year by default. Changing an end date moves upcoming dates while keeping each session’s planned length.</p>
@@ -210,17 +217,17 @@ export default function SessionManagementSettings() {
         )}
 
         <div className="session-overview">
-          <SessionTimeline current={activeSession} upcoming={upcoming} busy={busy} loading={loading}
+          <SessionTimeline current={activeSession} upcoming={upcoming} busy={isBusy} loading={loading}
             panel={panel} onEdit={canManage ? togglePanel : undefined} />
           <div className="session-overview-controls">
-            <SchoolClasses canManage={canManage} open={panel === 'classes'} busy={busy} setBusy={setBusy}
+            <SchoolClasses canManage={can('SET_SCHOOL_CLASS_RANGE')} open={panel === 'classes'} busy={isBusy} setBusy={setBusy}
               onOpen={() => togglePanel('classes')} onClose={() => setPanel(null)} />
             {canManage && (
               <section className="session-side-card" aria-label="Student Rollover">
                 <div className="session-side-card-row">
                   <span className="session-side-icon"><CalendarClock size={19} aria-hidden="true" /></span>
                   <div className="session-side-card-text"><h2>Student Rollover</h2><p>{rolloverMode}</p></div>
-                  <button type="button" className="session-icon-button" onClick={() => togglePanel('automatic')} disabled={busy}
+                  <button type="button" className="session-icon-button" onClick={() => togglePanel('automatic')} disabled={isBusy}
                     title="Rollover settings" aria-label="Rollover settings"
                     aria-expanded={panel === 'automatic'} aria-controls={panel === 'automatic' ? 'automatic-rollover-panel' : undefined}>
                     <Settings2 size={17} aria-hidden="true" />
@@ -234,7 +241,7 @@ export default function SessionManagementSettings() {
         {dateIssue && (
           <div className="session-date-notice">
             <p><AlertCircle size={17} aria-hidden="true" /><span><strong>Align session dates.</strong> {dateIssue.session.sessionName} should start on {formatSessionDate(dateIssue.expectedStart)} to follow {dateIssue.previous.sessionName}.</span></p>
-            {canManage && <button type="button" className="proc-btn proc-btn-sm" disabled={busy || loading}
+            {canManage && <button type="button" className="proc-btn proc-btn-sm" disabled={isBusy || loading}
               aria-expanded={panel === 'dates'} aria-controls={panel === 'dates' ? 'session-date-form' : undefined}
               onClick={() => togglePanel('dates')}>Review Dates</button>}
           </div>
@@ -245,19 +252,16 @@ export default function SessionManagementSettings() {
             {rollover.loading && <Pending label="Loading rollover settings" />}
             <ErrorMessage error={rollover.error} onRetry={rollover.refresh} />
             {rollover.data && (
-              <RolloverSettingsForm settings={rollover.data} busy={busy} setBusy={setBusy}
-                onCancel={() => setPanel(null)} onSaved={() => { rollover.refresh(); setPanel(null); }} />
+              <RolloverSettingsForm settings={rollover.data} busy={isBusy} setBusy={setBusy}
+                onCancel={() => setPanel(null)} onSaved={handlePanelChange} />
             )}
           </div>
         )}
         {showDateForm && (
           <div id="session-date-form">
             <SessionForm key={panel + ':' + recordId(formSession)} session={formSession}
-              sessions={sessions} activeSession={activeSession} busy={busy} setBusy={setBusy} onCancel={() => setPanel(null)}
-              onSaved={(saved, shifted) => {
-                sessionChanged(saved, shifted);
-                toast.success(panel === 'new' ? 'Session created.' : 'Session dates updated.');
-              }} />
+              sessions={sessions} activeSession={activeSession} busy={isBusy} setBusy={setBusy} onCancel={() => setPanel(null)}
+              onSaved={handleSessionFormSaved} />
           </div>
         )}
 
@@ -267,7 +271,7 @@ export default function SessionManagementSettings() {
             <h2 id="session-schedule-title">Session Schedule</h2>
             <div className="session-filters" role="group" aria-label="Filter sessions by status">
               {Object.entries(filters).map(([key, label]) => (
-                <button type="button" key={key} onClick={() => selectFilter(key)} aria-pressed={filter === key} disabled={busy}>
+                <button type="button" key={key} onClick={() => selectFilter(key)} aria-pressed={filter === key} disabled={isBusy}>
                   {label}
                 </button>
               ))}
@@ -282,7 +286,7 @@ export default function SessionManagementSettings() {
             showToolbar={false}
             tableLayout={columns}
             data={visibleRows}
-            onRowClick={busy ? undefined : toggleRow}
+            onRowClick={isBusy ? undefined : toggleRow}
             openedRow={openedRow ? [openedRow] : []}
             loadingTableContent={loading && !sessions.length}
             noRecordText={error && !sessions.length ? 'Sessions unavailable' : filter === 'all' ? 'No academic sessions yet' : 'No ' + filters[filter].toLowerCase() + ' sessions'}
@@ -290,7 +294,7 @@ export default function SessionManagementSettings() {
             Collapse={(session) => (
               <div id={'session-details-' + session.id}>
                 <SessionDetails session={session} sessions={sessions} activeSession={activeSession} nextSession={nextSession}
-                  canManage={canManage} canReadBudget={canReadBudget} busy={busy} setBusy={setBusy}
+                  canManage={canManage} canReadBudget={canReadBudget} busy={isBusy} setBusy={setBusy}
                   onChanged={sessionChanged} onDeleted={sessionDeleted} onUpgraded={sessionUpgraded} />
               </div>
             )}

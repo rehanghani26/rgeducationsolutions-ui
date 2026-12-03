@@ -109,7 +109,7 @@ export default {
         }
       },
       fontFamily: {
-        sans: ['Outfit', 'Inter', 'sans-serif'],
+        sans: ['Hanken Grotesk', 'Inter', 'sans-serif'],
       },
       boxShadow: {
         'glass-light': '0 8px 32px 0 rgba(234, 88, 12, 0.06)',

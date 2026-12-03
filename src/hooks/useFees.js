@@ -12,7 +12,7 @@ import feeService from '../services/feeService.js';
 // ─── useFees ──────────────────────────────────────────────────────────────────
 export const useFees = (params = {}) => {
   const [data, setData]       = useState({ fees: [], pagination: { total: 0, page: 1, pages: 1 } });
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   const fetch = useCallback(async () => {
@@ -31,13 +31,13 @@ export const useFees = (params = {}) => {
 
   useEffect(() => { fetch(); }, [fetch]);
 
-  return { data, loading, error, refetch: fetch };
+  return { data, loading: isLoading, error, refetch: fetch };
 };
 
 // ─── useFee (single) ─────────────────────────────────────────────────────────
 export const useFee = (id) => {
   const [data, setData]       = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   useEffect(() => {
@@ -52,13 +52,13 @@ export const useFee = (id) => {
       .finally(() => setLoading(false));
   }, [id]);
 
-  return { data, loading, error };
+  return { data, loading: isLoading, error };
 };
 
 // ─── useFeeActivity ───────────────────────────────────────────────────────────
 export const useFeeActivity = (id) => {
   const [data, setData]       = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   useEffect(() => {
@@ -70,13 +70,13 @@ export const useFeeActivity = (id) => {
       .finally(() => setLoading(false));
   }, [id]);
 
-  return { data, loading, error };
+  return { data, loading: isLoading, error };
 };
 
 // ─── useExpenses ─────────────────────────────────────────────────────────────
 export const useExpenses = (params = {}) => {
   const [data, setData]       = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   useEffect(() => {
@@ -87,12 +87,12 @@ export const useExpenses = (params = {}) => {
       .finally(() => setLoading(false));
   }, [JSON.stringify(params)]);
 
-  return { data, loading, error };
+  return { data, loading: isLoading, error };
 };
 
 // ─── Mutation helpers ─────────────────────────────────────────────────────────
 export const useCollectFee = () => {
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   const mutate = async (data, { onSuccess } = {}) => {
@@ -104,11 +104,11 @@ export const useCollectFee = () => {
     } catch (err) { setError(err); throw err; }
     finally { setLoading(false); }
   };
-  return { mutate, loading, error };
+  return { mutate, loading: isLoading, error };
 };
 
 export const useUpdateFee = () => {
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   const mutate = async ({ id, data }, { onSuccess } = {}) => {
@@ -120,11 +120,11 @@ export const useUpdateFee = () => {
     } catch (err) { setError(err); throw err; }
     finally { setLoading(false); }
   };
-  return { mutate, loading, error };
+  return { mutate, loading: isLoading, error };
 };
 
 export const useCreateExpense = () => {
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   const mutate = async (data, { onSuccess } = {}) => {
@@ -136,5 +136,5 @@ export const useCreateExpense = () => {
     } catch (err) { setError(err); throw err; }
     finally { setLoading(false); }
   };
-  return { mutate, loading, error };
+  return { mutate, loading: isLoading, error };
 };

@@ -1,3 +1,5 @@
+import { useRoleAccess } from '../../config/access.jsx';
+import { CanButton } from '../../config/access.jsx';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
@@ -15,15 +17,15 @@ const button = 'rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-wh
 
 export default function LibraryManagement() {
   const { readOnly, selected } = useAcademicSession();
-  const role = useSelector((state) => state.auth.user?.role);
-  const canBrowseLists = ['super-admin', 'school-admin', 'admin', 'principal', 'librarian', 'director'].includes(role);
-  const canManage = canBrowseLists && role !== 'director' && !readOnly;
+  const { can, hasModule } = useRoleAccess();
+  const canBrowseLists = hasModule('syllabus');
+  const canManage = !readOnly && (can('ADD_BOOK') || can('ISSUE_BOOK'));
   const [books, setBooks] = useState([]);
   const [loans, setLoans] = useState([]);
   const [search, setSearch] = useState('');
   const [form, setForm] = useState(null);
-  const [saving, setSaving] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [isSaving, setSaving] = useState(false);
+  const [isLoading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [revision, setRevision] = useState(0);
 
@@ -71,14 +73,14 @@ export default function LibraryManagement() {
       <PageHeader title="Library" actions={canBrowseLists && <div className="flex flex-wrap gap-2">
         <Link className={button} to={ROUTES.LIBRARY_BOOK_LISTS}>Prescribed book lists</Link>
         {canManage && <>
-          <button className={button} onClick={() => open('book')}>Add book</button>
-          <button className={button} disabled={!selected?.isCurrent} onClick={() => open('issue')}>Issue book</button>
+          <CanButton id="ADD_BOOK"><button className={button} onClick={() => open('book')}>Add book</button></CanButton>
+          <CanButton id="ISSUE_BOOK"><button className={button} disabled={!selected?.isCurrent} onClick={() => open('issue')}>Issue book</button></CanButton>
         </>}
       </div>} />
       {error && !form && <p role="alert" className="text-sm text-red-600">{error}</p>}
       <FormInput name="catalog-search" label="Search catalog" value={search} onChange={(event) => setSearch(event.target.value)} />
       <section className="space-y-2">
-        {loading ? <p role="status">Loading library…</p> : matches.length ? <ul className="divide-y rounded-xl border dark:border-slate-700">
+        {isLoading ? <p role="status">Loading library…</p> : matches.length ? <ul className="divide-y rounded-xl border dark:border-slate-700">
           {matches.map((book) => <li key={idOf(book)} className="flex flex-wrap justify-between gap-2 p-3 text-sm">
             <span><strong>{book.title}</strong> · {book.author}</span>
             <span>{Math.max(0, book.totalQty - book.issuedQty)} available</span>
@@ -93,7 +95,7 @@ export default function LibraryManagement() {
             <span>{loan.student?.name || loan.studentId?.name || 'Student'}{loan.className && ' · ' + loan.className}</span>
             <span>{loan.returnDate ? 'Returned ' + formatDate(loan.returnDate) : 'Due ' + formatDate(loan.dueDate)}</span>
           </li>
-        ))}</ul> : !loading && <p className="text-sm text-slate-500">No loans for this session.</p>}
+        ))}</ul> : !isLoading && <p className="text-sm text-slate-500">No loans for this session.</p>}
       </section>
       <Modal open={Boolean(form)} onClose={() => setForm(null)} title={form?.mode === 'book' ? 'Add book' : 'Issue book'} size="sm">
         {form && <form className="space-y-3" onSubmit={save}>
@@ -110,7 +112,7 @@ export default function LibraryManagement() {
             <FormInput label="Due date" type="date" {...field('dueDate')} />
           </>}
           {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-          <button className={button} disabled={saving} type="submit">{saving ? 'Saving…' : 'Save'}</button>
+          <button className={button} disabled={isSaving} type="submit">{isSaving ? 'Saving…' : 'Save'}</button>
         </form>}
       </Modal>
     </section>

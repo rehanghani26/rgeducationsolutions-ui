@@ -1,3 +1,4 @@
+export { default as SetupWizardPage } from './SetupWizardPage.jsx';
 export { default as SetupWizardModal } from './SetupWizardModal.jsx';
 export { default as SetupWizardAI } from './SetupWizardAI.jsx';
 export { default as Step1SchoolProfile } from './steps/Step1SchoolProfile.jsx';

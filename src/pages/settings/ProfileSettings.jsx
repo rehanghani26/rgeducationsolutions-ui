@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { toast } from "react-toastify";
 import { updateUserProfile } from "../../store/slices/authSlice.js";
-import StudentProfileView from "../students/StudentProfileView.jsx";
+import { StudentProfileView } from "../students/index.js";
 import { getUserFromStorage } from "../../config/access.jsx";
 import { formatDateLong, formatDateTime } from "../../utils";
 import {
@@ -136,20 +136,20 @@ const DEFAULT_ROLE = {
 
 // Masked password viewer
 const PasswordDisplay = ({ value }) => {
-  const [visible, setVisible] = useState(false);
+  const [isVisible, setVisible] = useState(false);
   if (!value) return <span className="text-slate-400 italic text-xs">Not available</span>;
   return (
     <div className="flex items-center gap-2">
       <span className="font-mono text-xs text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md border border-slate-200 dark:border-slate-700">
-        {visible ? value : "••••••••"}
+        {isVisible ? value : "••••••••"}
       </span>
       <button
         type="button"
-        onClick={() => setVisible(!visible)}
+        onClick={() => setVisible(!isVisible)}
         className="p-1 rounded-md text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
-        title={visible ? "Hide password" : "Show password"}
+        title={isVisible ? "Hide password" : "Show password"}
       >
-        {visible ? <EyeOff size={13} /> : <Eye size={13} />}
+        {isVisible ? <EyeOff size={13} /> : <Eye size={13} />}
       </button>
     </div>
   );
@@ -157,7 +157,7 @@ const PasswordDisplay = ({ value }) => {
 
 // Info Tile Component
 const InfoTile = ({ icon: Icon, label, value, copyable = false }) => {
-  const [copied, setCopied] = useState(false);
+  const [hasCopied, setCopied] = useState(false);
 
   const handleCopy = () => {
     if (!value) return;
@@ -184,7 +184,7 @@ const InfoTile = ({ icon: Icon, label, value, copyable = false }) => {
               className="text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 opacity-0 group-hover:opacity-100 transition-opacity p-0.5 rounded cursor-pointer"
               title="Copy to clipboard"
             >
-              {copied ? <Check size={12} className="text-emerald-500" /> : <Copy size={12} />}
+              {hasCopied ? <Check size={12} className="text-emerald-500" /> : <Copy size={12} />}
             </button>
           )}
         </div>
@@ -211,15 +211,15 @@ const ProfileSettings = () => {
   const fileInputRef = useRef(null);
 
   const [profile, setProfile] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [avatarError, setAvatarError] = useState(false);
+  const [isLoading, setLoading] = useState(true);
+  const [hasAvatarError, setAvatarError] = useState(false);
 
   // Edit Mode state
   const [isEditing, setIsEditing] = useState(false);
-  const [savingChanges, setSavingChanges] = useState(false);
-  const [uploadingS3, setUploadingS3] = useState(false);
-  const [showUrlField, setShowUrlField] = useState(false);
-  const [resetting, setResetting] = useState(false);
+  const [isSavingChanges, setSavingChanges] = useState(false);
+  const [isUploadingS3, setUploadingS3] = useState(false);
+  const [shouldShowUrlField, setShowUrlField] = useState(false);
+  const [isResetting, setResetting] = useState(false);
 
   // Editable Form Data state (holding S3 imagesRef & password)
   const [formData, setFormData] = useState({
@@ -495,7 +495,7 @@ const ProfileSettings = () => {
     }
   };
 
-  if (loading) {
+  if (isLoading) {
     return (
       <div className="flex flex-col items-center justify-center py-24 gap-3 text-slate-400">
         <div className="relative size-12 flex items-center justify-center">
@@ -543,6 +543,20 @@ const ProfileSettings = () => {
 
   const pwdStrength = getPasswordStrength(formData.newPassword);
 
+  const handleIsEditingChange = () => {
+    if (!isEditing) setIsEditing(true);
+    setTimeout(() => fileInputRef.current?.click(), 50);
+  };
+
+  const handleFormDataChange = (e) => {
+    const val = e.target.value;
+    setFormData((prev) => ({
+      ...prev,
+      avatar: val,
+      imagesRef: { id: val ? `url_${Date.now()}` : "", img: val },
+    }));
+  };
+
   return (
     <div className="space-y-4">
       {/* Hidden file input for file uploading directly to S3 like StudentForm.jsx */}
@@ -566,7 +580,7 @@ const ProfileSettings = () => {
             <div className="flex items-center gap-3.5 sm:gap-4">
               {/* Avatar with Camera Trigger in edit mode */}
               <div className="relative group shrink-0">
-                {activeAvatar && !avatarError ? (
+                {activeAvatar && !hasAvatarError ? (
                   <img
                     src={resolveImageUrl(activeAvatar)}
                     alt={p.name}
@@ -590,15 +604,12 @@ const ProfileSettings = () => {
                 {/* Camera quick edit badge */}
                 <button
                   type="button"
-                  onClick={() => {
-                    if (!isEditing) setIsEditing(true);
-                    setTimeout(() => fileInputRef.current?.click(), 50);
-                  }}
-                  disabled={uploadingS3}
+                  onClick={handleIsEditingChange}
+                  disabled={isUploadingS3}
                   className="absolute -bottom-1 -right-1 size-6 sm:size-7 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center shadow-lg transition-transform hover:scale-110 cursor-pointer disabled:opacity-60"
                   title="Upload profile photo"
                 >
-                  {uploadingS3 ? <Loader2 size={12} className="animate-spin" /> : <Camera size={12} />}
+                  {isUploadingS3 ? <Loader2 size={12} className="animate-spin" /> : <Camera size={12} />}
                 </button>
               </div>
 
@@ -663,7 +674,7 @@ const ProfileSettings = () => {
                   <button
                     type="button"
                     onClick={handleCancelEdit}
-                    disabled={savingChanges || uploadingS3}
+                    disabled={isSavingChanges || isUploadingS3}
                     className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-white text-xs font-bold transition cursor-pointer backdrop-blur-xs disabled:opacity-50"
                   >
                     <X size={14} />
@@ -672,10 +683,10 @@ const ProfileSettings = () => {
                   <button
                     type="button"
                     onClick={handleSaveProfile}
-                    disabled={savingChanges || uploadingS3}
+                    disabled={isSavingChanges || isUploadingS3}
                     className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow-md shadow-emerald-600/30 transition-transform active:scale-95 cursor-pointer disabled:opacity-50"
                   >
-                    {savingChanges ? (
+                    {isSavingChanges ? (
                       <>
                         <Loader2 size={14} className="animate-spin" />
                         <span>Saving...</span>
@@ -693,11 +704,11 @@ const ProfileSettings = () => {
               <button
                 type="button"
                 onClick={loadProfile}
-                disabled={loading || savingChanges}
+                disabled={isLoading || isSavingChanges}
                 title="Refresh profile data"
                 className="p-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-slate-300 hover:text-white transition cursor-pointer"
               >
-                <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
+                <RefreshCw size={14} className={isLoading ? "animate-spin" : ""} />
               </button>
             </div>
           </div>
@@ -762,7 +773,7 @@ const ProfileSettings = () => {
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        disabled={uploadingS3}
+                        disabled={isUploadingS3}
                         className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
                       >
                         Change Photo
@@ -771,7 +782,7 @@ const ProfileSettings = () => {
                       <button
                         type="button"
                         onClick={handleRemovePhoto}
-                        disabled={uploadingS3}
+                        disabled={isUploadingS3}
                         className="text-xs font-semibold text-rose-500 hover:underline cursor-pointer"
                       >
                         Remove
@@ -781,10 +792,10 @@ const ProfileSettings = () => {
                 </div>
               ) : (
                 <div
-                  onClick={() => !uploadingS3 && fileInputRef.current?.click()}
+                  onClick={() => !isUploadingS3 && fileInputRef.current?.click()}
                   className="p-6 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/40 hover:border-indigo-500 dark:hover:border-indigo-400 transition flex flex-col items-center justify-center text-center cursor-pointer min-h-[130px]"
                 >
-                  {uploadingS3 ? (
+                  {isUploadingS3 ? (
                     <div className="flex flex-col items-center gap-2 py-2">
                       <Loader2 size={26} className="animate-spin text-indigo-600 dark:text-indigo-400" />
                       <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
@@ -811,26 +822,19 @@ const ProfileSettings = () => {
               <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
                 <button
                   type="button"
-                  onClick={() => setShowUrlField(!showUrlField)}
+                  onClick={() => setShowUrlField(!shouldShowUrlField)}
                   className="flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
                 >
                   <LinkIcon size={12} />
-                  <span>{showUrlField ? "Hide direct URL input" : "Or paste a direct image URL"}</span>
+                  <span>{shouldShowUrlField ? "Hide direct URL input" : "Or paste a direct image URL"}</span>
                 </button>
 
-                {showUrlField && (
+                {shouldShowUrlField && (
                   <div className="mt-2 space-y-1.5">
                     <Input
                       type="url"
                       value={formData.avatar}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setFormData((prev) => ({
-                          ...prev,
-                          avatar: val,
-                          imagesRef: { id: val ? `url_${Date.now()}` : "", img: val },
-                        }));
-                      }}
+                      onChange={handleFormDataChange}
                       placeholder="https://images.unsplash.com/... or web URL"
                       className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/60 px-3 py-2 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
                     />
@@ -947,10 +951,10 @@ const ProfileSettings = () => {
                 <button
                   type="button"
                   onClick={handleResetRequest}
-                  disabled={resetting}
+                  disabled={isResetting}
                   className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer disabled:opacity-50"
                 >
-                  {resetting ? "Sending reset email..." : "Forgot password? Send email link"}
+                  {isResetting ? "Sending reset email..." : "Forgot password? Send email link"}
                 </button>
               </div>
             </div>
@@ -961,17 +965,17 @@ const ProfileSettings = () => {
             <button
               type="button"
               onClick={handleCancelEdit}
-              disabled={savingChanges || uploadingS3}
+              disabled={isSavingChanges || isUploadingS3}
               className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 transition cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              disabled={savingChanges || uploadingS3}
+              disabled={isSavingChanges || isUploadingS3}
               className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow-md shadow-emerald-600/30 transition-transform active:scale-95 cursor-pointer disabled:opacity-50"
             >
-              {savingChanges ? (
+              {isSavingChanges ? (
                 <>
                   <Loader2 size={14} className="animate-spin" />
                   <span>Saving Changes...</span>

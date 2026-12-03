@@ -59,6 +59,10 @@ function AttendanceHistory({ records }) {
     detail: [[checkIn, checkOut].filter(Boolean).join(' – '), remarks].filter(Boolean).join(' · '),
   });
   if (!records.length) return <OverviewEmpty>No attendance entries have been recorded.</OverviewEmpty>;
+  const handleMonthChange = (event) => { setMonth(event.target.value); setLimit(12); };
+
+  const handleStatusChange = (event) => { setStatus(event.target.value); setLimit(12); };
+
   return (
     <>
       <OverviewDates items={records.slice(0, 5).map(asItem)} />
@@ -67,14 +71,14 @@ function AttendanceHistory({ records }) {
         <div className="mt-2 grid grid-cols-2 gap-2">
           <label className="space-y-1 text-sm">
             <span className="overview-muted">Month</span>
-            <SelectInput className="overview-select" value={month} onChange={(event) => { setMonth(event.target.value); setLimit(12); }}>
+            <SelectInput className="overview-select" value={month} onChange={handleMonthChange}>
               <option value="">All months</option>
               {months.map((key) => <option key={key} value={key}>{monthLabel(key)} {key.slice(0, 4)}</option>)}
             </SelectInput>
           </label>
           <label className="space-y-1 text-sm">
             <span className="overview-muted">Status</span>
-            <SelectInput className="overview-select" value={status} onChange={(event) => { setStatus(event.target.value); setLimit(12); }}>
+            <SelectInput className="overview-select" value={status} onChange={handleStatusChange}>
               <option value="">All statuses</option>
               {Object.entries(attendanceLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
             </SelectInput>

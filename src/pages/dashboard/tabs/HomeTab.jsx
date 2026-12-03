@@ -49,6 +49,8 @@ export default function HomeTab() {
   const thisMonth = data.admissionTrend.at(-1)?.count;
   const hasAttendance = data.attendance.some((day) => day.total > 0);
 
+  const formattedFeesCollected = formatCurrency(data.feesCollected);
+
   return (
     <div className="dashboard-overview">
       <header className="flex flex-wrap items-baseline justify-between gap-1">
@@ -61,7 +63,7 @@ export default function HomeTab() {
           detail={`${dashboardNumber(thisMonth)} admissions in ${currentMonth}`} />
         <OverviewMetric icon={GraduationCap} label="Teachers" value={dashboardNumber(data.teachers)} detail="Teacher records" tone="neutral" />
         <OverviewMetric icon={School} label="Classrooms" value={dashboardNumber(data.classes)} tone="success" />
-        <OverviewMetric icon={CreditCard} label="Fees collected" value={formatCurrency(data.feesCollected)}
+        <OverviewMetric icon={CreditCard} label="Fees collected" value={formattedFeesCollected}
           detail={`Payments recorded in ${currentMonth}`} />
       </section>
 

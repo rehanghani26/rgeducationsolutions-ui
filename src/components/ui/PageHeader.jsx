@@ -19,8 +19,8 @@ const PageHeader = ({ title, subtitle, breadcrumbs = [], actions }) => (
           ))}
         </nav>
       )}
-      <h1 className={`text-lg sm:text-xl md:text-2xl ${text.heading}`}>{title}</h1>
-      {subtitle && <p className={`${text.secondary} mt-0.5 text-xs sm:text-sm`}>{subtitle}</p>}
+      <h1 className={`text-lg ${text.heading}`}>{title}</h1>
+      {subtitle && <p className={`${text.secondary} mt-0.5 text-sm`}>{subtitle}</p>}
     </div>
     {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
   </div>

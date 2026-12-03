@@ -106,7 +106,7 @@ export default function AiTableDataCard({
   const [searchTerm, setSearchTerm] = useState("");
   const [page, setPage] = useState(1);
   const [viewMode, setViewMode] = useState("table"); // "table" | "grid"
-  const [copied, setCopied] = useState(false);
+  const [hasCopied, setCopied] = useState(false);
 
   // Normalize data array
   const rows = useMemo(() => {
@@ -167,6 +167,11 @@ export default function AiTableDataCard({
     return null;
   }
 
+  const handleSearchTermChange = (e) => {
+    setSearchTerm(e.target.value);
+    setPage(1);
+  };
+
   return (
     <div className="my-3 overflow-hidden rounded-2xl border border-[#303030] bg-[#161616] shadow-lg transition-all">
       {/* ── Card Header ── */}
@@ -222,7 +227,7 @@ export default function AiTableDataCard({
             className="flex items-center gap-1 rounded-lg border border-[#333333] bg-[#1A1A1A] px-2 py-1.5 text-[11px] font-medium text-[#A1A1AA] hover:text-white hover:bg-[#252525] transition cursor-pointer"
             title="Copy as JSON"
           >
-            {copied ? (
+            {hasCopied ? (
               <>
                 <Check className="h-3 w-3 text-emerald-400" />
                 <span className="text-emerald-400">Copied</span>
@@ -245,10 +250,7 @@ export default function AiTableDataCard({
             <input
               type="text"
               value={searchTerm}
-              onChange={(e) => {
-                setSearchTerm(e.target.value);
-                setPage(1);
-              }}
+              onChange={handleSearchTermChange}
               placeholder={`Search in ${title.toLowerCase()}...`}
               className="w-full rounded-lg border border-[#303030] bg-[#1A1A1A] pl-8 pr-3 py-1 text-xs text-[#FFFFFF] placeholder:text-[#71717A] focus:outline-none focus:border-[#FF7900] transition"
             />

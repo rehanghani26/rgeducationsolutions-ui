@@ -81,7 +81,7 @@ export default function NotificationSettings({ settings = {}, setSettings, handl
   } = useNotifications();
 
   const [personalPref, setPersonalPref] = useState(null);
-  const [savingPref, setSavingPref] = useState(false);
+  const [isSavingPref, setSavingPref] = useState(false);
 
   const [testChannels, setTestChannels] = useState({
     inApp: true,
@@ -91,7 +91,7 @@ export default function NotificationSettings({ settings = {}, setSettings, handl
   });
   const [testEmail, setTestEmail] = useState(authUser?.email || '');
   const [testPhone, setTestPhone] = useState(authUser?.phone || '');
-  const [testing, setTesting] = useState(false);
+  const [isTesting, setTesting] = useState(false);
   const [testResult, setTestResult] = useState(null);
 
   useEffect(() => {
@@ -270,7 +270,7 @@ export default function NotificationSettings({ settings = {}, setSettings, handl
               key={key}
               name={`personal_${key}`}
               label={label}
-              disabled={savingPref}
+              disabled={isSavingPref}
               checked={personalPref?.channels?.[key] ?? true}
               onChange={(e) => handlePersonalChannelToggle(key, e.target.checked)}
               className="w-full justify-between rounded-xl border border-[var(--border-color)] bg-[var(--surface-1)] p-3"
@@ -595,11 +595,11 @@ export default function NotificationSettings({ settings = {}, setSettings, handl
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
-            disabled={testing}
+            disabled={isTesting}
             onClick={handleRunTest}
             className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-50 dark:bg-slate-100 dark:text-slate-900"
           >
-            <Send size={13} /> {testing ? 'Sending test…' : 'Send Test Notification'}
+            <Send size={13} /> {isTesting ? 'Sending test…' : 'Send Test Notification'}
           </button>
 
           {testResult && (

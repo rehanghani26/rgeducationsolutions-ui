@@ -1,3 +1,4 @@
+import { useRoleAccess } from '../../../config/access.jsx';
 /**
  * @file CertificatesModule.jsx
  * @description Official Certificate Management & Registry Module.
@@ -38,7 +39,7 @@ import { bg, border, shadow, text, input } from '@/theme/color';
 
 export default function CertificatesModule({ schoolSettings = {}, userRole = '', authUser = null }) {
   const [certificates, setCertificates] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedType, setSelectedType] = useState('ALL');
   const [selectedStatus, setSelectedStatus] = useState('ALL');
@@ -48,7 +49,7 @@ export default function CertificatesModule({ schoolSettings = {}, userRole = '',
   const [activePreviewCert, setActivePreviewCert] = useState(null);
   const [revokingCert, setRevokingCert] = useState(null);
   const [revocationReason, setRevocationReason] = useState('');
-  const [submittingRevocation, setSubmittingRevocation] = useState(false);
+  const [isSubmittingRevocation, setSubmittingRevocation] = useState(false);
 
   const normalizedRole = String(userRole || authUser?.role || 'student').toLowerCase();
   const isStudent = normalizedRole === 'student';
@@ -56,8 +57,9 @@ export default function CertificatesModule({ schoolSettings = {}, userRole = '',
   const isTeacher = ['teacher', 'faculty', 'instructor', 'head-teacher', 'hod', 'coordinator'].includes(normalizedRole);
   const isAdmin = ['super-admin', 'school-admin', 'principal', 'director', 'admin', 'superadmin'].includes(normalizedRole);
 
-  const canIssue = ['super-admin', 'school-admin', 'principal', 'director'].includes(normalizedRole);
-  const canRevoke = canIssue;
+  const { can } = useRoleAccess();
+  const canIssue = can('CREATE_CERTIFICATE');
+  const canRevoke = can('REVOKE_CERTIFICATE');
 
   useEffect(() => {
     loadCertificates();
@@ -127,6 +129,13 @@ export default function CertificatesModule({ schoolSettings = {}, userRole = '',
     const revoked = certificates.filter((c) => c.status === 'REVOKED').length;
     return { total, valid, revoked };
   }, [certificates]);
+
+  const handleActivePreviewCertChange = (newCert) => {
+    loadCertificates();
+    if (newCert && (newCert.certificateNumber || newCert._id)) {
+      setActivePreviewCert(newCert);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -259,7 +268,7 @@ export default function CertificatesModule({ schoolSettings = {}, userRole = '',
               </tr>
             </thead>
             <tbody className={`divide-y ${border.divider}`}>
-              {loading ? (
+              {isLoading ? (
                 <tr>
                   <td colSpan={7} className={`p-8 text-center ${text.secondary}`}>
                     <div className="flex items-center justify-center gap-2">
@@ -281,6 +290,8 @@ export default function CertificatesModule({ schoolSettings = {}, userRole = '',
               ) : (
                 filteredCertificates.map((cert) => {
                   const isValid = cert.status === 'VALID';
+                  const formattedIssuedAt = formatDate(cert.issuedAt);
+
                   return (
                     <tr
                       key={cert._id}
@@ -308,7 +319,7 @@ export default function CertificatesModule({ schoolSettings = {}, userRole = '',
                         {cert.academicSession || '—'}
                       </td>
                       <td className={`px-4 py-3 ${text.secondary}`}>
-                        {formatDate(cert.issuedAt)}
+                        {formattedIssuedAt}
                       </td>
                       <td className="px-4 py-3">
                         {isValid ? (
@@ -462,10 +473,10 @@ export default function CertificatesModule({ schoolSettings = {}, userRole = '',
                 </button>
                 <button
                   type="submit"
-                  disabled={submittingRevocation}
+                  disabled={isSubmittingRevocation}
                   className="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-xl shadow-lg transition cursor-pointer disabled:opacity-50"
                 >
-                  {submittingRevocation ? 'Revoking...' : 'Confirm Revocation'}
+                  {isSubmittingRevocation ? 'Revoking...' : 'Confirm Revocation'}
                 </button>
               </div>
             </form>
@@ -477,12 +488,7 @@ export default function CertificatesModule({ schoolSettings = {}, userRole = '',
       <IssueModal
         isOpen={isIssueModalOpen}
         onClose={() => setIsIssueModalOpen(false)}
-        onSuccess={(newCert) => {
-          loadCertificates();
-          if (newCert && (newCert.certificateNumber || newCert._id)) {
-            setActivePreviewCert(newCert);
-          }
-        }}
+        onSuccess={handleActivePreviewCertChange}
       />
     </div>
   );

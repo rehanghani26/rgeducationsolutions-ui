@@ -25,7 +25,7 @@ const StudentAttendance = ({ studentId: propStudentId }) => {
   const user = authUser || getUserFromStorage() || {};
   const currentStudentId = propStudentId || user._id || user.id || user.studentId;
 
-  const [loading, setLoading] = useState(true);
+  const [isLoading, setLoading] = useState(true);
   const [summary, setSummary] = useState(null);
   const [logs, setLogs] = useState([]);
   const [searchDate, setSearchDate] = useState("");
@@ -130,10 +130,10 @@ const StudentAttendance = ({ studentId: propStudentId }) => {
 
         <button
           onClick={fetchAttendance}
-          disabled={loading}
+          disabled={isLoading}
           className="flex cursor-pointer items-center gap-2 self-start rounded-2xl border border-slate-200 bg-slate-100 px-4 py-2.5 text-xs font-bold text-slate-700 transition-all hover:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 md:self-auto"
         >
-          <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
+          <RefreshCw size={14} className={isLoading ? "animate-spin" : ""} />
           <span>Refresh Record</span>
         </button>
       </div>
@@ -306,7 +306,7 @@ const StudentAttendance = ({ studentId: propStudentId }) => {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 font-medium dark:divide-slate-800/60">
-              {loading ? (
+              {isLoading ? (
                 <tr>
                   <td colSpan={6} className="py-12 text-center text-slate-400 font-semibold">
                     Loading day-wise attendance records...

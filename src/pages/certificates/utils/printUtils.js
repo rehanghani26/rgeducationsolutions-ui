@@ -1,4 +1,5 @@
-/**
+
+import { toast } from 'react-toastify';/**
  * @file printUtils.js
  * @description Isolated iframe printing utility for ID Cards and Certificates.
  * Supports single-document print and batch grid printing (e.g. 8 ID cards per A4 page).
@@ -216,7 +217,7 @@ export function openDocumentInNewTab(htmlContent, options = {}) {
 
   const win = window.open('', '_blank');
   if (!win) {
-    alert('Pop-up was blocked. Please allow pop-ups for this school portal to open documents in a new tab.');
+    toast.error('Pop-up was blocked. Please allow pop-ups for this school portal to open documents in a new tab.');
     return;
   }
 

@@ -164,6 +164,9 @@ const authSlice = createSlice({
   extraReducers: (builder) => {
     builder
       // ── Login ──────────────────────────────────────────────────────────────
+      .addCase('roleAccess/fetchRolePermissions/fulfilled', (state, action) => {
+        if (state.user && state.token === action.payload.token) state.user.role = action.payload.role;
+      })
       .addCase(loginUser.pending, (state) => {
         state.loading = true;
         state.error   = null;

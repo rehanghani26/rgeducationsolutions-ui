@@ -67,7 +67,7 @@ const Table = ({
   const textClass = isProvider ? "text-[#FFEDD5]" : "text-white";
 
   const [searchItem, setSearchItem] = useState("");
-  const [narrow, setNarrow] = useState(false);
+  const [isNarrow, setNarrow] = useState(false);
   const hasCollapse = Boolean(Collapse);
 
   useEffect(() => {
@@ -88,7 +88,7 @@ const Table = ({
     } else visibleOnMobile = index < mobileColumnsCount;
     return { layout, visibleOnMobile };
   });
-  const detailColumnSpan = Math.max(1, narrow
+  const detailColumnSpan = Math.max(1, isNarrow
     ? columns.filter(({ visibleOnMobile }) => visibleOnMobile).length
     : columns.length);
 

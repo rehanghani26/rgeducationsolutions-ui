@@ -5,7 +5,7 @@ import erpService from '../services/erpService.js';
 // ─── useStudents ──────────────────────────────────────────────────────────────
 export const useStudents = (params = {}) => {
   const [data, setData]       = useState({ students: [], pagination: { total: 0, page: 1, pages: 1 } });
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   const fetch = useCallback(async () => {
@@ -22,13 +22,13 @@ export const useStudents = (params = {}) => {
 
   useEffect(() => { fetch(); }, [fetch]);
 
-  return { data, loading, error, refetch: fetch };
+  return { data, loading: isLoading, error, refetch: fetch };
 };
 
 // ─── useStudent (single) ─────────────────────────────────────────────────────
 export const useStudent = (id) => {
   const [data, setData]       = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   useEffect(() => {
@@ -40,13 +40,13 @@ export const useStudent = (id) => {
       .finally(() => setLoading(false));
   }, [id]);
 
-  return { data, loading, error };
+  return { data, loading: isLoading, error };
 };
 
 // ─── useStudentActivity ───────────────────────────────────────────────────────
 export const useStudentActivity = (id) => {
   const [data, setData]       = useState({ logs: [], loginHistory: [] });
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   useEffect(() => {
@@ -58,13 +58,13 @@ export const useStudentActivity = (id) => {
       .finally(() => setLoading(false));
   }, [id]);
 
-  return { data, loading, error };
+  return { data, loading: isLoading, error };
 };
 
 // ─── useClasses / useSections ─────────────────────────────────────────────────
 export const useClasses = () => {
   const [data, setData]       = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   useEffect(() => {
@@ -75,12 +75,12 @@ export const useClasses = () => {
       .finally(() => setLoading(false));
   }, []);
 
-  return { data, loading, error };
+  return { data, loading: isLoading, error };
 };
 
 export const useSections = () => {
   const [data, setData]       = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   useEffect(() => {
@@ -91,12 +91,12 @@ export const useSections = () => {
       .finally(() => setLoading(false));
   }, []);
 
-  return { data, loading, error };
+  return { data, loading: isLoading, error };
 };
 
 // ─── Mutation helpers ─────────────────────────────────────────────────────────
 export const useCreateStudent = () => {
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   const mutate = async (data, { onSuccess } = {}) => {
@@ -108,11 +108,11 @@ export const useCreateStudent = () => {
     } catch (err) { setError(err); throw err; }
     finally { setLoading(false); }
   };
-  return { mutate, loading, error };
+  return { mutate, loading: isLoading, error };
 };
 
 export const useUpdateStudent = () => {
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   const mutate = async ({ id, data }, { onSuccess } = {}) => {
@@ -124,11 +124,11 @@ export const useUpdateStudent = () => {
     } catch (err) { setError(err); throw err; }
     finally { setLoading(false); }
   };
-  return { mutate, loading, error };
+  return { mutate, loading: isLoading, error };
 };
 
 export const useDeleteStudent = () => {
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   const mutate = async (id, { onSuccess } = {}) => {
@@ -140,11 +140,11 @@ export const useDeleteStudent = () => {
     } catch (err) { setError(err); throw err; }
     finally { setLoading(false); }
   };
-  return { mutate, loading, error };
+  return { mutate, loading: isLoading, error };
 };
 
 export const useBulkDeleteStudents = () => {
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   const mutate = async (ids, { onSuccess } = {}) => {
@@ -156,11 +156,11 @@ export const useBulkDeleteStudents = () => {
     } catch (err) { setError(err); throw err; }
     finally { setLoading(false); }
   };
-  return { mutate, loading, error };
+  return { mutate, loading: isLoading, error };
 };
 
 export const useBulkPromoteStudents = () => {
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   const mutate = async (payload, { onSuccess } = {}) => {
@@ -172,5 +172,5 @@ export const useBulkPromoteStudents = () => {
     } catch (err) { setError(err); throw err; }
     finally { setLoading(false); }
   };
-  return { mutate, loading, error };
+  return { mutate, loading: isLoading, error };
 };

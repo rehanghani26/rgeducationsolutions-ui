@@ -35,14 +35,14 @@ const variantMap = {
 const sizeMap = {
   xs: 'h-7 px-2.5 py-1 text-[10px] gap-1',
   sm: 'h-8 sm:h-9 px-3 py-1.5 text-xs gap-1.5',
-  md: 'h-9 sm:h-10 px-3.5 sm:px-4 py-2 text-xs gap-2',
+  md: 'min-h-8 px-4 py-1 text-sm gap-2',
   lg: 'h-10 sm:h-11 px-4 sm:px-5 py-2.5 text-xs sm:text-sm gap-2',
 };
 
 const iconSizeMap = {
   xs: 12,
   sm: 13,
-  md: 14,
+  md: 20,
   lg: 16,
 };
 
@@ -72,30 +72,31 @@ const Button = ({
     return i;
   };
 
+  const buttonClassName = [
+    'inline-flex items-center justify-center rounded-lg font-bold transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-1 select-none',
+    variantMap[variant] || variantMap.primary,
+    sizeMap[size] || sizeMap.md,
+    isDisabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer',
+    fullWidth ? 'w-full' : '',
+    className,
+  ].filter(Boolean).join(' ');
+
+  const leadingIcon = loading
+    ? <Loader2 size={iconSizeMap[size] || iconSizeMap.md} className="animate-spin shrink-0" />
+    : icon && <span className="shrink-0">{renderIcon(icon)}</span>;
+  const trailingIcon = iconRight && !loading && <span className="shrink-0">{renderIcon(iconRight)}</span>;
+
   return (
     <button
       type={type}
       onClick={onClick}
       disabled={isDisabled}
-      className={[
-        'inline-flex items-center justify-center rounded-lg font-bold transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-1 select-none',
-        variantMap[variant] || variantMap.primary,
-        sizeMap[size] || sizeMap.md,
-        isDisabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer',
-        fullWidth ? 'w-full' : '',
-        className,
-      ]
-        .filter(Boolean)
-        .join(' ')}
+      className={buttonClassName}
       {...rest}
     >
-      {loading ? (
-        <Loader2 size={iconSizeMap[size] || 14} className="animate-spin shrink-0" />
-      ) : (
-        icon && <span className="shrink-0">{renderIcon(icon)}</span>
-      )}
+      {leadingIcon}
       {children && <span>{children}</span>}
-      {iconRight && !loading && <span className="shrink-0">{renderIcon(iconRight)}</span>}
+      {trailingIcon}
     </button>
   );
 };

@@ -95,10 +95,10 @@ const TakeAttendanceForm = ({
     }));
   });
 
-  const [rosterLoading, setRosterLoading] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
+  const [isRosterLoading, setRosterLoading] = useState(false);
+  const [isSubmitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState("");
-  const [protectApprovedLeaves, setProtectApprovedLeaves] = useState(true);
+  const [shouldProtectApprovedLeaves, setProtectApprovedLeaves] = useState(true);
   const [rosterSearch, setRosterSearch] = useState("");
   const [rosterStatusFilter, setRosterStatusFilter] = useState("all");
 
@@ -112,7 +112,7 @@ const TakeAttendanceForm = ({
     exists: false,
     existingRecord: null,
   });
-  const [statusLoading, setStatusLoading] = useState(false);
+  const [isStatusLoading, setStatusLoading] = useState(false);
   const [teacherDepartments, setTeacherDepartments] = useState([]);
 
   const loadSeqRef = useRef(0);
@@ -452,7 +452,7 @@ const TakeAttendanceForm = ({
   const handleMarkAllStatus = (targetStatus) => {
     setRoster((prev) =>
       prev.map((item) =>
-        protectApprovedLeaves && item.isOnLeave ? item : { ...item, status: targetStatus }
+        shouldProtectApprovedLeaves && item.isOnLeave ? item : { ...item, status: targetStatus }
       )
     );
   };
@@ -646,6 +646,28 @@ const TakeAttendanceForm = ({
   const overallTone = rateTone(counts.percentage);
   const segPct = (n) => (counts.total > 0 ? `${(n / counts.total) * 100}%` : "0%");
 
+  const handleAttDateChange = (e) => {
+    setAttDate(e.target.value);
+    setFormError("");
+  };
+
+  const handleAttClassChange = (e) => {
+    setAttClass(e.target.value);
+    setAttSection("");
+    setRoster([]);
+    setFormError("");
+  };
+
+  const handleAttSectionChange = (e) => {
+    setAttSection(e.target.value);
+    setFormError("");
+  };
+
+  const handleAttDepartmentChange = (e) => {
+    setAttDepartment(e.target.value);
+    setFormError("");
+  };
+
   return (
     <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xs space-y-5">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
@@ -744,10 +766,7 @@ const TakeAttendanceForm = ({
               min={statusInfo.sessionStartDate || undefined}
               max={maxDate}
               value={attDate}
-              onChange={(e) => {
-                setAttDate(e.target.value);
-                setFormError("");
-              }}
+              onChange={handleAttDateChange}
               className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-60"
             />
           </div>
@@ -761,12 +780,7 @@ const TakeAttendanceForm = ({
                 <SelectInput
                   disabled={isEditing}
                   value={attClass}
-                  onChange={(e) => {
-                    setAttClass(e.target.value);
-                    setAttSection("");
-                    setRoster([]);
-                    setFormError("");
-                  }}
+                  onChange={handleAttClassChange}
                   className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-60"
                 >
                   <option value="">-- Select Class --</option>
@@ -784,10 +798,7 @@ const TakeAttendanceForm = ({
                 <SelectInput
                   disabled={isEditing || !attClass}
                   value={attSection}
-                  onChange={(e) => {
-                    setAttSection(e.target.value);
-                    setFormError("");
-                  }}
+                  onChange={handleAttSectionChange}
                   className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-60"
                 >
                   <option value="">-- Select Section --</option>
@@ -810,10 +821,7 @@ const TakeAttendanceForm = ({
               <SelectInput
                 disabled={isEditing}
                 value={attDepartment}
-                onChange={(e) => {
-                  setAttDepartment(e.target.value);
-                  setFormError("");
-                }}
+                onChange={handleAttDepartmentChange}
                 className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500 disabled:opacity-60"
               >
                 {departmentChoices.map((dept) => {
@@ -910,7 +918,7 @@ const TakeAttendanceForm = ({
         {/* Roster Load Status & Live Clock Strip */}
         <div className="flex flex-wrap items-center justify-between gap-3 bg-indigo-50/70 dark:bg-slate-800/80 border border-indigo-100 dark:border-slate-700 rounded-xl px-4 py-3">
           <div className="text-xs text-slate-600 dark:text-slate-400 flex items-center gap-2.5 flex-wrap">
-            {statusLoading || rosterLoading ? (
+            {isStatusLoading || isRosterLoading ? (
               <Loader2 size={15} className="animate-spin text-indigo-500" />
             ) : roster.length > 0 ? (
               <CheckCircle2 size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
@@ -956,12 +964,12 @@ const TakeAttendanceForm = ({
             ) : null}
             <button
               type="button"
-              disabled={(attendeeType === "student" && (!attClass || !attSection)) || rosterLoading}
+              disabled={(attendeeType === "student" && (!attClass || !attSection)) || isRosterLoading}
               onClick={() => loadRoster({ silent: false, preserveCurrent: isEditing })}
               className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold transition-all shadow-xs cursor-pointer"
             >
-              {rosterLoading ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />}
-              <span>{rosterLoading ? "Loading..." : isEditing ? "Sync New Members" : "Reload Roster"}</span>
+              {isRosterLoading ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />}
+              <span>{isRosterLoading ? "Loading..." : isEditing ? "Sync New Members" : "Reload Roster"}</span>
             </button>
           </div>
         </div>
@@ -1014,7 +1022,7 @@ const TakeAttendanceForm = ({
                 <label className="inline-flex items-center gap-1.5 ml-1 text-[11px] font-semibold text-slate-600 dark:text-slate-300 cursor-pointer select-none">
                   <input
                     type="checkbox"
-                    checked={protectApprovedLeaves}
+                    checked={shouldProtectApprovedLeaves}
                     onChange={(e) => setProtectApprovedLeaves(e.target.checked)}
                     className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
                   />
@@ -1081,7 +1089,7 @@ const TakeAttendanceForm = ({
         ) : null}
 
         {/* Roster Table */}
-        {rosterLoading ? (
+        {isRosterLoading ? (
           <div className="flex items-center justify-center py-14 gap-3 text-slate-400">
             <Loader2 size={22} className="animate-spin text-indigo-500" />
             <span className="text-sm font-semibold">
@@ -1227,12 +1235,12 @@ const TakeAttendanceForm = ({
             </button>
             <button
               type="submit"
-              disabled={submitting || duplicateBlocked || statusInfo.isFuture || statusInfo.outsideSession || readOnly || roster.length === 0}
+              disabled={isSubmitting || duplicateBlocked || statusInfo.isFuture || statusInfo.outsideSession || readOnly || roster.length === 0}
               className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold shadow-md shadow-indigo-600/25 transition-all cursor-pointer"
             >
-              {submitting ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
+              {isSubmitting ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
               <span>
-                {submitting
+                {isSubmitting
                   ? "Saving..."
                   : isEditing
                     ? "Update Attendance Record"

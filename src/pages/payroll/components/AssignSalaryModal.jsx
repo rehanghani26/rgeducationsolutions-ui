@@ -23,7 +23,7 @@ const AssignSalaryModal = ({ isOpen, onClose, staff, onSalaryAssigned }) => {
     ifscCode: '',
   });
 
-  const [saving, setSaving] = useState(false);
+  const [isSaving, setSaving] = useState(false);
 
   useEffect(() => {
     if (staff) {
@@ -98,6 +98,10 @@ const AssignSalaryModal = ({ isOpen, onClose, staff, onSalaryAssigned }) => {
 
   if (!staff) return null;
 
+  const formattedCalculatedNet = formatCurrency(calculatedNet);
+  const formattedCalculatedGross = formatCurrency(calculatedGross);
+  const formattedCalculatedDeductions = formatCurrency(calculatedDeductions);
+
   return (
     <Modal
       isOpen={isOpen}
@@ -119,7 +123,7 @@ const AssignSalaryModal = ({ isOpen, onClose, staff, onSalaryAssigned }) => {
           <div className="text-right">
             <span className="text-[10px] text-slate-400 block uppercase font-bold">Calculated Net Pay</span>
             <span className="text-base font-black text-emerald-600 dark:text-emerald-400">
-              {formatCurrency(calculatedNet)} / mo
+              {formattedCalculatedNet} / mo
             </span>
           </div>
         </div>
@@ -276,8 +280,8 @@ const AssignSalaryModal = ({ isOpen, onClose, staff, onSalaryAssigned }) => {
         {/* Footer actions */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
           <div className="text-xs text-slate-500 text-center sm:text-left">
-            Gross: <strong className="text-slate-800 dark:text-slate-200">{formatCurrency(calculatedGross)}</strong> •
-            Deductions: <strong className="text-rose-500">-{formatCurrency(calculatedDeductions)}</strong>
+            Gross: <strong className="text-slate-800 dark:text-slate-200">{formattedCalculatedGross}</strong> •
+            Deductions: <strong className="text-rose-500">-{formattedCalculatedDeductions}</strong>
           </div>
 
           <div className="flex flex-col-reverse sm:flex-row gap-2">
@@ -290,10 +294,10 @@ const AssignSalaryModal = ({ isOpen, onClose, staff, onSalaryAssigned }) => {
             </button>
             <button
               type="submit"
-              disabled={saving}
+              disabled={isSaving}
               className="flex items-center justify-center gap-1.5 px-5 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-xs shadow-md transition cursor-pointer disabled:opacity-60 text-center"
             >
-              {saving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
+              {isSaving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
               <span>Save Structure</span>
             </button>
           </div>

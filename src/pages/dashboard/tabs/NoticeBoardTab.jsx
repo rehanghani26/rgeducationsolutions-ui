@@ -6,7 +6,7 @@ import { formatDate } from "../../../utils";
 
 const NoticeBoardTab = () => {
   const [notices, setNotices] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
 
   useEffect(() => {
     setLoading(true);
@@ -36,7 +36,7 @@ const NoticeBoardTab = () => {
           </span>
         </div>
 
-        {loading ? (
+        {isLoading ? (
           <Loader fullPage size="lg" text="Fetching notice board announcements..." />
         ) : notices.length === 0 ? (
           <div className="py-12 text-center text-xs font-semibold text-slate-500 dark:text-slate-400">

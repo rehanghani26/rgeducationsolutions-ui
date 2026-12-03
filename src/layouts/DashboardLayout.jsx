@@ -1,3 +1,4 @@
+import { AccessGuard } from '../config/access.jsx';
 import React, { useState, useEffect, useRef } from "react";
 import { Outlet, Link, useLocation, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
@@ -85,14 +86,14 @@ function AcademicYearBadge({ year, compact = false }) {
 }
 
 const DashboardLayout = () => {
-  const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [isSidebarOpen, setSidebarOpen] = useState(true);
+  const [isMobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [activeDashboardTab, setActiveDashboardTab] = useState("home");
   const [collapsedSections, setCollapsedSections] = useState({});
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [userDropdownOpen, setUserDropdownOpen] = useState(false);
-  const [bellDropdownOpen, setBellDropdownOpen] = useState(false);
-  const [avatarImgError, setAvatarImgError] = useState(false);
+  const [isUserDropdownOpen, setUserDropdownOpen] = useState(false);
+  const [isBellDropdownOpen, setBellDropdownOpen] = useState(false);
+  const [hasAvatarImageError, setAvatarImgError] = useState(false);
 
   const dropdownRef = useRef(null);
   const bellDropdownRef = useRef(null);
@@ -158,7 +159,7 @@ const DashboardLayout = () => {
   const roleAccessState = useSelector((state) => state.roleAccess || {});
   const navSections = React.useMemo(
     () => filterNavForUser(user, hostelAccess.data?.canManage),
-    [user, roleAccessState.roles, hostelAccess.data?.canManage]
+    [user, roleAccessState.permissions, hostelAccess.data?.canManage]
   );
 
   const handleLogout = () => {
@@ -205,6 +206,17 @@ const DashboardLayout = () => {
     .replace(/[-_]/g, " ")
     .replace(/\b\w/g, (c) => c.toUpperCase());
 
+  const handleBellDropdownOpenChange = () => {
+    const next = !isBellDropdownOpen;
+    setBellDropdownOpen(next);
+    if (next) refreshNotifications();
+  };
+
+  const handleLogoutAction = () => {
+    setUserDropdownOpen(false);
+    handleLogout();
+  };
+
   return (
     <div
       className={`flex h-screen overflow-hidden ${bg.page} font-sans ${text.primary}`}
@@ -213,7 +225,7 @@ const DashboardLayout = () => {
       <div
         aria-hidden="true"
         className={`md:hidden fixed inset-0 z-40 bg-black/60 backdrop-blur-sm transition-opacity duration-300 ${
-          mobileDrawerOpen
+          isMobileDrawerOpen
             ? "opacity-100 pointer-events-auto"
             : "opacity-0 pointer-events-none"
         }`}
@@ -226,7 +238,7 @@ const DashboardLayout = () => {
         className={`md:hidden fixed left-0 top-0 z-50 flex h-full w-72 flex-col border-r ${
           border.default
         } ${bg.sidebar} ${text.secondary} transition-transform duration-300 ease-in-out ${
-          mobileDrawerOpen ? "translate-x-0" : "-translate-x-full"
+          isMobileDrawerOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         {/* Drawer Brand / Logo Header */}
@@ -321,7 +333,7 @@ const DashboardLayout = () => {
           {/* User Quick Info in Mobile Drawer */}
           <div className="flex items-center gap-2.5 rounded-xl bg-stone-100/80 dark:bg-stone-800/60 p-2 border border-stone-200/60 dark:border-stone-700/60">
             <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full overflow-hidden">
-              {userAvatarUrl && !avatarImgError ? (
+              {userAvatarUrl && !hasAvatarImageError ? (
                 <img
                   src={userAvatarUrl}
                   alt={user?.name || "User"}
@@ -362,14 +374,14 @@ const DashboardLayout = () => {
       <aside
         aria-label="Desktop navigation"
         className={`hidden md:flex flex-col shrink-0 h-full border-r ${border.default} ${bg.sidebar} ${text.secondary} transition-all duration-300 ${
-          sidebarOpen ? "w-64" : "w-20"
+          isSidebarOpen ? "w-64" : "w-20"
         }`}
       >
         {/* Brand / Logo Header */}
         <div
-          className={`flex h-16 items-center ${sidebarOpen ? "justify-between px-4" : "justify-center px-2"} border-b ${border.default}`}
+          className={`flex h-16 items-center ${isSidebarOpen ? "justify-between px-4" : "justify-center px-2"} border-b ${border.default}`}
         >
-          {sidebarOpen ? (
+          {isSidebarOpen ? (
             <>
               <div className="flex items-center gap-3 overflow-hidden min-w-0">
                 <div
@@ -441,7 +453,7 @@ const DashboardLayout = () => {
         <nav className="flex-1 space-y-3 overflow-y-auto px-3 py-3 scrollbar-none">
           {navSections.map((section) => (
             <div key={section.id} className="space-y-1">
-              {sidebarOpen && (
+              {isSidebarOpen && (
                 <button
                   type="button"
                   onClick={() => toggleSection(section.id)}
@@ -454,7 +466,7 @@ const DashboardLayout = () => {
                   />
                 </button>
               )}
-              {(!collapsedSections[section.id] || !sidebarOpen) && (
+              {(!collapsedSections[section.id] || !isSidebarOpen) && (
                 <div className="space-y-1">
                   {section.items.map((item) => {
                     const active = isNavActive(location.pathname, item.path);
@@ -463,18 +475,18 @@ const DashboardLayout = () => {
                       <Link
                         key={item.path}
                         to={item.path}
-                        className={`group flex items-center ${sidebarOpen ? "gap-3 px-3" : "justify-center px-2"} rounded-xl py-2 text-xs font-semibold transition-all duration-150 ${
+                        className={`group flex items-center ${isSidebarOpen ? "gap-3 px-3" : "justify-center px-2"} rounded-xl py-2 text-xs font-semibold transition-all duration-150 ${
                           active
                             ? `${bg.brandGradient} text-white shadow-md ${shadow.brand} font-bold`
                             : `${text.secondary} ${bg.hover} hover:${text.primary}`
                         }`}
-                        title={!sidebarOpen ? item.name : undefined}
+                        title={!isSidebarOpen ? item.name : undefined}
                       >
                         <Icon
                           size={16}
                           className={`flex-shrink-0 transition-colors ${active ? "text-white" : `${text.brand} group-hover:${text.brand}`}`}
                         />
-                        {sidebarOpen && (
+                        {isSidebarOpen && (
                           <span className="truncate">{item.name}</span>
                         )}
                       </Link>
@@ -488,15 +500,15 @@ const DashboardLayout = () => {
 
         {/* Sidebar Footer */}
         <div className="border-t border-[#EFE8DD] p-2.5 space-y-2 dark:border-[#2E2C2A]">
-          {sidebarOpen && <AcademicYearBadge year={academicYear} />}
+          {isSidebarOpen && <AcademicYearBadge year={academicYear} />}
           <button
             type="button"
             onClick={handleLogout}
-            className={`flex w-full items-center ${sidebarOpen ? "gap-3 px-3" : "justify-center px-2"} rounded-xl py-2 text-xs font-semibold text-stone-500 transition-colors hover:bg-rose-500/10 hover:text-rose-600 dark:text-stone-400 dark:hover:text-rose-400`}
-            title={!sidebarOpen ? "Sign Out" : undefined}
+            className={`flex w-full items-center ${isSidebarOpen ? "gap-3 px-3" : "justify-center px-2"} rounded-xl py-2 text-xs font-semibold text-stone-500 transition-colors hover:bg-rose-500/10 hover:text-rose-600 dark:text-stone-400 dark:hover:text-rose-400`}
+            title={!isSidebarOpen ? "Sign Out" : undefined}
           >
             <LogOut size={16} className="flex-shrink-0" />
-            {sidebarOpen && <span>Sign Out</span>}
+            {isSidebarOpen && <span>Sign Out</span>}
           </button>
         </div>
       </aside>
@@ -565,7 +577,7 @@ const DashboardLayout = () => {
             <div className="flex items-center gap-1 sm:gap-2 shrink-0">
               <AcademicYearBadge year={academicYear} compact />
               {/* AI Mode Button */}
-              <button
+              <AccessGuard module="ai-mode" fallback={null}><button
                 type="button"
                 onClick={() => navigate(ROUTES.AI_MODE)}
                 className="group relative flex items-center gap-1 rounded-xl bg-gradient-to-r from-orange-500 via-amber-500 to-rose-500 p-[1.5px] shadow-sm shadow-orange-500/20 transition-all duration-300 hover:scale-105 active:scale-95 flex-shrink-0"
@@ -577,20 +589,16 @@ const DashboardLayout = () => {
                     AI Mode
                   </span>
                 </div>
-              </button>
+              </button></AccessGuard>
 
               {/* Notification Bell */}
               <div className="relative" ref={bellDropdownRef}>
                 <button
                   type="button"
-                  onClick={() => {
-                    const next = !bellDropdownOpen;
-                    setBellDropdownOpen(next);
-                    if (next) refreshNotifications();
-                  }}
+                  onClick={handleBellDropdownOpenChange}
                   className={`relative rounded-lg p-1.5 sm:p-2 ${button.ghost}`}
                   title="Notifications"
-                  aria-expanded={bellDropdownOpen}
+                  aria-expanded={isBellDropdownOpen}
                   aria-label="Notifications"
                 >
                   <Bell size={17} />
@@ -601,7 +609,7 @@ const DashboardLayout = () => {
                   )}
                 </button>
 
-                {bellDropdownOpen && (
+                {isBellDropdownOpen && (
                   <div
                     className={`absolute right-0 top-full mt-2 w-80 sm:w-96 rounded-2xl ${bg.card} shadow-2xl border ${border.default} z-50 overflow-hidden`}
                   >
@@ -666,15 +674,24 @@ const DashboardLayout = () => {
                               : mod === "leave"
                                 ? Palmtree
                                 : Bell;
+                          const handleMarkRead = async () => {
+                            if (!item.isRead) await markRead(nid);
+                            setBellDropdownOpen(false);
+                            navigate(item.actionUrl || ROUTES.NOTIFICATIONS);
+                          };
+
+                          const formattedUndefined = new Date(item.date || item.createdAt).toLocaleString(undefined, {
+                            month: "short",
+                            day: "numeric",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                            });
+
                           return (
                             <button
                               key={nid}
                               type="button"
-                              onClick={async () => {
-                                if (!item.isRead) await markRead(nid);
-                                setBellDropdownOpen(false);
-                                navigate(item.actionUrl || ROUTES.NOTIFICATIONS);
-                              }}
+                              onClick={handleMarkRead}
                               className={`w-full text-left flex items-start gap-2.5 px-4 py-3 transition-colors ${bg.hover} ${
                                 !item.isRead ? "bg-orange-500/[0.04]" : ""
                               }`}
@@ -706,12 +723,7 @@ const DashboardLayout = () => {
                                   <span className="uppercase font-semibold">{mod}</span>
                                   <span>•</span>
                                   <span>
-                                    {new Date(item.date || item.createdAt).toLocaleString(undefined, {
-                                      month: "short",
-                                      day: "numeric",
-                                      hour: "2-digit",
-                                      minute: "2-digit",
-                                    })}
+                                    {formattedUndefined}
                                   </span>
                                 </div>
                               </div>
@@ -762,9 +774,9 @@ const DashboardLayout = () => {
               <div className="relative" ref={dropdownRef}>
                 <button
                   type="button"
-                  onClick={() => setUserDropdownOpen(!userDropdownOpen)}
+                  onClick={() => setUserDropdownOpen(!isUserDropdownOpen)}
                   className={`flex items-center gap-1.5 rounded-full sm:rounded-xl ${bg.hover} p-0.5 sm:px-1.5 sm:py-1 transition-all duration-150 focus:outline-none`}
-                  aria-expanded={userDropdownOpen}
+                  aria-expanded={isUserDropdownOpen}
                   aria-label="User profile menu"
                 >
                   {/* Avatar with online dot */}
@@ -773,7 +785,7 @@ const DashboardLayout = () => {
                       className={`h-8 w-8 sm:h-9 sm:w-9 rounded-full overflow-hidden flex items-center justify-center shrink-0 ${bg.brandGradient} text-white font-extrabold text-xs shadow-xs ring-1 ring-orange-500/20`}
                       style={{ width: "36px", height: "36px", minWidth: "36px", minHeight: "36px", maxWidth: "36px", maxHeight: "36px" }}
                     >
-                      {userAvatarUrl && !avatarImgError ? (
+                      {userAvatarUrl && !hasAvatarImageError ? (
                         <img
                           src={userAvatarUrl}
                           alt={user?.name || "User"}
@@ -808,12 +820,12 @@ const DashboardLayout = () => {
                   </div>
                   <ChevronDown
                     size={13}
-                    className={`hidden sm:block ${text.muted} transition-transform duration-200 ${userDropdownOpen ? "rotate-180" : ""}`}
+                    className={`hidden sm:block ${text.muted} transition-transform duration-200 ${isUserDropdownOpen ? "rotate-180" : ""}`}
                   />
                 </button>
 
                 {/* Dropdown */}
-                {userDropdownOpen && (
+                {isUserDropdownOpen && (
                   <div
                     className={`absolute right-0 top-full mt-2 w-56 rounded-2xl ${bg.card} shadow-2xl border ${border.default} z-50 overflow-hidden animate-in fade-in zoom-in-95`}
                   >
@@ -825,7 +837,7 @@ const DashboardLayout = () => {
                           <div
                             className={`h-10 w-10 rounded-full overflow-hidden flex items-center justify-center shrink-0 ${bg.brandGradient} text-white font-black text-sm shadow-sm ring-2 ring-orange-500/20`}
                           >
-                            {userAvatarUrl && !avatarImgError ? (
+                            {userAvatarUrl && !hasAvatarImageError ? (
                               <img
                                 src={userAvatarUrl}
                                 alt={user?.name || "User"}
@@ -887,10 +899,7 @@ const DashboardLayout = () => {
                     <div className={`border-t ${border.default} p-1.5`}>
                       <button
                         type="button"
-                        onClick={() => {
-                          setUserDropdownOpen(false);
-                          handleLogout();
-                        }}
+                        onClick={handleLogoutAction}
                         className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors"
                       >
                         <LogOut size={14} className="flex-shrink-0" />

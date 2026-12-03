@@ -34,7 +34,7 @@ export default function SetupWizardModal({ isOpen, onClose, onComplete, initialM
 
   const [activeStep, setActiveStep] = useState(1);
   const [mode, setMode] = useState(initialMode); // 'manual' | 'ai'
-  const [showCelebration, setShowCelebration] = useState(false);
+  const [shouldShowCelebration, setShowCelebration] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
@@ -87,6 +87,11 @@ export default function SetupWizardModal({ isOpen, onClose, onComplete, initialM
 
   const handleDismiss = async () => {
     await dismiss();
+    if (onClose) onClose();
+  };
+
+  const handleButtonClick = () => {
+    if (onComplete) onComplete();
     if (onClose) onClose();
   };
 
@@ -177,14 +182,16 @@ export default function SetupWizardModal({ isOpen, onClose, onComplete, initialM
               const isDone = isStepCompleteByKey(step.key);
               const isActive = activeStep === step.id && mode === 'manual';
 
+              const handleActiveStepChange = () => {
+                setActiveStep(step.id);
+                setMode('manual');
+              };
+
               return (
                 <button
                   key={step.id}
                   type="button"
-                  onClick={() => {
-                    setActiveStep(step.id);
-                    setMode('manual');
-                  }}
+                  onClick={handleActiveStepChange}
                   className={`flex-1 flex items-center gap-2.5 p-2.5 rounded-xl transition border text-left cursor-pointer ${
                     isActive
                       ? 'border-indigo-500 bg-white dark:bg-slate-800 shadow-sm'
@@ -220,7 +227,7 @@ export default function SetupWizardModal({ isOpen, onClose, onComplete, initialM
 
         {/* Content Body */}
         <div className="p-6 max-h-[62vh] overflow-y-auto">
-          {showCelebration ? (
+          {shouldShowCelebration ? (
             <div className="py-8 text-center space-y-4">
               <div className="w-16 h-16 mx-auto bg-gradient-to-br from-emerald-500 to-teal-500 text-white rounded-3xl flex items-center justify-center shadow-xl shadow-emerald-500/30">
                 <PartyPopper className="w-8 h-8" />
@@ -235,10 +242,7 @@ export default function SetupWizardModal({ isOpen, onClose, onComplete, initialM
               <div className="pt-4 flex items-center justify-center gap-3">
                 <button
                   type="button"
-                  onClick={() => {
-                    if (onComplete) onComplete();
-                    if (onClose) onClose();
-                  }}
+                  onClick={handleButtonClick}
                   className="px-6 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold text-xs rounded-xl shadow-lg hover:from-emerald-700 hover:to-teal-700 transition cursor-pointer"
                 >
                   Enter School ERP Dashboard →

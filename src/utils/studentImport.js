@@ -1,4 +1,5 @@
 import { CLASS_OPTIONS, SECTION_OPTIONS } from '../constants/academicOptions.js';
+import { getImportPostalColumns, readImportAddress } from './importAddress.js';
 import { normalizeEmail, studentDocumentUrl } from './studentForm.js';
 import {
   asText, downloadSpreadsheetFile as downloadStudentFile, loadSpreadsheet as loadXlsx,
@@ -61,13 +62,16 @@ const columns = {
 };
 
 const studentImportHeaders = Object.keys(columns);
+const addressColumns = getImportPostalColumns();
+const guardianAddressColumns = getImportPostalColumns('guardian');
 export const studentTemplateHeaders = [
   'firstName', 'lastName', 'classId', 'sectionId', 'dob', 'gender', 'isLegacyStudent',
   'admissionDate', 'joiningDate', 'contactNumber', 'email', 'password', 'parentName', 'parentContact',
   'parentEmail', 'fatherName', 'motherName', 'aadhaarNumber', 'address',
+  ...Object.keys(addressColumns), 'guardianAddress', ...Object.keys(guardianAddressColumns),
 ];
 const keyFor = (value) => String(value ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
-const headerMap = new Map(Object.entries({ ...columns, name: ['studentName'] })
+const headerMap = new Map(Object.entries({ ...columns, ...addressColumns, ...guardianAddressColumns, name: ['studentName'] })
   .flatMap(([key, aliases]) => [key, ...aliases].map((alias) => [keyFor(alias), key])));
 const dateFields = ['dob', 'admissionDate', 'joiningDate', 'transferCertificateDate', 'accountExpiryDate'];
 const boolFields = ['isLegacyStudent', 'forcePasswordChange', 'twoFactorEnabled'];
@@ -91,10 +95,11 @@ export async function studentTemplateWorkbook(classes = [], session) {
     firstName: 'Asha', lastName: 'Sharma', classId: grade?.name || 'Class 1', sectionId: 'Section A',
     isLegacyStudent: false, admissionDate, joiningDate: admissionDate, dob: '2019-08-12', gender: 'Female',
     contactNumber: '0987654321', email: 'asha@example.test', parentName: 'Maya Sharma', fatherName: 'Dev Sharma',
+    addressLine1: '12 School Road', city: 'Pune', state: 'Maharashtra', postalCode: '411001', country: 'India',
   };
   const widths = studentTemplateHeaders.map((key) => Math.max(key.length + 4, 19));
   const blankRow = studentTemplateHeaders.map((key) =>
-    key === 'password' || identifierFields.includes(key) ? { t: 's', v: '', z: '@' } : null);
+    key === 'password' || identifierFields.includes(key) || /postalCode$/i.test(key) ? { t: 's', v: '', z: '@' } : null);
   addSheet('Students', [studentTemplateHeaders, blankRow], widths);
   addSheet('Example', [studentTemplateHeaders, studentTemplateHeaders.map((key) => example[key] ?? '')], widths);
   addSheet('Class and section options', [
@@ -114,6 +119,7 @@ export async function studentTemplateWorkbook(classes = [], session) {
     ['isLegacyStudent', 'Use TRUE or FALSE. A blank cell means FALSE.'],
     ['gender', 'Use Male, Female, or Other.'],
     ['Phone and Aadhaar', 'Format these columns as Text to preserve leading zeroes.'],
+    ['Addresses', 'Use address and guardianAddress for full text, postal columns for separate parts, or both. Format postal codes as Text.'],
     ['email', 'Leave blank to generate the student login email. Use a unique address when filling this column.'],
     ['password', 'Optional. Enter a student login password of at least 6 characters. Use Text format. Leave it blank to generate one.'],
     ['Admission and roll numbers', 'The portal assigns these when you import.'],
@@ -204,6 +210,8 @@ function normalizeStudentRow(raw, date1904, classes) {
   const section = normalizePlacement(values.sectionId, SECTION_OPTIONS, 'Section ', SECTION_OPTIONS[0]);
   return {
     ...values,
+    ...readImportAddress(raw),
+    ...readImportAddress(raw, { prefix: 'guardian', name: 'Guardian address' }),
     firstName,
     lastName,
     classId: cls.id,

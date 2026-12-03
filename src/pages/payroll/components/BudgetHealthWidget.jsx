@@ -28,6 +28,11 @@ const BudgetHealthWidget = ({ summary, canReviseBudget = true, onRefresh }) => {
 
   const percent = salaryBudget > 0 ? Math.min(100, Math.round((salarySpent / salaryBudget) * 100)) : 0;
 
+  const formattedDeficit = (isBudgetExceeded) ? formatCurrency(deficit) : undefined;
+  const formattedSalaryBudget = formatCurrency(salaryBudget);
+  const formattedSalarySpent = formatCurrency(salarySpent);
+  const formattedSalaryRemaining = formatCurrency(salaryRemaining);
+
   return (
     <div className={`rounded-2xl p-5 border shadow-xs transition-all ${
       isBudgetExceeded
@@ -45,7 +50,7 @@ const BudgetHealthWidget = ({ summary, canReviseBudget = true, onRefresh }) => {
             </span>
             {isBudgetExceeded ? (
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 flex items-center gap-1">
-                <ShieldAlert size={12} /> Exceeded by {formatCurrency(deficit)}
+                <ShieldAlert size={12} /> Exceeded by {formattedDeficit}
               </span>
             ) : (
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 flex items-center gap-1">
@@ -70,7 +75,7 @@ const BudgetHealthWidget = ({ summary, canReviseBudget = true, onRefresh }) => {
               Approved Salary Budget
             </span>
             <span className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
-              {formatCurrency(salaryBudget)}
+              {formattedSalaryBudget}
             </span>
           </div>
 
@@ -79,7 +84,7 @@ const BudgetHealthWidget = ({ summary, canReviseBudget = true, onRefresh }) => {
               Total Disbursed
             </span>
             <span className="text-base sm:text-lg font-black text-slate-700 dark:text-slate-200">
-              {formatCurrency(salarySpent)}
+              {formattedSalarySpent}
             </span>
           </div>
 
@@ -111,7 +116,7 @@ const BudgetHealthWidget = ({ summary, canReviseBudget = true, onRefresh }) => {
       <div className="mt-3 space-y-1">
         <div className="flex flex-col sm:flex-row justify-between text-[10px] font-bold text-slate-500 dark:text-slate-400 gap-0.5">
           <span>{percent}% of salary pool utilized</span>
-          <span>{formatCurrency(salaryRemaining)} remaining for future disbursements</span>
+          <span>{formattedSalaryRemaining} remaining for future disbursements</span>
         </div>
         <div className="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
           <div

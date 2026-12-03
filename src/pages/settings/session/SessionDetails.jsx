@@ -14,11 +14,13 @@ import { SessionUpgrade } from './RolloverPanels.jsx';
 import SessionForm from './SessionForm.jsx';
 import StudentProgression from './StudentProgression.jsx';
 import { formatSessionDate, sessionNeighbors, sessionPath } from './sessionValues.js';
+import { useConfirmation } from '../../../hooks/useConfirmation.jsx';
 
 export default function SessionDetails({
   session, sessions, activeSession, nextSession, canManage, canReadBudget,
   busy, setBusy, onChanged, onDeleted, onUpgraded,
 }) {
+  const { requestConfirmation, confirmationDialog } = useConfirmation();
   const [view, setView] = useState('details');
   const [error, setError] = useState(null);
   const id = recordId(session);
@@ -53,7 +55,7 @@ export default function SessionDetails({
   async function remove() {
     const { previous, following } = sessionNeighbors(sessions, session);
     const adjustment = previous && following.length ? ' Later upcoming sessions will move to keep the dates consecutive.' : '';
-    if (busy || !window.confirm(`Delete the upcoming session "${session.sessionName}"?` + adjustment)) return;
+    if (busy || !(await requestConfirmation(`Delete the upcoming session "${session.sessionName}"?` + adjustment))) return;
     setBusy(true);
     setError(null);
     try {
@@ -68,19 +70,26 @@ export default function SessionDetails({
   }
 
   if (view === 'edit') {
+    const handleViewChange = (saved, shifted) => {
+      setView('details');
+      onChanged(saved, shifted);
+      toast.success(shifted.length ? 'Session saved and upcoming dates updated.' : 'Session saved.');
+    };
+
     return <div className="proc-pad">
       <SessionForm session={session} sessions={sessions} activeSession={activeSession}
         busy={busy} setBusy={setBusy} onCancel={() => setView('details')}
-        onSaved={(saved, shifted) => {
-          setView('details');
-          onChanged(saved, shifted);
-          toast.success(shifted.length ? 'Session saved and upcoming dates updated.' : 'Session saved.');
-        }} />
+        onSaved={handleViewChange} />
     </div>;
   }
 
+  const formattedSalaryBudget = (canReadBudget) && (budget.data) ? formatCurrency(budget.data.salaryBudget) : undefined;
+  const formattedSalarySpent = (canReadBudget) && (budget.data) ? formatCurrency(budget.data.salarySpent) : undefined;
+
   return (
-    <section className="proc-pad proc-stack" aria-label={session.sessionName + ' session details'}>
+    <>
+      {confirmationDialog}
+      <section className="proc-pad proc-stack" aria-label={session.sessionName + ' session details'}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="proc-title">Session Details</h2>
         <div className="proc-actions">
@@ -114,8 +123,8 @@ export default function SessionDetails({
           <Link className="proc-btn proc-btn-sm flex-wrap" to={ROUTES.BUDGET + '?session=' + encodeURIComponent(id)}>
             <Wallet size={14} /> Salary Budget
             {budget.data && <>
-              <strong>{formatCurrency(budget.data.salaryBudget)}</strong>
-              <span className="text-[var(--text-secondary)]">{formatCurrency(budget.data.salarySpent)} spent</span>
+              <strong>{formattedSalaryBudget}</strong>
+              <span className="text-[var(--text-secondary)]">{formattedSalarySpent} spent</span>
             </>}
           </Link>
         )}
@@ -141,5 +150,6 @@ export default function SessionDetails({
         <StudentProgression session={session} sessions={sessions} busy={busy} setBusy={setBusy} />
       )}
     </section>
+    </>
   );
 }

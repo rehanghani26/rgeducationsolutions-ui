@@ -14,11 +14,11 @@ import {
 } from "lucide-react";
 import api from "../../services/api.js";
 import { updateUserProfile } from "../../store/slices/authSlice.js";
-import { getUserFromStorage } from "../../config/access.jsx";
+import { getUserFromStorage, useRoleAccess } from "../../config/access.jsx";
 import { getStudents, getStudentById } from "../../services/studentService.js";
 import useSetupWizard from "../../hooks/useSetupWizard.js";
 import { useAcademicSession } from "../../context/AcademicSessionContext.jsx";
-import SetupWizardModal from "../setup/SetupWizardModal.jsx";
+import { SetupWizardModal } from "../setup/index.js";
 import SettingsCard from "./SettingsCard";
 import {
   schoolSVG,
@@ -212,7 +212,7 @@ export const SETTINGS_ITEMS = [
     icon: () => securitySVG,
     badge: "RBAC Hub",
     description:
-      "Granular role-wise access control: customize sidebar modules, action buttons, view scopes, and leave approval workflows.",
+      "Manage shared module access, actions, and leave review scope for each role.",
   },
   {
     path: "notifications",
@@ -270,7 +270,7 @@ const SettingsOverview = () => {
   const { user: authUser } = useSelector((state) => state.auth);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategoryFilter, setActiveCategoryFilter] = useState("all");
-  const [mobileCatMenuOpen, setMobileCatMenuOpen] = useState(false);
+  const [isMobileCatMenuOpen, setMobileCatMenuOpen] = useState(false);
   const mobileCatRef = useRef(null);
 
   useEffect(() => {
@@ -296,13 +296,14 @@ const SettingsOverview = () => {
     .toLowerCase()
     .replace(/_/g, "-");
   const isStudent = userRole === "student";
+  const { hasModule, can } = useRoleAccess();
   const wizard = useSetupWizard(!isStudent);
-  const [wizardModalOpen, setWizardModalOpen] = useState(false);
+  const [isWizardModalOpen, setWizardModalOpen] = useState(false);
   const [wizardModalMode, setWizardModalMode] = useState("manual");
 
   // ── Academic Setup live state (for the progress banner) ──
   const [activeSession, setActiveSession] = useState(null);
-  const [setupLoading, setSetupLoading] = useState(true);
+  const [isSetupLoading, setSetupLoading] = useState(true);
 
   useEffect(() => {
     const fetchSetupState = async () => {
@@ -344,7 +345,7 @@ const SettingsOverview = () => {
     "";
 
   const [userPhoto, setUserPhoto] = useState(initialPhoto);
-  const [photoError, setPhotoError] = useState(false);
+  const [hasPhotoError, setPhotoError] = useState(false);
 
   useEffect(() => {
     const current =
@@ -443,7 +444,12 @@ const SettingsOverview = () => {
   const studentAllowedPaths = ["profile", "password-security", "my-profile"];
 
   const filteredItems = SETTINGS_ITEMS.filter((item) => {
-    if (isStudent && !studentAllowedPaths.includes(item.path)) {
+    const module = {
+      'my-profile': 'profile', 'password-security': 'profile', session: 'sessions',
+      'master-period': 'academics', 'class-timetable': 'academics', syllabus: 'syllabus',
+      'budget-allocation': 'budget', portal: 'portal', notice: 'notifications', 'role-access': 'role-access',
+    }[item.path] || 'settings';
+    if (!hasModule(module) || (isStudent && !studentAllowedPaths.includes(item.path))) {
       return false;
     }
     if (
@@ -506,9 +512,29 @@ const SettingsOverview = () => {
   // Show academic banner when academic category is visible
   const showAcademicBanner =
     !isStudent &&
-    !setupLoading &&
+    !isSetupLoading &&
     (activeCategoryFilter === "all" || activeCategoryFilter === "academic") &&
     !searchQuery.trim();
+
+  const handleWizardModalOpenChange = () => {
+    setWizardModalOpen(false);
+    wizard.refreshStatus();
+  };
+
+  const handleWizardModalModeChange = () => {
+    setWizardModalMode("ai");
+    setWizardModalOpen(true);
+  };
+
+  const handleWizardModalModeChange2 = () => {
+    setWizardModalMode("manual");
+    setWizardModalOpen(true);
+  };
+
+  const handleSearchQueryChange = () => {
+    setSearchQuery("");
+    setActiveCategoryFilter("all");
+  };
 
   return (
     <div className="space-y-4">
@@ -517,7 +543,7 @@ const SettingsOverview = () => {
         <div className="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-orange-500/10 blur-3xl pointer-events-none" />
         <div className="relative z-10 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            {userPhoto && !photoError ? (
+            {userPhoto && !hasPhotoError ? (
               <img
                 key={userPhoto}
                 src={resolveImageUrl(userPhoto)}
@@ -649,11 +675,11 @@ const SettingsOverview = () => {
             className={`flex items-center justify-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold transition border ${
               isOverflowCategoryActive
                 ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white border-transparent shadow-xs"
-                : mobileCatMenuOpen
+                : isMobileCatMenuOpen
                   ? "border-orange-400 bg-orange-500/10 text-orange-600 dark:text-orange-400"
                   : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700/80"
             }`}
-            aria-expanded={mobileCatMenuOpen}
+            aria-expanded={isMobileCatMenuOpen}
             aria-label="More categories"
           >
             {isOverflowCategoryActive && activeOverflowCat ? (
@@ -672,7 +698,7 @@ const SettingsOverview = () => {
           </button>
 
           {/* Dropdown Menu */}
-          {mobileCatMenuOpen && (
+          {isMobileCatMenuOpen && (
             <div className="absolute right-0 top-full mt-2 w-56 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl z-50 p-1.5 space-y-1 animate-in fade-in zoom-in-95">
               <div className="flex items-center justify-between px-2.5 py-1.5 border-b border-slate-100 dark:border-slate-800 mb-1">
                 <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500">
@@ -684,14 +710,16 @@ const SettingsOverview = () => {
               </div>
               {overflowCategories.map((cat) => {
                 const isActive = activeCategoryFilter === cat.id;
+                const handleActiveCategoryFilterChange = () => {
+                  setActiveCategoryFilter(cat.id);
+                  setMobileCatMenuOpen(false);
+                };
+
                 return (
                   <button
                     key={cat.id}
                     type="button"
-                    onClick={() => {
-                      setActiveCategoryFilter(cat.id);
-                      setMobileCatMenuOpen(false);
-                    }}
+                    onClick={handleActiveCategoryFilterChange}
                     className={`flex w-full items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition ${
                       isActive
                         ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold shadow-xs"
@@ -732,10 +760,7 @@ const SettingsOverview = () => {
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
-                onClick={() => {
-                  setWizardModalMode("ai");
-                  setWizardModalOpen(true);
-                }}
+                onClick={handleWizardModalModeChange}
                 className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-stone-800 border border-orange-200 dark:border-orange-800/60 text-orange-700 dark:text-orange-300 font-bold text-xs hover:bg-orange-50 dark:hover:bg-orange-950/40 shadow-xs transition cursor-pointer"
               >
                 <Bot size={14} className="text-orange-500" />
@@ -743,10 +768,7 @@ const SettingsOverview = () => {
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  setWizardModalMode("manual");
-                  setWizardModalOpen(true);
-                }}
+                onClick={handleWizardModalModeChange2}
                 className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold text-xs shadow-sm shadow-orange-500/20 transition cursor-pointer"
               >
                 <Sparkles size={14} />
@@ -885,10 +907,7 @@ const SettingsOverview = () => {
           </p>
           <button
             type="button"
-            onClick={() => {
-              setSearchQuery("");
-              setActiveCategoryFilter("all");
-            }}
+            onClick={handleSearchQueryChange}
             className="mt-2 text-xs text-indigo-600 dark:text-indigo-400 font-bold hover:underline"
           >
             Reset search & filters
@@ -898,13 +917,10 @@ const SettingsOverview = () => {
 
       {/* ── Initial ERP Setup Wizard Modal ── */}
       <SetupWizardModal
-        isOpen={wizardModalOpen}
+        isOpen={isWizardModalOpen}
         initialMode={wizardModalMode}
         onClose={() => setWizardModalOpen(false)}
-        onComplete={() => {
-          setWizardModalOpen(false);
-          wizard.refreshStatus();
-        }}
+        onComplete={handleWizardModalOpenChange}
       />
     </div>
   );

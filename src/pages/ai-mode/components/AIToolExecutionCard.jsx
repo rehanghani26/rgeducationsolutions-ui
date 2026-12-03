@@ -402,7 +402,7 @@ export default function AIToolExecutionCard({
   data = null,
   args = null,
 }) {
-  const [expanded, setExpanded] = useState(false);
+  const [isExpanded, setExpanded] = useState(false);
   const meta = TOOL_FRIENDLY_META[toolName] || {
     loadingText: `Executing ERP operation...`,
     successText: `Operation executed successfully`,
@@ -475,12 +475,12 @@ export default function AIToolExecutionCard({
         {/* Optional expand parameters toggle if user wants to see sanitized details */}
         {args && Object.keys(args).length > 0 && (
           <button
-            onClick={() => setExpanded(!expanded)}
+            onClick={() => setExpanded(!isExpanded)}
             className="flex items-center gap-1 text-[11px] text-[#A1A1AA] hover:text-[#FFFFFF] px-2 py-1 rounded-md transition-colors cursor-pointer"
             title="Toggle details"
           >
-            <span>{expanded ? "Hide" : "Details"}</span>
-            {expanded ? (
+            <span>{isExpanded ? "Hide" : "Details"}</span>
+            {isExpanded ? (
               <ChevronUp className="h-3 w-3" />
             ) : (
               <ChevronDown className="h-3 w-3" />
@@ -490,7 +490,7 @@ export default function AIToolExecutionCard({
       </div>
 
       {/* Expanded details */}
-      {expanded && args && (
+      {isExpanded && args && (
         <div className="px-3.5 py-2 border-t border-[#303030] bg-[#111111] text-[11px] text-[#A1A1AA] font-mono">
           <div className="flex flex-wrap gap-2">
             {Object.entries(args).map(([k, v]) => (

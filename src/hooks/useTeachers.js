@@ -12,7 +12,7 @@ import teacherService from '../services/teacherService.js';
 // ─── useTeachers ─────────────────────────────────────────────────────────────
 export const useTeachers = (params = {}) => {
   const [data, setData]       = useState({ teachers: [], pagination: { total: 0, page: 1, pages: 1 } });
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   const fetch = useCallback(async () => {
@@ -40,13 +40,13 @@ export const useTeachers = (params = {}) => {
 
   useEffect(() => { fetch(); }, [fetch]);
 
-  return { data, loading, error, refetch: fetch };
+  return { data, loading: isLoading, error, refetch: fetch };
 };
 
 // ─── useTeacher (single) ─────────────────────────────────────────────────────
 export const useTeacher = (id) => {
   const [data, setData]       = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   useEffect(() => {
@@ -61,7 +61,7 @@ export const useTeacher = (id) => {
       .finally(() => setLoading(false));
   }, [id]);
 
-  return { data, loading, error };
+  return { data, loading: isLoading, error };
 };
 
 // ─── useTeacherActivity ───────────────────────────────────────────────────────
@@ -70,7 +70,7 @@ export const useTeacherActivity = (id) => {
     logs: [],
     loginHistory: []
   });
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   useEffect(() => {
@@ -85,12 +85,12 @@ export const useTeacherActivity = (id) => {
       .finally(() => setLoading(false));
   }, [id]);
 
-  return { data, loading, error };
+  return { data, loading: isLoading, error };
 };
 
 // ─── Mutation helpers ─────────────────────────────────────────────────────────
 export const useCreateTeacher = () => {
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   const mutate = async (data, { onSuccess } = {}) => {
@@ -106,11 +106,11 @@ export const useCreateTeacher = () => {
       setLoading(false);
     }
   };
-  return { mutate, loading, error };
+  return { mutate, loading: isLoading, error };
 };
 
 export const useUpdateTeacher = () => {
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   const mutate = async ({ id, data }, { onSuccess } = {}) => {
@@ -126,11 +126,11 @@ export const useUpdateTeacher = () => {
       setLoading(false);
     }
   };
-  return { mutate, loading, error };
+  return { mutate, loading: isLoading, error };
 };
 
 export const useDeleteTeacher = () => {
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   const mutate = async (id, { onSuccess } = {}) => {
@@ -146,11 +146,11 @@ export const useDeleteTeacher = () => {
       setLoading(false);
     }
   };
-  return { mutate, loading, error };
+  return { mutate, loading: isLoading, error };
 };
 
 export const useBulkDeleteTeachers = () => {
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   const mutate = async (ids, { onSuccess } = {}) => {
@@ -166,11 +166,11 @@ export const useBulkDeleteTeachers = () => {
       setLoading(false);
     }
   };
-  return { mutate, loading, error };
+  return { mutate, loading: isLoading, error };
 };
 
 export const useResetTeacherPassword = () => {
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   const mutate = async ({ id, data }, { onSuccess } = {}) => {
@@ -186,5 +186,5 @@ export const useResetTeacherPassword = () => {
       setLoading(false);
     }
   };
-  return { mutate, loading, error };
+  return { mutate, loading: isLoading, error };
 };

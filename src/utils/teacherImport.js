@@ -4,6 +4,7 @@ import {
 } from './spreadsheet.js';
 import { TEACHER_EMPLOYMENT_FIELDS, TEACHER_ROLE_OPTIONS } from '../constants/teacherOptions.js';
 import { LOGIN_RESTRICTION_OPTIONS } from '../constants/commonOptions.js';
+import { getImportPostalColumns, readImportAddress } from './importAddress.js';
 
 const columns = {
   firstName: ['first'], lastName: ['last', 'surname'], employeeId: ['employeeCode', 'empId'],
@@ -18,9 +19,10 @@ const columns = {
   twoFactorEnabled: [],
 };
 
-export const teacherTemplateHeaders = Object.keys(columns);
+const addressColumns = getImportPostalColumns();
+export const teacherTemplateHeaders = [...Object.keys(columns), ...Object.keys(addressColumns)];
 const headerKey = (value) => asText(value).toLowerCase().replace(/[^a-z0-9]/g, '');
-const headers = new Map(Object.entries({ ...columns, name: ['teacherName', 'fullName'] })
+const headers = new Map(Object.entries({ ...columns, ...addressColumns, name: ['teacherName', 'fullName'] })
   .flatMap(([key, aliases]) => [key, ...aliases].map((alias) => [headerKey(alias), key])));
 const identifiers = ['phone', 'alternatePhone', 'emergencyContactPhone', 'aadhaarNumber'];
 const loginRestrictionAliases = new Map([
@@ -46,6 +48,7 @@ function teacherSampleRows() {
     const teacher = {
       firstName, lastName, phone: '00000000' + number, email: 'teacher.sample' + number + '@example.test',
       employmentType: 'Full-time', joiningDate: '2026-04-01', role: 'teacher', loginRestriction: 'none', ...employment,
+      addressLine1: '12 School Road', city: 'Pune', state: 'Maharashtra', postalCode: '411001', country: 'India',
     };
     return teacherTemplateHeaders.map((key) => teacher[key] ?? '');
   });
@@ -71,7 +74,8 @@ export async function downloadTeacherTemplate(format) {
     const fieldIndex = TEACHER_EMPLOYMENT_FIELDS.findIndex(({ name }) => name === key);
     return Math.max(key.length + 3, key === 'email' ? 32 : 17, optionWidths[fieldIndex] || 0);
   });
-  const textColumns = teacherTemplateHeaders.map((key) => key === 'password' || identifiers.includes(key));
+  const textColumns = teacherTemplateHeaders.map((key) =>
+    key === 'password' || key === 'postalCode' || identifiers.includes(key));
   const excelRows = samples.map((row) => row.map((value, index) =>
     textColumns[index] ? { t: 's', v: value, z: '@' } : value));
   addSheet('Teachers', [teacherTemplateHeaders, ...excelRows], widths);
@@ -90,6 +94,7 @@ export async function downloadTeacherTemplate(format) {
     ['Login restriction', 'Use None, School network, or Office hours. A blank cell uses None.'],
     ['Dates', 'Use YYYY-MM-DD or an Excel date.'],
     ['Phone and Aadhaar', 'Use Text format to preserve leading zeroes. The Aadhaar number is optional.'],
+    ['Address', 'Use address for full text, postal columns for separate parts, or both. Format postalCode as Text.'],
     ['Files and teaching', 'Add a photo and Aadhaar PDF from the teacher profile. Assign teaching periods in the timetable.'],
   ], [26, 100]);
   downloadSpreadsheetFile(new Blob([XLSX.write(workbook, { type: 'array', bookType: 'xlsx', compression: true })], {
@@ -99,7 +104,7 @@ export async function downloadTeacherTemplate(format) {
 
 function normalizeTeacherRow(raw, date1904) {
   const [givenName, ...last] = asText(raw.name).split(/\s+/);
-  const teacher = Object.fromEntries(teacherTemplateHeaders.filter((key) => asText(raw[key]))
+  const teacher = Object.fromEntries(Object.keys(columns).filter((key) => asText(raw[key]))
     .map((key) => [key, key === 'password' ? String(raw[key]) : asText(raw[key])]));
   teacher.firstName ||= givenName;
   teacher.lastName ||= givenName ? last.join(' ') || '-' : '';
@@ -141,7 +146,7 @@ function normalizeTeacherRow(raw, date1904) {
     }
     teacher.loginRestriction = restriction;
   }
-  return teacher;
+  return { ...teacher, ...readImportAddress(raw) };
 }
 
 export async function readTeacherImport(file) {

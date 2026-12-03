@@ -28,7 +28,7 @@ const FilterBar = ({
   onClear,
   className = '',
 }) => {
-  const [panelOpen, setPanelOpen] = useState(false);
+  const [isPanelOpen, setPanelOpen] = useState(false);
   const [openSections, setOpenSections] = useState(
     filterGroups
       ? Object.keys(filterGroups).reduce((acc, k) => ({ ...acc, [k]: true }), {})
@@ -113,10 +113,10 @@ const FilterBar = ({
         <div className="relative">
           <button
             type="button"
-            onClick={() => setPanelOpen(!panelOpen)}
+            onClick={() => setPanelOpen(!isPanelOpen)}
             className={[
               'flex items-center gap-2 px-4 py-2.5 rounded-lg border text-xs font-semibold transition-all',
-              panelOpen || activeGroupCount > 0
+              isPanelOpen || activeGroupCount > 0
                 ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400'
                 : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300',
             ].join(' ')}
@@ -134,14 +134,14 @@ const FilterBar = ({
                 className="text-rose-500"
                 onClick={handleClearGroups}
               />
-            ) : panelOpen ? (
+            ) : isPanelOpen ? (
               <ChevronUp size={13} />
             ) : (
               <ChevronDown size={13} />
             )}
           </button>
 
-          {panelOpen && (
+          {isPanelOpen && (
             <div className="absolute top-full right-0 mt-2 w-72 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl z-30 p-4">
               <div className="space-y-4">
                 {Object.entries(filterGroups).map(([section, options]) => (

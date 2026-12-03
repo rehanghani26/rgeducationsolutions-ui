@@ -81,8 +81,8 @@ export default function AddressPicker({
   const globalAddress = useGlobalAddress();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
-  const [searching, setSearching] = useState(false);
-  const [resolving, setResolving] = useState(false);
+  const [isSearching, setSearching] = useState(false);
+  const [isResolving, setResolving] = useState(false);
   const [message, setMessage] = useState('');
   const pending = useRef(null);
   const text = query.trim();
@@ -261,7 +261,7 @@ export default function AddressPicker({
           required={required}
           isClearable
           creatable
-          isLoading={searching || resolving}
+          isLoading={isSearching || isResolving}
           placeholder={placeholder}
           value={currentOption}
           options={groupedOptions}
@@ -278,7 +278,7 @@ export default function AddressPicker({
             return <OptionRow option={option} context={meta.context} />;
           }}
           noOptionsMessage={() =>
-            searching
+            isSearching
               ? 'Searching locations…'
               : text.length < 2
                 ? liveOnly ? 'Type at least 2 characters' : 'Type at least 2 characters or pick a saved address'
@@ -300,7 +300,7 @@ export default function AddressPicker({
           isValidNewOption={(input) => Boolean(input.trim()) && input.trim().length <= maxLength}
           formatCreateLabel={(input) => `Use custom address: "${input}"`}
         />
-        {resolving && (
+        {isResolving && (
           <span className="pointer-events-none absolute right-8 top-1/2 -translate-y-1/2 text-orange-500">
             <Loader2 size={14} className="animate-spin" aria-hidden="true" />
           </span>

@@ -1,12 +1,15 @@
+import { CanButton } from '../../config/access.jsx';
 import React, { useState, useEffect } from "react";
 import { Plus, Trash2, Megaphone, AlertCircle, CheckCircle } from "lucide-react";
 import erpService from "../../services/erpService.js";
 import { Input, SelectInput, TextareaInput } from '../../components/ui/FormControls.jsx';
+import { useConfirmation } from '../../hooks/useConfirmation.jsx';
 
 const NoticeSettings = () => {
+  const { requestConfirmation, confirmationDialog } = useConfirmation();
   const [notices, setNotices] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
+  const [isLoading, setLoading] = useState(false);
+  const [isSubmitting, setSubmitting] = useState(false);
 
   const [form, setForm] = useState({
     title: "",
@@ -59,8 +62,8 @@ const NoticeSettings = () => {
       .finally(() => setSubmitting(false));
   };
 
-  const handleDelete = (id) => {
-    if (!window.confirm("Are you sure you want to remove this notice?")) return;
+  const handleDelete = async (id) => {
+    if (!(await requestConfirmation("Are you sure you want to remove this notice?"))) return;
     erpService.deleteNotice(id)
       .then(() => {
         setNotices((prev) => prev.filter((n) => (n._id || n.id) !== id));
@@ -71,7 +74,9 @@ const NoticeSettings = () => {
   };
 
   return (
-    <div className="space-y-6 text-slate-100">
+    <>
+      {confirmationDialog}
+      <div className="space-y-6 text-slate-100">
       <div className="bg-[#1C1B1A] border border-slate-800/80 rounded-2xl p-6 shadow-sm">
         <h3 className="text-lg font-extrabold text-white mb-1 flex items-center gap-2">
           <Megaphone className="text-indigo-400" size={20} /> Publish New Notice
@@ -86,7 +91,7 @@ const NoticeSettings = () => {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+        <CanButton id="CREATE_NOTIFICATION"><form onSubmit={handleSubmit} className="space-y-4 text-xs">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block font-bold text-slate-400 mb-1 uppercase text-[10px]">Notice Title</label>
@@ -140,20 +145,20 @@ const NoticeSettings = () => {
 
           <div className="flex justify-end">
             <button
-              disabled={submitting}
+              disabled={isSubmitting}
               type="submit"
               className="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-5 py-2.5 rounded-xl shadow-lg transition-all flex items-center gap-2"
             >
-              <Plus size={16} /> {submitting ? "Publishing..." : "Publish Notice"}
+              <Plus size={16} /> {isSubmitting ? "Publishing..." : "Publish Notice"}
             </button>
           </div>
-        </form>
+        </form></CanButton>
       </div>
 
       {/* Active Notices List */}
       <div className="bg-[#1C1B1A] border border-slate-800/80 rounded-2xl p-6 shadow-sm">
         <h4 className="font-extrabold text-sm text-white mb-4">Active Published Notices</h4>
-        {loading ? (
+        {isLoading ? (
           <div className="text-center py-8 text-slate-400 text-xs font-semibold">
             Loading active notices...
           </div>
@@ -174,19 +179,20 @@ const NoticeSettings = () => {
                   <p className="text-xs text-slate-300">{n.content}</p>
                   <span className="text-[10px] text-slate-500 block">Published by {n.author || "Admin"}</span>
                 </div>
-                <button
+                <CanButton id="DELETE_NOTICE"><button
                   onClick={() => handleDelete(n._id || n.id)}
                   className="p-2 rounded-lg bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 transition-all flex-shrink-0"
                   title="Delete notice"
                 >
                   <Trash2 size={16} />
-                </button>
+                </button></CanButton>
               </div>
             ))}
           </div>
         )}
       </div>
     </div>
+    </>
   );
 };
 

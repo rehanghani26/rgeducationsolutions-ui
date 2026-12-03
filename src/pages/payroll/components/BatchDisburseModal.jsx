@@ -46,7 +46,7 @@ const BatchDisburseModal = ({
   const [year, setYear] = useState(defaultYear || new Date().getFullYear());
   const [paymentMethod, setPaymentMethod] = useState('Bank Transfer');
   const [remarks, setRemarks] = useState('Monthly Batch Salary Disbursement');
-  const [submitting, setSubmitting] = useState(false);
+  const [isSubmitting, setSubmitting] = useState(false);
 
   // Initialize selected staff items whenever modal opens or selection changes
   useEffect(() => {
@@ -263,9 +263,12 @@ const BatchDisburseModal = ({
     },
     {
       headData: 'Base Salary',
-      bodyData: (item) => (
+      bodyData: (item) => {
+        const formattedBasePay = formatCurrency(item.basePay);
+
+        return ( (
         <div className="flex items-center justify-center gap-1 font-bold text-slate-700 dark:text-slate-300 text-xs">
-          <span>{formatCurrency(item.basePay)}</span>
+          <span>{formattedBasePay}</span>
           {Number(item.basePay) <= 0 && (
             <span
               className="text-amber-500 cursor-help"
@@ -275,7 +278,8 @@ const BatchDisburseModal = ({
             </span>
           )}
         </div>
-      ),
+      ));
+      },
       key: 'basePay',
     },
     {
@@ -339,6 +343,16 @@ const BatchDisburseModal = ({
     },
   ];
 
+  const formattedTotalBaseSalary = formatCurrency(totalBaseSalary);
+  const formattedTotalExtraBonus = formatCurrency(totalExtraBonus);
+  const formattedTotalDeductions = formatCurrency(totalDeductions);
+  const formattedTotalBatchAmount = formatCurrency(totalBatchAmount);
+  const formattedRemainingBudget = formatCurrency(remainingBudget);
+  const formattedTotalBatchAmount2 = (isOverBudget) ? formatCurrency(totalBatchAmount) : undefined;
+  const formattedRemainingBudget2 = (isOverBudget) ? formatCurrency(remainingBudget) : undefined;
+  const formattedDeficit = (isOverBudget) ? formatCurrency(deficit) : undefined;
+  const formattedRemainingBudget3 = !(isOverBudget) ? formatCurrency(remainingBudget - totalBatchAmount) : undefined;
+
   return (
     <Modal
       open={open}
@@ -378,7 +392,7 @@ const BatchDisburseModal = ({
               Base Salaries
             </span>
             <p className="text-xl font-black text-slate-800 dark:text-slate-200 mt-0.5">
-              {formatCurrency(totalBaseSalary)}
+              {formattedTotalBaseSalary}
             </p>
             <p className="text-[10px] text-slate-500 mt-1">Before extra adjustments</p>
           </div>
@@ -389,11 +403,11 @@ const BatchDisburseModal = ({
             </span>
             <div className="flex items-center gap-2 mt-0.5">
               <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">
-                +{formatCurrency(totalExtraBonus)}
+                +{formattedTotalExtraBonus}
               </span>
               <span className="text-slate-400 text-xs">/</span>
               <span className="text-sm font-bold text-rose-600 dark:text-rose-400">
-                -{formatCurrency(totalDeductions)}
+                -{formattedTotalDeductions}
               </span>
             </div>
             <p className="text-[10px] text-slate-500 mt-1">Total custom items</p>
@@ -412,10 +426,10 @@ const BatchDisburseModal = ({
                 ? 'text-rose-600 dark:text-rose-400'
                 : 'text-emerald-600 dark:text-emerald-400'
             }`}>
-              {formatCurrency(totalBatchAmount)}
+              {formattedTotalBatchAmount}
             </p>
             <p className="text-[10px] font-bold mt-1 text-slate-500">
-              Pool Rem: {formatCurrency(remainingBudget)}
+              Pool Rem: {formattedRemainingBudget}
             </p>
           </div>
         </div>
@@ -425,14 +439,14 @@ const BatchDisburseModal = ({
           <div className="p-3.5 bg-rose-50 dark:bg-rose-950/50 border border-rose-300 dark:border-rose-900 rounded-xl flex items-center gap-3 text-rose-800 dark:text-rose-200 text-xs">
             <ShieldAlert size={18} className="text-rose-600 shrink-0" />
             <div>
-              <strong className="font-black">Budget Safeguard Triggered!</strong> Batch total ({formatCurrency(totalBatchAmount)}) exceeds remaining Salary Budget ({formatCurrency(remainingBudget)}) by <span className="font-extrabold">{formatCurrency(deficit)}</span>.
+              <strong className="font-black">Budget Safeguard Triggered!</strong> Batch total ({formattedTotalBatchAmount2}) exceeds remaining Salary Budget ({formattedRemainingBudget2}) by <span className="font-extrabold">{formattedDeficit}</span>.
             </div>
           </div>
         ) : (
           <div className="p-2.5 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-900/60 rounded-xl flex items-center justify-between text-emerald-800 dark:text-emerald-300 text-xs">
             <div className="flex items-center gap-2 font-semibold">
               <ShieldCheck size={16} className="text-emerald-600" />
-              <span>Within approved session budget ({summary?.sessionName || 'Active Session'}). Remaining after payout: {formatCurrency(remainingBudget - totalBatchAmount)}.</span>
+              <span>Within approved session budget ({summary?.sessionName || 'Active Session'}). Remaining after payout: {formattedRemainingBudget3}.</span>
             </div>
           </div>
         )}
@@ -504,7 +518,7 @@ const BatchDisburseModal = ({
         </div>
 
         {/* Scrollable Table of Selected Staff Members */}
-        {submitting ? (
+        {isSubmitting ? (
           <div className="py-16 text-center">
             <Loader text="Processing batch salary disbursements & creating transaction vouchers..." />
           </div>
@@ -545,7 +559,7 @@ const BatchDisburseModal = ({
             <button
               type="button"
               onClick={onClose}
-              disabled={submitting}
+              disabled={isSubmitting}
               className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs transition cursor-pointer text-center"
             >
               Cancel
@@ -554,12 +568,12 @@ const BatchDisburseModal = ({
             <button
               type="button"
               onClick={handleConfirmDisbursement}
-              disabled={submitting || totalSelectedCount === 0 || isOverBudget}
+              disabled={isSubmitting || totalSelectedCount === 0 || isOverBudget}
               className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 disabled:opacity-50 text-white font-extrabold text-xs shadow-md transition cursor-pointer text-center"
             >
               <CheckCircle2 size={15} />
               <span>
-                {submitting
+                {isSubmitting
                   ? 'Disbursing Batch...'
                   : `Confirm & Disburse (${totalSelectedCount} Staff • ${formatCurrency(totalBatchAmount)})`}
               </span>

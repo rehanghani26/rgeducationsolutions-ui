@@ -63,6 +63,12 @@ export default function AIWelcomeScreen({
       : card
   );
 
+  const handleImgError = (e) => {
+    e.currentTarget.style.display = "none";
+    const fallback = e.currentTarget.nextSibling;
+    if (fallback) fallback.style.display = "flex";
+  };
+
   return (
     <div className="relative flex min-h-full flex-col items-center justify-center px-4 py-8 sm:px-6 lg:px-8 overflow-hidden">
       {/* Dynamic Ambient Background Glow */}
@@ -114,11 +120,7 @@ export default function AIWelcomeScreen({
                   mixBlendMode: "screen",
                 }}
                 className="rounded-xl"
-                onError={(e) => {
-                  e.currentTarget.style.display = "none";
-                  const fallback = e.currentTarget.nextSibling;
-                  if (fallback) fallback.style.display = "flex";
-                }}
+                onError={handleImgError}
               />
               <div
                 style={{ display: "none" }}

@@ -1,15 +1,12 @@
 import { useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
-import { getUserRole } from '../config/access.jsx';
+import { useRoleAccess } from '../config/access.jsx';
 
 export function useProcurementAccess() {
-  const role = useSelector((state) => getUserRole(state.auth?.user));
-  const administrator = ['super-admin', 'school-admin', 'admin'].includes(role);
+  const { can, hasModule } = useRoleAccess();
   return {
-    canManageStock: administrator || role === 'accountant',
-    canArchive: administrator,
-    canAllocate: administrator || role === 'principal',
-    canReadBudget: administrator || role === 'principal' || role === 'accountant',
+    canAllocate: can('SAVE_BUDGET'),
+    canReviseBudget: can('REVISE_BUDGET'),
+    canReadBudget: hasModule('budget'),
   };
 }
 

@@ -12,7 +12,7 @@ import auditLogService from '../services/auditLogService.js';
 // ─── useAuditLogs ─────────────────────────────────────────────────────────────
 export const useAuditLogs = (params = {}) => {
   const [data, setData]       = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   const fetch = useCallback(async () => {
@@ -29,5 +29,5 @@ export const useAuditLogs = (params = {}) => {
 
   useEffect(() => { fetch(); }, [fetch]);
 
-  return { data, loading, error, refetch: fetch };
+  return { data, loading: isLoading, error, refetch: fetch };
 };

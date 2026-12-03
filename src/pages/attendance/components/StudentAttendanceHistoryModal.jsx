@@ -8,7 +8,7 @@ import { initialsOf, rateTone, statusConfig } from "./attendanceHelpers.js";
 
 const StudentAttendanceHistoryModal = ({ member, canViewProfile = true, onClose }) => {
   const navigate = useNavigate();
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [data, setData] = useState({ summary: null, logs: [] });
   const [statusFilter, setStatusFilter] = useState("all");
 
@@ -58,6 +58,16 @@ const StudentAttendanceHistoryModal = ({ member, canViewProfile = true, onClose 
     (l) => statusFilter === "all" || String(l.status || "").toLowerCase() === statusFilter.toLowerCase()
   );
 
+  const handleNavigate = () => {
+    const targetPath =
+      member.profilePath ||
+      (member.memberType === "teacher"
+        ? ROUTES.TEACHERS.detail(member.profileId || member.id)
+        : ROUTES.STUDENTS.detail(member.profileId || member.id));
+    onClose?.();
+    navigate(targetPath);
+  };
+
   return (
     <Modal
       open={Boolean(member)}
@@ -83,7 +93,7 @@ const StudentAttendanceHistoryModal = ({ member, canViewProfile = true, onClose 
       }
     >
       <div className="space-y-4">
-        {loading ? (
+        {isLoading ? (
           <div className="flex items-center justify-center py-12 gap-2.5 text-slate-500 text-xs font-semibold">
             <Loader2 size={18} className="animate-spin text-indigo-500" />
             <span>Loading attendance history...</span>
@@ -208,15 +218,7 @@ const StudentAttendanceHistoryModal = ({ member, canViewProfile = true, onClose 
           (member?.profilePath || member?.profileId || member?.id) ? (
             <button
               type="button"
-              onClick={() => {
-                const targetPath =
-                  member.profilePath ||
-                  (member.memberType === "teacher"
-                    ? ROUTES.TEACHERS.detail(member.profileId || member.id)
-                    : ROUTES.STUDENTS.detail(member.profileId || member.id));
-                onClose?.();
-                navigate(targetPath);
-              }}
+              onClick={handleNavigate}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-indigo-50 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 hover:text-indigo-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-bold text-xs transition-all cursor-pointer"
             >
               <UserRound size={13} /> Open Profile <ArrowUpRight size={12} />
