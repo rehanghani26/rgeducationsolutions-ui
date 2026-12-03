@@ -9,6 +9,7 @@
  */
 
 import React, { useState, useEffect, useMemo } from 'react';
+import { ListFeedSkeleton } from '../../../components/ui/Loader.jsx';
 import {
   CreditCard,
   Search,
@@ -41,6 +42,7 @@ import { getCustomTemplates, getDefaultTemplate, setDefaultTemplate } from '../s
 import { MOCK_STUDENT_DATA, MOCK_TEACHER_DATA, MOCK_STAFF_DATA } from '../constants/documentConstants.js';
 import { SelectInput } from '../../../components/ui/FormControls.jsx';
 import { bg, border, shadow, text, input } from '@/theme/color';
+import { toast } from 'react-toastify';
 
 export default function IdCardsModule({ schoolSettings = {}, userRole = '', authUser = null }) {
   const normalizedRole = String(userRole || authUser?.role || 'student').toLowerCase();
@@ -59,13 +61,13 @@ export default function IdCardsModule({ schoolSettings = {}, userRole = '', auth
   // Finalized School Layout & Preview Mode
   const [finalizedTemplate, setFinalizedTemplate] = useState(null);
   const [isFinalizing, setIsFinalizing] = useState(false);
-  const [previewWithDummy, setPreviewWithDummy] = useState(false);
+  const [shouldPreviewWithDummy, setPreviewWithDummy] = useState(false);
 
   // Data lists
   const [recipients, setRecipients] = useState([]);
   const [classes, setClasses] = useState([]);
   const [customTemplates, setCustomTemplates] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
 
   // Selection & Preview
   const [selectedRecipient, setSelectedRecipient] = useState(null);
@@ -326,7 +328,7 @@ export default function IdCardsModule({ schoolSettings = {}, userRole = '', auth
       checkedIds.includes(r._id || r.admissionNumber)
     );
     if (selectedItems.length === 0) {
-      alert('Please select at least one recipient to print');
+      toast.error('Please select at least one recipient to print');
       return;
     }
 
@@ -341,9 +343,11 @@ export default function IdCardsModule({ schoolSettings = {}, userRole = '', auth
     });
   };
 
-  const currentRecipient = previewWithDummy
+  const currentRecipient = shouldPreviewWithDummy
     ? (effectiveRecipientType === 'teacher' ? MOCK_TEACHER_DATA : MOCK_STUDENT_DATA)
     : (selectedRecipient || (effectiveRecipientType === 'teacher' ? MOCK_TEACHER_DATA : MOCK_STUDENT_DATA));
+
+  const formattedEffectiveRecipientType = effectiveRecipientType.toUpperCase();
 
   return (
     <div className="space-y-6">
@@ -526,7 +530,7 @@ export default function IdCardsModule({ schoolSettings = {}, userRole = '', auth
             <div className="flex items-center justify-between gap-2">
               <div>
                 <label className={`block text-xs font-bold ${text.primary} uppercase tracking-wider`}>
-                  Select {effectiveRecipientType.toUpperCase()} ID Card Layout ({categoryTemplates.length} Available)
+                  Select {formattedEffectiveRecipientType} ID Card Layout ({categoryTemplates.length} Available)
                 </label>
                 <p className={`text-[11px] ${text.secondary} mt-0.5`}>
                   Choose a format to preview or inspect
@@ -539,14 +543,14 @@ export default function IdCardsModule({ schoolSettings = {}, userRole = '', auth
                   type="button"
                   onClick={() => setPreviewWithDummy((prev) => !prev)}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer ${
-                    previewWithDummy
+                    shouldPreviewWithDummy
                       ? 'bg-amber-50 dark:bg-amber-500/20 border-amber-300 dark:border-amber-500/50 text-amber-800 dark:text-amber-300'
                       : `${bg.surface} ${border.default} ${text.secondary} hover:text-stone-900 dark:hover:text-white ${border.hover}`
                   }`}
                   title="Toggle between sample placeholder preview and real data"
                 >
                   <FileText size={13} />
-                  <span>{previewWithDummy ? 'Sample Preview ON' : 'Real Recipient Data'}</span>
+                  <span>{shouldPreviewWithDummy ? 'Sample Preview ON' : 'Real Recipient Data'}</span>
                 </button>
               )}
             </div>
@@ -764,10 +768,10 @@ export default function IdCardsModule({ schoolSettings = {}, userRole = '', auth
                 </div>
 
                 <div className={`max-h-[460px] overflow-y-auto divide-y ${border.divider}`}>
-                  {loading ? (
-                    <div className={`p-8 flex items-center justify-center gap-2 text-xs ${text.secondary}`}>
-                      <Loader2 size={16} className="animate-spin text-orange-500 dark:text-sky-400" />
-                      Loading {effectiveRecipientType} records...
+                  {isLoading ? (
+                    <div>
+                      <ListFeedSkeleton rows={5} compact className="p-3" label={`Loading ${effectiveRecipientType} records...`} />
+
                     </div>
                   ) : filteredRecipients.length === 0 ? (
                     <div className={`p-8 text-center text-xs ${text.secondary}`}>
@@ -778,6 +782,11 @@ export default function IdCardsModule({ schoolSettings = {}, userRole = '', auth
                       const idKey = r._id || r.admissionNumber;
                       const isChecked = checkedIds.includes(idKey);
                       const isSelected = selectedRecipient?._id === r._id;
+
+                      const handleToggleCheckAction = (e) => {
+                        e.stopPropagation();
+                        handleToggleCheck(idKey);
+                      };
 
                       return (
                         <div
@@ -791,10 +800,7 @@ export default function IdCardsModule({ schoolSettings = {}, userRole = '', auth
                         >
                           <div className="flex items-center gap-3">
                             <div
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleToggleCheck(idKey);
-                              }}
+                              onClick={handleToggleCheckAction}
                               className={`${text.muted} hover:text-orange-500 dark:hover:text-sky-400 cursor-pointer`}
                             >
                               {isChecked ? (
@@ -843,7 +849,7 @@ export default function IdCardsModule({ schoolSettings = {}, userRole = '', auth
             schoolSettings={schoolSettings}
             customConfig={activeTemplate?.configuration || null}
             title={
-              previewWithDummy
+              shouldPreviewWithDummy
                 ? `${effectiveRecipientType.toUpperCase()} ID CARD (SAMPLE PREVIEW)`
                 : isStudent
                 ? 'MY STUDENT IDENTITY CARD'

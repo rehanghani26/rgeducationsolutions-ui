@@ -37,7 +37,6 @@ export default function AIChatLayout({
   return (
     <div
       className="flex h-screen w-screen overflow-hidden bg-[#111111] text-[#FFFFFF]"
-      style={{ fontFamily: "'Inter', system-ui, sans-serif" }}
     >
       {/* Left Sidebar (Divided into Chat History & AI Copilot Hub) */}
       <AISidebar

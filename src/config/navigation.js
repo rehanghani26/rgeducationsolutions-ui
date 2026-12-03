@@ -277,7 +277,7 @@ export const NAV_SECTIONS = [
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
 /** Roles that bypass module-level permission checks */
-import { hasModuleAccess } from './access.jsx';
+import { canAccessButton, hasModuleAccess } from './access.jsx';
 
 export const PRIVILEGED_ROLES = ADMIN_ROLES;
 
@@ -289,29 +289,15 @@ export const PRIVILEGED_ROLES = ADMIN_ROLES;
  */
 export const filterNavForUser = (user, canManageHostel) => {
   if (!user) return [];
-  const rawRole = (user.role || '').trim().toLowerCase();
-  const normRole = rawRole.replace(/_/g, '-');
-
   return NAV_SECTIONS
     .map((section) => ({
       ...section,
       items: section.items.filter((item) => {
-        if (item.permission === 'hostel') return Boolean(canManageHostel);
-        // Super-admin has access to everything
-        if (normRole === 'super-admin' || normRole === 'superadmin') return true;
-
-        // Dynamic Role-Based Module Permission Check
-        if (item.permission) {
-          return hasModuleAccess(normRole, item.permission);
-        }
-
-        // Non-module fallback items (e.g. Password Requests)
-        if (item.roles && item.roles.length > 0) {
-          const itemRoles = item.roles.map((r) => String(r).toLowerCase().replace(/_/g, '-'));
-          return itemRoles.includes(rawRole) || itemRoles.includes(normRole);
-        }
-
-        return true;
+        if (item.path === ROUTES.AUDIT_LOGS) return canAccessButton(user, 'VIEW_AUDIT_LOGS');
+        if (item.path === ROUTES.PASSWORD_REQUESTS) return canAccessButton(user, 'REVIEW_PASSWORD_REQUESTS');
+        if (item.path === ROUTES.USER_MANAGEMENT) return canAccessButton(user, 'VIEW_STAFF_ACCOUNTS');
+        if (item.permission === 'hostel') return Boolean(canManageHostel) && hasModuleAccess(user, 'hostel');
+        return hasModuleAccess(user, item.permission);
       }),
     }))
     .filter((section) => section.items.length > 0);

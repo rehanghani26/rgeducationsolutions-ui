@@ -1,13 +1,15 @@
 import React, { useState } from "react";
 import { Calendar, Filter, GraduationCap, Users } from "lucide-react";
 import { rateTone, statusConfig } from "./attendanceHelpers.js";
+import { TableSkeleton } from "../../../components/ui/Loader.jsx";
 
-const PersonalAttendanceView = ({ isStudent, user, sessionName, myAttData }) => {
+const PersonalAttendanceView = ({ isStudent, user, sessionName, myAttData, loading = false }) => {
   const [statusFilter, setStatusFilter] = useState("all");
   const [dateFilter, setDateFilter] = useState("");
 
   const summary = myAttData?.summary || {};
   const logs = myAttData?.logs || [];
+  const showSkeleton = loading && !logs.length && !summary.totalDays;
   const pctNum = parseInt(String(summary.percentage || "0"), 10) || 0;
   const tone = rateTone(pctNum);
 
@@ -63,7 +65,18 @@ const PersonalAttendanceView = ({ isStudent, user, sessionName, myAttData }) => 
           ) : null}
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-5 tabular-nums">
+        {showSkeleton ? (
+          <TableSkeleton
+            rows={6}
+            cols={4}
+            showHeader={false}
+            showStats
+            statsCount={4}
+            label="Loading personal attendance records..."
+          />
+        ) : (
+          <>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-5 tabular-nums">
           <div className="bg-indigo-50/80 dark:bg-indigo-950/30 border border-indigo-200/80 dark:border-indigo-800/40 p-3.5 rounded-xl text-center">
             <p className="text-[10px] font-bold text-indigo-700 dark:text-indigo-300 uppercase">
               Attendance Rate
@@ -213,6 +226,8 @@ const PersonalAttendanceView = ({ isStudent, user, sessionName, myAttData }) => 
             </tbody>
           </table>
         </div>
+          </>
+        )}
       </div>
     </div>
   );

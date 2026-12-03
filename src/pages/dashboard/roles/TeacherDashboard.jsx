@@ -7,6 +7,7 @@ import SectionCard from "../components/SectionCard.jsx";
 import api from "../../../services/api.js";
 import { getUserFromStorage } from "../../../config/access.jsx";
 import { DAY_NAMES_LOWER } from "../../../constants";
+import { ListFeedSkeleton, Skeleton } from "../../../components/ui/Loader.jsx";
 
 const getCurrentDayId = () => {
   const todayName = DAY_NAMES_LOWER[new Date().getDay()];
@@ -19,7 +20,7 @@ const TeacherDashboard = () => {
   const user = authUser || getUserFromStorage() || {};
 
   const [timetables, setTimetables] = useState([]);
-  const [loadingSchedule, setLoadingSchedule] = useState(true);
+  const [isLoadingSchedule, setLoadingSchedule] = useState(true);
 
   useEffect(() => {
     let isMounted = true;
@@ -81,7 +82,7 @@ const TeacherDashboard = () => {
         <StatCard
           icon={BookOpen}
           label="Assigned Classes"
-          value={assignedClasses.length > 0 ? `${assignedClasses.length} Classes` : "N/A"}
+          value={isLoadingSchedule ? <Skeleton className="h-5 w-16" rounded="md" accent /> : (assignedClasses.length > 0 ? `${assignedClasses.length} Classes` : "N/A")}
           sub={assignedClassesText}
           iconBg="bg-indigo-600/20"
           iconColor="text-indigo-400"
@@ -94,7 +95,9 @@ const TeacherDashboard = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5 sm:gap-4">
         <div className="lg:col-span-2 space-y-4">
           <SectionCard title={`Today's Teaching Schedule (${todayDay.toUpperCase()})`} action="View Full Timetable" onAction={() => navigate('/timetable')}>
-            {displaySchedule.length === 0 ? (
+            {isLoadingSchedule ? (
+              <ListFeedSkeleton rows={3} compact label="Loading today's teaching schedule..." />
+            ) : displaySchedule.length === 0 ? (
               <div className="py-8 text-center text-xs text-slate-500 font-semibold">
                 No teaching schedule assigned for today (N/A)
               </div>

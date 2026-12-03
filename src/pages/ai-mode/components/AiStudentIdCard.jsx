@@ -46,9 +46,9 @@ export default function AiStudentIdCard({
   const [currentTemplateId, setCurrentTemplateId] = useState(selectedTemplateId);
   const [student, setStudent] = useState(initialStudent);
   const [schoolInfo, setSchoolInfo] = useState(initialSchoolInfo);
-  const [showEditForm, setShowEditForm] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [savedSuccess, setSavedSuccess] = useState(false);
+  const [shouldShowEditForm, setShowEditForm] = useState(false);
+  const [isSaving, setSaving] = useState(false);
+  const [hasSavedSuccessfully, setSavedSuccess] = useState(false);
   const [zoom, setZoom] = useState(1);
 
   // Edit form state
@@ -197,8 +197,8 @@ export default function AiStudentIdCard({
             className={`flex items-center gap-1.5 rounded-xl border ${border.default} bg-stone-100 dark:bg-stone-800 px-3 py-1 text-xs font-semibold ${text.primary} hover:bg-stone-200 dark:hover:bg-stone-700 transition-colors`}
           >
             <Edit3 className="h-3.5 w-3.5 text-orange-600" />
-            {showEditForm ? "Close Edit" : "Update Data"}
-            {showEditForm ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+            {shouldShowEditForm ? "Close Edit" : "Update Data"}
+            {shouldShowEditForm ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
           </button>
 
           {/* Print / PDF Button */}
@@ -215,7 +215,7 @@ export default function AiStudentIdCard({
       </div>
 
       {/* ── Collapsible Edit Form ── */}
-      {showEditForm && (
+      {shouldShowEditForm && (
         <form
           onSubmit={handleSaveChanges}
           className={`border-b ${border.default} p-4 bg-orange-500/5 space-y-3.5 animate-fadeIn`}
@@ -357,7 +357,7 @@ export default function AiStudentIdCard({
 
           <div className="flex items-center justify-between pt-1">
             <span className="text-xs">
-              {savedSuccess && (
+              {hasSavedSuccessfully && (
                 <span className="text-emerald-600 dark:text-emerald-400 font-semibold inline-flex items-center gap-1">
                   <Check className="h-3.5 w-3.5" /> ID card updated & saved!
                 </span>
@@ -374,10 +374,10 @@ export default function AiStudentIdCard({
               </button>
               <button
                 type="submit"
-                disabled={saving}
+                disabled={isSaving}
                 className={`flex items-center gap-1.5 rounded-lg ${bg.brandGradient} px-4 py-1 text-xs font-bold text-white shadow-sm disabled:opacity-50`}
               >
-                {saving ? (
+                {isSaving ? (
                   <>
                     <Loader2 className="h-3.5 w-3.5 animate-spin" /> Saving...
                   </>

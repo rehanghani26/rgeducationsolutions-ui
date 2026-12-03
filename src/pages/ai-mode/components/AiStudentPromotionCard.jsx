@@ -28,8 +28,8 @@ export default function AiStudentPromotionCard({
   remarks = "Student has cleared all academic & attendance requirements for yearly progression.",
   onAskAiPrompt,
 }) {
-  const [loading, setLoading] = useState(false);
-  const [promoted, setPromoted] = useState(false);
+  const [isLoading, setLoading] = useState(false);
+  const [hasPromoted, setPromoted] = useState(false);
 
   const handlePromote = async () => {
     setLoading(true);
@@ -103,7 +103,7 @@ export default function AiStudentPromotionCard({
 
           <div className="text-center">
             <span className="text-[10px] uppercase font-bold text-emerald-500">Target Grade</span>
-            <p className="text-base font-black text-emerald-500">{promoted ? targetClass : targetClass}</p>
+            <p className="text-base font-black text-emerald-500">{hasPromoted ? targetClass : targetClass}</p>
             <span className="text-[10px] text-emerald-400">Section {targetSection}</span>
           </div>
         </div>
@@ -135,7 +135,7 @@ export default function AiStudentPromotionCard({
 
         {/* Action Button */}
         <div className={`flex items-center justify-end gap-2 pt-3 border-t ${border.default}`}>
-          {promoted ? (
+          {hasPromoted ? (
             <span className="flex items-center gap-1.5 text-xs font-bold text-emerald-400">
               <CheckCircle2 className="h-4 w-4" />
               Promoted to {targetClass}!
@@ -143,11 +143,11 @@ export default function AiStudentPromotionCard({
           ) : (
             <button
               type="button"
-              disabled={loading || !isEligible}
+              disabled={isLoading || !isEligible}
               onClick={handlePromote}
               className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-teal-600 px-4 py-2 text-xs font-bold text-white shadow-md hover:from-blue-700 hover:to-teal-700 transition-all disabled:opacity-50"
             >
-              {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <TrendingUp className="h-3.5 w-3.5" />}
+              {isLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <TrendingUp className="h-3.5 w-3.5" />}
               Promote to {targetClass}
             </button>
           )}

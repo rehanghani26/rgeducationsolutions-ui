@@ -1,3 +1,4 @@
+import { useRoleAccess } from '../../config/access.jsx';
 /**
  * ResultsManagement.jsx
  * Full dynamic Result Management page.
@@ -30,7 +31,13 @@ import { toast } from 'react-toastify';
 import { format } from 'date-fns';
 import PageHeader from '../../components/ui/PageHeader.jsx';
 import Button from '../../components/ui/Button.jsx';
-import Loader from '../../components/ui/Loader.jsx';
+import {
+  DashboardSkeleton,
+  ListFeedSkeleton,
+  ProfileSkeleton,
+  SpinnerLoader,
+  TableSkeleton,
+} from '../../components/ui/Loader.jsx';
 import Modal from '../../components/ui/Modal.jsx';
 import ResultEntryTable from '../../components/results/ResultEntryTable.jsx';
 import ResultHistoryTable from '../../components/results/ResultHistoryTable.jsx';
@@ -105,8 +112,8 @@ const EnterResultsView = ({ exams, loading }) => {
   const [selectedClassName, setSelectedClassName] = useState('');
   const [selectedSection, setSelectedSection] = useState('All');
   const [classData, setClassData] = useState(null);
-  const [loadingClass, setLoadingClass] = useState(false);
-  const [saving, setSaving] = useState(false);
+  const [isLoadingClass, setLoadingClass] = useState(false);
+  const [isSaving, setSaving] = useState(false);
 
   const selectedExam = exams.find((e) => (e._id || e.id) === selectedExamId);
   const classOptions = examClassOptions(selectedExam);
@@ -196,6 +203,20 @@ const EnterResultsView = ({ exams, loading }) => {
     finally { setSaving(false); }
   };
 
+  const handleSelectedClassIdChange = (v) => {
+    setSelectedClassId(v);
+    const label = classOptions.find((c) => c.value === v)?.label || v;
+    setSelectedClassName(label);
+    if (label.includes('-')) {
+      const secPart = label.split(/\s*[-–—|]\s*/)[1]?.trim();
+      if (secPart && (selectedSection === 'All' || !selectedSection)) {
+        setSelectedSection(secPart);
+      }
+    }
+  };
+
+  const handleSelectedExamIdChange = (v) => { setSelectedExamId(v); setSelectedClassId(''); setSelectedSection('All'); setClassData(null); };
+
   return (
     <div className="space-y-4">
       {/* Selectors */}
@@ -207,24 +228,14 @@ const EnterResultsView = ({ exams, loading }) => {
           <SelectField
             label="Examination"
             value={selectedExamId}
-            onChange={(v) => { setSelectedExamId(v); setSelectedClassId(''); setSelectedSection('All'); setClassData(null); }}
+            onChange={handleSelectedExamIdChange}
             options={exams.map((e) => ({ value: e._id || e.id, label: `${e.name} (${e.term})` }))}
             placeholder="— Select Exam —"
           />
           <SelectField
             label="Class"
             value={selectedClassId}
-            onChange={(v) => {
-              setSelectedClassId(v);
-              const label = classOptions.find((c) => c.value === v)?.label || v;
-              setSelectedClassName(label);
-              if (label.includes('-')) {
-                const secPart = label.split(/\s*[-–—|]\s*/)[1]?.trim();
-                if (secPart && (selectedSection === 'All' || !selectedSection)) {
-                  setSelectedSection(secPart);
-                }
-              }
-            }}
+            onChange={handleSelectedClassIdChange}
             options={classOptions}
             placeholder="— Select Class —"
             disabled={!selectedExamId}
@@ -257,8 +268,8 @@ const EnterResultsView = ({ exams, loading }) => {
       </div>
 
       {/* Entry Table */}
-      {loadingClass ? (
-        <Loader text="Loading class students..." />
+      {isLoadingClass ? (
+        <TableSkeleton rows={8} cols={5} showHeader={false} label="Loading class students..." />
       ) : classData ? (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm">
           <div className="flex items-center justify-between mb-4">
@@ -281,7 +292,7 @@ const EnterResultsView = ({ exams, loading }) => {
             subjects={subjects}
             existingResults={classData.results || []}
             onSave={handleSave}
-            saving={saving}
+            saving={isSaving}
           />
         </div>
       ) : selectedExamId && selectedClassId ? (
@@ -307,9 +318,9 @@ const ClassResultsView = ({ exams, role }) => {
   const [selectedClassName, setSelectedClassName] = useState('');
   const [selectedSection, setSelectedSection] = useState('All');
   const [classData, setClassData] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [publishing, setPublishing] = useState(false);
-  const [downloadingAll, setDownloadingAll] = useState(false);
+  const [isLoading, setLoading] = useState(false);
+  const [isPublishing, setPublishing] = useState(false);
+  const [isDownloadingAll, setDownloadingAll] = useState(false);
   const [selectedResult, setSelectedResult] = useState(null);
   const pdfRef = useRef(null);
 
@@ -441,28 +452,33 @@ const ClassResultsView = ({ exams, role }) => {
   const results = classData?.results || [];
   const draftCount = results.filter((r) => r.status === 'draft').length;
   const publishedCount = results.filter((r) => r.status === 'published').length;
-  const canPublish = !role || ['super-admin', 'school-admin', 'admin', 'principal', 'head-teacher', 'teacher'].includes(role?.toLowerCase());
+  const { can } = useRoleAccess();
+  const canPublish = can('PUBLISH_RESULTS');
+
+  const handleSelectedClassIdChange = (v) => {
+    setSelectedClassId(v);
+    const label = classOptions.find((c) => c.value === v)?.label || v;
+    setSelectedClassName(label);
+    if (label.includes('-')) {
+      const secPart = label.split(/\s*[-–—|]\s*/)[1]?.trim();
+      if (secPart && (selectedSection === 'All' || !selectedSection)) {
+        setSelectedSection(secPart);
+      }
+    }
+  };
+
+  const handleSelectedExamIdChange2 = (v) => { setSelectedExamId(v); setSelectedClassId(''); setSelectedSection('All'); };
 
   return (
     <div className="space-y-4">
       {/* Selectors */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 sm:p-4 shadow-sm">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <SelectField label="Examination" value={selectedExamId} onChange={(v) => { setSelectedExamId(v); setSelectedClassId(''); setSelectedSection('All'); }} options={exams.map((e) => ({ value: e._id || e.id, label: `${e.name} (${e.term})` }))} placeholder="— Select Exam —" />
+          <SelectField label="Examination" value={selectedExamId} onChange={handleSelectedExamIdChange2} options={exams.map((e) => ({ value: e._id || e.id, label: `${e.name} (${e.term})` }))} placeholder="— Select Exam —" />
           <SelectField
             label="Class"
             value={selectedClassId}
-            onChange={(v) => {
-              setSelectedClassId(v);
-              const label = classOptions.find((c) => c.value === v)?.label || v;
-              setSelectedClassName(label);
-              if (label.includes('-')) {
-                const secPart = label.split(/\s*[-–—|]\s*/)[1]?.trim();
-                if (secPart && (selectedSection === 'All' || !selectedSection)) {
-                  setSelectedSection(secPart);
-                }
-              }
-            }}
+            onChange={handleSelectedClassIdChange}
             options={classOptions}
             placeholder="— Select Class —"
             disabled={!selectedExamId}
@@ -480,7 +496,7 @@ const ClassResultsView = ({ exams, role }) => {
         </div>
       </div>
 
-      {loading ? <Loader text="Fetching class results..." /> : classData ? (
+      {isLoading ? <TableSkeleton rows={8} cols={6} showStats statsCount={3} label="Fetching class results..." /> : classData ? (
         <>
           {/* Actions bar */}
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -493,13 +509,13 @@ const ClassResultsView = ({ exams, role }) => {
             </div>
             <div className="flex gap-2">
               {canPublish && draftCount > 0 && (
-                <button onClick={handlePublish} disabled={publishing} className="flex items-center gap-1.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg disabled:opacity-60 transition-all">
-                  <CheckCircle size={13} /> {publishing ? 'Publishing...' : `Declare / Publish ${draftCount} Results`}
+                <button onClick={handlePublish} disabled={isPublishing} className="flex items-center gap-1.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg disabled:opacity-60 transition-all">
+                  {isPublishing ? <SpinnerLoader size="xs" tone="white" /> : <CheckCircle size={13} />} {isPublishing ? 'Publishing...' : `Declare / Publish ${draftCount} Results`}
                 </button>
               )}
               {results.length > 0 && (
-                <button onClick={handleBulkPDF} disabled={downloadingAll} className="flex items-center gap-1.5 text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg disabled:opacity-60 transition-all">
-                  <Download size={13} /> {downloadingAll ? 'Generating...' : 'Bulk PDF'}
+                <button onClick={handleBulkPDF} disabled={isDownloadingAll} className="flex items-center gap-1.5 text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg disabled:opacity-60 transition-all">
+                  {isDownloadingAll ? <SpinnerLoader size="xs" tone="white" /> : <Download size={13} />} {isDownloadingAll ? 'Generating...' : 'Bulk PDF'}
                 </button>
               )}
             </div>
@@ -587,8 +603,12 @@ const ClassResultsView = ({ exams, role }) => {
                           </span>
                         </td>
                         <td className="p-3 text-center">
-                          <button onClick={() => handleDownloadSingle(result)} className="inline-flex items-center gap-1 text-[10px] font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 dark:bg-indigo-950/40 hover:bg-indigo-100 px-2 py-1 rounded-lg transition-colors">
-                            <Download size={11} /> PDF
+                          <button
+                            onClick={() => handleDownloadSingle(result)}
+                            disabled={Boolean(selectedResult)}
+                            className="inline-flex items-center gap-1 text-[10px] font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 dark:bg-indigo-950/40 hover:bg-indigo-100 px-2 py-1 rounded-lg transition-colors disabled:opacity-60"
+                          >
+                            {selectedResult === result ? <SpinnerLoader size="xs" /> : <Download size={11} />} {selectedResult === result ? 'PDF…' : 'PDF'}
                           </button>
                         </td>
                       </tr>
@@ -622,7 +642,7 @@ const ClassResultsView = ({ exams, role }) => {
 const AnalyticsView = ({ exams }) => {
   const [selectedExamId, setSelectedExamId] = useState('');
   const [stats, setStats] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
 
   useEffect(() => {
     if (!selectedExamId) { setStats(null); return; }
@@ -641,7 +661,7 @@ const AnalyticsView = ({ exams }) => {
         <SelectField label="Select Exam for Analytics" value={selectedExamId} onChange={setSelectedExamId} options={exams.map((e) => ({ value: e._id || e.id, label: `${e.name} (${e.term})` }))} placeholder="— Select Exam —" />
       </div>
 
-      {loading ? <Loader text="Computing analytics..." /> : stats ? (
+      {isLoading ? <DashboardSkeleton metrics={4} panels={2} label="Computing analytics..." /> : stats ? (
         <div className="space-y-5">
           {/* KPI Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -700,6 +720,8 @@ const AnalyticsView = ({ exams }) => {
                     const count = stats.gradeDistribution[grade] || 0;
                     const pct = stats.total > 0 ? (count / stats.total) * 100 : 0;
                     if (!count) return null;
+                    const formattedPct = pct.toFixed(0);
+
                     return (
                       <div key={grade} className="flex items-center gap-3">
                         <span className={`text-[10px] font-extrabold w-7 text-center px-1 py-0.5 rounded ${gradeBg(grade)}`}>{grade}</span>
@@ -709,7 +731,7 @@ const AnalyticsView = ({ exams }) => {
                             style={{ width: `${pct}%` }}
                           />
                         </div>
-                        <span className="text-[10px] font-bold text-slate-500 w-16 text-right">{count} ({pct.toFixed(0)}%)</span>
+                        <span className="text-[10px] font-bold text-slate-500 w-16 text-right">{count} ({formattedPct}%)</span>
                       </div>
                     );
                   })}
@@ -756,7 +778,8 @@ const AnalyticsView = ({ exams }) => {
 const StudentResultView = ({ studentId, studentName, exams }) => {
   const [selectedExamId, setSelectedExamId] = useState('');
   const [result, setResult] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
+  const [isDownloading, setDownloading] = useState(false);
   const pdfRef = useRef(null);
 
   useEffect(() => {
@@ -769,7 +792,12 @@ const StudentResultView = ({ studentId, studentName, exams }) => {
   }, [selectedExamId, studentId]);
 
   const handleDownload = async () => {
-    await downloadMarksheetPDF(pdfRef, `Result_${studentName}_${result?.examName || 'Exam'}`);
+    setDownloading(true);
+    try {
+      await downloadMarksheetPDF(pdfRef, `Result_${studentName}_${result?.examName || 'Exam'}`);
+    } finally {
+      setDownloading(false);
+    }
   };
 
   return (
@@ -784,7 +812,7 @@ const StudentResultView = ({ studentId, studentName, exams }) => {
         />
       </div>
 
-      {loading ? <Loader text="Fetching your result..." /> : result ? (
+      {isLoading ? <ProfileSkeleton tabs={2} cards={4} label="Fetching your result..." /> : result ? (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm overflow-hidden">
           {/* Header */}
           <div className="p-6 border-b border-slate-100 dark:border-slate-800 bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-950/20 dark:to-purple-950/20">
@@ -796,8 +824,8 @@ const StudentResultView = ({ studentId, studentName, exams }) => {
                   Admission: {result.admissionNumber} · Class: {result.className} {result.section} · Roll: {result.rollNumber || '—'}
                 </p>
               </div>
-              <button onClick={handleDownload} className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-4 py-2.5 rounded-lg transition-all">
-                <Download size={14} /> Download PDF
+              <button onClick={handleDownload} disabled={isDownloading} className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-4 py-2.5 rounded-lg transition-all disabled:opacity-60">
+                {isDownloading ? <SpinnerLoader size="xs" tone="white" /> : <Download size={14} />} {isDownloading ? 'Generating PDF…' : 'Download PDF'}
               </button>
             </div>
 
@@ -884,7 +912,7 @@ const StudentResultView = ({ studentId, studentName, exams }) => {
 // ─── View: Student History ────────────────────────────────────────────────────
 const StudentHistoryView = ({ studentId, studentName, schoolName }) => {
   const [results, setResults] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [isLoading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!studentId) return;
@@ -894,7 +922,7 @@ const StudentHistoryView = ({ studentId, studentName, schoolName }) => {
       .finally(() => setLoading(false));
   }, [studentId]);
 
-  if (loading) return <Loader text="Fetching your result history..." />;
+  if (isLoading) return <ListFeedSkeleton rows={5} label="Fetching your result history..." />;
 
   return <ResultHistoryTable results={results} studentName={studentName} schoolName={schoolName} />;
 };
@@ -903,11 +931,12 @@ const StudentHistoryView = ({ studentId, studentName, schoolName }) => {
 const ResultsManagement = () => {
   const navigate = useNavigate();
   const { user, role } = useAuth();
-  const isStaff = isAdminOrTeacher(role);
+  const { can } = useRoleAccess();
+  const isStaff = can('VIEW_CLASS_RESULTS') || can('ENTER_MARKS');
   const isStudent = isStudentOrParent(role);
 
   const [exams, setExams] = useState([]);
-  const [examsLoading, setExamsLoading] = useState(true);
+  const [isExamsLoading, setExamsLoading] = useState(true);
   const [activeTab, setActiveTab] = useState(isStudent ? 'my-result' : 'enter');
 
   // Tabs by role
@@ -978,11 +1007,11 @@ const ResultsManagement = () => {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
         >
-          {examsLoading ? (
-            <Loader text="Loading examinations..." />
+          {isExamsLoading ? (
+            <TableSkeleton rows={6} cols={5} showHeader={false} label="Loading examinations..." />
           ) : (
             <>
-              {activeTab === 'enter'       && <EnterResultsView  exams={exams} loading={examsLoading} />}
+              {activeTab === 'enter'       && <EnterResultsView  exams={exams} loading={isExamsLoading} />}
               {activeTab === 'class-results' && <ClassResultsView exams={exams} role={role} />}
               {activeTab === 'analytics'   && <AnalyticsView     exams={exams} />}
               {activeTab === 'my-result'   && <StudentResultView studentId={studentId} studentName={studentName} exams={exams} />}

@@ -28,11 +28,14 @@ import IdCardPreview from './IdCardPreview.jsx';
 import CertificatePreview from './CertificatePreview.jsx';
 import { MOCK_STUDENT_DATA, MOCK_CERTIFICATE_DATA } from '../constants/documentConstants.js';
 import { bg, border, shadow, text, button } from '@/theme/color';
+import { useConfirmation } from '../../../hooks/useConfirmation.jsx';
+import { DotsLoader } from '../../../components/ui/Loader.jsx';
 
 export default function TemplatesModule({ schoolSettings = {}, userRole = '' }) {
+  const { requestConfirmation, confirmationDialog } = useConfirmation();
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [customTemplates, setCustomTemplates] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
 
   // Modals & Preview
   const [isCustomizerOpen, setIsCustomizerOpen] = useState(false);
@@ -58,7 +61,7 @@ export default function TemplatesModule({ schoolSettings = {}, userRole = '' }) 
   };
 
   const handleDeleteCustom = async (id, name) => {
-    if (window.confirm(`Are you sure you want to delete custom template "${name}"?`)) {
+    if ((await requestConfirmation(`Are you sure you want to delete custom template "${name}"?`))) {
       try {
         await deleteCustomTemplate(id);
         loadCustomTemplates();
@@ -96,8 +99,15 @@ export default function TemplatesModule({ schoolSettings = {}, userRole = '' }) 
     return combined.filter((t) => t.category === selectedCategory);
   }, [customTemplates, selectedCategory]);
 
+  const handleEditingCustomTemplateChange = () => {
+    setEditingCustomTemplate(null);
+    setIsCustomizerOpen(true);
+  };
+
   return (
-    <div className="space-y-6">
+    <>
+      {confirmationDialog}
+      <div className="space-y-6">
       {/* Top Banner */}
       <div className={`flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 ${bg.card} p-4 rounded-2xl border ${border.default} ${shadow.sm}`}>
         <div>
@@ -113,10 +123,7 @@ export default function TemplatesModule({ schoolSettings = {}, userRole = '' }) 
         {canManage && (
           <button
             type="button"
-            onClick={() => {
-              setEditingCustomTemplate(null);
-              setIsCustomizerOpen(true);
-            }}
+            onClick={handleEditingCustomTemplateChange}
             className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white text-xs font-bold rounded-xl shadow-lg hover:shadow-violet-500/20 transition cursor-pointer"
           >
             <Sparkles size={15} />
@@ -155,9 +162,31 @@ export default function TemplatesModule({ schoolSettings = {}, userRole = '' }) 
       </div>
 
       {/* Template Cards Grid */}
+      {isLoading && <DotsLoader size="sm" text="Syncing custom document templates..." className="py-1" />}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         {allDisplayTemplates.map((template) => {
           const isCert = template.category === 'certificate';
+          const handleCustomizeClone = () => {
+            if (template.isCustom) {
+              setEditingCustomTemplate(template);
+            } else {
+              setEditingCustomTemplate({
+                name: `${template.name} Branded`,
+                baseTemplateId: template.id,
+                category: template.category,
+                configuration: {
+                  primaryColor: '#1e3a8a',
+                  secondaryColor: '#3b82f6',
+                  fontFamily: 'Inter',
+                  showQRCode: true,
+                  showPhoto: true,
+                  showSignature: true,
+                },
+              });
+            }
+            setIsCustomizerOpen(true);
+          };
+
           return (
             <div
               key={template.id}
@@ -202,26 +231,7 @@ export default function TemplatesModule({ schoolSettings = {}, userRole = '' }) 
                   {canManage && (
                     <button
                       type="button"
-                      onClick={() => {
-                        if (template.isCustom) {
-                          setEditingCustomTemplate(template);
-                        } else {
-                          setEditingCustomTemplate({
-                            name: `${template.name} Branded`,
-                            baseTemplateId: template.id,
-                            category: template.category,
-                            configuration: {
-                              primaryColor: '#1e3a8a',
-                              secondaryColor: '#3b82f6',
-                              fontFamily: 'Inter',
-                              showQRCode: true,
-                              showPhoto: true,
-                              showSignature: true,
-                            },
-                          });
-                        }
-                        setIsCustomizerOpen(true);
-                      }}
+                      onClick={handleCustomizeClone}
                       className={`p-1.5 ${text.secondary} hover:text-violet-600 dark:hover:text-violet-400 hover:bg-[#f5efeb] dark:hover:bg-slate-800 rounded-lg transition cursor-pointer`}
                       title="Customize / Clone"
                     >
@@ -283,5 +293,6 @@ export default function TemplatesModule({ schoolSettings = {}, userRole = '' }) 
         schoolSettings={schoolSettings}
       />
     </div>
+    </>
   );
 }

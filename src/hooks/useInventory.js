@@ -12,7 +12,7 @@ import inventoryService from '../services/inventoryService.js';
 // ─── useInventory ─────────────────────────────────────────────────────────────
 export const useInventory = (params = {}) => {
   const [data, setData]       = useState({ items: [], pagination: { total: 0, page: 1, pages: 1 } });
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   const fetch = useCallback(async () => {
@@ -32,13 +32,13 @@ export const useInventory = (params = {}) => {
 
   useEffect(() => { fetch(); }, [fetch]);
 
-  return { data, loading, error, refetch: fetch };
+  return { data, loading: isLoading, error, refetch: fetch };
 };
 
 // ─── useInventoryItem (single) ────────────────────────────────────────────────
 export const useInventoryItem = (id) => {
   const [data, setData]       = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   useEffect(() => {
@@ -53,13 +53,13 @@ export const useInventoryItem = (id) => {
       .finally(() => setLoading(false));
   }, [id]);
 
-  return { data, loading, error };
+  return { data, loading: isLoading, error };
 };
 
 // ─── useInventoryActivity ─────────────────────────────────────────────────────
 export const useInventoryActivity = (id) => {
   const [data, setData]       = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   useEffect(() => {
@@ -71,13 +71,13 @@ export const useInventoryActivity = (id) => {
       .finally(() => setLoading(false));
   }, [id]);
 
-  return { data, loading, error };
+  return { data, loading: isLoading, error };
 };
 
 // ─── useInventoryAlerts ───────────────────────────────────────────────────────
 export const useInventoryAlerts = () => {
   const [data, setData]       = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   useEffect(() => {
@@ -88,13 +88,13 @@ export const useInventoryAlerts = () => {
       .finally(() => setLoading(false));
   }, []);
 
-  return { data, loading, error };
+  return { data, loading: isLoading, error };
 };
 
 // ─── useVendors ───────────────────────────────────────────────────────────────
 export const useVendors = () => {
   const [data, setData]       = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   useEffect(() => {
@@ -105,12 +105,12 @@ export const useVendors = () => {
       .finally(() => setLoading(false));
   }, []);
 
-  return { data, loading, error };
+  return { data, loading: isLoading, error };
 };
 
 // ─── Mutation helpers ─────────────────────────────────────────────────────────
 export const useCreateInventoryItem = () => {
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   const mutate = async (data, { onSuccess } = {}) => {
@@ -122,11 +122,11 @@ export const useCreateInventoryItem = () => {
     } catch (err) { setError(err); throw err; }
     finally { setLoading(false); }
   };
-  return { mutate, loading, error };
+  return { mutate, loading: isLoading, error };
 };
 
 export const useUpdateInventoryItem = () => {
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   const mutate = async ({ id, data }, { onSuccess } = {}) => {
@@ -138,11 +138,11 @@ export const useUpdateInventoryItem = () => {
     } catch (err) { setError(err); throw err; }
     finally { setLoading(false); }
   };
-  return { mutate, loading, error };
+  return { mutate, loading: isLoading, error };
 };
 
 export const useAdjustStock = () => {
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   const mutate = async (data, { onSuccess } = {}) => {
@@ -154,5 +154,5 @@ export const useAdjustStock = () => {
     } catch (err) { setError(err); throw err; }
     finally { setLoading(false); }
   };
-  return { mutate, loading, error };
+  return { mutate, loading: isLoading, error };
 };

@@ -9,7 +9,7 @@ const SearchFilters = ({
   onClear,
   placeholder = 'Search...',
 }) => {
-  const [showMobileFilters, setShowMobileFilters] = useState(false);
+  const [shouldShowMobileFilters, setShowMobileFilters] = useState(false);
   const activeFiltersCount = filters.filter((f) => Boolean(f.value)).length;
 
   return (
@@ -33,7 +33,7 @@ const SearchFilters = ({
             type="button"
             onClick={() => setShowMobileFilters((prev) => !prev)}
             className={`md:hidden flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-bold transition-all shadow-sm ${
-              showMobileFilters || activeFiltersCount > 0
+              shouldShowMobileFilters || activeFiltersCount > 0
                 ? 'bg-orange-50 dark:bg-orange-950/40 text-orange-600 dark:text-orange-400 border-orange-200 dark:border-orange-800'
                 : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'
             }`}
@@ -58,7 +58,7 @@ const SearchFilters = ({
       {filters.length > 0 && (
         <div
           className={`${
-            showMobileFilters ? 'flex flex-col md:flex-row' : 'hidden md:flex md:flex-row'
+            shouldShowMobileFilters ? 'flex flex-col md:flex-row' : 'hidden md:flex md:flex-row'
           } gap-2 sm:gap-3`}
         >
           {filters.map((filter) => (

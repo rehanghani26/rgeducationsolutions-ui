@@ -12,8 +12,8 @@ import SearchFilters from '../../components/ui/SearchFilters.jsx';
 import StatusBadge from '../../components/ui/StatusBadge.jsx';
 import Modal from '../../components/ui/Modal.jsx';
 import ConfirmDialog from '../../components/ui/ConfirmDialog.jsx';
-import Loader from '../../components/ui/Loader.jsx';
-import { Can, CanButton, getUserFromStorage } from '../../config/access.jsx';
+import { SpinnerLoader } from '../../components/ui/Loader.jsx';
+import { CanButton, getUserFromStorage, useRoleAccess } from '../../config/access.jsx';
 import homeworkService from '../../services/homeworkService.js';
 import { useSelector } from 'react-redux';
 import { SelectInput } from '../../components/ui/FormControls.jsx';
@@ -56,7 +56,7 @@ const SubmissionsList = ({ submissions = [], homeworkId, totalMarks, canGrade, o
   const [expanded, setExpanded] = useState(null);
   const [gradeModal, setGradeModal] = useState(null);
   const [gradeForm, setGradeForm] = useState(BLANK_GRADE);
-  const [submitting, setSubmitting] = useState(false);
+  const [isSubmitting, setSubmitting] = useState(false);
 
   const openGrade = (sub) => {
     setGradeModal(sub);
@@ -158,9 +158,9 @@ const SubmissionsList = ({ submissions = [], homeworkId, totalMarks, canGrade, o
                 className="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200">
                 Cancel
               </button>
-              <button type="submit" disabled={submitting}
+              <button type="submit" disabled={isSubmitting}
                 className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-500 disabled:opacity-60 flex items-center gap-1.5">
-                {submitting && <Loader2 size={11} className="animate-spin" />} Submit Grade
+                {isSubmitting && <SpinnerLoader size="xs" tone="white" />} Submit Grade
               </button>
             </div>
           </form>
@@ -180,15 +180,16 @@ const HomeworkManagement = () => {
   const isTeacher = ['teacher', 'head-teacher', 'hod', 'coordinator'].includes(role);
   const isStudent = role === 'student';
   const isParent = role === 'parent';
-  const canWrite = (isAdmin || isTeacher) && !isStudent && !isParent;
-  const canGrade = (isAdmin || isTeacher) && !isStudent && !isParent;
+  const { can } = useRoleAccess();
+  const canWrite = can('ASSIGN_HOMEWORK') || can('EDIT_HOMEWORK') || can('DELETE_HOMEWORK');
+  const canGrade = can('EVALUATE_HOMEWORK');
   const canRead = true;
 
   const [homework, setHomework] = useState([]);
   const [stats, setStats] = useState({ total: 0, assigned: 0, dueSoon: 0, submitted: 0, graded: 0, pendingReview: 0 });
   const [pagination, setPagination] = useState({ total: 0, page: 1, pages: 1 });
-  const [loading, setLoading] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
+  const [isLoading, setLoading] = useState(false);
+  const [isSubmitting, setSubmitting] = useState(false);
 
   // Filters
   const [page, setPage] = useState(1);
@@ -197,7 +198,7 @@ const HomeworkManagement = () => {
   const [priorityFilter, setPriorityFilter] = useState('');
 
   // Modals
-  const [showForm, setShowForm] = useState(false);
+  const [shouldShowForm, setShowForm] = useState(false);
   const [editTarget, setEditTarget] = useState(null);
   const [form, setForm] = useState(BLANK_HW);
   const [deleteTarget, setDeleteTarget] = useState(null);
@@ -330,33 +331,43 @@ const HomeworkManagement = () => {
     {
       key: 'actions',
       label: 'Actions',
-      render: (row) => (
+      render: (row) => {
+        const handleView = (e) => { e.stopPropagation(); setDetailTarget(row); };
+
+        const handleEdit = (e) => { e.stopPropagation(); openEdit(row); };
+
+        const handleSubmit2 = (e) => { e.stopPropagation(); setSubmitTarget(row); setSubmitForm(BLANK_SUBMIT); };
+
+        const handleDelete2 = (e) => { e.stopPropagation(); setDeleteTarget(row); };
+
+        return  (
         <div className="flex items-center gap-1.5">
-          <button onClick={(e) => { e.stopPropagation(); setDetailTarget(row); }}
+          <button onClick={handleView}
             className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-indigo-500 transition-colors" title="View">
             <Eye size={13} />
           </button>
           {canWrite && (
-            <button onClick={(e) => { e.stopPropagation(); openEdit(row); }}
+            <button onClick={handleEdit}
               className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-amber-500 transition-colors" title="Edit">
               <Edit2 size={13} />
             </button>
           )}
-          {isStudent && (
-            <button onClick={(e) => { e.stopPropagation(); setSubmitTarget(row); setSubmitForm(BLANK_SUBMIT); }}
+          {can('SUBMIT_HOMEWORK') && (
+            <button onClick={handleSubmit2}
               disabled={row.status === 'closed'}
               className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-500 hover:bg-indigo-500/25 text-[10px] font-bold transition-colors disabled:opacity-50" title="Submit">
               <Send size={10} /> Submit
             </button>
           )}
-          {isAdmin && (
-            <button onClick={(e) => { e.stopPropagation(); setDeleteTarget(row); }}
+          {can('DELETE_HOMEWORK') && (
+            <button onClick={handleDelete2}
               className="p-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 text-slate-400 hover:text-red-500 transition-colors" title="Delete">
               <Trash2 size={13} />
             </button>
           )}
         </div>
-      ),
+      );
+      },
     },
   ];
 
@@ -368,6 +379,12 @@ const HomeworkManagement = () => {
     { label: 'Pending Review', value: stats.pendingReview ?? 0, icon: ClipboardCheck, color: 'text-orange-500', bg: 'bg-orange-500/10' },
   ];
 
+  const handleSearchChange = (v) => { setSearch(v); setPage(1); };
+
+  const handleSearchChange2 = () => { setSearch(''); setStatusFilter(''); setPriorityFilter(''); setPage(1); };
+
+  const handleSubmitTargetChange = () => { setSubmitTarget(detailTarget); setSubmitForm(BLANK_SUBMIT); setDetailTarget(null); };
+
   return (
     <div className="space-y-4 pb-8">
       <PageHeader
@@ -376,14 +393,12 @@ const HomeworkManagement = () => {
         breadcrumbs={[{ label: 'Homework' }]}
         actions={
           canWrite ? (
-            <Can module="homework" action="create">
               <CanButton id="ASSIGN_HOMEWORK">
                 <button id="btn-create-homework" onClick={openCreate}
                   className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold py-1.5 sm:py-2 px-3 sm:px-3.5 rounded-xl shadow-sm transition-all">
                   <Plus size={14} /> Assign Homework
                 </button>
               </CanButton>
-            </Can>
           ) : null
         }
       />
@@ -408,7 +423,7 @@ const HomeworkManagement = () => {
         <div className="p-3.5 sm:p-4 border-b border-slate-100 dark:border-slate-800">
           <SearchFilters
             search={search}
-            onSearchChange={(v) => { setSearch(v); setPage(1); }}
+            onSearchChange={handleSearchChange}
             placeholder="Search by title, subject, teacher, class..."
             filters={[
               {
@@ -428,28 +443,24 @@ const HomeworkManagement = () => {
                 ],
               },
             ]}
-            onClear={() => { setSearch(''); setStatusFilter(''); setPriorityFilter(''); setPage(1); }}
+            onClear={handleSearchChange2}
           />
         </div>
         <div className="p-3.5 sm:p-4">
-          {loading ? (
-            <Loader fullPage size="lg" text="Loading homework assignments..." />
-          ) : (
-            <DataTable
-              columns={columns}
-              data={homework}
-              loading={loading}
-              pagination={pagination}
-              onPageChange={setPage}
-              onRowClick={(row) => setDetailTarget(row)}
-            />
-          )}
+          <DataTable
+            columns={columns}
+            data={homework}
+            loading={isLoading}
+            pagination={pagination}
+            onPageChange={setPage}
+            onRowClick={(row) => setDetailTarget(row)}
+          />
         </div>
       </div>
 
       {/* Create / Edit Modal */}
       {canWrite && (
-        <Modal open={showForm} onClose={() => setShowForm(false)}
+        <Modal open={shouldShowForm} onClose={() => setShowForm(false)}
           title={editTarget ? 'Edit Homework' : 'Assign Homework'} size="lg">
         <form onSubmit={handleFormSubmit} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -513,9 +524,9 @@ const HomeworkManagement = () => {
           <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
             <button type="button" onClick={() => setShowForm(false)}
               className="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200">Cancel</button>
-            <button type="submit" disabled={submitting}
+            <button type="submit" disabled={isSubmitting}
               className="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold disabled:opacity-60 flex items-center gap-2">
-              {submitting && <Loader2 size={12} className="animate-spin" />}
+              {isSubmitting && <SpinnerLoader size="xs" tone="white" />}
               {editTarget ? 'Save Changes' : 'Assign Homework'}
             </button>
           </div>
@@ -559,9 +570,9 @@ const HomeworkManagement = () => {
               <p className="text-xs text-slate-700 dark:text-slate-300 whitespace-pre-line leading-relaxed">{detailTarget.instructions}</p>
             </div>
 
-            {isStudent && detailTarget.status !== 'closed' && (
+            {can('SUBMIT_HOMEWORK') && detailTarget.status !== 'closed' && (
               <button
-                onClick={() => { setSubmitTarget(detailTarget); setSubmitForm(BLANK_SUBMIT); setDetailTarget(null); }}
+                onClick={handleSubmitTargetChange}
                 className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-lg transition-colors">
                 <Send size={12} /> Submit Homework
               </button>
@@ -603,10 +614,10 @@ const HomeworkManagement = () => {
             <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setSubmitTarget(null)}
                 className="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200">Cancel</button>
-              <button type="submit" disabled={submitting}
+              <button type="submit" disabled={isSubmitting}
                 className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-500 disabled:opacity-60 flex items-center gap-2">
-                {submitting && <Loader2 size={11} className="animate-spin" />}
-                <Send size={11} /> Submit
+                {isSubmitting ? <SpinnerLoader size="xs" tone="white" /> : <Send size={11} />}
+                Submit
               </button>
             </div>
           </form>
@@ -621,7 +632,7 @@ const HomeworkManagement = () => {
         confirmLabel="Delete"
         onConfirm={handleDelete}
         onClose={() => setDeleteTarget(null)}
-        loading={submitting}
+        loading={isSubmitting}
         danger
       />
     </div>

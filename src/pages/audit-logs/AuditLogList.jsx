@@ -5,7 +5,7 @@ import DataTable from "../../components/ui/DataTable.jsx";
 import SearchFilters from "../../components/ui/SearchFilters.jsx";
 import ActivityTimeline from "../../components/ui/ActivityTimeline.jsx";
 import auditLogService from "../../services/auditLogService.js";
-import Loader from "../../components/ui/Loader.jsx";
+import { ListFeedSkeleton } from "../../components/ui/Loader.jsx";
 
 const AuditLogList = () => {
   const [page, setPage] = useState(1);
@@ -14,7 +14,7 @@ const AuditLogList = () => {
   const [action, setAction] = useState("");
   const [logs, setLogs] = useState([]);
   const [pagination, setPagination] = useState({ total: 0, page: 1, pages: 1 });
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
 
   // Direct useEffect API Fetch
   useEffect(() => {
@@ -68,6 +68,18 @@ const AuditLogList = () => {
     { key: "ipAddress", label: "IP" },
   ];
 
+  const handleSearchChange = (v) => {
+    setSearch(v);
+    setPage(1);
+  };
+
+  const handleSearchChange2 = () => {
+    setSearch("");
+    setModule("");
+    setAction("");
+    setPage(1);
+  };
+
   return (
     <div className="space-y-4 pb-8">
       <PageHeader
@@ -79,10 +91,7 @@ const AuditLogList = () => {
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-sm">
         <SearchFilters
           search={search}
-          onSearchChange={(v) => {
-            setSearch(v);
-            setPage(1);
-          }}
+          onSearchChange={handleSearchChange}
           placeholder="Search activity details..."
           filters={[
             {
@@ -119,30 +128,26 @@ const AuditLogList = () => {
               ],
             },
           ]}
-          onClear={() => {
-            setSearch("");
-            setModule("");
-            setAction("");
-            setPage(1);
-          }}
+          onClear={handleSearchChange2}
         />
 
-        {loading ? (
-          <Loader fullPage size="lg" text="Fetching audit logs directly from API..." />
-        ) : (
-          <DataTable
-            columns={columns}
-            data={logs}
-            loading={loading}
-            pagination={pagination}
-            onPageChange={setPage}
-          />
-        )}
+        <DataTable
+          columns={columns}
+          data={logs}
+          loading={isLoading}
+          skeletonRows={8}
+          pagination={pagination}
+          onPageChange={setPage}
+        />
       </div>
 
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-sm">
         <h3 className="text-sm sm:text-base font-bold mb-3 sm:mb-4">Recent Activity Timeline</h3>
-        <ActivityTimeline logs={logs.slice(0, 15)} />
+        {isLoading && !logs.length ? (
+          <ListFeedSkeleton rows={5} compact label="Loading activity timeline…" />
+        ) : (
+          <ActivityTimeline logs={logs.slice(0, 15)} />
+        )}
       </div>
     </div>
   );

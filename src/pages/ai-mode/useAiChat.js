@@ -27,7 +27,7 @@ export function useAiChat({ onAiResponse, scope } = {}) {
 
   /* ── Input & Status State ── */
   const [inputPrompt, setInputPrompt] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [providerName, setProviderName] = useState("NVIDIA AI");
 
@@ -72,7 +72,7 @@ export function useAiChat({ onAiResponse, scope } = {}) {
   /* ── Auto-scroll ── */
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, loading]);
+  }, [messages, isLoading]);
 
   /* ── Handlers ── */
   const handleNewChat = useCallback(() => {
@@ -118,7 +118,7 @@ export function useAiChat({ onAiResponse, scope } = {}) {
 
   const handleSendMessage = async (promptToSend) => {
     const prompt = (promptToSend || inputPrompt).trim();
-    if (!prompt || loading) return;
+    if (!prompt || isLoading) return;
 
     const now = new Date();
     const timeStr = now.toLocaleTimeString([], {
@@ -217,17 +217,17 @@ export function useAiChat({ onAiResponse, scope } = {}) {
 
   const handleRegenerate = useCallback(
     (promptToResend) => {
-      if (!promptToResend || loading) return;
+      if (!promptToResend || isLoading) return;
       handleSendMessage(promptToResend);
     },
-    [loading, handleSendMessage]
+    [isLoading, handleSendMessage]
   );
 
   /* ── Edit Previous User Message & Regenerate from that point ── */
   const handleEditMessage = useCallback(
     async (messageId, newContent) => {
       const prompt = (newContent || "").trim();
-      if (!prompt || loading) return;
+      if (!prompt || isLoading) return;
 
       const msgIndex = messages.findIndex((m) => m.id === messageId);
       if (msgIndex === -1) return;
@@ -329,7 +329,7 @@ export function useAiChat({ onAiResponse, scope } = {}) {
         setLoading(false);
       }
     },
-    [messages, loading, activeSessionId, onAiResponse]
+    [messages, isLoading, activeSessionId, onAiResponse]
   );
 
   return {
@@ -341,7 +341,7 @@ export function useAiChat({ onAiResponse, scope } = {}) {
     messages,
     inputPrompt,
     setInputPrompt,
-    loading,
+    loading: isLoading,
     searchQuery,
     setSearchQuery,
     providerName,

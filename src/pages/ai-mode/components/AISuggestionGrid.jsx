@@ -4,10 +4,10 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function AISuggestionGrid({ items = [], onSelectPrompt }) {
-  const [showAll, setShowAll] = useState(false);
+  const [shouldShowAll, setShowAll] = useState(false);
   const initialCount = 8;
 
-  const visibleItems = showAll ? items : items.slice(0, initialCount);
+  const visibleItems = shouldShowAll ? items : items.slice(0, initialCount);
   const remainingCount = Math.max(0, items.length - initialCount);
 
   return (
@@ -46,15 +46,15 @@ export default function AISuggestionGrid({ items = [], onSelectPrompt }) {
           <motion.button
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
-            onClick={() => setShowAll(!showAll)}
+            onClick={() => setShowAll(!shouldShowAll)}
             className="flex items-center gap-2 rounded-full border border-white/[0.08] bg-[#1A1A1E] px-3.5 py-1.5 text-[11.5px] font-semibold text-[#A1A1AA] hover:text-white hover:border-[#FF7900]/50 hover:bg-[#222226] hover:shadow-[0_4px_16px_rgba(255,121,0,0.15)] transition-all cursor-pointer shadow-xs"
           >
             <span>
-              {showAll
+              {shouldShowAll
                 ? "Show Fewer Modules"
                 : `Explore More Modules (${remainingCount} more)`}
             </span>
-            {showAll ? (
+            {shouldShowAll ? (
               <ChevronUp className="h-3.5 w-3.5 text-[#FFA000]" />
             ) : (
               <ChevronDown className="h-3.5 w-3.5 text-[#FFA000]" />

@@ -19,9 +19,9 @@ export default function SessionAssignments() {
   const [records, setRecords] = useState([]);
   const [routes, setRoutes] = useState([]);
   const [form, setForm] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [isLoading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [saving, setSaving] = useState(false);
+  const [isSaving, setSaving] = useState(false);
   const [reload, setReload] = useState(0);
 
   useEffect(() => {
@@ -89,7 +89,7 @@ export default function SessionAssignments() {
         ))}
       </ul>}
       {error && !form && <p role="alert" className="text-sm text-red-600">{error}</p>}
-      {loading ? <p role="status">Loading assignments…</p> : records.length ? (
+      {isLoading ? <p role="status">Loading assignments…</p> : records.length ? (
         <div className="overflow-x-auto rounded-xl border dark:border-slate-700">
           <table className="w-full text-left text-sm">
             <thead><tr className="bg-slate-100 dark:bg-slate-800">
@@ -118,7 +118,7 @@ export default function SessionAssignments() {
             <FormInput label="Pickup stop" {...field('pickupStop')} />
           </>}
           {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-          <button className={button} type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save'}</button>
+          <button className={button} type="submit" disabled={isSaving}>{isSaving ? 'Saving…' : 'Save'}</button>
         </form>}
       </Modal>
     </section>

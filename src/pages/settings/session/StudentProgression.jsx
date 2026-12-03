@@ -3,14 +3,17 @@ import { ArrowDownRight, ArrowUpRight, RotateCcw } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { CheckboxInput, SelectInput } from '../../../components/ui/FormControls.jsx';
 import { DataTable, Empty, ErrorMessage, Pagination, Pending, SearchField } from '../../../components/ui/ProcurementUI.jsx';
+import { DotsLoader } from '../../../components/ui/Loader.jsx';
 import { useAcademicSession } from '../../../context/AcademicSessionContext.jsx';
 import { useDebouncedSearch, useProcurementResource } from '../../../hooks/useProcurement.js';
 import api from '../../../services/api.js';
 import { recordId } from '../../../utils/procurement.js';
+import { useConfirmation } from '../../../hooks/useConfirmation.jsx';
 export default function StudentProgression({ session, sessions, busy, setBusy }) {
   const { schoolClasses } = useAcademicSession();
   const configured = Boolean(schoolClasses.classRange);
   const scope = '?sessionId=' + (configured ? encodeURIComponent(recordId(session)) : '');
+  const { requestConfirmation, confirmationDialog } = useConfirmation();
   const [search, setSearch] = useState('');
   const [grade, setGrade] = useState('');
   const [target, setTarget] = useState(session.sessionName);
@@ -66,7 +69,7 @@ export default function StudentProgression({ session, sessions, busy, setBusy })
   }
 
   async function undoPromotion() {
-    if (busy || !window.confirm('Undo student promotions made in the last 24 hours?')) return;
+    if (busy || !(await requestConfirmation('Undo student promotions made in the last 24 hours?'))) return;
     setBusy(true);
     setError(null);
     try {
@@ -108,8 +111,14 @@ export default function StudentProgression({ session, sessions, busy, setBusy })
     },
   ];
 
+  const handleGradeChange = ({ target }) => { setGrade(target.value); setPage(1); setSelected([]); };
+
+  const handleSearchChange = (value) => { setSearch(value); setPage(1); setSelected([]); };
+
   return (
-    <section className="proc-panel proc-pad proc-stack" aria-label="Student progression">
+    <>
+      {confirmationDialog}
+      <section className="proc-panel proc-pad proc-stack" aria-label="Student progression">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="proc-title">Student Progression</h3>
         {rollback.data && !configured && (
@@ -121,12 +130,12 @@ export default function StudentProgression({ session, sessions, busy, setBusy })
       <fieldset disabled={busy} className="grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-3">
         <SelectInput label="Class" value={grade} showPlaceholder={false}
           options={[{ value: '', label: 'All Classes' }, ...grades.map((item) => ({ value: item.name, label: item.name }))]}
-          onChange={({ target }) => { setGrade(target.value); setPage(1); setSelected([]); }} />
+          onChange={handleGradeChange} />
         {!configured && <SelectInput label="Target Session" value={target} showPlaceholder={false}
           options={sessions.map((item) => ({ value: item.sessionName, label: item.sessionName }))}
           onChange={(event) => setTarget(event.target.value)} />}
         <SearchField label="Search students" value={search}
-          onChange={(value) => { setSearch(value); setPage(1); setSelected([]); }} />
+          onChange={handleSearchChange} />
       </fieldset>
       {visibleSelection.length > 0 && <div className="proc-actions">
         <span className="mr-1 text-xs font-semibold">{visibleSelection.length} selected</span>
@@ -137,15 +146,16 @@ export default function StudentProgression({ session, sessions, busy, setBusy })
           <ArrowDownRight size={14} /> Demote Selected
         </button>
       </div>}
-      {busy && <p className="proc-hint" role="status">Updating student records…</p>}
+      {busy && <DotsLoader size="sm" text="Updating student records…" />}
       <ErrorMessage error={error} />
       <ErrorMessage error={roster.error} onRetry={roster.refresh} />
-      {roster.loading && <Pending label="Loading students" />}
+      {roster.loading && <Pending variant="table" label="Loading students" />}
       {roster.data && <>
         <DataTable label="Students in the current session" rows={students} columns={columns}
           empty={<Empty title="No students found" />} />
         <Pagination pagination={roster.data.pagination} onPage={(next) => { if (!busy) { setPage(next); setSelected([]); } }} />
       </>}
     </section>
+    </>
   );
 }

@@ -5,6 +5,7 @@ import { loginUser, clearError } from "../store/slices/authSlice.js";
 import { Lock, Mail, Loader2, Eye, EyeOff, ShieldCheck, KeyRound, CheckCircle2, X } from "lucide-react";
 import rgLogo from "../assets/logo/RGLOGO.png";
 import api from "../services/api.js";
+import { SpinnerLoader } from "../components/ui/Loader.jsx";
 
 const Login = () => {
   const { isAuthenticated, loading, error } = useSelector((state) => state.auth);
@@ -13,16 +14,16 @@ const Login = () => {
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
+  const [shouldShowPassword, setShowPassword] = useState(false);
   const [localErrors, setLocalErrors] = useState({});
-  const [checkingSchool, setCheckingSchool] = useState(false);
+  const [isCheckingSchool, setCheckingSchool] = useState(false);
 
   // Forgot password modal state
-  const [showForgotModal, setShowForgotModal] = useState(false);
+  const [shouldShowForgotModal, setShowForgotModal] = useState(false);
   const [forgotIdentifier, setForgotIdentifier] = useState("");
   const [forgotNewPassword, setForgotNewPassword] = useState("");
   const [forgotConfirmPassword, setForgotConfirmPassword] = useState("");
-  const [forgotLoading, setForgotLoading] = useState(false);
+  const [isForgotLoading, setForgotLoading] = useState(false);
   const [forgotMsg, setForgotMsg] = useState("");
   const [forgotError, setForgotError] = useState("");
 
@@ -171,6 +172,17 @@ const Login = () => {
     }
   };
 
+  const handleForgotIdentifierChange = () => {
+    setForgotIdentifier(username);
+    setShowForgotModal(true);
+  };
+
+  const handleShowForgotModalChange = () => {
+    setShowForgotModal(false);
+    setForgotError("");
+    setForgotMsg("");
+  };
+
   return (
     <div
       className="min-h-screen flex items-center justify-center font-sans px-4 relative overflow-hidden"
@@ -264,10 +276,7 @@ const Login = () => {
               </label>
               <button
                 type="button"
-                onClick={() => {
-                  setForgotIdentifier(username);
-                  setShowForgotModal(true);
-                }}
+                onClick={handleForgotIdentifierChange}
                 className="text-[11px] text-orange-400 hover:text-orange-300 hover:underline font-semibold cursor-pointer transition-colors"
               >
                 Forgot Password?
@@ -279,7 +288,7 @@ const Login = () => {
                 size={16}
               />
               <input
-                type={showPassword ? "text" : "password"}
+                type={shouldShowPassword ? "text" : "password"}
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -288,12 +297,12 @@ const Login = () => {
               />
               <button
                 type="button"
-                onClick={() => setShowPassword(!showPassword)}
+                onClick={() => setShowPassword(!shouldShowPassword)}
                 className="absolute right-3.5 top-3 text-stone-500 hover:text-stone-300 transition-colors focus:outline-none cursor-pointer"
                 tabIndex={-1}
-                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-label={shouldShowPassword ? "Hide password" : "Show password"}
               >
-                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                {shouldShowPassword ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
             </div>
             {localErrors.password && (
@@ -307,12 +316,12 @@ const Login = () => {
           <button
             type="button"
             onClick={handleLogin}
-            disabled={loading || checkingSchool}
+            disabled={loading || isCheckingSchool}
             className="w-full bg-gradient-to-r from-orange-500 via-orange-600 to-amber-500 hover:from-orange-600 hover:to-amber-600 active:scale-[0.99] text-white font-bold py-2.5 sm:py-3 px-4 rounded-xl text-xs sm:text-sm focus:outline-none flex items-center justify-center gap-2 shadow-lg shadow-orange-500/25 disabled:opacity-50 cursor-pointer transition-all"
           >
-            {loading || checkingSchool ? (
+            {loading || isCheckingSchool ? (
               <>
-                <Loader2 className="animate-spin" size={16} />
+                <SpinnerLoader size="xs" tone="white" />
                 <span>Signing in...</span>
               </>
             ) : (
@@ -329,17 +338,13 @@ const Login = () => {
       </div>
 
       {/* ── Forgot Password Modal ────────────────────────────────────────── */}
-      {showForgotModal && (
+      {shouldShowForgotModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md px-4">
           <div className="relative w-full max-w-md bg-[#1C1B1A] border border-orange-500/20 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-2xl text-left">
             {/* Close button */}
             <button
               type="button"
-              onClick={() => {
-                setShowForgotModal(false);
-                setForgotError("");
-                setForgotMsg("");
-              }}
+              onClick={handleShowForgotModalChange}
               className="absolute top-4 right-4 sm:top-5 sm:right-5 text-stone-400 hover:text-white p-1 rounded-lg hover:bg-white/5 transition-colors cursor-pointer"
             >
               <X size={18} />
@@ -427,11 +432,11 @@ const Login = () => {
                 </button>
                 <button
                   type="submit"
-                  disabled={forgotLoading}
+                  disabled={isForgotLoading}
                   className="flex-1 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-orange-500/25 transition-all cursor-pointer disabled:opacity-50"
                 >
-                  {forgotLoading ? (
-                    <Loader2 size={16} className="animate-spin" />
+                  {isForgotLoading ? (
+                    <SpinnerLoader size="xs" tone="white" />
                   ) : (
                     <span>Set New Password</span>
                   )}

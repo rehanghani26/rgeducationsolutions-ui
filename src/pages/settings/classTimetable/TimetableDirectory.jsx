@@ -73,7 +73,11 @@ export default function TimetableDirectory({
     },
     {
       headData: 'Updated', showOnMobile: false,
-      bodyData: ({ updated }) => <span className="ct-muted ct-date">{formatDate(updated)}</span>,
+      bodyData: ({ updated }) => {
+        const formattedUpdated = formatDate(updated);
+
+        return ( <span className="ct-muted ct-date">{formattedUpdated}</span>);
+      },
     },
     {
       headData: 'Actions', showOnMobile: true,
@@ -95,14 +99,18 @@ export default function TimetableDirectory({
     },
   ];
 
+  const handleSearchChange = (value) => { setSearch(value); setPage(1); };
+
+  const handleSortTimetablesChange = (event) => { setSort(event.target.value); setPage(1); };
+
   return (
     <section className="ct-panel ct-directory" aria-labelledby="ct-directory-title" aria-busy={directory.loading}>
       <div className="ct-toolbar">
         <h2 id="ct-directory-title">Saved timetables{entries.length > 0 && <span className="ct-count">{entries.length}</span>}</h2>
         {!directory.loading && !directory.error && <div className="proc-actions">
           {entries.length > 0 && <>
-            <SearchField label="Search class, subject or teacher" value={search} onChange={(value) => { setSearch(value); setPage(1); }} />
-            <SelectInput className="ct-control ct-sort" aria-label="Sort timetables" value={sort} onChange={(event) => { setSort(event.target.value); setPage(1); }}>
+            <SearchField label="Search class, subject or teacher" value={search} onChange={handleSearchChange} />
+            <SelectInput className="ct-control ct-sort" aria-label="Sort timetables" value={sort} onChange={handleSortTimetablesChange}>
               <option value="updated">Recently updated</option>
               <option value="class">Class name</option>
               <option value="periods">Periods assigned</option>

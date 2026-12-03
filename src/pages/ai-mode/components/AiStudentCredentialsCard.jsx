@@ -18,7 +18,7 @@ export default function AiStudentCredentialsCard({
   onAskAiPrompt,
 }) {
   const [copiedField, setCopiedField] = useState(null);
-  const [resetting, setResetting] = useState(false);
+  const [isResetting, setResetting] = useState(false);
   const [currentCreds, setCurrentCreds] = useState(credentials);
 
   const copyToClipboard = (textVal, field) => {
@@ -143,11 +143,11 @@ export default function AiStudentCredentialsCard({
           <div className="flex items-center gap-2">
             <button
               type="button"
-              disabled={resetting}
+              disabled={isResetting}
               onClick={handleResetPassword}
               className="flex items-center gap-1.5 rounded-xl border border-purple-500/30 bg-purple-500/10 px-3 py-1.5 text-xs font-bold text-purple-300 hover:bg-purple-500/20 transition-all disabled:opacity-50"
             >
-              <RotateCcw className={`h-3.5 w-3.5 ${resetting ? "animate-spin" : ""}`} />
+              <RotateCcw className={`h-3.5 w-3.5 ${isResetting ? "animate-spin" : ""}`} />
               Reset Password
             </button>
             <a

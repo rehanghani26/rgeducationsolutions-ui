@@ -27,6 +27,7 @@ import { useAcademicSession } from "../../context/AcademicSessionContext.jsx";
 import PageHeader from "../../components/ui/PageHeader.jsx";
 import DataTable from "../../components/ui/DataTable.jsx";
 import { SelectInput } from "../../components/ui/FormControls.jsx";
+import { Skeleton } from "../../components/ui/Loader.jsx";
 import {
   getAttendanceById,
   getAttendanceRecords,
@@ -45,6 +46,7 @@ import {
   getUserFromStorage,
   getUserRole,
   hasModuleAccess,
+  useRoleAccess,
 } from "../../config/access.jsx";
 import {
   attendanceDateKeyOf,
@@ -77,15 +79,8 @@ const AttendanceManagement = () => {
     "staff",
     "support",
   ].includes(userRole);
-  const canManageAttendance = [
-    ROLES.SUPER_ADMIN,
-    ROLES.SCHOOL_ADMIN,
-    ROLES.PRINCIPAL,
-    ROLES.TEACHER,
-    ROLES.HEAD_TEACHER,
-    "superadmin",
-    "admin",
-  ].includes(userRole);
+  const { can } = useRoleAccess();
+  const canManageAttendance = can('MARK_ATTENDANCE') || can('EDIT_ATTENDANCE');
   const canViewStudentProfile = hasModuleAccess(user, "students");
   const canViewTeacherProfile = hasModuleAccess(user, "teachers");
 
@@ -109,18 +104,18 @@ const AttendanceManagement = () => {
     percentage: 0,
   });
   const [pagination, setPagination] = useState({ total: 0, page: 1, pages: 1 });
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [refreshTick, setRefreshTick] = useState(0);
 
   const [selectedRecord, setSelectedRecord] = useState(null);
-  const [detailLoading, setDetailLoading] = useState(false);
+  const [isDetailLoading, setDetailLoading] = useState(false);
   const [inspectStudentHistory, setInspectStudentHistory] = useState(null);
   const [myAttData, setMyAttData] = useState({ summary: {}, logs: [] });
 
   // Tracker date & view filter for daily completion overview
   const [trackerDate, setTrackerDate] = useState("");
   const [trackerFilter, setTrackerFilter] = useState("all"); // "all" | "pending" | "taken"
-  const [trackerExpanded, setTrackerExpanded] = useState(true);
+  const [isTrackerExpanded, setTrackerExpanded] = useState(true);
   const [dailyOverview, setDailyOverview] = useState({
     type: "student",
     date: "",
@@ -559,14 +554,22 @@ const AttendanceManagement = () => {
       label: "Actions",
       sortable: false,
       hideOnMobile: true,
-      render: (row) => (
+      render: (row) => {
+        const handleOpenRecordDetailAction = (e) => {
+          e.stopPropagation();
+          handleOpenRecordDetail(row);
+        };
+
+        const handleEditRecordAction = (e) => {
+          e.stopPropagation();
+          handleEditRecord(row);
+        };
+
+        return  (
         <div className="flex items-center gap-1.5 whitespace-nowrap">
           <button
             type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleOpenRecordDetail(row);
-            }}
+            onClick={handleOpenRecordDetailAction}
             className="flex items-center gap-1 text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100/80 bg-indigo-50 dark:bg-indigo-950/50 px-2.5 py-1.5 rounded-lg border border-indigo-200 dark:border-indigo-800/50 transition-colors cursor-pointer"
           >
             <Eye size={13} /> View
@@ -574,17 +577,15 @@ const AttendanceManagement = () => {
           {canManageAttendance && !readOnly ? (
             <button
               type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleEditRecord(row);
-              }}
+              onClick={handleEditRecordAction}
               className="flex items-center gap-1 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
             >
               <Edit3 size={12} /> Edit
             </button>
           ) : null}
         </div>
-      ),
+      );
+      },
     },
   ];
 
@@ -637,6 +638,92 @@ const AttendanceManagement = () => {
   );
   const overallTone = rateTone(overallRatePct);
 
+  const handleViewModeChange = () => {
+    setViewMode("list");
+    setSelectedRecord(null);
+    setTakeTarget(null);
+  };
+
+  const handleActiveMainTabChange = () => {
+    setActiveMainTab("student");
+    setTrackerFilter("all");
+    setPage(1);
+  };
+
+  const handleActiveMainTabChange2 = () => {
+    setActiveMainTab("teacher");
+    setTrackerFilter("all");
+    setPage(1);
+  };
+
+  const handleTakeTargetChange = () => {
+    setTakeTarget(null);
+    setViewMode("list");
+  };
+
+  const handleSearchQueryChange = (e) => {
+    setSearchQuery(e.target.value);
+    setPage(1);
+  };
+
+  const handleDateFilterModeChange = () => {
+    setDateFilterMode("all");
+    setDate("");
+    setStartDate("");
+    setEndDate("");
+    setPage(1);
+  };
+
+  const handleDateFilterModeChange2 = () => {
+    setDateFilterMode("day");
+    setStartDate("");
+    setEndDate("");
+    if (!date) setDate(todayKey);
+    setPage(1);
+  };
+
+  const handleDateFilterModeChange3 = () => {
+    setDateFilterMode("range");
+    setDate("");
+    setPage(1);
+  };
+
+  const handleDateChange = (e) => {
+    setDate(e.target.value);
+    setPage(1);
+  };
+
+  const handleStartDateChange = (e) => {
+    setStartDate(e.target.value);
+    setPage(1);
+  };
+
+  const handleEndDateChange = (e) => {
+    setEndDate(e.target.value);
+    setPage(1);
+  };
+
+  const handleSelectedMonthChange = (e) => {
+    setSelectedMonth(e.target.value);
+    setPage(1);
+  };
+
+  const handleSelectedYearChange = (e) => {
+    setSelectedYear(e.target.value);
+    setPage(1);
+  };
+
+  const handleSelectedClassChange = (e) => {
+    setSelectedClass(e.target.value);
+    setSelectedSection("all");
+    setPage(1);
+  };
+
+  const handleSelectedSectionChange = (e) => {
+    setSelectedSection(e.target.value);
+    setPage(1);
+  };
+
   return (
     <div className="space-y-5 pb-10 text-slate-800 dark:text-slate-100 font-sans">
       <PageHeader
@@ -660,11 +747,7 @@ const AttendanceManagement = () => {
           ) : viewMode !== "list" ? (
             <button
               type="button"
-              onClick={() => {
-                setViewMode("list");
-                setSelectedRecord(null);
-                setTakeTarget(null);
-              }}
+              onClick={handleViewModeChange}
               className="w-full sm:w-auto flex items-center justify-center gap-1.5 bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold py-2.5 px-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs transition-all cursor-pointer"
             >
               <ArrowLeft size={15} /> Back to Attendance List
@@ -678,11 +761,7 @@ const AttendanceManagement = () => {
           <div className="grid grid-cols-2 sm:inline-flex items-center gap-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-1 rounded-2xl shadow-xs">
             <button
               type="button"
-              onClick={() => {
-                setActiveMainTab("student");
-                setTrackerFilter("all");
-                setPage(1);
-              }}
+              onClick={handleActiveMainTabChange}
               className={`flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl font-bold text-xs transition-all text-center cursor-pointer ${
                 activeMainTab === "student"
                   ? "bg-indigo-600 text-white shadow-sm shadow-indigo-600/25"
@@ -695,11 +774,7 @@ const AttendanceManagement = () => {
 
             <button
               type="button"
-              onClick={() => {
-                setActiveMainTab("teacher");
-                setTrackerFilter("all");
-                setPage(1);
-              }}
+              onClick={handleActiveMainTabChange2}
               className={`flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl font-bold text-xs transition-all text-center cursor-pointer ${
                 activeMainTab === "teacher"
                   ? "bg-indigo-600 text-white shadow-sm shadow-indigo-600/25"
@@ -737,6 +812,7 @@ const AttendanceManagement = () => {
           user={user}
           sessionName={active?.sessionName}
           myAttData={myAttData}
+          loading={isLoading}
         />
       ) : isTeacherRole && activeMainTab === "teacher" ? (
         <PersonalAttendanceView
@@ -744,11 +820,12 @@ const AttendanceManagement = () => {
           user={user}
           sessionName={active?.sessionName}
           myAttData={myAttData}
+          loading={isLoading}
         />
       ) : viewMode === "view_record" && selectedRecord ? (
         <AttendanceDetailView
           selectedRecord={selectedRecord}
-          detailLoading={detailLoading}
+          detailLoading={isDetailLoading}
           canEdit={canManageAttendance && !readOnly}
           canViewProfile={
             (selectedRecord.type || "").toLowerCase() === "teacher"
@@ -765,10 +842,7 @@ const AttendanceManagement = () => {
           activeSession={active}
           readOnly={readOnly}
           initialTarget={takeTarget}
-          onCancel={() => {
-            setTakeTarget(null);
-            setViewMode("list");
-          }}
+          onCancel={handleTakeTargetChange}
           onSaved={handleAttendanceSaved}
           onViewExisting={(existing) => handleOpenRecordDetail(existing)}
         />
@@ -783,7 +857,7 @@ const AttendanceManagement = () => {
                     {activeMainTab === "teacher" ? "Total Faculty" : "Total Students"}
                   </p>
                   <p className="text-xl font-black text-slate-900 dark:text-white mt-0.5">
-                    {stats?.totalStudents ?? 0}
+                    {isLoading && !records.length ? <Skeleton className="h-6 w-14 mt-1" accent /> : (stats?.totalStudents ?? 0)}
                   </p>
                 </div>
                 <div className="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-100 dark:border-indigo-500/20 flex items-center justify-center shrink-0">
@@ -802,7 +876,7 @@ const AttendanceManagement = () => {
                     Present Today
                   </p>
                   <p className="text-xl font-black text-emerald-700 dark:text-emerald-400 mt-0.5">
-                    {stats?.todayPresent ?? 0}
+                    {isLoading && !records.length ? <Skeleton className="h-6 w-12 mt-1" accent /> : (stats?.todayPresent ?? 0)}
                   </p>
                 </div>
                 <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-100 dark:border-emerald-500/20 flex items-center justify-center shrink-0">
@@ -825,7 +899,7 @@ const AttendanceManagement = () => {
                     Absent Today
                   </p>
                   <p className="text-xl font-black text-rose-600 dark:text-rose-400 mt-0.5">
-                    {stats?.todayAbsent ?? 0}
+                    {isLoading && !records.length ? <Skeleton className="h-6 w-12 mt-1" accent /> : (stats?.todayAbsent ?? 0)}
                   </p>
                 </div>
                 <div className="w-8 h-8 rounded-lg bg-rose-50 dark:bg-rose-500/10 border border-rose-100 dark:border-rose-500/20 flex items-center justify-center shrink-0">
@@ -846,7 +920,7 @@ const AttendanceManagement = () => {
                     {activeMainTab === "teacher" ? "Pending Depts" : "Pending Sections"}
                   </p>
                   <p className="text-xl font-black text-amber-600 dark:text-amber-400 mt-0.5 truncate">
-                    {stats?.notTaken ?? "0 Pending"}
+                    {isLoading && !records.length ? <Skeleton className="h-6 w-20 mt-1" accent /> : (stats?.notTaken ?? "0 Pending")}
                   </p>
                 </div>
                 <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-500/10 border border-amber-100 dark:border-amber-500/20 flex items-center justify-center shrink-0">
@@ -875,7 +949,7 @@ const AttendanceManagement = () => {
                     Overall Rate
                   </p>
                   <p className={`text-xl font-black mt-0.5 ${overallTone.textClass}`}>
-                    {stats?.overallAttendance || `${overallRatePct}%`}
+                    {isLoading && !records.length ? <Skeleton className="h-6 w-14 mt-1" accent /> : (stats?.overallAttendance || `${overallRatePct}%`)}
                   </p>
                 </div>
                 <div className="w-8 h-8 rounded-lg bg-purple-50 dark:bg-purple-500/10 border border-purple-100 dark:border-purple-500/20 flex items-center justify-center shrink-0">
@@ -972,17 +1046,17 @@ const AttendanceManagement = () => {
 
                   <button
                     type="button"
-                    aria-label={trackerExpanded ? "Collapse tracker" : "Expand tracker"}
+                    aria-label={isTrackerExpanded ? "Collapse tracker" : "Expand tracker"}
                     onClick={() => setTrackerExpanded((v) => !v)}
                     className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-600 dark:text-slate-300 cursor-pointer"
                   >
-                    {trackerExpanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
-                    <span className="hidden sm:inline">{trackerExpanded ? "Hide" : "Show"}</span>
+                    {isTrackerExpanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+                    <span className="hidden sm:inline">{isTrackerExpanded ? "Hide" : "Show"}</span>
                   </button>
                 </div>
               </div>
 
-              {trackerExpanded ? (
+              {isTrackerExpanded ? (
                 groupedTrackerClasses.length === 0 ? (
                   <div className="py-4 text-center text-xs font-semibold text-slate-500 dark:text-slate-400 bg-slate-50/70 dark:bg-slate-800/40 rounded-xl border border-dashed border-slate-200 dark:border-slate-700">
                     {trackerFilter === "pending"
@@ -1184,10 +1258,7 @@ const AttendanceManagement = () => {
                   <input
                     type="text"
                     value={searchQuery}
-                    onChange={(e) => {
-                      setSearchQuery(e.target.value);
-                      setPage(1);
-                    }}
+                    onChange={handleSearchQueryChange}
                     placeholder="Search by class, section, department, or taken by..."
                     className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl py-2 pl-9 pr-8 text-xs font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   />
@@ -1205,13 +1276,7 @@ const AttendanceManagement = () => {
                 <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold shrink-0 self-start md:self-auto">
                   <button
                     type="button"
-                    onClick={() => {
-                      setDateFilterMode("all");
-                      setDate("");
-                      setStartDate("");
-                      setEndDate("");
-                      setPage(1);
-                    }}
+                    onClick={handleDateFilterModeChange}
                     className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
                       dateFilterMode === "all"
                         ? "bg-indigo-600 text-white shadow-xs"
@@ -1222,13 +1287,7 @@ const AttendanceManagement = () => {
                   </button>
                   <button
                     type="button"
-                    onClick={() => {
-                      setDateFilterMode("day");
-                      setStartDate("");
-                      setEndDate("");
-                      if (!date) setDate(todayKey);
-                      setPage(1);
-                    }}
+                    onClick={handleDateFilterModeChange2}
                     className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
                       dateFilterMode === "day"
                         ? "bg-indigo-600 text-white shadow-xs"
@@ -1239,11 +1298,7 @@ const AttendanceManagement = () => {
                   </button>
                   <button
                     type="button"
-                    onClick={() => {
-                      setDateFilterMode("range");
-                      setDate("");
-                      setPage(1);
-                    }}
+                    onClick={handleDateFilterModeChange3}
                     className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
                       dateFilterMode === "range"
                         ? "bg-indigo-600 text-white shadow-xs"
@@ -1265,10 +1320,7 @@ const AttendanceManagement = () => {
                       <input
                         type="date"
                         value={date}
-                        onChange={(e) => {
-                          setDate(e.target.value);
-                          setPage(1);
-                        }}
+                        onChange={handleDateChange}
                         className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
                       />
                     </div>
@@ -1281,10 +1333,7 @@ const AttendanceManagement = () => {
                         <input
                           type="date"
                           value={startDate}
-                          onChange={(e) => {
-                            setStartDate(e.target.value);
-                            setPage(1);
-                          }}
+                          onChange={handleStartDateChange}
                           className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
                         />
                       </div>
@@ -1295,10 +1344,7 @@ const AttendanceManagement = () => {
                         <input
                           type="date"
                           value={endDate}
-                          onChange={(e) => {
-                            setEndDate(e.target.value);
-                            setPage(1);
-                          }}
+                          onChange={handleEndDateChange}
                           className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
                         />
                       </div>
@@ -1320,10 +1366,7 @@ const AttendanceManagement = () => {
                   </label>
                   <SelectInput
                     value={selectedMonth}
-                    onChange={(e) => {
-                      setSelectedMonth(e.target.value);
-                      setPage(1);
-                    }}
+                    onChange={handleSelectedMonthChange}
                     className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
                   >
                     {MONTH_OPTIONS.map((m) => (
@@ -1340,10 +1383,7 @@ const AttendanceManagement = () => {
                   </label>
                   <SelectInput
                     value={selectedYear}
-                    onChange={(e) => {
-                      setSelectedYear(e.target.value);
-                      setPage(1);
-                    }}
+                    onChange={handleSelectedYearChange}
                     className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
                   >
                     {YEAR_OPTIONS.map((y) => (
@@ -1362,11 +1402,7 @@ const AttendanceManagement = () => {
                       </label>
                       <SelectInput
                         value={selectedClass}
-                        onChange={(e) => {
-                          setSelectedClass(e.target.value);
-                          setSelectedSection("all");
-                          setPage(1);
-                        }}
+                        onChange={handleSelectedClassChange}
                         className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
                       >
                         <option value="all">All Classes</option>
@@ -1384,10 +1420,7 @@ const AttendanceManagement = () => {
                       </label>
                       <SelectInput
                         value={selectedSection}
-                        onChange={(e) => {
-                          setSelectedSection(e.target.value);
-                          setPage(1);
-                        }}
+                        onChange={handleSelectedSectionChange}
                         className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
                       >
                         <option value="all">All Sections</option>
@@ -1454,7 +1487,7 @@ const AttendanceManagement = () => {
             <DataTable
               columns={columns}
               data={records}
-              loading={loading}
+              loading={isLoading}
               pagination={pagination}
               onPageChange={setPage}
               onRowClick={(row) => handleOpenRecordDetail(row)}

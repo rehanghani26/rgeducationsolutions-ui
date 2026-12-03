@@ -36,8 +36,8 @@ export default function AiStudentLeaveCard({
 }) {
   const [leaves, setLeaves] = useState(initialLeaves);
   const [activeTab, setActiveTab] = useState("all");
-  const [showApplyForm, setShowApplyForm] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
+  const [shouldShowApplyForm, setShowApplyForm] = useState(false);
+  const [isSubmitting, setSubmitting] = useState(false);
   const [reviewingId, setReviewingId] = useState(null);
 
   // Apply form state
@@ -172,8 +172,8 @@ export default function AiStudentLeaveCard({
           className={`flex items-center gap-1.5 rounded-xl ${bg.brandGradient} px-3 py-1 text-xs font-bold text-white shadow-sm hover:brightness-105 active:scale-95 transition-all`}
         >
           <Plus className="h-3.5 w-3.5" />
-          {showApplyForm ? "Cancel" : "Apply Leave"}
-          {showApplyForm ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+          {shouldShowApplyForm ? "Cancel" : "Apply Leave"}
+          {shouldShowApplyForm ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
         </button>
       </div>
 
@@ -228,7 +228,7 @@ export default function AiStudentLeaveCard({
       </div>
 
       {/* ── Apply Leave Expandable Form ── */}
-      {showApplyForm && (
+      {shouldShowApplyForm && (
         <form
           onSubmit={handleApplyLeave}
           className={`border-b ${border.default} p-4 bg-emerald-500/5 space-y-3 animate-fadeIn`}
@@ -321,10 +321,10 @@ export default function AiStudentLeaveCard({
             </button>
             <button
               type="submit"
-              disabled={submitting}
+              disabled={isSubmitting}
               className={`flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-1 text-xs font-bold text-white shadow-sm hover:bg-emerald-700 disabled:opacity-50`}
             >
-              {submitting ? (
+              {isSubmitting ? (
                 <>
                   <Loader2 className="h-3.5 w-3.5 animate-spin" /> Submitting...
                 </>

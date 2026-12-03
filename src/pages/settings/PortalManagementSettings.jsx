@@ -1,5 +1,7 @@
+import { CanButton } from '../../config/access.jsx';
 import AddressPicker from '../../components/ui/AddressPicker.jsx';
 import { addressValue } from '../../utils/addressReference.js';
+import { ListFeedSkeleton } from '../../components/ui/Loader.jsx';
 import React, { useState, useEffect } from "react";
 import {
   Globe,
@@ -32,6 +34,7 @@ import api from "../../services/api.js";
 import { formatDate, formatDateTime } from "../../utils";
 import { CheckboxInput, Input, SelectInput, TextareaInput } from '../../components/ui/FormControls.jsx';
 import { notifyApiError } from "../../services/apiErrors.js";
+import { useConfirmation } from '../../hooks/useConfirmation.jsx';
 
 const PORTAL_URL = "http://localhost:5173";
 
@@ -351,10 +354,11 @@ const DEFAULT_PORTAL_CONFIG = {
 };
 
 const PortalManagementSettings = ({ settings, handleChange }) => {
+  const { requestConfirmation, confirmationDialog } = useConfirmation();
   const [activeSubTab, setActiveSubTab] = useState("hero");
   const [inquiries, setInquiries] = useState([]);
-  const [loadingInquiries, setLoadingInquiries] = useState(false);
-  const [saving, setSaving] = useState(false);
+  const [isLoadingInquiries, setLoadingInquiries] = useState(false);
+  const [isSaving, setSaving] = useState(false);
   const [portal, setPortal] = useState(DEFAULT_PORTAL_CONFIG);
 
   // Sync settings when loaded or fetch live from /portal/public
@@ -606,7 +610,7 @@ const PortalManagementSettings = ({ settings, handleChange }) => {
   };
 
   const handleDeleteInquiry = async (id) => {
-    if (!window.confirm("Are you sure you want to delete this inquiry?"))
+    if (!(await requestConfirmation("Are you sure you want to delete this inquiry?")))
       return;
     try {
       await api.delete(`/portal/inquiries/${id}`);
@@ -618,7 +622,9 @@ const PortalManagementSettings = ({ settings, handleChange }) => {
   };
 
   return (
-    <div className="space-y-6">
+    <>
+      {confirmationDialog}
+      <div className="space-y-6">
       {/* ── TOP HEADER BANNER WITH DIRECT PORTAL LAUNCH ── */}
       <div className="bg-gradient-to-r from-indigo-600 via-indigo-700 to-purple-700 rounded-3xl p-6 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
@@ -648,14 +654,14 @@ const PortalManagementSettings = ({ settings, handleChange }) => {
           >
             <ExternalLink size={15} /> Open Live Portal
           </a>
-          <button
+          <CanButton id="UPDATE_PORTAL"><button
             type="button"
             onClick={handleSavePortal}
-            disabled={saving}
+            disabled={isSaving}
             className="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold text-xs px-6 py-2.5 rounded-xl shadow-md transition-all hover:scale-105 disabled:opacity-60"
           >
-            <Save size={15} /> {saving ? "Saving..." : "Save All Settings"}
-          </button>
+            <Save size={15} /> {isSaving ? "Saving..." : "Save All Settings"}
+          </button></CanButton>
         </div>
       </div>
 
@@ -1616,18 +1622,20 @@ const PortalManagementSettings = ({ settings, handleChange }) => {
             <button
               type="button"
               onClick={fetchInquiries}
-              disabled={loadingInquiries}
+              disabled={isLoadingInquiries}
               className="flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 px-3 py-1.5 rounded-xl text-xs font-bold transition-all"
             >
               <RefreshCw
                 size={12}
-                className={loadingInquiries ? "animate-spin" : ""}
+                className={isLoadingInquiries ? "animate-spin" : ""}
               />{" "}
               Refresh
             </button>
           </div>
 
-          {inquiries.length === 0 ? (
+          {isLoadingInquiries && inquiries.length === 0 ? (
+            <ListFeedSkeleton rows={4} label="Loading admission inquiries..." />
+          ) : inquiries.length === 0 ? (
             <div className="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700 p-12 text-center">
               <Inbox size={32} className="mx-auto text-slate-400 mb-2" />
               <h5 className="font-bold text-sm text-slate-800 dark:text-slate-200">
@@ -1640,7 +1648,10 @@ const PortalManagementSettings = ({ settings, handleChange }) => {
             </div>
           ) : (
             <div className="space-y-3">
-              {inquiries.map((inq) => (
+              {inquiries.map((inq) => {
+                const formattedCreatedAt = formatDateTime(inq.createdAt);
+
+                return ( (
                 <div
                   key={inq._id}
                   className="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs space-y-3"
@@ -1666,12 +1677,12 @@ const PortalManagementSettings = ({ settings, handleChange }) => {
                         </span>
                       </div>
                       <div className="text-[11px] text-slate-400 mt-0.5">
-                        Received: {formatDateTime(inq.createdAt)}
+                        Received: {formattedCreatedAt}
                       </div>
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <SelectInput
+                      <CanButton id="EDIT_PORTAL_INQUIRY"><SelectInput
                         value={inq.status || "new"}
                         onChange={(e) =>
                           handleUpdateInquiryStatus(inq._id, e.target.value)
@@ -1684,14 +1695,14 @@ const PortalManagementSettings = ({ settings, handleChange }) => {
                           Mark Enrolled / Admitted
                         </option>
                         <option value="closed">Mark Closed</option>
-                      </SelectInput>
-                      <button
+                      </SelectInput></CanButton>
+                      <CanButton id="DELETE_PORTAL_INQUIRY"><button
                         type="button"
                         onClick={() => handleDeleteInquiry(inq._id)}
                         className="p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/20 rounded-lg"
                       >
                         <Trash2 size={14} />
-                      </button>
+                      </button></CanButton>
                     </div>
                   </div>
 
@@ -1736,12 +1747,14 @@ const PortalManagementSettings = ({ settings, handleChange }) => {
                     {inq.message}
                   </div>
                 </div>
-              ))}
+              ));
+              })}
             </div>
           )}
         </div>
       )}
     </div>
+    </>
   );
 };
 

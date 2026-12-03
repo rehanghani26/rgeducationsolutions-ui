@@ -2,13 +2,13 @@ import React, { useState, useEffect, useMemo } from "react";
 import { CreditCard, AlertTriangle, Wallet, Receipt } from "lucide-react";
 import StatCard from "../components/StatCard.jsx";
 import SectionCard from "../components/SectionCard.jsx";
-import Loader from "../../../components/ui/Loader.jsx";
+import { DashboardSkeleton } from "../../../components/ui/Loader.jsx";
 import api from "../../../services/api.js";
 import { formatCurrency } from "../../../utils";
 import { SHORT_MONTH_NAMES } from "../../../constants";
 
 const FinanceTab = () => {
-  const [loading, setLoading] = useState(true);
+  const [isLoading, setLoading] = useState(true);
   const [financeData, setFinanceData] = useState(null);
 
   const currentMonth = useMemo(() => {
@@ -40,11 +40,9 @@ const FinanceTab = () => {
     };
   }, []);
 
-  if (loading) {
+  if (isLoading) {
     return (
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-8 shadow-sm dark:border-slate-800/80 dark:bg-[#1C1B1A]">
-        <Loader fullPage size="lg" text="Loading financial analytics & ledger..." />
-      </div>
+      <DashboardSkeleton metrics={4} panels={2} compact label="Loading financial analytics & ledger..." />
     );
   }
 

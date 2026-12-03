@@ -50,7 +50,7 @@ const MyPayrollView = ({ currentUser }) => {
   );
   const [selectedYear, setSelectedYear] = useState(currentD.getFullYear());
 
-  const [loading, setLoading] = useState(true);
+  const [isLoading, setLoading] = useState(true);
   const [data, setData] = useState(null);
   const [activeTab, setActiveTab] = useState("breakdown"); // 'breakdown' | 'attendance' | 'bank' | 'history'
   const [payslipModalData, setPayslipModalData] = useState(null);
@@ -182,6 +182,24 @@ const MyPayrollView = ({ currentUser }) => {
     });
   };
 
+  const canShowPayroll = !isLoading || Boolean(data);
+  const canShowPayrollBreakdown = canShowPayroll && activeTab === "breakdown";
+  const formattedJoiningDate = canShowPayroll && (staff?.joiningDate) ? formatDate(staff.joiningDate, { month: "short", year: "numeric" }) : undefined;
+  const formattedNetTakeHome = canShowPayroll ? formatCurrency(netTakeHome) : undefined;
+  const formattedGrossPay = canShowPayroll ? formatCurrency(grossPay) : undefined;
+  const formattedTotalDeductions = canShowPayroll ? formatCurrency(totalDeductions) : undefined;
+  const formattedStatutoryDeductions = canShowPayroll ? formatCurrency(statutoryDeductions) : undefined;
+  const formattedLopDeduction = canShowPayroll ? formatCurrency(lopDeduction) : undefined;
+  const formattedTotalLifetimePaid = canShowPayroll ? formatCurrency(lifetime.totalLifetimePaid || 0) : undefined;
+  const formattedBasicPay = canShowPayroll ? formatCurrency(basicPay) : undefined;
+  const formattedHra = canShowPayrollBreakdown ? formatCurrency(hra) : undefined;
+  const formattedDa = canShowPayroll ? formatCurrency(da) : undefined;
+  const formattedSpecialAllowance = canShowPayrollBreakdown ? formatCurrency(specialAllowance) : undefined;
+  const formattedPfDeduction = canShowPayrollBreakdown ? formatCurrency(pfDeduction) : undefined;
+  const formattedTaxDeduction = canShowPayrollBreakdown ? formatCurrency(taxDeduction) : undefined;
+  const formattedOtherDeductions = canShowPayrollBreakdown ? formatCurrency(otherDeductions) : undefined;
+  const formattedPerDayRate = canShowPayroll && activeTab === "attendance" ? formatCurrency(perDayRate) : undefined;
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}
@@ -207,17 +225,20 @@ const MyPayrollView = ({ currentUser }) => {
               title="Refresh Salary Data"
               className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition cursor-pointer shrink-0"
             >
-              <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
+              <RefreshCw size={14} className={isLoading ? "animate-spin" : ""} />
             </button>
           </div>
         }
       />
 
-      {loading && !data ? (
-        <div className="flex flex-col items-center justify-center py-20 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xs">
+      {isLoading && !data ? (
+        <div className="w-full">
           <Loader
             fullPage
             size="lg"
+            variant="profile"
+            tabs={4}
+            cards={4}
             text="Loading your salary structure & compensation details..."
           />
         </div>
@@ -260,7 +281,7 @@ const MyPayrollView = ({ currentUser }) => {
                       <>
                         <span>•</span>
                         <span>
-                          Joined {formatDate(staff.joiningDate, { month: "short", year: "numeric" })}
+                          Joined {formattedJoiningDate}
                         </span>
                       </>
                     )}
@@ -286,7 +307,7 @@ const MyPayrollView = ({ currentUser }) => {
                     </span>
                   </div>
                   <div className="text-3xl font-black text-white mt-1 flex items-baseline gap-1">
-                    <span>{formatCurrency(netTakeHome)}</span>
+                    <span>{formattedNetTakeHome}</span>
                   </div>
                   <p className="text-[10px] text-slate-400 mt-0.5 font-medium">
                     {isPaidThisMonth
@@ -323,7 +344,7 @@ const MyPayrollView = ({ currentUser }) => {
                 </div>
               </div>
               <h3 className="text-xl font-black text-slate-900 dark:text-white mt-1">
-                {formatCurrency(grossPay)}
+                {formattedGrossPay}
               </h3>
               <p className="text-[11px] text-slate-500 mt-1 font-medium">
                 Basic Pay + HRA + DA + Allowances
@@ -341,11 +362,11 @@ const MyPayrollView = ({ currentUser }) => {
                 </div>
               </div>
               <h3 className="text-xl font-black text-rose-600 dark:text-rose-400 mt-1">
-                -{formatCurrency(totalDeductions)}
+                -{formattedTotalDeductions}
               </h3>
               <p className="text-[11px] text-slate-500 mt-1 font-medium">
-                Statutory ({formatCurrency(statutoryDeductions)}) + LOP (
-                {formatCurrency(lopDeduction)})
+                Statutory ({formattedStatutoryDeductions}) + LOP (
+                {formattedLopDeduction})
               </p>
             </div>
 
@@ -380,7 +401,7 @@ const MyPayrollView = ({ currentUser }) => {
                 </div>
               </div>
               <h3 className="text-xl font-black text-slate-900 dark:text-white mt-1">
-                {formatCurrency(lifetime.totalLifetimePaid || 0)}
+                {formattedTotalLifetimePaid}
               </h3>
               <p className="text-[11px] text-slate-500 mt-1 font-medium">
                 Across {lifetime.totalDisbursementsCount || salaryChain.length}{" "}
@@ -439,7 +460,7 @@ const MyPayrollView = ({ currentUser }) => {
                     Earnings Breakdown
                   </h4>
                   <span className="text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
-                    Gross: {formatCurrency(grossPay)}
+                    Gross: {formattedGrossPay}
                   </span>
                 </div>
 
@@ -449,7 +470,7 @@ const MyPayrollView = ({ currentUser }) => {
                       Basic Pay (Core Wage)
                     </span>
                     <span className="font-extrabold text-slate-900 dark:text-white">
-                      {formatCurrency(basicPay)}
+                      {formattedBasicPay}
                     </span>
                   </div>
                   <div className="flex items-center justify-between py-1.5 border-b border-dashed border-slate-100 dark:border-slate-800">
@@ -457,7 +478,7 @@ const MyPayrollView = ({ currentUser }) => {
                       House Rent Allowance (HRA)
                     </span>
                     <span className="font-extrabold text-slate-900 dark:text-white">
-                      {formatCurrency(hra)}
+                      {formattedHra}
                     </span>
                   </div>
                   <div className="flex items-center justify-between py-1.5 border-b border-dashed border-slate-100 dark:border-slate-800">
@@ -465,7 +486,7 @@ const MyPayrollView = ({ currentUser }) => {
                       Dearness Allowance (DA)
                     </span>
                     <span className="font-extrabold text-slate-900 dark:text-white">
-                      {formatCurrency(da)}
+                      {formattedDa}
                     </span>
                   </div>
                   <div className="flex items-center justify-between py-1.5 border-b border-dashed border-slate-100 dark:border-slate-800">
@@ -473,12 +494,12 @@ const MyPayrollView = ({ currentUser }) => {
                       Special / Performance Allowance
                     </span>
                     <span className="font-extrabold text-slate-900 dark:text-white">
-                      {formatCurrency(specialAllowance)}
+                      {formattedSpecialAllowance}
                     </span>
                   </div>
                   <div className="flex items-center justify-between pt-2 text-sm font-black text-emerald-600 dark:text-emerald-400 bg-emerald-50/50 dark:bg-emerald-950/20 p-3 rounded-xl border border-emerald-100 dark:border-emerald-900/40">
                     <span>Total Monthly Gross Pay</span>
-                    <span>{formatCurrency(grossPay)}</span>
+                    <span>{formattedGrossPay}</span>
                   </div>
                 </div>
               </div>
@@ -491,7 +512,7 @@ const MyPayrollView = ({ currentUser }) => {
                     Deductions Breakdown
                   </h4>
                   <span className="text-[11px] font-extrabold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 px-2.5 py-0.5 rounded-full border border-rose-200 dark:border-rose-800">
-                    Total: -{formatCurrency(totalDeductions)}
+                    Total: -{formattedTotalDeductions}
                   </span>
                 </div>
 
@@ -501,7 +522,7 @@ const MyPayrollView = ({ currentUser }) => {
                       Provident Fund (PF Contribution)
                     </span>
                     <span className="font-extrabold text-rose-500">
-                      -{formatCurrency(pfDeduction)}
+                      -{formattedPfDeduction}
                     </span>
                   </div>
                   <div className="flex items-center justify-between py-1.5 border-b border-dashed border-slate-100 dark:border-slate-800">
@@ -509,7 +530,7 @@ const MyPayrollView = ({ currentUser }) => {
                       Income Tax (TDS Deduction)
                     </span>
                     <span className="font-extrabold text-rose-500">
-                      -{formatCurrency(taxDeduction)}
+                      -{formattedTaxDeduction}
                     </span>
                   </div>
                   <div className="flex items-center justify-between py-1.5 border-b border-dashed border-slate-100 dark:border-slate-800">
@@ -517,7 +538,7 @@ const MyPayrollView = ({ currentUser }) => {
                       Other Scheduled Deductions
                     </span>
                     <span className="font-extrabold text-rose-500">
-                      -{formatCurrency(otherDeductions)}
+                      -{formattedOtherDeductions}
                     </span>
                   </div>
                   <div className="flex items-center justify-between py-1.5 border-b border-dashed border-slate-100 dark:border-slate-800">
@@ -539,7 +560,7 @@ const MyPayrollView = ({ currentUser }) => {
                   </div>
                   <div className="flex items-center justify-between pt-2 text-sm font-black text-rose-600 dark:text-rose-400 bg-rose-50/50 dark:bg-rose-950/20 p-3 rounded-xl border border-rose-100 dark:border-rose-900/40">
                     <span>Total Monthly Deductions</span>
-                    <span>-{formatCurrency(totalDeductions)}</span>
+                    <span>-{formattedTotalDeductions}</span>
                   </div>
                 </div>
               </div>
@@ -625,17 +646,17 @@ const MyPayrollView = ({ currentUser }) => {
                   </p>
                   <p>
                     Per-Day Rate = (Basic Pay + DA) / Standard Working Days = (
-                    {formatCurrency(basicPay)} + {formatCurrency(da)}) /{" "}
+                    {formattedBasicPay} + {formattedDa}) /{" "}
                     {workingDays} ={" "}
                     <span className="font-black text-slate-900 dark:text-white">
-                      {formatCurrency(perDayRate)} / day
+                      {formattedPerDayRate} / day
                     </span>
                   </p>
                   <p>
                     Total LOP Deduction = {unpaidLeaves} LOP Days ×{" "}
-                    {formatCurrency(perDayRate)} ={" "}
+                    {formattedPerDayRate} ={" "}
                     <span className="font-black text-rose-600 dark:text-rose-400">
-                      {formatCurrency(lopDeduction)}
+                      {formattedLopDeduction}
                     </span>
                   </p>
                 </div>
@@ -755,7 +776,16 @@ const MyPayrollView = ({ currentUser }) => {
                         </td>
                       </tr>
                     ) : (
-                      salaryChain.map((item, idx) => (
+                      salaryChain.map((item, idx) => {
+                        const formattedGrossPay3 = formatCurrency(
+                          item.grossPay ||
+                          Number(item.basicPay || 0) +
+                          Number(item.allowances || 0)
+                          );
+                        const formattedDeductions = formatCurrency(item.deductions || 0);
+                        const formattedNetPay = formatCurrency(item.netPay);
+
+                        return ( (
                         <tr
                           key={item._id || idx}
                           className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition"
@@ -771,17 +801,13 @@ const MyPayrollView = ({ currentUser }) => {
                             Pres.
                           </td>
                           <td className="p-3.5 text-right text-slate-700 dark:text-slate-300 font-bold">
-                            {formatCurrency(
-                              item.grossPay ||
-                                Number(item.basicPay || 0) +
-                                  Number(item.allowances || 0)
-                            )}
+                            {formattedGrossPay3}
                           </td>
                           <td className="p-3.5 text-right text-rose-500 font-extrabold">
-                            -{formatCurrency(item.deductions || 0)}
+                            -{formattedDeductions}
                           </td>
                           <td className="p-3.5 text-right font-black text-slate-900 dark:text-white text-sm">
-                            {formatCurrency(item.netPay)}
+                            {formattedNetPay}
                           </td>
                           <td className="p-3.5 text-center">
                             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
@@ -798,7 +824,8 @@ const MyPayrollView = ({ currentUser }) => {
                             </button>
                           </td>
                         </tr>
-                      ))
+                      ));
+                      })
                     )}
                   </tbody>
                 </table>

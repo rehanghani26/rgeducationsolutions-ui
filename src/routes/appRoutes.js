@@ -4,61 +4,63 @@
  * Mirrors the EODSrc/routes/appRoutes.js pattern.
  */
 
-import LibraryBookLists from '../pages/academics/LibraryBookLists.jsx';
 import {
   Login,
   Signup,
   Dashboard,
-  StudentList,
+  AllStudents,
   StudentBulkImport,
-  StudentDetail,
+  StudentDetails,
   StudentEdit,
-  TeacherList,
+  AllTeacher,
   TeacherBulkImport,
-  TeacherDetail,
+  TeacherDetails,
   TeacherEdit,
-  FeeList,
-  FeeDetail,
+  AllFees,
+  FeeDetails,
   FeeEdit,
-  InventoryList,
-  InventoryDetail,
+  AllInventory,
+  InventoryDetails,
   InventoryEdit,
   InventoryPurchase,
-  VendorManagement,
-  VendorDetail,
-  ClassList,
-  ClassDetail,
+  AllVendors,
+  VendorDetails,
+  AllClasses,
+  ClassDetails,
   ClassSyllabusPage,
   AcademicManagement,
   AttendanceManagement,
-  ExamList,
-  ExamDetail,
+  AllExams,
+  ExamDetails,
   // TimetableManagement, // Moved to Settings → Class Timetable Builder tab
   ResultsManagement,
   LeaveManagement,
-  PayrollManagement,
-  StaffPayrollDetail,
+  AllPayroll,
+  StaffPayrollDetails,
   LibraryManagement,
-  TransportManagement,
-  HostelManagement,
+  LibraryBookLists,
+  AllTransport,
+  TransportDetails,
+  AllHostels,
+  HostelDetails,
   CertificatesManagement,
   NotificationsManagement,
   ReportsManagement,
+  reportDefinitions,
   AuditLogList,
   Settings,
   settingPageRoutes,
   ProfileSettings,
   OnlineClassesManagement,
   HomeworkManagement,
-  UserManagement,
-  UserDetailPage,
+  AllUsers,
+  UserDetails,
   AiMode,
   VerifyCertificatePage,
   SuspendedPage,
 } from '../pages/index.js';
 
 import { ROUTES } from './routes.js';
-import { ROLES, ADMIN_ROLES, FINANCE_ROLES, INVENTORY_ROLES } from '../constants/roles.js';
 import { ServerMaintenance } from '../components/index.js';
 
 const appRoutes = [
@@ -69,44 +71,44 @@ const appRoutes = [
   { path: ROUTES.VERIFY_CERTIFICATE, element: VerifyCertificatePage, name: 'verify-certificate', public: true },
 
   // ─── Protected Application Routes ───────────────────────────────────────────
-  { path: ROUTES.DASHBOARD, element: Dashboard, name: 'dashboard', navTitle: 'Dashboard' },
+  { path: ROUTES.DASHBOARD, element: Dashboard, name: 'dashboard', module: 'dashboard', navTitle: 'Dashboard' },
 
   // Students
-  { path: ROUTES.STUDENTS.LIST, element: StudentList, name: 'student-list', module: 'students' },
-  { path: ROUTES.STUDENTS.CREATE, element: StudentEdit, name: 'student-create', module: 'students' },
-  { path: ROUTES.STUDENTS.BULK_IMPORT, element: StudentBulkImport, name: 'student-import', allowedRoles: ADMIN_ROLES },
-  { path: ROUTES.STUDENTS.DETAIL_PARAM, element: StudentDetail, name: 'student-detail', module: 'students' },
-  { path: ROUTES.STUDENTS.EDIT_PARAM, element: StudentEdit, name: 'student-edit', module: 'students' },
+  { path: ROUTES.STUDENTS.LIST, element: AllStudents, name: 'student-list', module: 'students' },
+  { path: ROUTES.STUDENTS.CREATE, element: StudentEdit, name: 'student-create', module: 'students', action: 'ADD_STUDENT' },
+  { path: ROUTES.STUDENTS.BULK_IMPORT, element: StudentBulkImport, name: 'student-import', module: 'students', action: 'BULK_IMPORT_STUDENTS' },
+  { path: ROUTES.STUDENTS.DETAIL_PARAM, element: StudentDetails, name: 'student-detail', module: 'students' },
+  { path: ROUTES.STUDENTS.EDIT_PARAM, element: StudentEdit, name: 'student-edit', module: 'students', action: 'EDIT_STUDENT' },
 
   // Teachers
-  { path: ROUTES.TEACHERS.LIST, element: TeacherList, name: 'teacher-list', module: 'teachers' },
-  { path: ROUTES.TEACHERS.CREATE, element: TeacherEdit, name: 'teacher-create', module: 'teachers' },
-  { path: ROUTES.TEACHERS.BULK_IMPORT, element: TeacherBulkImport, name: 'teacher-import', module: 'teachers' },
-  { path: ROUTES.TEACHERS.DETAIL_PARAM, element: TeacherDetail, name: 'teacher-detail', module: 'teachers' },
-  { path: ROUTES.TEACHERS.EDIT_PARAM, element: TeacherEdit, name: 'teacher-edit', module: 'teachers' },
+  { path: ROUTES.TEACHERS.LIST, element: AllTeacher, name: 'teacher-list', module: 'teachers' },
+  { path: ROUTES.TEACHERS.CREATE, element: TeacherEdit, name: 'teacher-create', module: 'teachers', action: 'ADD_TEACHER' },
+  { path: ROUTES.TEACHERS.BULK_IMPORT, element: TeacherBulkImport, name: 'teacher-import', module: 'teachers', action: 'BULK_IMPORT_TEACHERS' },
+  { path: ROUTES.TEACHERS.DETAIL_PARAM, element: TeacherDetails, name: 'teacher-detail', module: 'teachers' },
+  { path: ROUTES.TEACHERS.EDIT_PARAM, element: TeacherEdit, name: 'teacher-edit', module: 'teachers', action: 'EDIT_TEACHER' },
 
   // Fees / Finance
-  { path: ROUTES.FEES.LIST, element: FeeList, name: 'fee-list', module: 'fees', allowedRoles: FINANCE_ROLES },
-  { path: ROUTES.FEES.CREATE, element: FeeEdit, name: 'fee-create', module: 'fees', allowedRoles: FINANCE_ROLES },
-  { path: ROUTES.FEES.DETAIL_PARAM, element: FeeDetail, name: 'fee-detail', module: 'fees', allowedRoles: FINANCE_ROLES },
-  { path: ROUTES.FEES.EDIT_PARAM, element: FeeEdit, name: 'fee-edit', module: 'fees', allowedRoles: FINANCE_ROLES },
+  { path: ROUTES.FEES.LIST, element: AllFees, name: 'fee-list', module: 'fees' },
+  { path: ROUTES.FEES.CREATE, element: FeeEdit, name: 'fee-create', module: 'fees', action: 'COLLECT_FEE' },
+  { path: ROUTES.FEES.DETAIL_PARAM, element: FeeDetails, name: 'fee-detail', module: 'fees' },
+  { path: ROUTES.FEES.EDIT_PARAM, element: FeeEdit, name: 'fee-edit', module: 'fees', action: 'EDIT_FEE_RECORD' },
 
   // Inventory
-  { path: ROUTES.INVENTORY.LIST, element: InventoryList, name: 'inventory-list', module: 'inventory', allowedRoles: INVENTORY_ROLES },
-  { path: ROUTES.INVENTORY.BUY, element: InventoryPurchase, name: 'inventory-buy', module: 'inventory', allowedRoles: INVENTORY_ROLES },
-  { path: ROUTES.INVENTORY.ADD_STOCK, element: InventoryEdit, name: 'inventory-add-stock', module: 'inventory', allowedRoles: INVENTORY_ROLES },
-  { path: ROUTES.INVENTORY.DETAIL_PARAM, element: InventoryDetail, name: 'inventory-detail', module: 'inventory', allowedRoles: INVENTORY_ROLES },
-  { path: ROUTES.INVENTORY.EDIT_PARAM, element: InventoryEdit, name: 'inventory-edit', module: 'inventory', allowedRoles: INVENTORY_ROLES },
+  { path: ROUTES.INVENTORY.LIST, element: AllInventory, name: 'inventory-list', module: 'inventory' },
+  { path: ROUTES.INVENTORY.BUY, element: InventoryPurchase, name: 'inventory-buy', module: 'inventory', action: 'CREATE_PURCHASE_ORDER' },
+  { path: ROUTES.INVENTORY.ADD_STOCK, element: InventoryEdit, name: 'inventory-add-stock', module: 'inventory', action: 'ADD_INVENTORY_ITEM' },
+  { path: ROUTES.INVENTORY.DETAIL_PARAM, element: InventoryDetails, name: 'inventory-detail', module: 'inventory' },
+  { path: ROUTES.INVENTORY.EDIT_PARAM, element: InventoryEdit, name: 'inventory-edit', module: 'inventory', action: 'EDIT_INVENTORY_ITEM' },
 
   // Vendors
-  { path: ROUTES.VENDORS.LIST, element: VendorManagement, name: 'vendor-list', module: 'inventory', allowedRoles: INVENTORY_ROLES },
-  { path: ROUTES.VENDORS.DETAIL_PARAM, element: VendorDetail, name: 'vendor-detail', module: 'inventory', allowedRoles: INVENTORY_ROLES },
+  { path: ROUTES.VENDORS.LIST, element: AllVendors, name: 'vendor-list', module: 'vendors' },
+  { path: ROUTES.VENDORS.DETAIL_PARAM, element: VendorDetails, name: 'vendor-detail', module: 'vendors' },
 
   // Academics
   { path: ROUTES.ACADEMICS.BASE, element: AcademicManagement, name: 'academic-overview', module: 'academics' },
-  { path: ROUTES.ACADEMICS.CLASSES, element: ClassList, name: 'class-list', module: 'academics' },
-  { path: ROUTES.ACADEMICS.CLASS_PARAM, element: ClassDetail, name: 'class-detail', module: 'academics' },
-  { path: ROUTES.ACADEMICS.SYLLABUS, element: ClassSyllabusPage, name: 'class-syllabus', module: 'academics' },
+  { path: ROUTES.ACADEMICS.CLASSES, element: AllClasses, name: 'class-list', module: 'academics' },
+  { path: ROUTES.ACADEMICS.CLASS_PARAM, element: ClassDetails, name: 'class-detail', module: 'academics' },
+  { path: ROUTES.ACADEMICS.SYLLABUS, element: ClassSyllabusPage, name: 'class-syllabus', module: 'syllabus' },
   { path: ROUTES.ACADEMICS.SECTIONS, element: AcademicManagement, name: 'academic-sections', module: 'academics' },
   { path: ROUTES.ACADEMICS.SUBJECTS, element: AcademicManagement, name: 'academic-subjects', module: 'academics' },
 
@@ -114,40 +116,43 @@ const appRoutes = [
   { path: ROUTES.ATTENDANCE, element: AttendanceManagement, name: 'attendance', module: 'attendance' },
 
   // Exams
-  { path: ROUTES.EXAMS.LIST, element: ExamList, name: 'exam-list', module: 'exams' },
-  { path: ROUTES.EXAMS.DETAIL_PARAM, element: ExamDetail, name: 'exam-detail', module: 'exams' },
+  { path: ROUTES.EXAMS.LIST, element: AllExams, name: 'exam-list', module: 'exams' },
+  { path: ROUTES.EXAMS.DETAIL_PARAM, element: ExamDetails, name: 'exam-detail', module: 'exams' },
 
   // Other Modules
   // Timetable — moved into Settings > Class Timetable Builder
   // { path: ROUTES.TIMETABLE, element: TimetableManagement, name: 'timetable', module: 'timetable' },
   { path: ROUTES.RESULTS, element: ResultsManagement, name: 'results', module: 'results' },
   { path: ROUTES.LEAVE, element: LeaveManagement, name: 'leave', module: 'leave' },
-  { path: ROUTES.PAYROLL, element: PayrollManagement, name: 'payroll', module: 'payroll' },
-  { path: ROUTES.PAYROLL_DETAIL, element: StaffPayrollDetail, name: 'payroll-detail', module: 'payroll' },
+  { path: ROUTES.PAYROLL, element: AllPayroll, name: 'payroll', module: 'payroll' },
+  { path: ROUTES.PAYROLL_DETAIL, element: StaffPayrollDetails, name: 'payroll-detail', module: 'payroll' },
   { path: ROUTES.LIBRARY, element: LibraryManagement, name: 'library', module: 'library' },
   { path: ROUTES.LIBRARY_BOOK_LISTS, element: LibraryBookLists, name: 'prescribed-book-lists', module: 'library' },
-  { path: ROUTES.TRANSPORT, element: TransportManagement, name: 'transport', module: 'transport' },
-  { path: ROUTES.TRANSPORT + '/vehicles/:vehicleId', element: TransportManagement, name: 'transport-vehicle', module: 'transport' },
-  { path: ROUTES.TRANSPORT + '/routes/:routeId', element: TransportManagement, name: 'transport-route', module: 'transport' },
-  { path: ROUTES.HOSTEL, element: HostelManagement, name: 'hostel' },
-  { path: ROUTES.HOSTEL + '/:hostelId', element: HostelManagement, name: 'hostel-details' },
+  { path: ROUTES.TRANSPORT, element: AllTransport, name: 'transport', module: 'transport' },
+  { path: ROUTES.TRANSPORT + '/vehicles/:vehicleId', element: TransportDetails, name: 'transport-vehicle', module: 'transport' },
+  { path: ROUTES.TRANSPORT + '/routes/:routeId', element: TransportDetails, name: 'transport-route', module: 'transport' },
+  { path: ROUTES.HOSTEL, element: AllHostels, name: 'hostel', module: 'hostel' },
+  { path: ROUTES.HOSTEL + '/:hostelId', element: HostelDetails, name: 'hostel-details', module: 'hostel' },
   { path: ROUTES.CERTIFICATES, element: CertificatesManagement, name: 'certificates', module: 'certificates' },
   { path: ROUTES.NOTIFICATIONS, element: NotificationsManagement, name: 'notifications', module: 'notifications' },
   { path: ROUTES.REPORTS, element: ReportsManagement, name: 'reports', module: 'reports' },
+  ...reportDefinitions.map(({ module, path }) => ({
+    path, element: ReportsManagement, name: module + '-report', module: 'reports',
+  })),
 
   // System
-  { path: ROUTES.USER_MANAGEMENT, element: UserManagement, name: 'user-management', module: 'user-management', allowedRoles: [ROLES.SUPER_ADMIN, ROLES.SCHOOL_ADMIN, 'admin'] },
-  { path: ROUTES.USER_DETAIL, element: UserDetailPage, name: 'user-detail', module: 'user-management', allowedRoles: [ROLES.SUPER_ADMIN, ROLES.SCHOOL_ADMIN, 'admin'] },
-  { path: ROUTES.AUDIT_LOGS, element: AuditLogList, name: 'audit-logs', allowedRoles: ADMIN_ROLES },
-  { path: ROUTES.PROFILE, element: ProfileSettings, name: 'profile' },
-  { path: ROUTES.SETTINGS, element: Settings, name: 'settings', children: settingPageRoutes, allowedRoles: [...ADMIN_ROLES, ROLES.TEACHER, ROLES.HEAD_TEACHER, ROLES.HOD, ROLES.COORDINATOR, ROLES.ACCOUNTANT, ROLES.LIBRARIAN, ROLES.PEON, ROLES.STUDENT, ROLES.PARENT] },
+  { path: ROUTES.USER_MANAGEMENT, element: AllUsers, name: 'user-management', module: 'user-management', action: 'VIEW_STAFF_ACCOUNTS' },
+  { path: ROUTES.USER_DETAIL, element: UserDetails, name: 'user-detail', module: 'user-management', action: 'VIEW_STAFF_ACCOUNTS' },
+  { path: ROUTES.AUDIT_LOGS, element: AuditLogList, name: 'audit-logs', module: 'audit-logs', action: 'VIEW_AUDIT_LOGS' },
+  { path: ROUTES.PROFILE, element: ProfileSettings, name: 'profile', module: 'profile' },
+  { path: ROUTES.SETTINGS, element: Settings, name: 'settings', children: settingPageRoutes },
 
   // Learning Modules
   { path: ROUTES.ONLINE_CLASSES, element: OnlineClassesManagement, name: 'online-classes', module: 'online-classes' },
   { path: ROUTES.HOMEWORK, element: HomeworkManagement, name: 'homework', module: 'homework' },
 
   // AI Hub
-  { path: ROUTES.AI_MODE, element: AiMode, name: 'ai-mode', fullScreen: true },
+  { path: ROUTES.AI_MODE, element: AiMode, name: 'ai-mode', module: 'ai-mode', fullScreen: true },
 
   // Maintenance Page (Public)
   { path: ROUTES.MAINTENANCE, element: ServerMaintenance, name: 'maintenance', public: true, fullScreen: true },

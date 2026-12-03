@@ -1,3 +1,4 @@
+import { CanButton } from '../../config/access.jsx';
 import { useEffect, useState } from 'react';
 import { ArrowRight, CalendarDays, ChevronDown, Clock, Copy, HelpCircle, Pencil, Plus, Star } from 'lucide-react';
 import { useSelector } from 'react-redux';
@@ -5,7 +6,7 @@ import { MotionConfig } from 'framer-motion';
 import { toast } from 'react-toastify';
 import Table from '../../components/Table/Table.jsx';
 import { ErrorMessage } from '../../components/ui/ProcurementUI.jsx';
-import { getUserRole } from '../../config/access.jsx';
+import { useRoleAccess } from '../../config/access.jsx';
 import { DAYS_OF_WEEK } from '../../constants/dateTime.js';
 import { useAcademicSession } from '../../context/AcademicSessionContext.jsx';
 import { getMasterPeriods, makeDefaultMasterPeriod } from '../../services/masterPeriodService.js';
@@ -16,7 +17,6 @@ import {
 } from './masterPeriods/masterPeriodValues.js';
 import './masterPeriods/masterPeriods.css';
 
-const managers = ['super-admin', 'school-admin', 'principal', 'admin'];
 const filters = [['all', 'All Schedules'], ['regular', 'Regular'], ['exam', 'Exam']];
 
 function ScheduleDetails({ item, canManage, busy, onEdit, onDuplicate, onDefault }) {
@@ -31,12 +31,12 @@ function ScheduleDetails({ item, canManage, busy, onEdit, onDuplicate, onDefault
         ))}
       </div>
       {canManage && <div className="proc-actions">
-        <button type="button" className="proc-btn proc-btn-sm" disabled={busy} onClick={() => onEdit(item)}><Pencil size={14} /> Edit</button>
-        <button type="button" className="proc-btn proc-btn-sm" disabled={busy} onClick={() => onDuplicate(item)}><Copy size={14} /> Duplicate</button>
+        <CanButton id="UPDATE_MASTER_PERIOD"><button type="button" className="proc-btn proc-btn-sm" disabled={busy} onClick={() => onEdit(item)}><Pencil size={14} /> Edit</button></CanButton>
+        <CanButton id="ADD_PERIOD_SLOT"><button type="button" className="proc-btn proc-btn-sm" disabled={busy} onClick={() => onDuplicate(item)}><Copy size={14} /> Duplicate</button></CanButton>
         {!item.isDefault && item.isActive !== false && item.isConfigured !== false && (
-          <button type="button" className="proc-btn proc-btn-sm proc-primary" onClick={() => onDefault(item)} disabled={busy}>
+          <CanButton id="SET_DEFAULT_MASTER_SCHEDULE"><button type="button" className="proc-btn proc-btn-sm proc-primary" onClick={() => onDefault(item)} disabled={busy}>
             <Star size={14} /> Set as Default
-          </button>
+          </button></CanButton>
         )}
       </div>}
     </div>
@@ -52,15 +52,15 @@ function ScheduleDetails({ item, canManage, busy, onEdit, onDuplicate, onDefault
 
 export default function MasterPeriodSettings() {
   const { sessionId, readOnly } = useAcademicSession();
-  const role = useSelector((state) => getUserRole(state.auth?.user));
-  const canManage = managers.includes(role) && !readOnly;
+  const { can } = useRoleAccess();
+  const canManage = !readOnly && ['ADD_PERIOD_SLOT', 'UPDATE_MASTER_PERIOD', 'SET_DEFAULT_MASTER_SCHEDULE'].some(can);
   const [state, setState] = useState({ schedules: [], loading: true, error: null });
   const [reload, setReload] = useState(0);
   const [filter, setFilter] = useState('all');
   const [openedId, setOpenedId] = useState('');
   const [editor, setEditor] = useState(null);
-  const [help, setHelp] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [isHelpOpen, setHelp] = useState(false);
+  const [isBusy, setBusy] = useState(false);
   const [actionError, setActionError] = useState(null);
   const { schedules, loading, error } = state;
 
@@ -101,7 +101,7 @@ export default function MasterPeriodSettings() {
   }
 
   async function chooseDefault(item) {
-    if (busy) return;
+    if (isBusy) return;
     setBusy(true);
     setActionError(null);
     try {
@@ -138,6 +138,8 @@ export default function MasterPeriodSettings() {
     } },
   ];
 
+  const handleUpdateList = (saved) => { updateList(saved); setEditor(null); toast.success('Schedule saved.'); };
+
   return <MotionConfig reducedMotion="user">
     <section className="bell-page" aria-labelledby="bell-page-title">
       <header className="bell-page-header">
@@ -146,14 +148,14 @@ export default function MasterPeriodSettings() {
           <h1 id="bell-page-title">Master Period & Timetable</h1>
         </div>
         <div className="proc-actions">
-          <button type="button" className="proc-btn" aria-expanded={help} aria-controls="bell-guide"
+          <button type="button" className="proc-btn" aria-expanded={isHelpOpen} aria-controls="bell-guide"
             onClick={() => setHelp((open) => !open)}><HelpCircle size={16} aria-hidden="true" /> How it works</button>
-          {canManage && !editor && <button type="button" className="proc-btn proc-primary" disabled={loading || busy || Boolean(error)}
-            onClick={() => openEditor()}><Plus size={16} aria-hidden="true" /> New Schedule</button>}
+          {canManage && !editor && <CanButton id="ADD_PERIOD_SLOT"><button type="button" className="proc-btn proc-primary" disabled={loading || isBusy || Boolean(error)}
+            onClick={() => openEditor()}><Plus size={16} aria-hidden="true" /> New Schedule</button></CanButton>}
         </div>
       </header>
 
-      <section id="bell-guide" className="bell-guide" hidden={!help} aria-label="How master schedules work">
+      <section id="bell-guide" className="bell-guide" hidden={!isHelpOpen} aria-label="How master schedules work">
         <p>A master schedule sets the school hours, working days, and bell times. Class timetables add subjects, teachers, and rooms to those periods.</p>
         <p>Start with a template or build a day from scratch. Change its hours to fit the teaching periods around fixed breaks. Copy the day to other working days, or edit those days individually.</p>
         <p>Set a default for regular and exam days. New class timetables start from that default. Saved timetables use their saved period times.</p>
@@ -164,19 +166,19 @@ export default function MasterPeriodSettings() {
 
       {canManage && editor ? (
         <MasterScheduleEditor initial={editor} setBusy={setBusy} onCancel={() => setEditor(null)}
-          onSaved={(saved) => { updateList(saved); setEditor(null); toast.success('Schedule saved.'); }} />
+          onSaved={handleUpdateList} />
       ) : <>
         {canManage && <section className="bell-template-section" aria-labelledby="bell-templates-title">
           <h2 id="bell-templates-title" className="bell-section-title">Schedule Templates</h2>
           <div className="bell-template-grid">
             {masterPeriodTemplates.map((template) => (
-              <button type="button" className="bell-template" key={template.id} disabled={loading || busy || Boolean(error)}
+              <CanButton id="ADD_PERIOD_SLOT"><button type="button" className="bell-template" key={template.id} disabled={loading || isBusy || Boolean(error)}
                 onClick={() => openEditor(templateSchedule(template))}>
                 <span className="bell-template-icon"><CalendarDays size={18} aria-hidden="true" /></span>
                 <strong>{template.name.replace(/ Schedule$/, '')}</strong>
                 <span className="bell-template-hours">{timeRange(template.schoolStartTime, template.schoolEndTime)}</span>
                 <ArrowRight className="bell-template-arrow" size={15} aria-hidden="true" />
-              </button>
+              </button></CanButton>
             ))}
           </div>
         </section>}
@@ -185,8 +187,12 @@ export default function MasterPeriodSettings() {
           <div className="bell-section-heading bell-library-header">
             <h2 id="bell-library-title" className="bell-section-title">Saved Schedules</h2>
             <div className="bell-tabs" role="group" aria-label="Filter schedules">
-              {filters.map(([id, label]) => <button type="button" key={id} aria-pressed={filter === id}
-                onClick={() => { setFilter(id); setOpenedId(''); }}>{label}</button>)}
+              {filters.map(([id, label]) => {
+                const handleFilterChange = () => { setFilter(id); setOpenedId(''); };
+
+                return  <button type="button" key={id} aria-pressed={filter === id}
+                onClick={handleFilterChange}>{label}</button>;
+              })}
             </div>
           </div>
           <Table tableLabel="Saved master schedules" showToolbar={false} className="bell-table" tableClassName="bell-table-frame"
@@ -195,7 +201,7 @@ export default function MasterPeriodSettings() {
             onRowClick={toggle} loadingTableContent={loading && !schedules.length}
             noRecordText={error ? 'Schedules unavailable' : 'No saved schedules'}
             noRecordDescription={canManage && !error ? 'Choose a template or create a new schedule.' : ''}
-            Collapse={(item) => <ScheduleDetails key={recordId(item)} item={item} canManage={canManage} busy={busy}
+            Collapse={(item) => <ScheduleDetails key={recordId(item)} item={item} canManage={canManage} busy={isBusy}
               onEdit={openEditor} onDuplicate={(item) => openEditor(item, true)} onDefault={chooseDefault} />} />
         </section>
       </>}

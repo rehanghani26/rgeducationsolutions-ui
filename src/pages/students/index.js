@@ -1,12 +1,7 @@
-/**
- * @file index.js
- * @description Domain barrel export for Students module.
- * Mirrors the EODSrc/pages/[Domain]/index.js pattern.
- */
-
-export { default as StudentList }        from './StudentList.jsx';
-export { default as StudentBulkImport }  from './StudentBulkImport.jsx';
-export { default as StudentDetail }      from './StudentDetail.jsx';
-export { default as StudentEdit }        from './StudentEdit.jsx';
-export { default as StudentForm }        from './StudentForm.jsx';
-export { default as StudentProfileView } from './StudentProfileView.jsx';
+export { default as AllStudents } from './AllStudents.jsx';
+export { default as StudentDetails } from './StudentDetails.jsx';
+export { default as StudentEdit } from './components/StudentEdit.jsx';
+export { default as StudentBulkImport } from './components/StudentBulkImport.jsx';
+export { default as StudentForm } from './components/StudentForm.jsx';
+export { default as StudentProfileView } from './components/StudentProfileView.jsx';
+export { default as StudentManagement } from './components/StudentManagement.jsx';

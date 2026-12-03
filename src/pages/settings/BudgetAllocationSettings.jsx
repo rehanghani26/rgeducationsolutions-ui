@@ -22,8 +22,16 @@ const revisionColumns = [
   { key: 'category', label: 'Category', full: true, render: (row) => <strong>{categoryLabels[row.category] || row.category}</strong> },
   { key: 'previousAmount', label: 'Previous', render: (row) => formatCurrency(row.previousAmount) },
   { key: 'newAmount', label: 'Revised', render: (row) => formatCurrency(row.newAmount) },
-  { key: 'deltaAmount', label: 'Change', render: (row) => <span className={row.deltaAmount < 0 ? 'proc-danger' : 'proc-good'}>{row.deltaAmount > 0 ? '+' : ''}{formatCurrency(row.deltaAmount)}</span> },
-  { key: 'reason', label: 'Reason', render: (row) => <>{row.reason}<small>{row.revisedByName} · {formatDate(row.revisedAt)}</small></> },
+  { key: 'deltaAmount', label: 'Change', render: (row) => {
+    const formattedDeltaAmount = formatCurrency(row.deltaAmount);
+
+    return ( <span className={row.deltaAmount < 0 ? 'proc-danger' : 'proc-good'}>{row.deltaAmount > 0 ? '+' : ''}{formattedDeltaAmount}</span>);
+  } },
+  { key: 'reason', label: 'Reason', render: (row) => {
+    const formattedRevisedAt = formatDate(row.revisedAt);
+
+    return ( <>{row.reason}<small>{row.revisedByName} · {formattedRevisedAt}</small></>);
+  } },
 ];
 
 function AllocationForm({ budget, onSave, onCancel, saving, error }) {
@@ -42,7 +50,12 @@ function AllocationForm({ budget, onSave, onCancel, saving, error }) {
   const allocated = roundMoney(buckets.reduce((total, bucket) => total + Number(form[bucket.budget] || 0), 0));
   const unallocated = roundMoney(Number(form.totalBudget === '' ? allocated : form.totalBudget) - allocated);
 
-  return <form className="proc-panel proc-pad proc-form" onSubmit={(event) => { event.preventDefault(); onSave(form); }}>
+  const handleFormSubmit = (event) => { event.preventDefault(); onSave(form); };
+
+  const formattedAllocated = formatCurrency(allocated);
+  const formattedUnallocated = formatCurrency(Math.abs(unallocated));
+
+  return <form className="proc-panel proc-pad proc-form" onSubmit={handleFormSubmit}>
     <div className="proc-heading">
       <span className="proc-icon"><Wallet size={17} /></span>
       <div><h2>{budget ? 'Edit allocation' : 'Allocate session budget'}</h2><p>Enter the approved amounts in INR.</p></div>
@@ -56,8 +69,8 @@ function AllocationForm({ budget, onSave, onCancel, saving, error }) {
       </Field>)}
     </div>
     <dl className="proc-amounts">
-      <div><dt>Allocated to categories</dt><dd>{formatCurrency(allocated)}</dd></div>
-      <div><dt>{unallocated < 0 ? 'Above approved total' : 'Unallocated reserve'}</dt><dd className={unallocated < 0 ? 'proc-danger' : ''}>{formatCurrency(Math.abs(unallocated))}</dd></div>
+      <div><dt>Allocated to categories</dt><dd>{formattedAllocated}</dd></div>
+      <div><dt>{unallocated < 0 ? 'Above approved total' : 'Unallocated reserve'}</dt><dd className={unallocated < 0 ? 'proc-danger' : ''}>{formattedUnallocated}</dd></div>
     </dl>
     <div className="proc-form-section">
       <h3 className="proc-title">Approval details</h3>
@@ -81,7 +94,9 @@ function RevisionForm({ onSave, onCancel, saving, error }) {
   const [category, setCategory] = useState('schoolRequirements');
   const [additionalAmount, setAmount] = useState('');
   const [reason, setReason] = useState('');
-  return <form className="proc-panel proc-pad proc-form" onSubmit={(event) => { event.preventDefault(); onSave({ category, additionalAmount, reason }); }}>
+  const handleFormSubmit2 = (event) => { event.preventDefault(); onSave({ category, additionalAmount, reason }); };
+
+  return <form className="proc-panel proc-pad proc-form" onSubmit={handleFormSubmit2}>
     <div className="proc-heading">
       <span className="proc-icon"><LineChart size={18} /></span>
       <div><h2>Increase budget</h2><p>A category increase also increases the approved total.</p></div>
@@ -103,12 +118,19 @@ function RevisionForm({ onSave, onCancel, saving, error }) {
 }
 
 function BudgetOverview({ budget }) {
+  const formattedTotalBudget = formatCurrency(budget.totalBudget);
+  const formattedTotalSpent = formatCurrency(budget.totalSpent);
+  const formattedRemaining = formatCurrency(budget.remaining);
+  const formattedUnallocated2 = formatCurrency(budget.unallocated);
+  const formattedApprovedDate = formatDate(budget.approvedDate);
+  const formattedUpdatedAt = formatDate(budget.updatedAt);
+
   return <>
     <div className="proc-metrics">
-      <Metric icon={Wallet} label="Approved total" value={formatCurrency(budget.totalBudget)} />
-      <Metric icon={CircleDollarSign} label="Committed" value={formatCurrency(budget.totalSpent)} />
-      <Metric icon={LineChart} label="Remaining" value={formatCurrency(budget.remaining)} tone={budget.remaining < 0 ? 'danger' : 'good'} />
-      <Metric icon={ClipboardList} label="Unallocated reserve" value={formatCurrency(budget.unallocated)} tone={budget.unallocated < 0 ? 'danger' : undefined} />
+      <Metric icon={Wallet} label="Approved total" value={formattedTotalBudget} />
+      <Metric icon={CircleDollarSign} label="Committed" value={formattedTotalSpent} />
+      <Metric icon={LineChart} label="Remaining" value={formattedRemaining} tone={budget.remaining < 0 ? 'danger' : 'good'} />
+      <Metric icon={ClipboardList} label="Unallocated reserve" value={formattedUnallocated2} tone={budget.unallocated < 0 ? 'danger' : undefined} />
     </div>
     <div className="proc-split">
       <section className="proc-panel proc-pad proc-stack" aria-label="Category balances">
@@ -118,10 +140,14 @@ function BudgetOverview({ budget }) {
           const used = Number(budget[spent] || 0);
           const remaining = roundMoney(limit - used);
           const percent = limit > 0 ? Math.min(100, used / limit * 100) : used ? 100 : 0;
+          const formattedRemaining2 = formatCurrency(Math.abs(remaining));
+          const formattedUsed = formatCurrency(used);
+          const formattedLimit = formatCurrency(limit);
+
           return <div className="proc-stack" key={key}>
-            <div className="proc-line-title"><span>{label}</span><span className={remaining < 0 ? 'proc-danger' : 'proc-neutral'}>{formatCurrency(Math.abs(remaining))} {remaining < 0 ? 'over budget' : 'available'}</span></div>
+            <div className="proc-line-title"><span>{label}</span><span className={remaining < 0 ? 'proc-danger' : 'proc-neutral'}>{formattedRemaining2} {remaining < 0 ? 'over budget' : 'available'}</span></div>
             <progress aria-label={label + ' budget used'} className={'proc-progress' + (remaining < 0 ? ' proc-danger' : '')} max="100" value={percent} />
-            <p className="proc-hint">{formatCurrency(used)} committed · {formatCurrency(limit)} allocated</p>
+            <p className="proc-hint">{formattedUsed} committed · {formattedLimit} allocated</p>
           </div>;
         })}
       </section>
@@ -130,8 +156,8 @@ function BudgetOverview({ budget }) {
         <dl className="proc-details">
           <div><dt>Owner</dt><dd>{budget.budgetOwner || '—'}</dd></div>
           <div><dt>Reference</dt><dd>{budget.approvalReference || '—'}</dd></div>
-          <div><dt>Approved on</dt><dd>{formatDate(budget.approvedDate)}</dd></div>
-          <div><dt>Last saved</dt><dd>{formatDate(budget.updatedAt)}</dd></div>
+          <div><dt>Approved on</dt><dd>{formattedApprovedDate}</dd></div>
+          <div><dt>Last saved</dt><dd>{formattedUpdatedAt}</dd></div>
           {budget.notes && <div className="col-span-2"><dt>Notes</dt><dd>{budget.notes}</dd></div>}
         </dl>
         <Link className="proc-link text-xs" to={ROUTES.INVENTORY.LIST + '?tab=purchases&session=' + encodeURIComponent(budget.sessionId)}>View inventory purchases for this session</Link>
@@ -151,11 +177,11 @@ export default function BudgetAllocationSettings() {
   const session = list.find((entry) => recordId(entry) === params.get('session')) || defaultSession(list) || list[0];
   const sessionId = recordId(session);
   const loadBudget = useCallback(() => getSessionBudget(sessionId), [sessionId]);
-  const { canAllocate, canReadBudget } = useProcurementAccess();
+  const { canAllocate, canReviseBudget, canReadBudget } = useProcurementAccess();
   const current = useProcurementResource(loadBudget, Boolean(sessionId) && canReadBudget);
   const [mode, setMode] = useState('view');
   const [error, setError] = useState(null);
-  const [saving, setSaving] = useState(false);
+  const [isSaving, setSaving] = useState(false);
   const closeForm = () => { setMode('view'); setError(null); };
   const budget = current.data;
 
@@ -175,6 +201,11 @@ export default function BudgetAllocationSettings() {
     }
   }
 
+  const handleCloseForm = (event) => {
+    closeForm();
+    setParams({ session: event.target.value }, { replace: true });
+  };
+
   return <div className="proc-page">
     <PageHeader title="Budget allocation" subtitle="Manage session allocations, commitments, and approval history." />
     {!canReadBudget ? <Empty title="Budget access is restricted to administrators, principals, and accountants." /> : <>
@@ -183,12 +214,9 @@ export default function BudgetAllocationSettings() {
       {!sessions.loading && !sessions.error && !session && <div className="proc-panel"><Empty icon={CalendarDays} title="No academic sessions" description="Create an academic session to allocate its budget." /></div>}
       {session && <div className="proc-panel proc-pad proc-toolbar justify-between">
         <Field label="Academic session">
-          <SelectInput value={sessionId} disabled={saving} options={sessionOptions(list, true)} showPlaceholder={false} onChange={(event) => {
-            closeForm();
-            setParams({ session: event.target.value }, { replace: true });
-          }} />
+          <SelectInput value={sessionId} disabled={isSaving} options={sessionOptions(list, true)} showPlaceholder={false} onChange={handleCloseForm} />
         </Field>
-        {canAllocate && mode === 'view' && !current.loading && !current.error && budget?.status !== 'closed' &&
+        {(budget ? canReviseBudget : canAllocate) && mode === 'view' && !current.loading && !current.error && budget?.status !== 'closed' &&
           <div className="proc-actions">
             {budget && <button type="button" className="proc-btn" onClick={() => setMode('increase')}><Plus size={15} /> Increase budget</button>}
             <button type="button" className="proc-btn proc-primary" onClick={() => setMode('edit')}>
@@ -198,8 +226,8 @@ export default function BudgetAllocationSettings() {
       </div>}
       {current.loading && <Pending label="Loading session budget" />}
       <ErrorMessage error={current.error} onRetry={current.refresh} />
-      {session && !current.loading && !current.error && mode === 'edit' && <AllocationForm key={sessionId} budget={budget} onSave={save} onCancel={closeForm} saving={saving} error={error} />}
-      {mode === 'increase' && <RevisionForm key={sessionId} onSave={save} onCancel={closeForm} saving={saving} error={error} />}
+      {session && !current.loading && !current.error && mode === 'edit' && <AllocationForm key={sessionId} budget={budget} onSave={save} onCancel={closeForm} saving={isSaving} error={error} />}
+      {mode === 'increase' && <RevisionForm key={sessionId} onSave={save} onCancel={closeForm} saving={isSaving} error={error} />}
       {mode === 'view' && budget && <BudgetOverview budget={budget} />}
       {mode === 'view' && session && !current.loading && !current.error && !budget &&
         <div className="proc-panel"><Empty icon={Wallet} title="No budget allocated" description={'There is no approved allocation for ' + session.sessionName + '.'} /></div>}

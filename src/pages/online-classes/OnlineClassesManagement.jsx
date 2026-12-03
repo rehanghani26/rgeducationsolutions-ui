@@ -25,8 +25,8 @@ import DataTable from "../../components/ui/DataTable.jsx";
 import SearchFilters from "../../components/ui/SearchFilters.jsx";
 import Modal from "../../components/ui/Modal.jsx";
 import ConfirmDialog from "../../components/ui/ConfirmDialog.jsx";
-import Loader from "../../components/ui/Loader.jsx";
-import { Can, CanButton, getUserFromStorage } from "../../config/access.jsx";
+import { SpinnerLoader } from "../../components/ui/Loader.jsx";
+import { CanButton, getUserFromStorage, useRoleAccess } from "../../config/access.jsx";
 import onlineClassService from "../../services/onlineClassService.js";
 import { useSelector } from "react-redux";
 import { SelectInput } from '../../components/ui/FormControls.jsx';
@@ -108,7 +108,8 @@ const OnlineClassesManagement = () => {
   );
   const isStudent = role === "student";
   const isParent = role === "parent";
-  const canWrite = (isAdmin || isTeacher) && !isStudent && !isParent;
+  const { can } = useRoleAccess();
+  const canWrite = can('SCHEDULE_ONLINE_CLASS') || can('EDIT_ONLINE_CLASS') || can('DELETE_ONLINE_CLASS');
 
   const [classes, setClasses] = useState([]);
   const [stats, setStats] = useState({
@@ -119,8 +120,8 @@ const OnlineClassesManagement = () => {
     completed: 0,
   });
   const [pagination, setPagination] = useState({ total: 0, page: 1, pages: 1 });
-  const [loading, setLoading] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
+  const [isLoading, setLoading] = useState(false);
+  const [isSubmitting, setSubmitting] = useState(false);
   const [joiningId, setJoiningId] = useState(null);
 
   // Filters
@@ -130,7 +131,7 @@ const OnlineClassesManagement = () => {
   const [dateFilter, setDateFilter] = useState("");
 
   // Modals
-  const [showForm, setShowForm] = useState(false);
+  const [shouldShowForm, setShowForm] = useState(false);
   const [editTarget, setEditTarget] = useState(null);
   const [form, setForm] = useState(BLANK_FORM);
   const [deleteTarget, setDeleteTarget] = useState(null);
@@ -330,13 +331,31 @@ const OnlineClassesManagement = () => {
     {
       key: "actions",
       label: "Actions",
-      render: (row) => (
+      render: (row) => {
+        const handleViewDetails = (e) => {
+          e.stopPropagation();
+          setDetailTarget(row);
+        };
+
+        const handleEdit = (e) => {
+          e.stopPropagation();
+          openEdit(row);
+        };
+
+        const handleJoinClass = (e) => {
+          e.stopPropagation();
+          handleJoin(row);
+        };
+
+        const handleDelete2 = (e) => {
+          e.stopPropagation();
+          setDeleteTarget(row);
+        };
+
+        return  (
         <div className="flex items-center gap-1.5">
           <button
-            onClick={(e) => {
-              e.stopPropagation();
-              setDetailTarget(row);
-            }}
+            onClick={handleViewDetails}
             className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-indigo-500 transition-colors"
             title="View Details"
           >
@@ -344,22 +363,16 @@ const OnlineClassesManagement = () => {
           </button>
           {canWrite && (
             <button
-              onClick={(e) => {
-                e.stopPropagation();
-                openEdit(row);
-              }}
+              onClick={handleEdit}
               className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-amber-500 transition-colors"
               title="Edit"
             >
               <Edit2 size={13} />
             </button>
           )}
-          {isStudent && (
+          {can('JOIN_ONLINE_CLASS') && (
             <button
-              onClick={(e) => {
-                e.stopPropagation();
-                handleJoin(row);
-              }}
+              onClick={handleJoinClass}
               disabled={
                 joiningId === (row._id || row.id) || row.status === "cancelled"
               }
@@ -367,7 +380,7 @@ const OnlineClassesManagement = () => {
               title="Join Class"
             >
               {joiningId === (row._id || row.id) ? (
-                <Loader2 size={10} className="animate-spin" />
+                <SpinnerLoader size="xs" />
               ) : (
                 <Signal size={10} />
               )}
@@ -376,10 +389,7 @@ const OnlineClassesManagement = () => {
           )}
           {isAdmin && (
             <button
-              onClick={(e) => {
-                e.stopPropagation();
-                setDeleteTarget(row);
-              }}
+              onClick={handleDelete2}
               className="p-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 text-slate-500 hover:text-red-500 transition-colors"
               title="Delete"
             >
@@ -387,7 +397,8 @@ const OnlineClassesManagement = () => {
             </button>
           )}
         </div>
-      ),
+      );
+      },
     },
   ];
 
@@ -429,6 +440,23 @@ const OnlineClassesManagement = () => {
     },
   ];
 
+  const handleSearchChange = (v) => {
+    setSearch(v);
+    setPage(1);
+  };
+
+  const handleDateFilterChange = (e) => {
+    setDateFilter(e.target.value);
+    setPage(1);
+  };
+
+  const handleSearchChange2 = () => {
+    setSearch("");
+    setStatusFilter("");
+    setDateFilter("");
+    setPage(1);
+  };
+
   return (
     <div className="space-y-4 pb-8">
       <PageHeader
@@ -437,7 +465,6 @@ const OnlineClassesManagement = () => {
         breadcrumbs={[{ label: "Online Classes" }]}
         actions={
           canWrite ? (
-            <Can module="online-classes" action="create">
               <CanButton id="SCHEDULE_ONLINE_CLASS">
                 <button
                   id="btn-create-online-class"
@@ -447,7 +474,6 @@ const OnlineClassesManagement = () => {
                   <Plus size={14} /> Schedule Class
                 </button>
               </CanButton>
-            </Can>
           ) : null
         }
       />
@@ -482,10 +508,7 @@ const OnlineClassesManagement = () => {
           <div className="flex flex-col sm:flex-row gap-3">
             <SearchFilters
               search={search}
-              onSearchChange={(v) => {
-                setSearch(v);
-                setPage(1);
-              }}
+              onSearchChange={handleSearchChange}
               placeholder="Search by title, subject, teacher, class..."
               filters={[
                 {
@@ -504,45 +527,33 @@ const OnlineClassesManagement = () => {
                   ],
                 },
               ]}
-              onClear={() => {
-                setSearch("");
-                setStatusFilter("");
-                setDateFilter("");
-                setPage(1);
-              }}
+              onClear={handleSearchChange2}
             />
             <input
               type="date"
               value={dateFilter}
-              onChange={(e) => {
-                setDateFilter(e.target.value);
-                setPage(1);
-              }}
+              onChange={handleDateFilterChange}
               className="h-[38px] px-3 text-xs font-medium bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             />
           </div>
         </div>
 
         <div className="p-3.5 sm:p-4">
-          {loading ? (
-            <Loader fullPage size="lg" text="Loading online classes..." />
-          ) : (
-            <DataTable
-              columns={columns}
-              data={classes}
-              loading={loading}
-              pagination={pagination}
-              onPageChange={setPage}
-              onRowClick={(row) => setDetailTarget(row)}
-            />
-          )}
+          <DataTable
+            columns={columns}
+            data={classes}
+            loading={isLoading}
+            pagination={pagination}
+            onPageChange={setPage}
+            onRowClick={(row) => setDetailTarget(row)}
+          />
         </div>
       </div>
 
       {/* Create / Edit Modal */}
       {canWrite && (
         <Modal
-          open={showForm}
+          open={shouldShowForm}
           onClose={() => setShowForm(false)}
           title={editTarget ? "Edit Online Class" : "Schedule Online Class"}
           size="lg"
@@ -744,10 +755,10 @@ const OnlineClassesManagement = () => {
               </button>
               <button
                 type="submit"
-                disabled={submitting}
+                disabled={isSubmitting}
                 className="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-colors disabled:opacity-60 flex items-center gap-2"
               >
-                {submitting && <Loader2 size={12} className="animate-spin" />}
+                {isSubmitting && <SpinnerLoader size="xs" tone="white" />}
                 {editTarget ? "Save Changes" : "Schedule Class"}
               </button>
             </div>
@@ -853,14 +864,14 @@ const OnlineClassesManagement = () => {
                   <span className="font-mono">{detailTarget.passcode}</span>
                 </div>
               )}
-              {isStudent && (
+              {can('JOIN_ONLINE_CLASS') && (
                 <button
                   onClick={() => handleJoin(detailTarget)}
                   disabled={joiningId === (detailTarget._id || detailTarget.id)}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-green-600 text-white text-xs font-bold hover:bg-green-500 transition-colors disabled:opacity-60"
                 >
                   {joiningId === (detailTarget._id || detailTarget.id) ? (
-                    <Loader2 size={12} className="animate-spin" />
+                    <SpinnerLoader size="xs" tone="white" />
                   ) : (
                     <Signal size={12} />
                   )}
@@ -913,7 +924,7 @@ const OnlineClassesManagement = () => {
         confirmLabel="Delete"
         onConfirm={handleDelete}
         onClose={() => setDeleteTarget(null)}
-        loading={submitting}
+        loading={isSubmitting}
         danger
       />
     </div>

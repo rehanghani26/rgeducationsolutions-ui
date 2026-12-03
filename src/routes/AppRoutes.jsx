@@ -6,47 +6,41 @@
 
 import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { ROUTES } from './routes.js';
 import appRoutes from './appRoutes.js';
-import { ROLES } from '../constants/roles.js';
-import { hasModuleAccess } from '../config/access.jsx';
+import { fetchRolePermissions } from '../store/slices/roleAccessSlice.js';
+import { useRoleAccess } from '../config/access.jsx';
 import DashboardLayout from '../layouts/DashboardLayout.jsx';
-import { AccessDeniedPage } from '../components/index.js';
+import { AccessDeniedPage, AppGateLoader } from '../components/index.js';
 
 /** Redirects unauthenticated users to /login */
 const AuthGuard = ({ children }) => {
-  const { isAuthenticated } = useSelector((state) => state.auth);
-  return isAuthenticated ? children : <Navigate to={ROUTES.LOGIN} replace />;
-};
-
-/** Restricts access to users based on dynamic module access or allowedRoles */
-const RoleGuard = ({ children, allowedRoles, module }) => {
-  const { user } = useSelector((state) => state.auth);
-  if (!user) return <Navigate to={ROUTES.LOGIN} replace />;
-  if (!allowedRoles && !module) return children;
-  const rawRole = (user.role || '').toLowerCase();
-  const userRole = rawRole.replace(/_/g, '-');
-  if (userRole === ROLES.SUPER_ADMIN || userRole === 'superadmin') return children;
-  if (module) {
-    return hasModuleAccess(user, module)
-      ? children
-      : (
-        <AccessDeniedPage
-          title="Access Denied"
-          message="You do not have permission to access this module. Please connect to your administrator."
-        />
-      );
-  }
-  const allowed = allowedRoles && allowedRoles.map((r) => (r || '').toLowerCase().replace(/_/g, '-'));
-  return allowed && (allowed.includes(userRole) || allowed.includes(rawRole))
-    ? children
-    : (
-      <AccessDeniedPage
-        title="Access Denied"
-        message="You do not have permission to access this module. Please connect to your administrator."
+  const { isAuthenticated, token, user } = useSelector((state) => state.auth);
+  const access = useSelector((state) => state.roleAccess);
+  const dispatch = useDispatch();
+  if (!isAuthenticated) return <Navigate to={ROUTES.LOGIN} replace />;
+  if (!user || access.token !== token) {
+    if (access.error) return (
+      <div className="p-8 text-center">
+        <p>Role permissions could not be loaded.</p>
+        <button type="button" className="proc-btn mt-4" onClick={() => dispatch(fetchRolePermissions(token))}>Retry</button>
+      </div>
+    );
+    return (
+      <AppGateLoader
+        title="Loading role permissions…"
+        subtitle="Verifying your workspace access and navigation policies"
       />
     );
+  }
+  return children;
+};
+
+const RoleGuard = ({ children, module, action }) => {
+  const { hasModule, can } = useRoleAccess();
+  if ((!module || hasModule(module)) && (!action || can(action))) return children;
+  return <AccessDeniedPage title="Access denied" message="Your role does not have access to this page." />;
 };
 
 const AppRoutes = () => {
@@ -71,7 +65,7 @@ const AppRoutes = () => {
             path={route.path}
             element={
               <AuthGuard>
-                <RoleGuard allowedRoles={route.allowedRoles} module={route.module}>
+                <RoleGuard module={route.module} action={route.action}>
                   <Component />
                 </RoleGuard>
               </AuthGuard>
@@ -96,7 +90,7 @@ const AppRoutes = () => {
                 key={idx}
                 path={route.path}
                 element={
-                  <RoleGuard allowedRoles={route.allowedRoles} module={route.module}>
+                  <RoleGuard module={route.module} action={route.action}>
                     <Component />
                   </RoleGuard>
                 }
@@ -106,7 +100,7 @@ const AppRoutes = () => {
                     key={cIdx}
                     index={child.index}
                     path={child.index ? undefined : child.path}
-                    element={<child.Component />}
+                    element={<RoleGuard module={child.module} action={child.action}><child.Component /></RoleGuard>}
                   />
                 ))}
               </Route>
@@ -117,7 +111,7 @@ const AppRoutes = () => {
               key={idx}
               path={route.path}
               element={
-                <RoleGuard allowedRoles={route.allowedRoles} module={route.module}>
+                <RoleGuard module={route.module} action={route.action}>
                   <Component />
                 </RoleGuard>
               }

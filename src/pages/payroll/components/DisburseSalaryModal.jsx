@@ -18,7 +18,7 @@ import {
 import { toast } from 'react-toastify';
 import api from '../../../services/api.js';
 import Modal from '../../../components/ui/Modal.jsx';
-import Loader from '../../../components/ui/Loader.jsx';
+import { SpinnerLoader } from '../../../components/ui/Loader.jsx';
 import {
   formatCurrency,
   MONTH_NAMES as MONTH_OPTIONS,
@@ -57,7 +57,7 @@ const DisburseSalaryModal = ({
   const [paymentMethod, setPaymentMethod] = useState('Bank Transfer');
   const [transactionReference, setTransactionReference] = useState('');
   const [remarks, setRemarks] = useState('');
-  const [processing, setProcessing] = useState(false);
+  const [isProcessing, setProcessing] = useState(false);
 
   // Attendance & LOP state (initialized from staff.attendanceMetrics)
   const [customPresentDays, setCustomPresentDays] = useState(26);
@@ -165,6 +165,25 @@ const DisburseSalaryModal = ({
     }
   };
 
+  const handleNavigate = () => {
+    onClose();
+    navigate('/settings/budget-allocation');
+  };
+
+  const formattedRequiredAmount = (overBudgetInfo) ? formatCurrency(overBudgetInfo.requiredAmount) : undefined;
+  const formattedRemainingBudget = (overBudgetInfo) ? formatCurrency(overBudgetInfo.remainingBudget) : undefined;
+  const formattedDeficit = (overBudgetInfo) ? formatCurrency(overBudgetInfo.deficit) : undefined;
+  const formattedCalculatedNetPay = !(overBudgetInfo) ? formatCurrency(calculatedNetPay) : undefined;
+  const formattedBonusNum = !(overBudgetInfo) && (bonusNum > 0) ? formatCurrency(bonusNum) : undefined;
+  const formattedExtraDeductionNum = !(overBudgetInfo) && (extraDeductionNum > 0) ? formatCurrency(extraDeductionNum) : undefined;
+  const formattedPerDayRate = !(overBudgetInfo) ? formatCurrency(perDayRate) : undefined;
+  const formattedCalculatedLopDeduction = !(overBudgetInfo) ? formatCurrency(calculatedLopDeduction) : undefined;
+  const formattedBaseGross = !(overBudgetInfo) ? formatCurrency(baseGross) : undefined;
+  const formattedBonusNum2 = !(overBudgetInfo) ? formatCurrency(bonusNum) : undefined;
+  const formattedStatutoryDeductions = !(overBudgetInfo) ? formatCurrency(statutoryDeductions) : undefined;
+  const formattedExtraDeductionNum2 = !(overBudgetInfo) ? formatCurrency(extraDeductionNum) : undefined;
+  const formattedCalculatedNetPay2 = !(overBudgetInfo) && !(isProcessing) ? formatCurrency(calculatedNetPay) : undefined;
+
   return (
     <Modal
       isOpen={isOpen}
@@ -186,7 +205,7 @@ const DisburseSalaryModal = ({
               </strong>
               <p>
                 This payout of{' '}
-                <strong>{formatCurrency(overBudgetInfo.requiredAmount)}</strong>{' '}
+                <strong>{formattedRequiredAmount}</strong>{' '}
                 exceeds the remaining Salary Budget for session{' '}
                 <strong>{sessionName || 'Current Session'}</strong>.
               </p>
@@ -194,12 +213,12 @@ const DisburseSalaryModal = ({
                 <div className="flex justify-between">
                   <span>Available Remaining Budget:</span>
                   <strong className="text-slate-800 dark:text-slate-200">
-                    {formatCurrency(overBudgetInfo.remainingBudget)}
+                    {formattedRemainingBudget}
                   </strong>
                 </div>
                 <div className="flex justify-between text-rose-600 dark:text-rose-400 font-bold">
                   <span>Deficit (Deficiency):</span>
-                  <span>- {formatCurrency(overBudgetInfo.deficit)}</span>
+                  <span>- {formattedDeficit}</span>
                 </div>
               </div>
             </div>
@@ -221,10 +240,7 @@ const DisburseSalaryModal = ({
             </button>
             <button
               type="button"
-              onClick={() => {
-                onClose();
-                navigate('/settings/budget-allocation');
-              }}
+              onClick={handleNavigate}
               className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-extrabold text-xs shadow-md transition cursor-pointer"
             >
               <span>Allocate Revised Budget in Settings</span>
@@ -269,7 +285,7 @@ const DisburseSalaryModal = ({
                 Final Take-Home Net Pay
               </span>
               <span className="text-2xl font-black text-emerald-600 dark:text-emerald-400">
-                {formatCurrency(calculatedNetPay)}
+                {formattedCalculatedNetPay}
               </span>
             </div>
           </div>
@@ -294,7 +310,7 @@ const DisburseSalaryModal = ({
                     <PlusCircle size={13} className="text-emerald-600" />
                     Bonus / Extra Allowance (Incentive)
                   </span>
-                  {bonusNum > 0 && <span>+{formatCurrency(bonusNum)}</span>}
+                  {bonusNum > 0 && <span>+{formattedBonusNum}</span>}
                 </label>
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
@@ -319,7 +335,7 @@ const DisburseSalaryModal = ({
                     <MinusCircle size={13} className="text-rose-600" />
                     Custom Deduction / Penalty / Advance
                   </span>
-                  {extraDeductionNum > 0 && <span>-{formatCurrency(extraDeductionNum)}</span>}
+                  {extraDeductionNum > 0 && <span>-{formattedExtraDeductionNum}</span>}
                 </label>
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
@@ -347,7 +363,7 @@ const DisburseSalaryModal = ({
                 Attendance & Leave Integration ({selectedMonth})
               </span>
               <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400">
-                Per-Day Rate: {formatCurrency(perDayRate)}/day
+                Per-Day Rate: {formattedPerDayRate}/day
               </span>
             </div>
 
@@ -419,7 +435,7 @@ const DisburseSalaryModal = ({
                     className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-bold text-rose-600 focus:ring-2 focus:ring-rose-500"
                   />
                   <span className="text-xs font-bold text-rose-600 shrink-0">
-                    -{formatCurrency(calculatedLopDeduction)}
+                    -{formattedCalculatedLopDeduction}
                   </span>
                 </div>
               </div>
@@ -439,23 +455,23 @@ const DisburseSalaryModal = ({
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 bg-slate-50 dark:bg-slate-800/40 p-3 rounded-xl text-center text-xs">
             <div>
               <span className="text-[10px] text-slate-400 font-bold block">Base Gross</span>
-              <strong className="text-slate-800 dark:text-slate-200">{formatCurrency(baseGross)}</strong>
+              <strong className="text-slate-800 dark:text-slate-200">{formattedBaseGross}</strong>
             </div>
             <div>
               <span className="text-[10px] text-emerald-600 font-bold block">Bonus / Extra</span>
-              <strong className="text-emerald-600 font-black">+{formatCurrency(bonusNum)}</strong>
+              <strong className="text-emerald-600 font-black">+{formattedBonusNum2}</strong>
             </div>
             <div>
               <span className="text-[10px] text-slate-400 font-bold block">Statutory (PF/Tax)</span>
-              <strong className="text-rose-500">-{formatCurrency(statutoryDeductions)}</strong>
+              <strong className="text-rose-500">-{formattedStatutoryDeductions}</strong>
             </div>
             <div>
               <span className="text-[10px] text-slate-400 font-bold block">LOP Deduction</span>
-              <strong className="text-rose-500">-{formatCurrency(calculatedLopDeduction)}</strong>
+              <strong className="text-rose-500">-{formattedCalculatedLopDeduction}</strong>
             </div>
             <div className="col-span-2 sm:col-span-1">
               <span className="text-[10px] text-rose-600 font-bold block">Extra Deduction</span>
-              <strong className="text-rose-600 font-black">-{formatCurrency(extraDeductionNum)}</strong>
+              <strong className="text-rose-600 font-black">-{formattedExtraDeductionNum2}</strong>
             </div>
           </div>
 
@@ -507,22 +523,22 @@ const DisburseSalaryModal = ({
             <button
               type="button"
               onClick={onClose}
-              disabled={processing}
+              disabled={isProcessing}
               className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer text-center"
             >
               Cancel
             </button>
             <button
               type="submit"
-              disabled={processing || calculatedNetPay <= 0}
+              disabled={isProcessing || calculatedNetPay <= 0}
               className="flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md transition cursor-pointer disabled:opacity-50 text-center"
             >
-              {processing ? (
-                <Loader size="sm" text="Disbursing..." className="text-white" />
+              {isProcessing ? (
+                <span className="inline-flex items-center gap-1.5"><SpinnerLoader size="xs" tone="white" /><span>Disbursing...</span></span>
               ) : (
                 <>
                   <CheckCircle2 size={14} />
-                  <span>Confirm & Disburse {formatCurrency(calculatedNetPay)}</span>
+                  <span>Confirm & Disburse {formattedCalculatedNetPay2}</span>
                 </>
               )}
             </button>

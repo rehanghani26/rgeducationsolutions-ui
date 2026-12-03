@@ -35,7 +35,7 @@ export default function MasterScheduleEditor({ initial, onSaved, onCancel, setBu
   const [draft, setDraft] = useState(initial);
   const [dayId, setDayId] = useState(initial.days[0]);
   const [error, setError] = useState(null);
-  const [saving, setSaving] = useState(false);
+  const [isSaving, setSaving] = useState(false);
   const heading = useRef(null);
   const day = draft.daySchedules[dayId];
   const typeIsFixed = Boolean(draft._id);
@@ -83,7 +83,7 @@ export default function MasterScheduleEditor({ initial, onSaved, onCancel, setBu
 
   async function save(event) {
     event.preventDefault();
-    if (saving) return;
+    if (isSaving) return;
     setError(null);
     try {
       const payload = schedulePayload(draft);
@@ -100,7 +100,7 @@ export default function MasterScheduleEditor({ initial, onSaved, onCancel, setBu
 
   return <form className="proc-panel proc-pad bell-editor" onSubmit={save}>
     <h2 ref={heading} tabIndex={-1} className="bell-section-title outline-none">{draft._id ? 'Edit Schedule' : 'New Schedule'}</h2>
-    <fieldset disabled={saving} className="bell-editor-fields">
+    <fieldset disabled={isSaving} className="bell-editor-fields">
       <div className="bell-editor-grid bell-editor-identity">
         <Input required label="Schedule name" name="scheduleName" value={draft.name}
           onChange={(event) => setDraft({ ...draft, name: event.target.value })} />
@@ -121,10 +121,14 @@ export default function MasterScheduleEditor({ initial, onSaved, onCancel, setBu
         <div className="bell-section-heading">
           <h3 className="bell-field-title">Daily periods</h3>
           <div className="bell-tabs" role="group" aria-label="Select day to edit">
-            {DAYS_OF_WEEK.filter(({ id }) => draft.days.includes(id)).map(({ id, label, short }) => (
+            {DAYS_OF_WEEK.filter(({ id }) => draft.days.includes(id)).map(({ id, label, short }) => {
+              const handleDayIdChange = () => { setDayId(id); setError(null); };
+
+              return  (
               <button type="button" key={id} aria-label={'Edit ' + label} aria-pressed={id === dayId}
-                onClick={() => { setDayId(id); setError(null); }}>{short}</button>
-            ))}
+                onClick={handleDayIdChange}>{short}</button>
+            );
+            })}
           </div>
         </div>
         <div className="bell-editor-grid">
@@ -182,8 +186,8 @@ export default function MasterScheduleEditor({ initial, onSaved, onCancel, setBu
     </fieldset>
     <ErrorMessage error={error} />
     <div className="proc-form-footer">
-      <button type="button" className="proc-btn" disabled={saving} onClick={onCancel}>Cancel</button>
-      <button type="submit" className="proc-btn proc-primary" disabled={saving}>{saving ? 'Saving…' : 'Save Schedule'}</button>
+      <button type="button" className="proc-btn" disabled={isSaving} onClick={onCancel}>Cancel</button>
+      <button type="submit" className="proc-btn proc-primary" disabled={isSaving}>{isSaving ? 'Saving…' : 'Save Schedule'}</button>
     </div>
   </form>;
 }

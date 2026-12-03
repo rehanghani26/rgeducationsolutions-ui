@@ -2,8 +2,9 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Edit3 } from 'lucide-react';
 import Tabs from './Tabs.jsx';
+import SidebarTabs from './SidebarTabs.jsx';
 import StatusBadge from './StatusBadge.jsx';
-import Loader from './Loader.jsx';
+import { ProfileSkeleton } from './Loader.jsx';
 
 const DetailPageLayout = ({
   backTo,
@@ -16,11 +17,14 @@ const DetailPageLayout = ({
   tabs,
   activeTab,
   onTabChange,
+  tabVariant = 'horizontal',
+  sidebarTitle = 'Sections',
+  sidebarPosition = 'right',
   children,
   loading = false,
 }) => {
   if (loading) {
-    return <Loader fullPage size="lg" text="Loading..." className="py-24" />;
+    return <ProfileSkeleton tabs={4} cards={3} label="Loading record details…" />;
   }
 
   return (
@@ -61,12 +65,24 @@ const DetailPageLayout = ({
       </div>
 
       {tabs && (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm">
-          <div className="px-4 pt-2">
-            <Tabs tabs={tabs} activeTab={activeTab} onChange={onTabChange} />
+        tabVariant === 'sidebar' || tabVariant === 'right-sidebar' ? (
+          <SidebarTabs
+            tabs={tabs}
+            activeTab={activeTab}
+            onChange={onTabChange}
+            title={sidebarTitle}
+            position={tabVariant === 'right-sidebar' ? 'right' : sidebarPosition}
+          >
+            {children}
+          </SidebarTabs>
+        ) : (
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm">
+            <div className="px-4 pt-2">
+              <Tabs tabs={tabs} activeTab={activeTab} onChange={onTabChange} />
+            </div>
+            <div className="p-6">{children}</div>
           </div>
-          <div className="p-6">{children}</div>
-        </div>
+        )
       )}
 
       {!tabs && children}

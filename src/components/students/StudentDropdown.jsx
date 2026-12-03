@@ -25,7 +25,7 @@ export default function StudentDropdown({
   value, onChange, sessionId, loadStudents = loadStudentList, excludeIds = empty, disabled = false, label = 'Student',
 }) {
   const fieldId = useId();
-  const [open, setOpen] = useState(false);
+  const [isOpen, setOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
@@ -40,7 +40,7 @@ export default function StudentDropdown({
   }, [search]);
 
   useEffect(() => {
-    if (!open || disabled) return undefined;
+    if (!isOpen || disabled) return undefined;
     const request = new AbortController();
     loadStudents({ search: query, page, limit: PAGE_SIZE, sessionId, signal: request.signal })
       .then(({ students, pagination }) => {
@@ -57,13 +57,17 @@ export default function StudentDropdown({
         if (!request.signal.aborted) setResult({ query, page, sessionId, loadStudents, error: true, options: [] });
       });
     return () => request.abort();
-  }, [open, disabled, query, page, loadStudents, sessionId]);
+  }, [isOpen, disabled, query, page, loadStudents, sessionId]);
 
   const current = result?.query === query && result?.sessionId === sessionId && result?.loadStudents === loadStudents ? result : null;
-  const loading = open && (current?.page !== page || search.trim() !== query);
+  const loading = isOpen && (current?.page !== page || search.trim() !== query);
   const excluded = new Set(excludeIds.map(String));
   const options = (current?.options || empty).filter(({ value }) => !excluded.has(value));
   const more = Boolean(current && current.pages > page);
+
+  const handlePageChange = () => { setPage(1); setOpen(true); };
+
+  const handleOpenChange = () => { setOpen(false); setSearch(''); };
 
   return <div className="form-field min-w-0">
     <FieldLabel htmlFor={fieldId}>{label}</FieldLabel>
@@ -72,15 +76,15 @@ export default function StudentDropdown({
       placeholder="Search name or admission no."
       loadingMessage={() => 'Searching students…'}
       noOptionsMessage={() => current?.error ? 'Unable to load students. Reopen to retry.' : 'No matching students'}
-      onMenuOpen={() => { setPage(1); setOpen(true); }}
-      onMenuClose={() => { setOpen(false); setSearch(''); }}
+      onMenuOpen={handlePageChange}
+      onMenuClose={handleOpenChange}
       onInputChange={(input, { action }) => { if (action === 'input-change') setSearch(input); }}
       onMenuScrollToBottom={() => { if (more && !loading) setPage(page + 1); }}
       onChange={(option) => onChange(option ? {
         studentId: option.studentId, studentName: option.studentName, admissionNumber: option.admissionNumber,
       } : null)}
     />
-    {open && more && !loading && options.length < 6 && (
+    {isOpen && more && !loading && options.length < 6 && (
       <button type="button" className="form-hint text-left underline"
         onMouseDown={(event) => event.preventDefault()} onClick={() => setPage(page + 1)}>Load more students</button>
     )}

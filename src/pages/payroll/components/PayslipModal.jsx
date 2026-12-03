@@ -32,6 +32,18 @@ const PayslipModal = ({ isOpen, onClose, staff, month, year }) => {
     window.print();
   };
 
+  const formattedBasic = formatCurrency(basic);
+  const formattedHra = formatCurrency(struct.hra || 0);
+  const formattedDa = formatCurrency(struct.da || 0);
+  const formattedSpecialAllowance = formatCurrency(struct.specialAllowance || 0);
+  const formattedBasic2 = formatCurrency(basic + allowances);
+  const formattedPfDeduction = formatCurrency(struct.pfDeduction || 0);
+  const formattedTaxDeduction = formatCurrency(struct.taxDeduction || 0);
+  const formattedOtherDeductions = formatCurrency(struct.otherDeductions || 0);
+  const formattedLopDeduction = formatCurrency(lopDeduction);
+  const formattedTotalDeductions = formatCurrency(totalDeductions);
+  const formattedNet = formatCurrency(net);
+
   return (
     <Modal
       isOpen={isOpen}
@@ -116,23 +128,23 @@ const PayslipModal = ({ isOpen, onClose, staff, month, year }) => {
               <div className="divide-y divide-slate-100 dark:divide-slate-800 text-xs p-3 space-y-2">
                 <div className="flex justify-between pt-1">
                   <span className="text-slate-600 dark:text-slate-400">Basic Pay</span>
-                  <span className="font-bold">{formatCurrency(basic)}</span>
+                  <span className="font-bold">{formattedBasic}</span>
                 </div>
                 <div className="flex justify-between pt-2">
                   <span className="text-slate-600 dark:text-slate-400">House Rent Allowance (HRA)</span>
-                  <span className="font-bold">{formatCurrency(struct.hra || 0)}</span>
+                  <span className="font-bold">{formattedHra}</span>
                 </div>
                 <div className="flex justify-between pt-2">
                   <span className="text-slate-600 dark:text-slate-400">Dearness Allowance (DA)</span>
-                  <span className="font-bold">{formatCurrency(struct.da || 0)}</span>
+                  <span className="font-bold">{formattedDa}</span>
                 </div>
                 <div className="flex justify-between pt-2">
                   <span className="text-slate-600 dark:text-slate-400">Special Allowance</span>
-                  <span className="font-bold">{formatCurrency(struct.specialAllowance || 0)}</span>
+                  <span className="font-bold">{formattedSpecialAllowance}</span>
                 </div>
                 <div className="flex justify-between pt-2 border-t border-slate-200 dark:border-slate-700 font-extrabold text-emerald-600 dark:text-emerald-400">
                   <span>Gross Earnings</span>
-                  <span>{formatCurrency(basic + allowances)}</span>
+                  <span>{formattedBasic2}</span>
                 </div>
               </div>
             </div>
@@ -147,26 +159,26 @@ const PayslipModal = ({ isOpen, onClose, staff, month, year }) => {
               <div className="divide-y divide-slate-100 dark:divide-slate-800 text-xs p-3 space-y-2">
                 <div className="flex justify-between pt-1">
                   <span className="text-slate-600 dark:text-slate-400">Provident Fund (PF)</span>
-                  <span className="font-bold text-rose-500">-{formatCurrency(struct.pfDeduction || 0)}</span>
+                  <span className="font-bold text-rose-500">-{formattedPfDeduction}</span>
                 </div>
                 <div className="flex justify-between pt-2">
                   <span className="text-slate-600 dark:text-slate-400">TDS / Professional Tax</span>
-                  <span className="font-bold text-rose-500">-{formatCurrency(struct.taxDeduction || 0)}</span>
+                  <span className="font-bold text-rose-500">-{formattedTaxDeduction}</span>
                 </div>
                 <div className="flex justify-between pt-2">
                   <span className="text-slate-600 dark:text-slate-400">Other Policy Deductions</span>
-                  <span className="font-bold text-rose-500">-{formatCurrency(struct.otherDeductions || 0)}</span>
+                  <span className="font-bold text-rose-500">-{formattedOtherDeductions}</span>
                 </div>
                 {/* LOP Attendance Deduction */}
                 <div className="flex justify-between pt-2 bg-rose-50/50 dark:bg-rose-950/20 px-2 py-1 rounded">
                   <span className="text-rose-700 dark:text-rose-300 font-bold">
                     Attendance LOP ({lopDays} days)
                   </span>
-                  <span className="font-extrabold text-rose-600">-{formatCurrency(lopDeduction)}</span>
+                  <span className="font-extrabold text-rose-600">-{formattedLopDeduction}</span>
                 </div>
                 <div className="flex justify-between pt-2 border-t border-slate-200 dark:border-slate-700 font-extrabold text-rose-600 dark:text-rose-400">
                   <span>Total Deductions</span>
-                  <span>-{formatCurrency(totalDeductions)}</span>
+                  <span>-{formattedTotalDeductions}</span>
                 </div>
               </div>
             </div>
@@ -183,7 +195,7 @@ const PayslipModal = ({ isOpen, onClose, staff, month, year }) => {
               </span>
             </div>
             <span className="text-2xl font-black text-orange-600 dark:text-orange-400">
-              {formatCurrency(net)}
+              {formattedNet}
             </span>
           </div>
 

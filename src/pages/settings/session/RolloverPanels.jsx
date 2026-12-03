@@ -84,7 +84,7 @@ export function SessionUpgrade({ source, targetId, busy, setBusy, onFinished, on
     heading.current?.focus({ preventScroll: true });
   }, []);
 
-  async function confirm() {
+  async function handleConfirmRollover() {
     if (busy || !plan?.version || issues.length || mismatchedTarget || approved) return;
     setBusy(true);
     setError(null);
@@ -159,7 +159,7 @@ export function SessionUpgrade({ source, targetId, busy, setBusy, onFinished, on
       <div className="proc-form-footer">
         <button type="button" className="proc-btn" onClick={onCancel} disabled={busy}>{approved ? 'Done' : 'Cancel'}</button>
         {plan?.version && !mismatchedTarget && !approved && (
-          <button type="button" className="proc-btn proc-primary" onClick={confirm} disabled={busy || issues.length > 0}>
+          <button type="button" className="proc-btn proc-primary" onClick={handleConfirmRollover} disabled={busy || issues.length > 0}>
             {busy ? 'Saving…' : plan.due ? 'Confirm Upgrade' : 'Approve Scheduled Upgrade'}
           </button>
         )}

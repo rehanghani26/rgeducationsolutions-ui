@@ -3,23 +3,25 @@ import { useDispatch, useSelector } from 'react-redux';
 import { fetchMe } from '../store/slices/authSlice.js';
 import { fetchRolePermissions } from '../store/slices/roleAccessSlice.js';
 
-const SessionBootstrap = ({ children }) => {
+export default function SessionBootstrap({ children }) {
   const dispatch = useDispatch();
   const { token, user } = useSelector((state) => state.auth);
-  const { isLoaded } = useSelector((state) => state.roleAccess || {});
 
   useEffect(() => {
-    if (token) {
-      if (!user) {
-        dispatch(fetchMe());
-      }
-      if (!isLoaded) {
-        dispatch(fetchRolePermissions(false));
-      }
-    }
-  }, [dispatch, token, user, isLoaded]);
+    if (token && !user) dispatch(fetchMe());
+  }, [dispatch, token, user]);
+
+  useEffect(() => {
+    if (!token) return undefined;
+    const refresh = () => dispatch(fetchRolePermissions(token));
+    refresh();
+    window.addEventListener('focus', refresh);
+    const timer = window.setInterval(refresh, 60_000);
+    return () => {
+      window.removeEventListener('focus', refresh);
+      window.clearInterval(timer);
+    };
+  }, [dispatch, token]);
 
   return children;
-};
-
-export default SessionBootstrap;
+}

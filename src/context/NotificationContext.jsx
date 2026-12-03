@@ -38,7 +38,7 @@ export function NotificationProvider({ children }) {
 
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [pushConfig, setPushConfig] = useState(null);
   const [browserPushState, setBrowserPushState] = useState(() => {
     if (typeof window === 'undefined' || !('Notification' in window)) return 'unsupported';
@@ -47,7 +47,7 @@ export function NotificationProvider({ children }) {
     if (!isBrowserPushSupported()) return 'unsupported';
     return 'unsubscribed';
   });
-  const [pushBusy, setPushBusy] = useState(false);
+  const [isPushBusy, setPushBusy] = useState(false);
 
   const sseAbortRef = useRef(null);
   const seenIdsRef = useRef(new Set());
@@ -362,10 +362,10 @@ export function NotificationProvider({ children }) {
   const value = {
     notifications,
     unreadCount,
-    loading,
+    loading: isLoading,
     pushConfig,
     browserPushState,
-    pushBusy,
+    pushBusy: isPushBusy,
     refreshNotifications,
     refreshPushConfig,
     markRead,

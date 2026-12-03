@@ -19,13 +19,14 @@ import { getUserFromStorage } from "../../../config/access.jsx";
 import { MONTH_OPTIONS } from "../../../constants";
 import { dateOnly, formatDate, getDayName } from "../../../utils";
 import { SelectInput } from '../../../components/ui/FormControls.jsx';
+import { Skeleton, SpinnerLoader, TableSkeleton } from '../../../components/ui/Loader.jsx';
 
 const StudentAttendance = ({ studentId: propStudentId }) => {
   const authUser = useSelector((state) => state.auth?.user);
   const user = authUser || getUserFromStorage() || {};
   const currentStudentId = propStudentId || user._id || user.id || user.studentId;
 
-  const [loading, setLoading] = useState(true);
+  const [isLoading, setLoading] = useState(true);
   const [summary, setSummary] = useState(null);
   const [logs, setLogs] = useState([]);
   const [searchDate, setSearchDate] = useState("");
@@ -130,11 +131,11 @@ const StudentAttendance = ({ studentId: propStudentId }) => {
 
         <button
           onClick={fetchAttendance}
-          disabled={loading}
+          disabled={isLoading}
           className="flex cursor-pointer items-center gap-2 self-start rounded-2xl border border-slate-200 bg-slate-100 px-4 py-2.5 text-xs font-bold text-slate-700 transition-all hover:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 md:self-auto"
         >
-          <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
-          <span>Refresh Record</span>
+          {isLoading ? <SpinnerLoader size="xs" /> : <RefreshCw size={14} />}
+          <span>{isLoading ? "Refreshing..." : "Refresh Record"}</span>
         </button>
       </div>
 
@@ -209,31 +210,31 @@ const StudentAttendance = ({ studentId: propStudentId }) => {
       <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <div className="space-y-1 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800/80 dark:bg-[#1C1B1A]">
           <span className="text-[11px] font-semibold text-slate-400">Total Tracked Days</span>
-          <h3 className="text-2xl font-black text-slate-900 dark:text-white">{totalDays} Days</h3>
+          {isLoading ? <Skeleton className="h-8 w-20" /> : <h3 className="text-2xl font-black text-slate-900 dark:text-white">{totalDays} Days</h3>}
           <span className="text-[10px] text-indigo-400 font-bold">Academic Session</span>
         </div>
 
         <div className="space-y-1 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800/80 dark:bg-[#1C1B1A]">
           <span className="text-[11px] font-semibold text-slate-400">Days Present</span>
-          <h3 className="text-2xl font-black text-emerald-400">{presentCount} Days</h3>
+          {isLoading ? <Skeleton className="h-8 w-20" /> : <h3 className="text-2xl font-black text-emerald-400">{presentCount} Days</h3>}
           <span className="text-[10px] text-emerald-400 font-bold">Full Attendance</span>
         </div>
 
         <div className="space-y-1 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800/80 dark:bg-[#1C1B1A]">
           <span className="text-[11px] font-semibold text-slate-400">Days Absent</span>
-          <h3 className="text-2xl font-black text-rose-400">{absentCount} Days</h3>
+          {isLoading ? <Skeleton className="h-8 w-20" /> : <h3 className="text-2xl font-black text-rose-400">{absentCount} Days</h3>}
           <span className="text-[10px] text-rose-400 font-bold">Unexcused / Leave</span>
         </div>
 
         <div className="space-y-1 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800/80 dark:bg-[#1C1B1A]">
           <span className="text-[11px] font-semibold text-slate-400">Late / Half Day</span>
-          <h3 className="text-2xl font-black text-amber-400">{lateCount + halfDayCount} Days</h3>
+          {isLoading ? <Skeleton className="h-8 w-20" /> : <h3 className="text-2xl font-black text-amber-400">{lateCount + halfDayCount} Days</h3>}
           <span className="text-[10px] text-amber-400 font-bold">Late Arrival</span>
         </div>
 
         <div className="col-span-2 space-y-1 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800/80 dark:bg-[#1C1B1A] sm:col-span-1">
           <span className="text-[11px] font-semibold text-slate-400">Attendance Percentage</span>
-          <h3 className="text-2xl font-black text-indigo-400">{percentage}</h3>
+          {isLoading ? <Skeleton className="h-8 w-16" accent /> : <h3 className="text-2xl font-black text-indigo-400">{percentage}</h3>}
           <span className="text-[10px] text-emerald-400 font-bold">Good Standing Badge</span>
         </div>
       </div>
@@ -306,10 +307,10 @@ const StudentAttendance = ({ studentId: propStudentId }) => {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 font-medium dark:divide-slate-800/60">
-              {loading ? (
+              {isLoading ? (
                 <tr>
-                  <td colSpan={6} className="py-12 text-center text-slate-400 font-semibold">
-                    Loading day-wise attendance records...
+                  <td colSpan={6} className="p-4">
+                    <TableSkeleton rows={5} cols={6} showHeader={false} label="Loading day-wise attendance records..." />
                   </td>
                 </tr>
               ) : filteredLogs.length === 0 ? (

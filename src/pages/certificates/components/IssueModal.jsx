@@ -14,6 +14,8 @@ import { getClasses } from '../../../services/erpService.js';
 import Modal from '../../../components/ui/Modal.jsx';
 import { SelectInput } from '../../../components/ui/FormControls.jsx';
 import { bg, border, text, input } from '@/theme/color';
+import { toast } from 'react-toastify';
+import { DotsLoader, ListFeedSkeleton, SpinnerLoader } from '../../../components/ui/Loader.jsx';
 
 export default function IssueModal({
   isOpen,
@@ -35,8 +37,8 @@ export default function IssueModal({
   const [recipientsList, setRecipientsList] = useState([]);
   const [selectedRecipientId, setSelectedRecipientId] = useState(initialRecipientId || '');
   const [selectedBulkIds, setSelectedBulkIds] = useState([]);
-  const [loadingRecipients, setLoadingRecipients] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
+  const [isLoadingRecipients, setLoadingRecipients] = useState(false);
+  const [isSubmitting, setSubmitting] = useState(false);
 
   const certTemplates = getTemplatesByCategory('certificate');
 
@@ -112,7 +114,7 @@ export default function IssueModal({
     try {
       if (mode === 'single') {
         if (!selectedRecipientId) {
-          alert('Please select a recipient');
+          toast.error('Please select a recipient');
           setSubmitting(false);
           return;
         }
@@ -129,7 +131,7 @@ export default function IssueModal({
       } else {
         // Bulk mode
         if (selectedBulkIds.length === 0) {
-          alert('Please select at least one recipient for bulk issue');
+          toast.error('Please select at least one recipient for bulk issue');
           setSubmitting(false);
           return;
         }
@@ -155,6 +157,12 @@ export default function IssueModal({
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleRecipientTypeChange = (e) => {
+    setRecipientType(e.target.value);
+    setSelectedRecipientId('');
+    setSelectedBulkIds([]);
   };
 
   return (
@@ -223,11 +231,7 @@ export default function IssueModal({
               <label className={`block text-xs font-medium ${text.primary} mb-1.5`}>Recipient Category</label>
               <SelectInput
                 value={recipientType}
-                onChange={(e) => {
-                  setRecipientType(e.target.value);
-                  setSelectedRecipientId('');
-                  setSelectedBulkIds([]);
-                }}
+                onChange={handleRecipientTypeChange}
                 className={`${input.select} px-3 py-2 text-xs`}
               >
                 <option value="student">Student</option>
@@ -306,10 +310,10 @@ export default function IssueModal({
               <label className={`block text-xs font-medium ${text.primary} mb-1.5`}>
                 Select Recipient ({recipientsList.length} available)
               </label>
-              {loadingRecipients ? (
+              {isLoadingRecipients ? (
                 <div className={`flex items-center gap-2 text-xs ${text.secondary} py-3`}>
-                  <Loader2 size={14} className="animate-spin text-amber-500 dark:text-amber-400" />
-                  Loading recipients...
+                  <DotsLoader size="sm" text="Loading recipients..." />
+
                 </div>
               ) : (
                 <SelectInput
@@ -349,8 +353,8 @@ export default function IssueModal({
               </div>
 
               <div className={`max-h-48 overflow-y-auto border ${border.default} rounded-xl ${bg.surfaceSubtle} p-2 space-y-1`}>
-                {loadingRecipients ? (
-                  <div className={`p-4 text-center text-xs ${text.secondary}`}>Loading...</div>
+                {isLoadingRecipients ? (
+                  <ListFeedSkeleton rows={4} compact className="p-2" label="Loading recipients..." />
                 ) : recipientsList.length === 0 ? (
                   <div className={`p-4 text-center text-xs ${text.secondary}`}>No recipients found</div>
                 ) : (
@@ -425,12 +429,12 @@ export default function IssueModal({
             </button>
             <button
               type="submit"
-              disabled={submitting}
+              disabled={isSubmitting}
               className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white text-xs font-bold rounded-xl shadow-md hover:shadow-orange-500/25 transition disabled:opacity-50 cursor-pointer"
             >
-              {submitting ? (
+              {isSubmitting ? (
                 <>
-                  <Loader2 size={14} className="animate-spin" />
+                  <SpinnerLoader size="xs" tone="white" />
                   <span>Issuing...</span>
                 </>
               ) : (

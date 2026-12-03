@@ -9,7 +9,7 @@ import { SelectInput } from '../../../components/ui/FormControls.jsx';
 export function AssignmentDialog({ selection, assignment, options, canCopy, onRetry, onApply, onClose }) {
   const subjectList = useId();
   const [draft, setDraft] = useState(assignment || emptyAllocation);
-  const [copy, setCopy] = useState(false);
+  const [shouldCopy, setCopy] = useState(false);
   const { day, slot } = selection;
   const syllabus = options.syllabus?.subjects || [];
   const names = new Map([...syllabus.map((item) => item.subjectName), ...options.subjects]
@@ -39,7 +39,7 @@ export function AssignmentDialog({ selection, assignment, options, canCopy, onRe
       roomNo: draft.roomNo.trim(),
       bookName: book || '',
       subjectCode: draft.subjectCode || subject?.subjectCode || '',
-    }, copy);
+    }, shouldCopy);
   }
 
   const footer = <>
@@ -81,7 +81,7 @@ export function AssignmentDialog({ selection, assignment, options, canCopy, onRe
           </Field>
         </div>
         {canCopy && <label className="ct-copy-option">
-          <input type="checkbox" checked={copy} onChange={(event) => setCopy(event.target.checked)} />
+          <input type="checkbox" checked={shouldCopy} onChange={(event) => setCopy(event.target.checked)} />
           <span><strong>Apply to other school days</strong><small>Replace assignments for {slot.label} on days that have it.</small></span>
         </label>}
       </div>

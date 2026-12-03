@@ -18,14 +18,31 @@ export { default as ReactSelect }        from './ui/ReactSelect.jsx';
 export { default as FormTextarea }      from './ui/FormTextarea.jsx';
 export { CheckboxInput, Input, SelectInput, SwitchInput, TextareaInput } from './ui/FormControls.jsx';
 export { default as MultiSelect }       from './ui/MultiSelect.jsx';
-export { default as Loader }            from './ui/Loader.jsx';
+export {
+  default as Loader,
+  AppGateLoader,
+  SpinnerLoader,
+  DotsLoader,
+  WaveLoader,
+  ProgressBarLoader,
+  OverlayLoader,
+  Skeleton,
+  DashboardSkeleton,
+  TableSkeleton,
+  CardGridSkeleton,
+  ProfileSkeleton,
+  DetailSplitSkeleton,
+  ListFeedSkeleton,
+  FormSkeleton,
+  ChartSkeleton,
+} from './ui/Loader.jsx';
 export { default as Modal }             from './ui/Modal.jsx';
 export { default as PageHeader }        from './ui/PageHeader.jsx';
-export { default as PermissionMatrix }  from './ui/PermissionMatrix.jsx';
 export { default as SearchFilters }     from './ui/SearchFilters.jsx';
 export { default as StatsCard }         from './ui/StatsCard.jsx';
 export { default as StatusBadge }       from './ui/StatusBadge.jsx';
 export { default as Tabs }              from './ui/Tabs.jsx';
+export { default as SidebarTabs }       from './ui/SidebarTabs.jsx';
 export { default as ThemeToggle }       from './ui/ThemeToggle.jsx';
 export { default as Toggle }            from './ui/Toggle.jsx';
 export { default as SessionBootstrap }  from './SessionBootstrap.jsx';

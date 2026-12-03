@@ -2,6 +2,7 @@ import PropTypes from "prop-types";
 import { memo, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AlertTriangle } from "lucide-react";
+import { SpinnerLoader } from "./Loader.jsx";
 import "./procurement.css";
 
 const ConfirmationBox = ({
@@ -15,6 +16,7 @@ const ConfirmationBox = ({
   rightButtonName = "Yes",
   rightButtonDisabled = false,
   leftButtonDisabled = false,
+  loading = false,
   onLeftButtonClick = () => {},
   onRightButtonClick = () => {},
 }) => {
@@ -82,7 +84,7 @@ const ConfirmationBox = ({
             ref={cancelButton}
             type="button"
             onClick={onLeftButtonClick}
-            disabled={leftButtonDisabled || isSubmitting}
+            disabled={leftButtonDisabled || isSubmitting || loading}
             className="proc-btn rounded-md"
           >
             {leftButtonName}
@@ -90,10 +92,11 @@ const ConfirmationBox = ({
           <button
             type="button"
             onClick={handleRightClick}
-            disabled={rightButtonDisabled || isSubmitting}
+            disabled={rightButtonDisabled || isSubmitting || loading}
             className="proc-btn proc-primary rounded-md"
           >
-            {rightButtonName}
+            {(loading || isSubmitting) && <SpinnerLoader size="xs" tone="white" />}
+            <span>{rightButtonName}</span>
           </button>
         </div>
       </div>
@@ -113,6 +116,7 @@ ConfirmationBox.propTypes = {
   rightButtonName: PropTypes.string,
   rightButtonDisabled: PropTypes.bool,
   leftButtonDisabled: PropTypes.bool,
+  loading: PropTypes.bool,
   onLeftButtonClick: PropTypes.func,
   onRightButtonClick: PropTypes.func,
 };

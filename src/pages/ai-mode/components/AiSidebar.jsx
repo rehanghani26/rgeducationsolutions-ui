@@ -176,6 +176,12 @@ export default function AISidebar({
     setEditingId(null);
   };
 
+  const handleImgError = (e) => {
+    e.currentTarget.style.display = "none";
+    const fallback = e.currentTarget.nextSibling;
+    if (fallback) fallback.style.display = "flex";
+  };
+
   return (
     <>
       {/* Mobile Backdrop */}
@@ -222,11 +228,7 @@ export default function AISidebar({
                     objectFit: "contain",
                     mixBlendMode: "screen",
                   }}
-                  onError={(e) => {
-                    e.currentTarget.style.display = "none";
-                    const fallback = e.currentTarget.nextSibling;
-                    if (fallback) fallback.style.display = "flex";
-                  }}
+                  onError={handleImgError}
                 />
                 <div
                   style={{ display: "none" }}
@@ -303,6 +305,11 @@ export default function AISidebar({
                       const isActive = sess.id === activeSessionId;
                       const isEditing = editingId === sess.id;
 
+                      const handleSaveRenameAction = (e) => {
+                        if (e.key === "Enter") handleSaveRename(e, sess.id);
+                        if (e.key === "Escape") handleCancelRename(e);
+                      };
+
                       return (
                         <div
                           key={sess.id}
@@ -331,10 +338,7 @@ export default function AISidebar({
                                 value={editTitle}
                                 onChange={(e) => setEditTitle(e.target.value)}
                                 onClick={(e) => e.stopPropagation()}
-                                onKeyDown={(e) => {
-                                  if (e.key === "Enter") handleSaveRename(e, sess.id);
-                                  if (e.key === "Escape") handleCancelRename(e);
-                                }}
+                                onKeyDown={handleSaveRenameAction}
                                 autoFocus
                                 className="w-full rounded bg-[#141416] px-1.5 py-0.5 text-[11.5px] text-white border border-[#FF7900] outline-none"
                               />

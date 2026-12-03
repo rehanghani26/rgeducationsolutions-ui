@@ -2,6 +2,7 @@ import React, { useRef, useEffect } from "react";
 import { Send, RefreshCw, Mic, Volume2, Square, Sparkles } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import AIQuickActions from "./AIQuickActions.jsx";
+import { SpinnerLoader } from "../../../components/ui/Loader.jsx";
 
 export default function AIMessageComposer({
   inputPrompt = "",
@@ -161,7 +162,7 @@ export default function AIMessageComposer({
               title="Send message (Enter)"
             >
               {loading ? (
-                <RefreshCw className="h-4 w-4 animate-spin text-[#FFA000]" />
+                <SpinnerLoader size="xs" />
               ) : (
                 <Send className="h-4 w-4" />
               )}

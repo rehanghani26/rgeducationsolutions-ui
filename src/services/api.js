@@ -6,13 +6,13 @@ import {
 } from "./apiErrors.js";
 
 // ─── API URL Configuration (Easily Switch Local / Dev) ──────────────────────
-const local_url = "http://localhost:5000/api/v1";
-const dev_url = "https://inventorymanagementserver-9tyo.onrender.com/api/v1";
+const localUrl = "http://localhost:5000/api/v1";
+const devUrl = "https://inventorymanagementserver-9tyo.onrender.com/api/v1";
 
-// Choose local_url or dev_url.
-const url = dev_url;
+// Choose localUrl or devUrl.
+const apiBaseUrl = devUrl;
 
-export const API_BASE_URL = url;
+export const API_BASE_URL = apiBaseUrl;
 export const API_HEALTH_URL =
   API_BASE_URL.replace(/\/api(?:\/v\d+)?$/, "") + "/api/health";
 
@@ -23,6 +23,28 @@ const api = axios.create({
   },
   withCredentials: true,
 });
+
+const publicApiPaths = [
+  "/auth/login",
+  "/auth/signup",
+  "/auth/school-check",
+  "/auth/setup-status",
+  "/auth/has-users",
+  "/auth/send-otp",
+  "/auth/verify-otp",
+  "/auth/forgot",
+  "/auth/reset",
+  "/certificates/verify",
+];
+
+function isPublicApiRoute(url) {
+  return publicApiPaths.some((path) => url.includes(path));
+}
+
+function getStoredAccessToken() {
+  const token = localStorage.getItem("token");
+  return token && token !== "undefined" && token !== "null" ? token : null;
+}
 
 api.interceptors.request.use(
   (config) => {
@@ -37,29 +59,13 @@ api.interceptors.request.use(
       config.headers["x-school-id"] = schoolIdentifier;
       config.headers["x-collection-name"] = schoolIdentifier;
     }
-
-    const rawToken = localStorage.getItem("token");
-    const token =
-      rawToken && rawToken !== "undefined" && rawToken !== "null"
-        ? rawToken
-        : null;
+    const token = getStoredAccessToken();
 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     } else {
       // When not logged in, only allow public auth endpoints
-      const url = config.url || "";
-      const isPublicRoute =
-        url.includes("/auth/login") ||
-        url.includes("/auth/signup") ||
-        url.includes("/auth/school-check") ||
-        url.includes("/auth/setup-status") ||
-        url.includes("/auth/has-users") ||
-        url.includes("/auth/send-otp") ||
-        url.includes("/auth/verify-otp") ||
-        url.includes("/auth/forgot") ||
-        url.includes("/auth/reset") ||
-        url.includes("/certificates/verify");
+      const isPublicRoute = isPublicApiRoute(config.url || "");
 
       if (!isPublicRoute) {
         // Reject immediately so unauthenticated users do not hit any protected API

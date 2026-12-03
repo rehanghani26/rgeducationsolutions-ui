@@ -68,6 +68,11 @@ export default function AIDataTable({
     }
   };
 
+  const handleSearchTermChange = (e) => {
+    setSearchTerm(e.target.value);
+    setCurrentPage(1);
+  };
+
   return (
     <div className="my-3 overflow-hidden rounded-xl border border-[#303030] bg-[#1D1D1D] shadow-md">
       {/* Table Header toolbar */}
@@ -88,10 +93,7 @@ export default function AIDataTable({
             type="text"
             placeholder="Search records..."
             value={searchTerm}
-            onChange={(e) => {
-              setSearchTerm(e.target.value);
-              setCurrentPage(1);
-            }}
+            onChange={handleSearchTermChange}
             className="w-full rounded-lg border border-[#303030] bg-[#141414] py-1.5 pl-8 pr-3 text-[11px] text-[#FFFFFF] placeholder-[#A1A1AA] outline-none focus:border-[#FF7900] focus:ring-1 focus:ring-[#FF7900]"
           />
         </div>

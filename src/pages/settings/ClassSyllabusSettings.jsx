@@ -1,1 +1,1 @@
-﻿export { default } from '../academics/SyllabusEditor.jsx';
+﻿export { default } from '../academics/components/SyllabusEditor.jsx';

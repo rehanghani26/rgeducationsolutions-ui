@@ -17,7 +17,7 @@ function FallbackUI({ error: propError, resetErrorBoundary, compact = false }) {
   }
 
   const error = propError || routeError;
-  const [showDetails, setShowDetails] = useState(false);
+  const [shouldShowDetails, setShowDetails] = useState(false);
 
   const handleReset = () => {
     if (typeof resetErrorBoundary === "function") {
@@ -45,9 +45,6 @@ function FallbackUI({ error: propError, resetErrorBoundary, compact = false }) {
           ? "min-h-[350px] w-full py-12"
           : "min-h-screen w-full bg-[#FAF7F2] dark:bg-[#121214] text-stone-800 dark:text-stone-100"
       }`}
-      style={{
-        fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-      }}
     >
       <div
         className="w-full max-w-lg rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-8 text-center shadow-xl shadow-slate-200/50 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none transition-all"
@@ -98,15 +95,15 @@ function FallbackUI({ error: propError, resetErrorBoundary, compact = false }) {
               onClick={() => setShowDetails((prev) => !prev)}
               className="flex w-full items-center justify-between text-xs font-semibold text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 focus:outline-none"
             >
-              <span>{showDetails ? "Hide" : "Show"} Technical Details</span>
-              {showDetails ? (
+              <span>{shouldShowDetails ? "Hide" : "Show"} Technical Details</span>
+              {shouldShowDetails ? (
                 <ChevronUp className="h-3.5 w-3.5" />
               ) : (
                 <ChevronDown className="h-3.5 w-3.5" />
               )}
             </button>
 
-            {showDetails && (
+            {shouldShowDetails && (
               <div className="mt-2.5 max-h-48 overflow-y-auto rounded-lg bg-slate-100 p-3 text-xs text-red-600 dark:bg-slate-950/70 dark:text-red-400 font-mono">
                 <p className="font-bold break-words">{errorMessage}</p>
                 {errorStack && (

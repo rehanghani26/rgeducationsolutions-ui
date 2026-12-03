@@ -4,9 +4,10 @@
  * Includes PDF download per result.
  */
 
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { format } from 'date-fns';
 import { Download, TrendingUp, TrendingDown, Minus, Award } from 'lucide-react';
+import { SpinnerLoader } from '../ui/Loader.jsx';
 import MarksheetPDF, { downloadMarksheetPDF } from '../results/MarksheetPDF.jsx';
 
 const gradeColor = (grade) => {
@@ -32,14 +33,20 @@ const TrendIcon = ({ current, previous }) => {
 
 const ResultHistoryTable = ({ results = [], studentName = '', schoolName = 'RGES School' }) => {
   const pdfRefs = useRef({});
+  const [downloadingId, setDownloadingId] = useState(null);
 
   const handleDownload = async (result) => {
     const id = result._id || result.id;
     if (!pdfRefs.current[id]) return;
-    await downloadMarksheetPDF(
-      { current: pdfRefs.current[id] },
-      `Result_${studentName}_${result.examName || 'Exam'}`
-    );
+    setDownloadingId(id);
+    try {
+      await downloadMarksheetPDF(
+        { current: pdfRefs.current[id] },
+        `Result_${studentName}_${result.examName || 'Exam'}`
+      );
+    } finally {
+      setDownloadingId(null);
+    }
   };
 
   if (!results.length) {
@@ -184,10 +191,11 @@ const ResultHistoryTable = ({ results = [], studentName = '', schoolName = 'RGES
                     <td className="p-3 text-center">
                       <button
                         onClick={() => handleDownload(result)}
-                        className="inline-flex items-center gap-1 text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-200 bg-indigo-50 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 px-2.5 py-1.5 rounded-lg transition-colors"
+                        disabled={downloadingId === id}
+                        className="inline-flex items-center gap-1 text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-200 bg-indigo-50 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 px-2.5 py-1.5 rounded-lg transition-colors disabled:opacity-60"
                       >
-                        <Download size={11} />
-                        PDF
+                        {downloadingId === id ? <SpinnerLoader size="xs" /> : <Download size={11} />}
+                        {downloadingId === id ? 'Generating…' : 'PDF'}
                       </button>
 
                       {/* Hidden PDF Component for this result */}

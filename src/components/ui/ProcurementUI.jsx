@@ -1,5 +1,6 @@
-import { AlertCircle, ChevronLeft, ChevronRight, Loader2, Search } from 'lucide-react';
+import { AlertCircle, ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { apiMessage, recordId } from '../../utils/procurement.js';
+import Loader, { ProgressBarLoader, SpinnerLoader } from './Loader.jsx';
 import './procurement.css';
 import { Input } from './FormControls.jsx';
 
@@ -39,8 +40,36 @@ export function ErrorMessage({ error, onRetry }) {
   </div>;
 }
 
-export function Pending({ label = 'Loading records' }) {
-  return <div className="proc-empty" role="status"><Loader2 size={17} className="animate-spin" /> {label}</div>;
+export function Pending({
+  label = 'Loading records',
+  variant = 'spinner',
+  rows = 6,
+  cols = 5,
+  cards = 4,
+  sections = 2,
+  fields = 4,
+}) {
+  if (variant !== 'spinner') {
+    return (
+      <Loader
+        variant={variant}
+        text={label}
+        rows={rows}
+        cols={cols}
+        cards={cards}
+        sections={sections}
+        fields={fields}
+      />
+    );
+  }
+  return (
+    <div className="proc-empty flex-col gap-3 py-10" role="status" aria-busy="true">
+      <SpinnerLoader size="md" text={label} />
+      <div className="w-36">
+        <ProgressBarLoader compact />
+      </div>
+    </div>
+  );
 }
 
 export function SearchField({ value, onChange, label }) {

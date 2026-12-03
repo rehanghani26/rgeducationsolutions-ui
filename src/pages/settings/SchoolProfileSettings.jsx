@@ -1,3 +1,4 @@
+import { CanButton } from '../../config/access.jsx';
 import { postalSelection } from '../../utils/addressReference.js';
 import AddressPicker from '../../components/ui/AddressPicker.jsx';
 import React, { useState } from "react";
@@ -22,6 +23,7 @@ import { useSchoolBranding } from "../../context/SchoolBrandingContext.jsx";
 import { getUserFromStorage } from "../../config/access.jsx";
 import { Input, SelectInput } from '../../components/ui/FormControls.jsx';
 import { notifyApiError } from "../../services/apiErrors.js";
+import { SpinnerLoader } from "../../components/ui/Loader.jsx";
 
 const SchoolProfileSettings = ({ settings, setSettings, handleChange }) => {
   const { updateBranding } = useSchoolBranding();
@@ -33,8 +35,8 @@ const SchoolProfileSettings = ({ settings, setSettings, handleChange }) => {
   const [bannerPreview, setBannerPreview] = useState(
     settings?.schoolBanner || null
   );
-  const [logoUploading, setLogoUploading] = useState(false);
-  const [bannerUploading, setBannerUploading] = useState(false);
+  const [isLogoUploading, setLogoUploading] = useState(false);
+  const [isBannerUploading, setBannerUploading] = useState(false);
   const [logoProgress, setLogoProgress] = useState(0);
   const [bannerProgress, setBannerProgress] = useState(0);
 
@@ -656,16 +658,16 @@ const SchoolProfileSettings = ({ settings, setSettings, handleChange }) => {
               className="hidden"
             />
             <label htmlFor="logoInput" className="cursor-pointer">
-              {logoUploading ? (
+              {isLogoUploading ? (
                 <div className="space-y-2">
                   <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2">
                     <div
-                      className="bg-indigo-600 h-2 rounded-full transition-all"
+                      className="bg-gradient-to-r from-orange-500 to-amber-500 h-2 rounded-full transition-all"
                       style={{ width: `${logoProgress}%` }}
                     />
                   </div>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Uploading... {logoProgress}%
+                    <span className="inline-flex items-center gap-1.5"><SpinnerLoader size="xs" /> Uploading... {logoProgress}%</span>
                   </p>
                 </div>
               ) : (
@@ -700,13 +702,13 @@ const SchoolProfileSettings = ({ settings, setSettings, handleChange }) => {
                     </p>
                   </div>
                 </div>
-                <button
+                <CanButton id="DELETE_COMPANY_LOGO"><button
                   onClick={deleteLogo}
                   type="button"
                   className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition"
                 >
                   <X size={16} className="text-red-500" />
-                </button>
+                </button></CanButton>
               </div>
             </div>
           )}
@@ -731,16 +733,16 @@ const SchoolProfileSettings = ({ settings, setSettings, handleChange }) => {
               className="hidden"
             />
             <label htmlFor="bannerInput" className="cursor-pointer">
-              {bannerUploading ? (
+              {isBannerUploading ? (
                 <div className="space-y-2">
                   <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2">
                     <div
-                      className="bg-indigo-600 h-2 rounded-full transition-all"
+                      className="bg-gradient-to-r from-orange-500 to-amber-500 h-2 rounded-full transition-all"
                       style={{ width: `${bannerProgress}%` }}
                     />
                   </div>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Uploading... {bannerProgress}%
+                    <span className="inline-flex items-center gap-1.5"><SpinnerLoader size="xs" /> Uploading... {bannerProgress}%</span>
                   </p>
                 </div>
               ) : (
@@ -769,13 +771,13 @@ const SchoolProfileSettings = ({ settings, setSettings, handleChange }) => {
                   <p className="font-semibold text-xs text-slate-900 dark:text-white">
                     Banner Uploaded
                   </p>
-                  <button
+                  <CanButton id="UPDATE_SETTINGS"><button
                     onClick={deleteBanner}
                     type="button"
                     className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition"
                   >
                     <X size={16} className="text-red-500" />
-                  </button>
+                  </button></CanButton>
                 </div>
               </div>
             </div>

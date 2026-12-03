@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import { ChevronDown, ChevronRight, ChevronUp, ClipboardList, Layers, LayoutGrid, Link2, List } from 'lucide-react';
 import Button from './Button.jsx';
 import EmptyState from './EmptyState.jsx';
+import { DotsLoader, ListFeedSkeleton } from './Loader.jsx';
 import { badge, bg, border, card, text } from '../../theme/color.js';
 
 export default function ModuleHistory({
@@ -27,7 +28,7 @@ export default function ModuleHistory({
             aria-pressed={view === 'cards'} onClick={() => setView('cards')}>Cards</Button>
         </div>
       </div>
-      {loading && <p role="status" className={`p-4 text-sm ${text.secondary}`}>Loading history…</p>}
+      {loading && <ListFeedSkeleton rows={3} compact className="p-4" label="Loading history…" />}
       {error && <div className="flex flex-wrap items-center gap-2 p-4">
         <p role="alert" className={`text-sm ${text.danger}`}>{error}</p>
         <Button size="sm" variant="outline" onClick={onRetry}>Retry</Button>
@@ -56,7 +57,7 @@ export default function ModuleHistory({
           <h2 className={`truncate text-sm ${text.heading}`}>{title}</h2>
         </div>
         {!expanded && <div aria-live="polite" className={`col-span-2 row-start-2 min-w-0 text-xs md:col-span-1 md:col-start-2 md:row-start-1 md:border-l md:pl-4 ${border.default} ${text.secondary}`}>
-          {loading ? 'Loading history…' : error ? (
+          {loading ? <DotsLoader size="sm" text="Loading history…" /> : error ? (
             <div className="flex items-center gap-2">
               <p role="alert" className={`truncate ${text.danger}`}>{error}</p>
               <Button size="xs" variant="ghost" onClick={onRetry}>Retry</Button>

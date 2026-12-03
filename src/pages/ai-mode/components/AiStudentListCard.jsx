@@ -135,6 +135,36 @@ export default function AiStudentListCard({
     selectedGender !== "all" ||
     selectedBloodGroup !== "all";
 
+  const handleSearchTermChange = (e) => {
+    setSearchTerm(e.target.value);
+    setPage(1);
+  };
+
+  const handleSelectedClassChange = (e) => {
+    setSelectedClass(e.target.value);
+    setPage(1);
+  };
+
+  const handleSelectedSectionChange = (e) => {
+    setSelectedSection(e.target.value);
+    setPage(1);
+  };
+
+  const handleSelectedStatusChange = (e) => {
+    setSelectedStatus(e.target.value);
+    setPage(1);
+  };
+
+  const handleSelectedGenderChange = (e) => {
+    setSelectedGender(e.target.value);
+    setPage(1);
+  };
+
+  const handleSelectedBloodGroupChange = (e) => {
+    setSelectedBloodGroup(e.target.value);
+    setPage(1);
+  };
+
   return (
     <div
       className={`my-3 overflow-hidden rounded-2xl border ${border.default} ${bg.card} ${shadow.md} transition-all`}
@@ -194,10 +224,7 @@ export default function AiStudentListCard({
           <input
             type="text"
             value={searchTerm}
-            onChange={(e) => {
-              setSearchTerm(e.target.value);
-              setPage(1);
-            }}
+            onChange={handleSearchTermChange}
             placeholder="Search by student name, roll no, admission no, or phone..."
             className={`w-full rounded-xl border ${border.default} ${bg.input} pl-9 pr-3 py-1.5 text-xs ${text.primary} placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500/30 transition-all`}
           />
@@ -212,10 +239,7 @@ export default function AiStudentListCard({
             </label>
             <SelectInput
               value={selectedClass}
-              onChange={(e) => {
-                setSelectedClass(e.target.value);
-                setPage(1);
-              }}
+              onChange={handleSelectedClassChange}
               className={`w-full rounded-lg border ${border.default} ${bg.input} px-2 py-1 text-xs ${text.primary} focus:outline-none focus:ring-1 focus:ring-orange-500`}
             >
               <option value="all">All Classes</option>
@@ -234,10 +258,7 @@ export default function AiStudentListCard({
             </label>
             <SelectInput
               value={selectedSection}
-              onChange={(e) => {
-                setSelectedSection(e.target.value);
-                setPage(1);
-              }}
+              onChange={handleSelectedSectionChange}
               className={`w-full rounded-lg border ${border.default} ${bg.input} px-2 py-1 text-xs ${text.primary} focus:outline-none focus:ring-1 focus:ring-orange-500`}
             >
               <option value="all">All Sections</option>
@@ -256,10 +277,7 @@ export default function AiStudentListCard({
             </label>
             <SelectInput
               value={selectedStatus}
-              onChange={(e) => {
-                setSelectedStatus(e.target.value);
-                setPage(1);
-              }}
+              onChange={handleSelectedStatusChange}
               className={`w-full rounded-lg border ${border.default} ${bg.input} px-2 py-1 text-xs ${text.primary} focus:outline-none focus:ring-1 focus:ring-orange-500`}
             >
               <option value="all">All Status</option>
@@ -276,10 +294,7 @@ export default function AiStudentListCard({
             </label>
             <SelectInput
               value={selectedGender}
-              onChange={(e) => {
-                setSelectedGender(e.target.value);
-                setPage(1);
-              }}
+              onChange={handleSelectedGenderChange}
               className={`w-full rounded-lg border ${border.default} ${bg.input} px-2 py-1 text-xs ${text.primary} focus:outline-none focus:ring-1 focus:ring-orange-500`}
             >
               <option value="all">All Genders</option>
@@ -296,10 +311,7 @@ export default function AiStudentListCard({
             </label>
             <SelectInput
               value={selectedBloodGroup}
-              onChange={(e) => {
-                setSelectedBloodGroup(e.target.value);
-                setPage(1);
-              }}
+              onChange={handleSelectedBloodGroupChange}
               className={`w-full rounded-lg border ${border.default} ${bg.input} px-2 py-1 text-xs ${text.primary} focus:outline-none focus:ring-1 focus:ring-orange-500`}
             >
               <option value="all">All Blood Groups</option>

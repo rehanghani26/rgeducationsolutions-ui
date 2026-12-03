@@ -1,5 +1,5 @@
 import { Bus } from 'lucide-react';
-import { StudentTransportAssignments } from '../../transport/StudentTransport.jsx';
+import { StudentTransportAssignments } from '../../transport/components/StudentTransport.jsx';
 import { bg, border, text } from '@/theme/color';
 
 export default function AiStudentTransportCard({ student, transport }) {

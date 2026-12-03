@@ -224,7 +224,7 @@ export function sanitizeModelText(rawText = "") {
 }
 
 function CodeBlock({ code, language = "" }) {
-  const [copied, setCopied] = useState(false);
+  const [hasCopied, setCopied] = useState(false);
 
   const handleCopy = () => {
     navigator.clipboard.writeText(code);
@@ -243,7 +243,7 @@ function CodeBlock({ code, language = "" }) {
           onClick={handleCopy}
           className="flex items-center gap-1 text-[11px] text-[#A1A1AA] hover:text-[#FFFFFF] transition-colors cursor-pointer"
         >
-          {copied ? (
+          {hasCopied ? (
             <>
               <Check className="h-3 w-3 text-emerald-400" />
               <span className="text-emerald-400">Copied</span>

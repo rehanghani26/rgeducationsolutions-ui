@@ -14,6 +14,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { ROUTES } from "../../../routes/routes.js";
+import { SpinnerLoader } from "../../../components/ui/Loader.jsx";
 import {
   attendanceDateKeyOf,
   downloadRosterCsv,
@@ -139,7 +140,7 @@ const AttendanceDetailView = ({
           </p>
           <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-0.5 flex items-center gap-2">
             <span>{headingTitle}</span>
-            {detailLoading ? <Loader2 size={16} className="animate-spin text-indigo-500" /> : null}
+            {detailLoading ? <SpinnerLoader size="xs" /> : null}
           </h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-2">
             <User size={14} className="text-indigo-600 dark:text-indigo-400" />

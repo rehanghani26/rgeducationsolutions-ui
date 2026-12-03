@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
-import Loader from '../../../components/ui/Loader.jsx';
+import { DashboardSkeleton } from '../../../components/ui/Loader.jsx';
 import './dashboardOverview.css';
 
 const shortDate = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' });
@@ -23,7 +23,7 @@ const chartTooltip = {
 
 export function OverviewStatus({ loading, error, onRetry, label }) {
   if (loading) {
-    return <div className="overview-panel"><Loader size="md" text={label} /></div>;
+    return <DashboardSkeleton label={label} />;
   }
   if (!error) return null;
   return (

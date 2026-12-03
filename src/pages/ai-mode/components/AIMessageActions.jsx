@@ -31,7 +31,7 @@ export default function AIMessageActions({
   onFeedback,
   feedback = null, // 'like' | 'dislike' | null
 }) {
-  const [copied, setCopied] = useState(false);
+  const [hasCopied, setCopied] = useState(false);
 
   const handleCopy = () => {
     if (!content) return;
@@ -95,7 +95,7 @@ export default function AIMessageActions({
             className="p-1 rounded-md hover:bg-[#1D1D1D] hover:text-[#FFFFFF] transition-all cursor-pointer"
             title="Copy response"
           >
-            {copied ? (
+            {hasCopied ? (
               <Check className="h-3.5 w-3.5 text-emerald-400" />
             ) : (
               <Copy className="h-3.5 w-3.5" />

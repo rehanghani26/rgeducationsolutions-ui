@@ -17,7 +17,7 @@ export const useAttendanceRecords = (params = {}) => {
   };
 
   const [data, setData]       = useState(emptyState);
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   const fetch = useCallback(async () => {
@@ -39,7 +39,7 @@ export const useAttendanceRecords = (params = {}) => {
 
   useEffect(() => { fetch(); }, [fetch]);
 
-  return { data, loading, error, refetch: fetch };
+  return { data, loading: isLoading, error, refetch: fetch };
 };
 
 // ─── useAttendanceStats ───────────────────────────────────────────────────────
@@ -52,7 +52,7 @@ export const useAttendanceStats = (params = {}) => {
     absent:  0,
     late:    0,
   });
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   useEffect(() => {
@@ -63,12 +63,12 @@ export const useAttendanceStats = (params = {}) => {
       .finally(() => setLoading(false));
   }, [JSON.stringify(params)]);
 
-  return { data, loading, error };
+  return { data, loading: isLoading, error };
 };
 
 // ─── useCreateAttendance (mutation) ───────────────────────────────────────────
 export const useCreateAttendance = () => {
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [error, setError]     = useState(null);
 
   const mutate = async (data, { onSuccess } = {}) => {
@@ -80,5 +80,5 @@ export const useCreateAttendance = () => {
     } catch (err) { setError(err); throw err; }
     finally { setLoading(false); }
   };
-  return { mutate, loading, error };
+  return { mutate, loading: isLoading, error };
 };

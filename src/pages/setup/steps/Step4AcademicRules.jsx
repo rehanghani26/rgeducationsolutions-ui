@@ -5,10 +5,11 @@ import setupService from '../../../services/setupService.js';
 import api from '../../../services/api.js';
 import { Input, SelectInput } from '../../../components/ui/FormControls.jsx';
 import { notifyApiError } from '../../../services/apiErrors.js';
+import { FormSkeleton, SpinnerLoader } from '../../../components/ui/Loader.jsx';
 
 export default function Step4AcademicRules({ onComplete, onNext }) {
-  const [loading, setLoading] = useState(false);
-  const [initialLoading, setInitialLoading] = useState(true);
+  const [isLoading, setLoading] = useState(false);
+  const [isInitialLoading, setInitialLoading] = useState(true);
 
   const [form, setForm] = useState({
     defaultPassingPercentage: 40,
@@ -59,12 +60,8 @@ export default function Step4AcademicRules({ onComplete, onNext }) {
     }
   };
 
-  if (initialLoading) {
-    return (
-      <div className="flex items-center justify-center py-16">
-        <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
-      </div>
-    );
+  if (isInitialLoading) {
+    return <FormSkeleton sections={1} fields={4} label="Loading academic rules..." />;
   }
 
   return (
@@ -158,12 +155,12 @@ export default function Step4AcademicRules({ onComplete, onNext }) {
       <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
         <button
           type="submit"
-          disabled={loading}
+          disabled={isLoading}
           className="flex items-center gap-2 px-6 py-2.5 bg-purple-600 hover:bg-purple-700 active:scale-95 disabled:opacity-50 text-white font-bold text-sm rounded-xl shadow-lg shadow-purple-600/30 transition cursor-pointer"
         >
-          {loading ? (
+          {isLoading ? (
             <>
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <SpinnerLoader size="xs" tone="white" />
               Saving Academic Rules...
             </>
           ) : (

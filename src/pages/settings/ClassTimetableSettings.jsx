@@ -6,7 +6,7 @@ import { MotionConfig } from 'framer-motion';
 import { toast } from 'react-toastify';
 import ConfirmationBox from '../../components/ui/ConfirmationBox.jsx';
 import { ErrorMessage, Field, Pending } from '../../components/ui/ProcurementUI.jsx';
-import { getUserRole } from '../../config/access.jsx';
+import { useRoleAccess } from '../../config/access.jsx';
 import { useAcademicSession } from '../../context/AcademicSessionContext.jsx';
 import api from '../../services/api.js';
 import { notifyApiError } from '../../services/apiErrors.js';
@@ -20,7 +20,6 @@ import { classLabel, classesWithAvailableSections, scheduleType, timetableClass,
 import './classTimetable/classTimetable.css';
 import { SelectInput } from '../../components/ui/FormControls.jsx';
 
-const writeRoles = ['super-admin', 'school-admin', 'admin', 'principal'];
 const loadingList = { rows: [], loading: true, error: null };
 const masterSettingsPath = '/settings/master-period';
 
@@ -28,7 +27,7 @@ function ChooseClass({ classes, onOpen, onClose }) {
   const firstField = useRef(null);
   const [classId, setClassId] = useState('');
   const [sectionId, setSectionId] = useState('');
-  const [allSections, setAllSections] = useState(false);
+  const [hasAllSections, setAllSections] = useState(false);
   const grade = classes.find((item) => item.id === classId);
   const available = grade?.sections || [];
   const section = available.find((item) => item.id === sectionId) || available[0];
@@ -37,7 +36,7 @@ function ChooseClass({ classes, onOpen, onClose }) {
   let hint = 'Choose a class to see its available sections.';
   if (grade) {
     const availability = count === 1 ? '1 section available.' : count + ' sections available.';
-    hint = allSections ? (count === 1 ? 'Saving will create a timetable for ' + section.name + '.'
+    hint = hasAllSections ? (count === 1 ? 'Saving will create a timetable for ' + section.name + '.'
       : 'Saving will create ' + count + ' separate timetables.')
       : availability + (grade.hasSavedSections ? ' Edit saved sections in the list below.' : '');
   }
@@ -53,7 +52,7 @@ function ChooseClass({ classes, onOpen, onClose }) {
   function open(event) {
     event.preventDefault();
     if (!grade || !section) return;
-    onOpen(grade, allSections ? available : [section]);
+    onOpen(grade, hasAllSections ? available : [section]);
   }
 
   return (
@@ -68,14 +67,14 @@ function ChooseClass({ classes, onOpen, onClose }) {
             </SelectInput>
           </Field>
           <Field label="Section">
-            <SelectInput className="ct-control" value={allSections ? '' : section?.id || ''} disabled={!grade || allSections}
-              onChange={(event) => setSectionId(event.target.value)} required={!allSections}>
-              {!grade || allSections ? <option value="">{allSections ? 'All selected' : 'Select a class'}</option>
+            <SelectInput className="ct-control" value={hasAllSections ? '' : section?.id || ''} disabled={!grade || hasAllSections}
+              onChange={(event) => setSectionId(event.target.value)} required={!hasAllSections}>
+              {!grade || hasAllSections ? <option value="">{hasAllSections ? 'All selected' : 'Select a class'}</option>
                 : available.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
             </SelectInput>
           </Field>
-          <label className="ct-all-sections" data-checked={allSections || undefined} data-disabled={!grade || undefined}>
-            <input type="checkbox" checked={allSections} disabled={!grade} aria-describedby="ct-available-sections"
+          <label className="ct-all-sections" data-checked={hasAllSections || undefined} data-disabled={!grade || undefined}>
+            <input type="checkbox" checked={hasAllSections} disabled={!grade} aria-describedby="ct-available-sections"
               onChange={(event) => setAllSections(event.target.checked)} />
             <span>All sections</span>
           </label>
@@ -98,8 +97,8 @@ function ClassTimetables({ session, sessionId, canEdit, classes, schoolClasses, 
   const [master, setMaster] = useState(loadingList);
   const [directoryRequest, setDirectoryRequest] = useState(0);
   const [masterRequest, setMasterRequest] = useState(0);
-  const [help, setHelp] = useState(false);
-  const [choosing, setChoosing] = useState(false);
+  const [isHelpOpen, setHelp] = useState(false);
+  const [isChoosing, setChoosing] = useState(false);
   const [editor, setEditor] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const availableClasses = useMemo(() => classesWithAvailableSections(classes, directory.rows, rooms), [classes, directory.rows, rooms]);
@@ -195,6 +194,8 @@ function ClassTimetables({ session, sessionId, canEdit, classes, schoolClasses, 
     }
   }
 
+  const handleTimetableDirectoryReload = () => { reloadDirectory(); reloadMaster(); };
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="ct-page">
@@ -207,17 +208,17 @@ function ClassTimetables({ session, sessionId, canEdit, classes, schoolClasses, 
             </div>
           </div>
           <div className="proc-actions">
-            <button type="button" className="proc-btn" onClick={() => setHelp(!help)} aria-controls="ct-guide" aria-expanded={help}>
+            <button type="button" className="proc-btn" onClick={() => setHelp(!isHelpOpen)} aria-controls="ct-guide" aria-expanded={isHelpOpen}>
               <HelpCircle size={15} /> How it works <ChevronDown size={13} />
             </button>
-            {!editor && canCreate && !choosing && <button type="button" className="proc-btn proc-primary" onClick={() => setChoosing(true)}>
+            {!editor && canCreate && !isChoosing && <button type="button" className="proc-btn proc-primary" onClick={() => setChoosing(true)}>
               <Plus size={17} /> New timetable
             </button>}
             {!canEdit && <span className="ct-readonly"><Lock size={13} /> Read only</span>}
           </div>
         </header>
 
-        <section id="ct-guide" className="ct-guide" hidden={!help} aria-label="How class timetables work">
+        <section id="ct-guide" className="ct-guide" hidden={!isHelpOpen} aria-label="How class timetables work">
           <p><strong>Master Period sets the school day.</strong> It supplies the working days, teaching times, and breaks. New class timetables use the default regular schedule.</p>
           <p><strong>Choose where to create the timetable.</strong> Pick one section or use All sections to start a separate timetable for each available section. Edit existing timetables from the saved list.</p>
           <p><strong>Review your week, then save.</strong> Use Day to copy assignments to the same teaching periods on other school days.</p>
@@ -257,10 +258,10 @@ function ClassTimetables({ session, sessionId, canEdit, classes, schoolClasses, 
             <CheckCircle2 size={18} aria-hidden="true" />
             <div><strong>All sections have timetables</strong><p>Use Edit in the saved list to make changes for this academic session.</p></div>
           </div>}
-          {choosing && canCreate && <ChooseClass classes={availableClasses} onOpen={openNewTimetable} onClose={() => setChoosing(false)} />}
+          {isChoosing && canCreate && <ChooseClass classes={availableClasses} onOpen={openNewTimetable} onClose={() => setChoosing(false)} />}
           <TimetableDirectory
             directory={directory} schedules={master.rows} classes={classes} canEdit={canEdit} canCreate={canCreate}
-            onReload={() => { reloadDirectory(); reloadMaster(); }} onOpen={openTimetable} onDelete={setDeleting}
+            onReload={handleTimetableDirectoryReload} onOpen={openTimetable} onDelete={setDeleting}
           />
         </>}
         {deleting && <ConfirmationBox
@@ -281,7 +282,7 @@ export default function ClassTimetableSettings() {
     selected, sessionId, sessionsLoading, sessionsError, refresh,
     readOnly, classOptions, schoolClasses, refreshSchoolClasses,
   } = useAcademicSession();
-  const user = useSelector((state) => state.auth?.user);
+  const { can } = useRoleAccess();
   if (!sessionId && (sessionsLoading || sessionsError)) {
     return <div className="ct-page">
       <section className="ct-panel" aria-label="Class Timetables">
@@ -295,7 +296,7 @@ export default function ClassTimetableSettings() {
     key={sessionId}
     session={selected}
     sessionId={sessionId}
-    canEdit={!readOnly && writeRoles.includes(getUserRole(user))}
+    canEdit={!readOnly && can('SAVE_TIMETABLE')}
     classes={classOptions}
     schoolClasses={schoolClasses}
     refreshSchoolClasses={refreshSchoolClasses}

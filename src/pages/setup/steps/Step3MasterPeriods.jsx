@@ -5,6 +5,7 @@ import setupService from '../../../services/setupService.js';
 import { getMasterPeriods } from '../../../services/masterPeriodService.js';
 import { CheckboxInput, Input } from '../../../components/ui/FormControls.jsx';
 import { notifyApiError } from '../../../services/apiErrors.js';
+import { SpinnerLoader, TableSkeleton } from '../../../components/ui/Loader.jsx';
 
 const STANDARD_8_PERIODS = [
   { periodNumber: 1, name: 'Period 1', startTime: '08:00', endTime: '08:45', isBreak: false },
@@ -19,8 +20,8 @@ const STANDARD_8_PERIODS = [
 ];
 
 export default function Step3MasterPeriods({ onComplete, onNext }) {
-  const [loading, setLoading] = useState(false);
-  const [initialLoading, setInitialLoading] = useState(true);
+  const [isLoading, setLoading] = useState(false);
+  const [isInitialLoading, setInitialLoading] = useState(true);
   const [existingPeriods, setExistingPeriods] = useState([]);
 
   const [scheduleName, setScheduleName] = useState('Standard Daily Bell Schedule');
@@ -119,12 +120,8 @@ export default function Step3MasterPeriods({ onComplete, onNext }) {
     if (onNext) onNext();
   };
 
-  if (initialLoading) {
-    return (
-      <div className="flex items-center justify-center py-16">
-        <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
-      </div>
-    );
+  if (isInitialLoading) {
+    return <TableSkeleton rows={6} cols={4} showHeader={false} label="Loading bell schedule..." />;
   }
 
   return (
@@ -290,12 +287,12 @@ export default function Step3MasterPeriods({ onComplete, onNext }) {
       <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
         <button
           type="submit"
-          disabled={loading}
+          disabled={isLoading}
           className="flex items-center gap-2 px-6 py-2.5 bg-amber-600 hover:bg-amber-700 active:scale-95 disabled:opacity-50 text-white font-bold text-sm rounded-xl shadow-lg shadow-amber-600/30 transition cursor-pointer"
         >
-          {loading ? (
+          {isLoading ? (
             <>
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <SpinnerLoader size="xs" tone="white" />
               Saving Bell Schedule...
             </>
           ) : (

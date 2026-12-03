@@ -27,7 +27,7 @@ import IdCardsModule from './components/IdCardsModule.jsx';
 import CertificatesModule from './components/CertificatesModule.jsx';
 import TemplatesModule from './components/TemplatesModule.jsx';
 import VerifyModule from './components/VerifyModule.jsx';
-import StudentPageCertification from './StudentPageCertification.jsx';
+import StudentPageCertification from './components/StudentPageCertification.jsx';
 
 const TABS = [
   {

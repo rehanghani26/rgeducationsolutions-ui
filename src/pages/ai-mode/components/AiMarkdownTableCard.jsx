@@ -3,7 +3,7 @@ import { Table as TableIcon, Copy, Check, LayoutGrid, List } from "lucide-react"
 
 export default function AiMarkdownTableCard({ tableRows = [] }) {
   const [viewMode, setViewMode] = useState("table");
-  const [copied, setCopied] = useState(false);
+  const [hasCopied, setCopied] = useState(false);
 
   if (!tableRows || tableRows.length === 0) return null;
 
@@ -73,7 +73,7 @@ export default function AiMarkdownTableCard({ tableRows = [] }) {
             className="flex items-center gap-1 rounded-lg border border-[#333333] bg-[#181818] px-2 py-1 text-[10px] text-[#A1A1AA] hover:text-white transition cursor-pointer"
             title="Copy as TSV / Spreadsheet"
           >
-            {copied ? (
+            {hasCopied ? (
               <>
                 <Check className="h-2.5 w-2.5 text-emerald-400" />
                 <span className="text-emerald-400">Copied</span>

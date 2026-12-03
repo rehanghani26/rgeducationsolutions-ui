@@ -2,11 +2,11 @@ import React, { useState, useEffect, useMemo } from "react";
 import { Users, UserCheck, Clock, Briefcase } from "lucide-react";
 import StatCard from "../components/StatCard.jsx";
 import SectionCard from "../components/SectionCard.jsx";
-import Loader from "../../../components/ui/Loader.jsx";
+import { DashboardSkeleton } from "../../../components/ui/Loader.jsx";
 import api from "../../../services/api.js";
 import { SHORT_MONTH_NAMES } from "../../../constants";
 const StaffTab = () => {
-  const [loading, setLoading] = useState(true);
+  const [isLoading, setLoading] = useState(true);
   const [teachers, setTeachers] = useState([]);
   const [leaveRequests, setLeaveRequests] = useState([]);
 
@@ -51,11 +51,9 @@ const StaffTab = () => {
     };
   }, []);
 
-  if (loading) {
+  if (isLoading) {
     return (
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-8 shadow-sm dark:border-slate-800/80 dark:bg-[#1C1B1A]">
-        <Loader fullPage size="lg" text="Loading faculty & staff directory..." />
-      </div>
+      <DashboardSkeleton metrics={4} panels={2} compact label="Loading faculty & staff directory..." />
     );
   }
 
