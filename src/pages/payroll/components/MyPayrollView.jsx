@@ -232,10 +232,13 @@ const MyPayrollView = ({ currentUser }) => {
       />
 
       {isLoading && !data ? (
-        <div className="flex flex-col items-center justify-center py-20 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xs">
+        <div className="w-full">
           <Loader
             fullPage
             size="lg"
+            variant="profile"
+            tabs={4}
+            cards={4}
             text="Loading your salary structure & compensation details..."
           />
         </div>

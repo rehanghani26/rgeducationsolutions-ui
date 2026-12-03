@@ -6,6 +6,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { CheckCircle, AlertCircle, ChevronDown, ChevronUp } from 'lucide-react';
+import { SpinnerLoader } from '../ui/Loader.jsx';
 
 const calcGrade = (pct) => {
   if (pct >= 91) return 'A+';
@@ -318,7 +319,7 @@ const ResultEntryTable = ({ students = [], subjects = [], existingResults = [], 
           disabled={saving}
           className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white text-xs font-bold py-2.5 px-6 rounded-lg shadow-sm transition-all"
         >
-          {saving ? 'Saving...' : 'Save Results as Draft'}
+          {saving ? <><SpinnerLoader size="xs" tone="white" /> Saving...</> : 'Save Results as Draft'}
         </button>
       </div>
     </div>

@@ -1,6 +1,7 @@
 import { CanButton } from '../../config/access.jsx';
 import AddressPicker from '../../components/ui/AddressPicker.jsx';
 import { addressValue } from '../../utils/addressReference.js';
+import { ListFeedSkeleton } from '../../components/ui/Loader.jsx';
 import React, { useState, useEffect } from "react";
 import {
   Globe,
@@ -1632,7 +1633,9 @@ const PortalManagementSettings = ({ settings, handleChange }) => {
             </button>
           </div>
 
-          {inquiries.length === 0 ? (
+          {isLoadingInquiries && inquiries.length === 0 ? (
+            <ListFeedSkeleton rows={4} label="Loading admission inquiries..." />
+          ) : inquiries.length === 0 ? (
             <div className="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700 p-12 text-center">
               <Inbox size={32} className="mx-auto text-slate-400 mb-2" />
               <h5 className="font-bold text-sm text-slate-800 dark:text-slate-200">

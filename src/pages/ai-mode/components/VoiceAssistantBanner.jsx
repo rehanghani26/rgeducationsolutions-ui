@@ -1,5 +1,6 @@
 import React from "react";
 import { Mic, Volume2, Square, X, Sparkles, AlertCircle } from "lucide-react";
+import { SpinnerLoader } from "../../../components/ui/Loader.jsx";
 
 export default function VoiceAssistantBanner({
   isVoiceMode,
@@ -50,7 +51,7 @@ export default function VoiceAssistantBanner({
             {isLoading ? (
               <div className="relative flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-[#FF7900] to-[#FFA000] text-white shadow-md shadow-[#FF7900]/30">
                 <span className="absolute -inset-1 rounded-xl bg-[#FF7900]/30 animate-ping opacity-60" />
-                <Sparkles className="h-4 w-4 relative z-10 animate-spin" />
+                <SpinnerLoader size="xs" tone="white" className="relative z-10" />
               </div>
             ) : isSpeaking ? (
               <div className="relative flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 text-white shadow-md shadow-emerald-500/20">

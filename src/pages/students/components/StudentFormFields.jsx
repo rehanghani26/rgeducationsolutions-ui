@@ -10,6 +10,7 @@ import api from '../../../services/api.js';
 import { sendStudentEmailOtp, uploadStudentFile, verifyStudentEmailOtp } from '../../../services/studentService.js';
 import { generateStudentPassword, normalizeEmail } from '../../../utils/studentForm.js';
 import { Input, SelectInput, SwitchInput, TextareaInput } from '../../../components/ui/FormControls.jsx';
+import { SpinnerLoader } from '../../../components/ui/Loader.jsx';
 
 const control = 'student-control';
 
@@ -163,7 +164,7 @@ function UploadField({ type, name, value, error, required, onUpload, onRemove, o
           onChange={upload} disabled={isUploading} aria-invalid={Boolean(error || uploadError)}
           aria-describedby={error || uploadError ? `${inputId}-error` : undefined} />
         <label htmlFor={inputId} className="student-button student-secondary">
-          <Upload size={15} /> {isUploading ? 'Uploading…' : value ? 'Replace' : 'Upload'}
+          {isUploading ? <SpinnerLoader size="xs" /> : <Upload size={15} />} {isUploading ? 'Uploading…' : value ? 'Replace' : 'Upload'}
         </label>
         {preview && <a href={preview} target="_blank" rel="noreferrer" className="student-link">Open</a>}
         {value && <button type="button" className="student-link student-remove" disabled={isUploading} onClick={onRemove}>Remove</button>}
@@ -219,7 +220,7 @@ function PortalEmail({ form, patch, error, onBusy }) {
         <div className="student-email-verification">
           <button type="button" className="student-button student-secondary student-fit"
             disabled={Boolean(pending) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)} onClick={() => verify(true)}>
-            {pending === 'send' ? 'Sending…' : sentTo === email ? 'Resend code' : 'Send verification code'}
+            {pending === 'send' && <SpinnerLoader size="xs" />} {pending === 'send' ? 'Sending…' : sentTo === email ? 'Resend code' : 'Send verification code'}
           </button>
           {sentTo && sentTo === email && (
             <div className="student-fields student-wide">
@@ -227,7 +228,7 @@ function PortalEmail({ form, patch, error, onBusy }) {
                 autoComplete="one-time-code" onChange={(value) => setCode(value.replace(/\D/g, ''))} />
               <button type="button" className="student-button student-secondary student-fit student-align-end"
                 disabled={Boolean(pending) || code.length !== 6} onClick={() => verify(false)}>
-                {pending === 'verify' ? 'Verifying…' : 'Verify code'}
+                {pending === 'verify' && <SpinnerLoader size="xs" />} {pending === 'verify' ? 'Verifying…' : 'Verify code'}
               </button>
             </div>
           )}

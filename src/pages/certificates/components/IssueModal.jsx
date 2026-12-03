@@ -15,6 +15,7 @@ import Modal from '../../../components/ui/Modal.jsx';
 import { SelectInput } from '../../../components/ui/FormControls.jsx';
 import { bg, border, text, input } from '@/theme/color';
 import { toast } from 'react-toastify';
+import { DotsLoader, ListFeedSkeleton, SpinnerLoader } from '../../../components/ui/Loader.jsx';
 
 export default function IssueModal({
   isOpen,
@@ -311,8 +312,8 @@ export default function IssueModal({
               </label>
               {isLoadingRecipients ? (
                 <div className={`flex items-center gap-2 text-xs ${text.secondary} py-3`}>
-                  <Loader2 size={14} className="animate-spin text-amber-500 dark:text-amber-400" />
-                  Loading recipients...
+                  <DotsLoader size="sm" text="Loading recipients..." />
+
                 </div>
               ) : (
                 <SelectInput
@@ -353,7 +354,7 @@ export default function IssueModal({
 
               <div className={`max-h-48 overflow-y-auto border ${border.default} rounded-xl ${bg.surfaceSubtle} p-2 space-y-1`}>
                 {isLoadingRecipients ? (
-                  <div className={`p-4 text-center text-xs ${text.secondary}`}>Loading...</div>
+                  <ListFeedSkeleton rows={4} compact className="p-2" label="Loading recipients..." />
                 ) : recipientsList.length === 0 ? (
                   <div className={`p-4 text-center text-xs ${text.secondary}`}>No recipients found</div>
                 ) : (
@@ -433,7 +434,7 @@ export default function IssueModal({
             >
               {isSubmitting ? (
                 <>
-                  <Loader2 size={14} className="animate-spin" />
+                  <SpinnerLoader size="xs" tone="white" />
                   <span>Issuing...</span>
                 </>
               ) : (

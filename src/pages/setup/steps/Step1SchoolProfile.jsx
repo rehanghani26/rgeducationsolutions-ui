@@ -8,6 +8,7 @@ import api from '../../../services/api.js';
 import { Input, SelectInput } from '../../../components/ui/FormControls.jsx';
 import { notifyApiError } from '../../../services/apiErrors.js';
 import { setGlobalCampusAddress } from '../../../utils/globalAddress.js';
+import { FormSkeleton, SpinnerLoader } from '../../../components/ui/Loader.jsx';
 
 export default function Step1SchoolProfile({ onComplete, onNext }) {
   const [isLoading, setLoading] = useState(false);
@@ -97,11 +98,7 @@ export default function Step1SchoolProfile({ onComplete, onNext }) {
   };
 
   if (isInitialLoading) {
-    return (
-      <div className="flex items-center justify-center py-16">
-        <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
-      </div>
-    );
+    return <FormSkeleton sections={1} fields={6} label="Loading school profile..." />;
   }
 
   return (
@@ -302,7 +299,7 @@ export default function Step1SchoolProfile({ onComplete, onNext }) {
         >
           {isLoading ? (
             <>
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <SpinnerLoader size="xs" tone="white" />
               Saving Profile...
             </>
           ) : (

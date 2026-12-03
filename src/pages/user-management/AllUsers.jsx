@@ -38,7 +38,7 @@ import {
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { userService } from '../../services/userService.js';
-import Loader from '../../components/ui/Loader.jsx';
+import Loader, { SpinnerLoader, TableSkeleton } from '../../components/ui/Loader.jsx';
 import ConfirmDialog from '../../components/ui/ConfirmDialog.jsx';
 import Modal from '../../components/ui/Modal.jsx';
 import { ROUTES } from '../../routes/routes.js';
@@ -366,6 +366,7 @@ const AllUsers = () => {
   // Handle Status Toggle
   const handleToggleStatus = async () => {
     if (!confirmStatusChange) return;
+    setFormSubmitting(true);
     try {
       const res = await userService.toggleStatus(confirmStatusChange.id || confirmStatusChange._id);
       if (res.success) {
@@ -375,12 +376,15 @@ const AllUsers = () => {
       }
     } catch (err) {
       notifyApiError(err, 'Failed to update status');
+    } finally {
+      setFormSubmitting(false);
     }
   };
 
   // Handle Delete User
   const handleDeleteUser = async () => {
     if (!confirmDelete) return;
+    setFormSubmitting(true);
     try {
       const res = await userService.deleteUser(confirmDelete.id || confirmDelete._id);
       if (res.success) {
@@ -390,6 +394,8 @@ const AllUsers = () => {
       }
     } catch (err) {
       notifyApiError(err, 'Failed to delete user');
+    } finally {
+      setFormSubmitting(false);
     }
   };
 
@@ -577,9 +583,7 @@ const AllUsers = () => {
 
       {/* ── Content View (Table or Grid) ────────────────────────────────────── */}
       {isLoading ? (
-        <div className="flex h-64 items-center justify-center rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#1C1B1A]">
-          <Loader />
-        </div>
+        <TableSkeleton rows={7} cols={5} showHeader={false} label="Loading staff accounts…" />
       ) : filteredUsers.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white py-16 text-center dark:border-slate-800 dark:bg-[#1C1B1A]">
           <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-500 dark:bg-indigo-950/40 dark:text-indigo-400">
@@ -1010,7 +1014,7 @@ const AllUsers = () => {
               disabled={isFormSubmitting}
               className="flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2 text-xs font-bold text-white shadow-md shadow-indigo-600/30 transition hover:bg-indigo-700 disabled:opacity-50"
             >
-              {isFormSubmitting ? 'Creating...' : 'Create Staff User'}
+              {isFormSubmitting ? <><SpinnerLoader size="xs" tone="white" /> Creating...</> : 'Create Staff User'}
             </button>
           </div>
         </form>
@@ -1122,7 +1126,7 @@ const AllUsers = () => {
               disabled={isFormSubmitting}
               className="flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2 text-xs font-bold text-white shadow-md shadow-indigo-600/30 transition hover:bg-indigo-700 disabled:opacity-50"
             >
-              {isFormSubmitting ? 'Saving...' : 'Save Credentials & Access'}
+              {isFormSubmitting ? <><SpinnerLoader size="xs" tone="white" /> Saving...</> : 'Save Credentials & Access'}
             </button>
           </div>
         </form>
@@ -1204,6 +1208,7 @@ const AllUsers = () => {
         confirmText={confirmStatusChange?.isActive ? 'Deactivate' : 'Activate'}
         type={confirmStatusChange?.isActive ? 'warning' : 'primary'}
         onConfirm={handleToggleStatus}
+        loading={isFormSubmitting}
         onCancel={() => setConfirmStatusChange(null)}
       />
 
@@ -1215,6 +1220,7 @@ const AllUsers = () => {
         confirmText="Delete Permanently"
         type="danger"
         onConfirm={handleDeleteUser}
+        loading={isFormSubmitting}
         onCancel={() => setConfirmDelete(null)}
       />
     </div>

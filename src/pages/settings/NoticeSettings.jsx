@@ -4,6 +4,7 @@ import { Plus, Trash2, Megaphone, AlertCircle, CheckCircle } from "lucide-react"
 import erpService from "../../services/erpService.js";
 import { Input, SelectInput, TextareaInput } from '../../components/ui/FormControls.jsx';
 import { useConfirmation } from '../../hooks/useConfirmation.jsx';
+import { ListFeedSkeleton, SpinnerLoader } from '../../components/ui/Loader.jsx';
 
 const NoticeSettings = () => {
   const { requestConfirmation, confirmationDialog } = useConfirmation();
@@ -149,7 +150,7 @@ const NoticeSettings = () => {
               type="submit"
               className="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-5 py-2.5 rounded-xl shadow-lg transition-all flex items-center gap-2"
             >
-              <Plus size={16} /> {isSubmitting ? "Publishing..." : "Publish Notice"}
+              {isSubmitting ? <SpinnerLoader size="xs" tone="white" /> : <Plus size={16} />} {isSubmitting ? "Publishing..." : "Publish Notice"}
             </button>
           </div>
         </form></CanButton>
@@ -159,11 +160,11 @@ const NoticeSettings = () => {
       <div className="bg-[#1C1B1A] border border-slate-800/80 rounded-2xl p-6 shadow-sm">
         <h4 className="font-extrabold text-sm text-white mb-4">Active Published Notices</h4>
         {isLoading ? (
-          <div className="text-center py-8 text-slate-400 text-xs font-semibold">
-            Loading active notices...
+          <div>
+            <ListFeedSkeleton rows={3} compact label="Loading active notices..." />
           </div>
         ) : notices.length === 0 ? (
-          <div className="text-center py-8 text-slate-400 text-xs font-semibold">
+          <div>
             No active notices published yet.
           </div>
         ) : (

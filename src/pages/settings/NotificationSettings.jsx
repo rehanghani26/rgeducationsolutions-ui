@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { Input, SelectInput, SwitchInput } from '../../components/ui/FormControls.jsx';
 import { useNotifications } from '../../context/NotificationContext.jsx';
+import { SpinnerLoader } from '../../components/ui/Loader.jsx';
 import {
   getNotificationPreferences,
   sendTestNotification,
@@ -242,18 +243,18 @@ export default function NotificationSettings({ settings = {}, setSettings, handl
                 type="button"
                 disabled={pushBusy}
                 onClick={disableBrowserPush}
-                className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-xs font-bold text-rose-600 hover:bg-rose-500/20 disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-xs font-bold text-rose-600 hover:bg-rose-500/20 disabled:opacity-60"
               >
-                {pushBusy ? 'Updating…' : 'Disable on this browser'}
+                {pushBusy && <SpinnerLoader size="xs" />}{pushBusy ? 'Updating…' : 'Disable on this browser'}
               </button>
             ) : (
               <button
                 type="button"
                 disabled={pushBusy || browserPushState === 'unsupported' || browserPushState === 'denied'}
                 onClick={enableBrowserPush}
-                className="rounded-xl bg-orange-500 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-orange-600 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-orange-500 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-orange-600 disabled:opacity-50"
               >
-                {pushBusy ? 'Subscribing…' : 'Enable on this browser'}
+                {pushBusy && <SpinnerLoader size="xs" tone="white" />}{pushBusy ? 'Subscribing…' : 'Enable on this browser'}
               </button>
             )}
           </div>
@@ -599,7 +600,7 @@ export default function NotificationSettings({ settings = {}, setSettings, handl
             onClick={handleRunTest}
             className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-50 dark:bg-slate-100 dark:text-slate-900"
           >
-            <Send size={13} /> {isTesting ? 'Sending test…' : 'Send Test Notification'}
+            {isTesting ? <SpinnerLoader size="xs" tone="white" /> : <Send size={13} />} {isTesting ? 'Sending test…' : 'Send Test Notification'}
           </button>
 
           {testResult && (

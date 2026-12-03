@@ -28,6 +28,7 @@ import IssueModal from './IssueModal.jsx';
 import CertificatePreview from './CertificatePreview.jsx';
 import Modal from '../../../components/ui/Modal.jsx';
 import { getIssuedCertificates, revokeCertificate } from '../services/documentService.js';
+import { TableSkeleton } from '../../../components/ui/Loader.jsx';
 import { getTemplateById } from '../templates/registry.js';
 import { formatDate } from '../../../utils';
 import { CERTIFICATE_TYPES } from '../constants/documentConstants.js';
@@ -270,11 +271,8 @@ export default function CertificatesModule({ schoolSettings = {}, userRole = '',
             <tbody className={`divide-y ${border.divider}`}>
               {isLoading ? (
                 <tr>
-                  <td colSpan={7} className={`p-8 text-center ${text.secondary}`}>
-                    <div className="flex items-center justify-center gap-2">
-                      <Loader2 size={16} className="animate-spin text-amber-500 dark:text-amber-400" />
-                      Loading certificate registry...
-                    </div>
+                  <td colSpan={7} className="p-4">
+                    <TableSkeleton rows={6} cols={6} showHeader={false} label="Loading certificate registry..." />
                   </td>
                 </tr>
               ) : filteredCertificates.length === 0 ? (

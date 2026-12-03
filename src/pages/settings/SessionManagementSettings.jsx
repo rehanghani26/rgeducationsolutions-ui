@@ -5,6 +5,7 @@ import { AlertCircle, CalendarDays, CalendarClock, ChevronDown, HelpCircle, Plus
 import { toast } from 'react-toastify';
 import Table from '../../components/Table/Table.jsx';
 import { ErrorMessage, Pending } from '../../components/ui/ProcurementUI.jsx';
+import { Skeleton } from '../../components/ui/Loader.jsx';
 import { useRoleAccess } from '../../config/access.jsx';
 import { useAcademicSession } from '../../context/AcademicSessionContext.jsx';
 import { useProcurementAccess, useProcurementResource } from '../../hooks/useProcurement.js';
@@ -226,7 +227,7 @@ export default function SessionManagementSettings() {
               <section className="session-side-card" aria-label="Student Rollover">
                 <div className="session-side-card-row">
                   <span className="session-side-icon"><CalendarClock size={19} aria-hidden="true" /></span>
-                  <div className="session-side-card-text"><h2>Student Rollover</h2><p>{rolloverMode}</p></div>
+                  <div className="session-side-card-text"><h2>Student Rollover</h2>{rolloverMode === 'Loading settings…' ? <div className="mt-1"><Skeleton className="h-3.5 w-28" rounded="md" accent /><span className="sr-only">{rolloverMode}</span></div> : <p>{rolloverMode}</p>}</div>
                   <button type="button" className="session-icon-button" onClick={() => togglePanel('automatic')} disabled={isBusy}
                     title="Rollover settings" aria-label="Rollover settings"
                     aria-expanded={panel === 'automatic'} aria-controls={panel === 'automatic' ? 'automatic-rollover-panel' : undefined}>
@@ -249,7 +250,7 @@ export default function SessionManagementSettings() {
 
         {canManage && panel === 'automatic' && (
           <div id="automatic-rollover-panel">
-            {rollover.loading && <Pending label="Loading rollover settings" />}
+            {rollover.loading && <Pending variant="form" label="Loading rollover settings" />}
             <ErrorMessage error={rollover.error} onRetry={rollover.refresh} />
             {rollover.data && (
               <RolloverSettingsForm settings={rollover.data} busy={isBusy} setBusy={setBusy}

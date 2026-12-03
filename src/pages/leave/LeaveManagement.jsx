@@ -459,8 +459,8 @@ const LeaveManagement = () => {
               Pending Approvals
             </p>
             <h4 className="text-lg sm:text-xl md:text-2xl font-black text-slate-900 dark:text-white mt-1 flex items-center gap-2">
-              {pendingCount}
-              {pendingCount > 0 && (
+              {isLoading && !leaves.length ? <Loader variant="skeleton" className="h-7 w-12" accent /> : pendingCount}
+              {!isLoading && pendingCount > 0 && (
                 <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping" />
               )}
             </h4>
@@ -479,7 +479,7 @@ const LeaveManagement = () => {
             <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
               Approved Applications
             </p>
-            <h4 className="text-lg sm:text-xl md:text-2xl font-black text-slate-900 dark:text-white mt-1">{approvedCount}</h4>
+            <h4 className="text-lg sm:text-xl md:text-2xl font-black text-slate-900 dark:text-white mt-1">{isLoading && !leaves.length ? <Loader variant="skeleton" className="h-7 w-12" accent /> : approvedCount}</h4>
             <p className="text-[11px] text-emerald-600 dark:text-emerald-400 mt-0.5 font-bold flex items-center gap-1">
               <ShieldCheck size={12} /> Synced with Attendance
             </p>
@@ -495,7 +495,7 @@ const LeaveManagement = () => {
             <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
               On Leave Today
             </p>
-            <h4 className="text-lg sm:text-xl md:text-2xl font-black text-slate-900 dark:text-white mt-1">{activeTodayCount}</h4>
+            <h4 className="text-lg sm:text-xl md:text-2xl font-black text-slate-900 dark:text-white mt-1">{isLoading && !leaves.length ? <Loader variant="skeleton" className="h-7 w-12" accent /> : activeTodayCount}</h4>
             <p className="text-[11px] text-indigo-600 dark:text-indigo-400 mt-0.5 font-bold">
               Marked "L" in daily rosters
             </p>
@@ -511,7 +511,7 @@ const LeaveManagement = () => {
             <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
               Rejected / Cancelled
             </p>
-            <h4 className="text-lg sm:text-xl md:text-2xl font-black text-slate-900 dark:text-white mt-1">{rejectedCount}</h4>
+            <h4 className="text-lg sm:text-xl md:text-2xl font-black text-slate-900 dark:text-white mt-1">{isLoading && !leaves.length ? <Loader variant="skeleton" className="h-7 w-12" accent /> : rejectedCount}</h4>
             <p className="text-[11px] text-rose-600 dark:text-rose-400 mt-0.5 font-bold">
               Unexcused absences
             </p>
@@ -642,10 +642,13 @@ const LeaveManagement = () => {
 
         {/* Applications Table */}
         {isLoading ? (
-          <div className="py-20 text-center flex flex-col items-center justify-center gap-3">
-            <RefreshCw size={24} className="animate-spin text-orange-500" />
-            <span className="text-xs font-semibold text-slate-400">Loading leave applications...</span>
-          </div>
+          <Loader
+            variant="table"
+            rows={6}
+            cols={6}
+            showHeader={false}
+            text="Loading leave applications..."
+          />
         ) : leaves.length === 0 ? (
           <div className="py-16 text-center space-y-2 border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl">
             <AlertTriangle className="mx-auto text-slate-400" size={32} />
@@ -918,9 +921,7 @@ const LeaveManagement = () => {
                   />
 
                   {isCandidateLoading ? (
-                    <div className="p-4 text-center text-slate-400">
-                      <RefreshCw size={16} className="animate-spin mx-auto text-orange-500" />
-                    </div>
+                    <Loader variant="dots" size="sm" text={`Loading ${applyTargetType}s...`} className="p-4 justify-center" />
                   ) : (
                     <div className="max-h-36 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-900">
                       {filteredCandidates.length === 0 ? (
@@ -1075,7 +1076,7 @@ const LeaveManagement = () => {
               type="submit"
               className="px-5 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold shadow-md shadow-orange-500/20 disabled:opacity-50 flex items-center gap-2 cursor-pointer"
             >
-              {isSubmitting && <Loader size="sm" />}
+              {isSubmitting && <Loader size="xs" tone="white" />}
               <span>{isSubmitting ? 'Submitting...' : 'Submit Leave Application'}</span>
             </button>
           </div>
@@ -1156,7 +1157,7 @@ const LeaveManagement = () => {
                     : 'bg-rose-600 hover:bg-rose-700'
                 }`}
               >
-                {isReviewSubmitting && <Loader size="sm" />}
+                {isReviewSubmitting && <Loader size="xs" tone="white" />}
                 <span>
                   {isReviewSubmitting
                     ? 'Updating...'
@@ -1179,10 +1180,13 @@ const LeaveManagement = () => {
         subtitle="Comprehensive record of historical leaves and current active institutional attendance sync."
       >
         {isProfileLoading ? (
-          <div className="py-16 text-center space-y-2">
-            <RefreshCw size={24} className="animate-spin text-orange-500 mx-auto" />
-            <p className="text-xs font-bold text-slate-400">Loading applicant history profile...</p>
-          </div>
+          <Loader
+            variant="list"
+            rows={4}
+            compact
+            className="p-4"
+            text="Loading applicant history profile..."
+          />
         ) : !applicantProfileData ? (
           <div className="p-8 text-center text-slate-400 text-xs">Applicant profile could not be loaded.</div>
         ) : (

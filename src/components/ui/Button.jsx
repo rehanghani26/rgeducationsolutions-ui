@@ -1,5 +1,5 @@
 import React from 'react';
-import { Loader2 } from 'lucide-react';
+import { SpinnerLoader } from './Loader.jsx';
 
 /**
  * Reusable Button component — use this everywhere instead of a bare <button>.
@@ -81,8 +81,10 @@ const Button = ({
     className,
   ].filter(Boolean).join(' ');
 
+  const spinnerSize = size === 'lg' ? 'sm' : 'xs';
+  const spinnerTone = variant === 'primary' || variant === 'danger' ? 'white' : 'brand';
   const leadingIcon = loading
-    ? <Loader2 size={iconSizeMap[size] || iconSizeMap.md} className="animate-spin shrink-0" />
+    ? <SpinnerLoader size={spinnerSize} tone={spinnerTone} className="shrink-0" />
     : icon && <span className="shrink-0">{renderIcon(icon)}</span>;
   const trailingIcon = iconRight && !loading && <span className="shrink-0">{renderIcon(iconRight)}</span>;
 

@@ -6,6 +6,7 @@ import { AlertCircle, CheckCircle2, Download, FileSpreadsheet, Upload } from 'lu
 import ConfirmationBox from '../../../components/ui/ConfirmationBox.jsx';
 import PageHeader from '../../../components/ui/PageHeader.jsx';
 import { DataTable, ErrorMessage, Pending } from '../../../components/ui/ProcurementUI.jsx';
+import { SpinnerLoader } from '../../../components/ui/Loader.jsx';
 import { ROUTES } from '../../../routes/routes.js';
 import { notifyApiError } from '../../../services/apiErrors.js';
 import { bulkImportTeachers } from '../../../services/teacherService.js';
@@ -122,8 +123,8 @@ export default function TeacherBulkImport() {
           <div className="teacher-section-bar"><h2 className="teacher-section-title"><FileSpreadsheet size={17} /> Teacher template</h2></div>
           <p className="teacher-note">Both templates include 25 sample teachers. Replace the sample rows with your staff details before uploading.</p>
           <div className="proc-actions mt-3">
-            <button type="button" className="proc-btn proc-primary" disabled={isDownloading} onClick={() => template('xlsx')}><Download size={15} /> Excel template</button>
-            <button type="button" className="proc-btn" disabled={isDownloading} onClick={() => template('csv')}><Download size={15} /> CSV template</button>
+            <button type="button" className="proc-btn proc-primary" disabled={isDownloading} onClick={() => template('xlsx')}>{isDownloading ? <SpinnerLoader size="xs" tone="white" /> : <Download size={15} />} Excel template</button>
+            <button type="button" className="proc-btn" disabled={isDownloading} onClick={() => template('csv')}>{isDownloading ? <SpinnerLoader size="xs" /> : <Download size={15} />} CSV template</button>
           </div>
           <details className="teacher-template-help">
             <summary>How to fill the template</summary>
@@ -179,7 +180,7 @@ export default function TeacherBulkImport() {
     </>}
     {isConfirming && <ConfirmationBox heading="Confirm teacher import"
       confirmationMessage={'Import ' + readyLabel + ' and create their login accounts? Rows with errors will be skipped.'}
-      leftButtonName="Cancel" rightButtonName={isImporting ? 'Importing…' : 'Import teachers'}
+      leftButtonName="Cancel" rightButtonName={isImporting ? 'Importing…' : 'Import teachers'} loading={isImporting} rightButtonDisabled={isImporting}
       onLeftButtonClick={() => setConfirm(false)} onRightButtonClick={importTeachers} />}
   </main>;
 }

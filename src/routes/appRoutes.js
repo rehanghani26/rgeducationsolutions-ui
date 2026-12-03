@@ -46,6 +46,7 @@ import {
   CertificatesManagement,
   NotificationsManagement,
   ReportsManagement,
+  reportDefinitions,
   AuditLogList,
   Settings,
   settingPageRoutes,
@@ -135,6 +136,9 @@ const appRoutes = [
   { path: ROUTES.CERTIFICATES, element: CertificatesManagement, name: 'certificates', module: 'certificates' },
   { path: ROUTES.NOTIFICATIONS, element: NotificationsManagement, name: 'notifications', module: 'notifications' },
   { path: ROUTES.REPORTS, element: ReportsManagement, name: 'reports', module: 'reports' },
+  ...reportDefinitions.map(({ module, path }) => ({
+    path, element: ReportsManagement, name: module + '-report', module: 'reports',
+  })),
 
   // System
   { path: ROUTES.USER_MANAGEMENT, element: AllUsers, name: 'user-management', module: 'user-management', action: 'VIEW_STAFF_ACCOUNTS' },

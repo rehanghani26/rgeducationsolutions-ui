@@ -2,7 +2,7 @@ import PropTypes from "prop-types";
 import { memo, useEffect, useState, Fragment } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search as SearchIcon, X as XIcon, Inbox } from "lucide-react";
-import Loader from "../ui/Loader.jsx";
+import Loader, { TableSkeleton } from "../ui/Loader.jsx";
 import TablePagination from "./TablePagination.jsx";
 import "./table.css";
 import { useSelector } from "react-redux";
@@ -176,9 +176,11 @@ const Table = ({
         } ${tableClassName}`}
       >
         {loadingTableContent ? (
-          <div className="flex items-center justify-center min-h-[250px] w-full bg-white dark:bg-slate-900">
-            <Loader size="md" />
-          </div>
+          <TableSkeleton
+            rows={6}
+            cols={Math.max(3, Math.min(6, columns.length || 5))}
+            showHeader={false}
+          />
         ) : (
           <table className="min-w-full text-center" aria-label={tableLabel}>
             <thead

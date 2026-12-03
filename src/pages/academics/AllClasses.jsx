@@ -6,7 +6,7 @@ import {
   ArrowRight, UserPlus, GraduationCap, AlertCircle, Trash2
 } from 'lucide-react';
 import PageHeader from '../../components/ui/PageHeader.jsx';
-import Loader from '../../components/ui/Loader.jsx';
+import { CardGridSkeleton, ListFeedSkeleton, SpinnerLoader, TableSkeleton } from '../../components/ui/Loader.jsx';
 import Modal from '../../components/ui/Modal.jsx';
 import { CanButton } from '../../config/access.jsx';
 import {
@@ -318,7 +318,7 @@ const AllClasses = () => {
                 <School size={16} />
               </span>
               <h3 className="text-sm sm:text-base font-bold tracking-tight text-white">
-                {active?.sessionName || (sessionsLoading ? 'Loading academic session…' : 'No active academic session')}
+                {active?.sessionName || (sessionsLoading ? <span className="inline-flex items-center gap-2"><SpinnerLoader size="xs" tone="white" /><span>Loading academic session…</span></span> : 'No active academic session')}
               </h3>
               {active && (
                 <span className="text-[10px] uppercase font-black px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
@@ -344,7 +344,7 @@ const AllClasses = () => {
                 className="p-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition flex items-center gap-1"
                 title="Lookup Student History"
               >
-                {isHistoryLoading ? <Loader size="sm" /> : <Search size={13} />}
+                {isHistoryLoading ? <SpinnerLoader size="xs" tone="white" /> : <Search size={13} />}
               </button>
             </form>
           </div>
@@ -395,7 +395,11 @@ const AllClasses = () => {
 
       {/* ── Content Area: Cards or Table ─────────────────────────────────────── */}
       {isLoading || sessionsLoading ? (
-        <Loader fullPage size="lg" text="Loading classrooms for session..." />
+        viewMode === 'table' ? (
+          <TableSkeleton rows={6} cols={7} showHeader={false} label="Loading classrooms for session…" />
+        ) : (
+          <CardGridSkeleton cards={6} cols={3} metricsPerCard={2} label="Loading classrooms for session…" />
+        )
       ) : filteredClassRooms.length === 0 ? (
         <div className="p-12 text-center rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
           <div className="w-16 h-16 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-500 flex items-center justify-center mx-auto">
@@ -801,7 +805,7 @@ const AllClasses = () => {
                   disabled={isCreateSubmitting || !sessionId || !createClassId}
                   className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold flex items-center gap-2 shadow-md shadow-indigo-500/20"
                 >
-                  {isCreateSubmitting && <Loader size="sm" />}
+                  {isCreateSubmitting && <SpinnerLoader size="xs" tone="white" />}
                   <span>{isCreateSubmitting ? 'Creating...' : 'Create ClassRoom'}</span>
                 </button>
               </div>
@@ -870,7 +874,7 @@ const AllClasses = () => {
                   disabled={isAssignSubmitting || !assignTeacherId}
                   className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold flex items-center gap-2 shadow-md shadow-indigo-500/20"
                 >
-                  {isAssignSubmitting && <Loader size="sm" />}
+                  {isAssignSubmitting && <SpinnerLoader size="xs" tone="white" />}
                   <span>{isAssignSubmitting ? 'Assigning...' : 'Confirm Assignment'}</span>
                 </button>
               </div>
@@ -914,7 +918,7 @@ const AllClasses = () => {
               </div>
 
               {isStudentsLoading ? (
-                <div className="py-8 text-center"><Loader size="md" text="Loading eligible students..." /></div>
+                <ListFeedSkeleton rows={5} compact label="Loading eligible students…" />
               ) : allStudents.length === 0 ? (
                 <div className="py-8 text-center text-slate-400 text-xs">
                   All active students are already enrolled in this classroom or none found.
@@ -975,7 +979,7 @@ const AllClasses = () => {
                   disabled={isEnrollSubmitting || selectedStudentIds.length === 0}
                   className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold flex items-center gap-2 shadow-md shadow-indigo-500/20"
                 >
-                  {isEnrollSubmitting && <Loader size="sm" />}
+                  {isEnrollSubmitting && <SpinnerLoader size="xs" tone="white" />}
                   <span>{isEnrollSubmitting ? 'Enrolling...' : `Enroll (${selectedStudentIds.length}) Students`}</span>
                 </button>
               </div>
@@ -1012,7 +1016,7 @@ const AllClasses = () => {
                 disabled={isHistoryLoading}
                 className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5"
               >
-                {isHistoryLoading ? <Loader size="sm" /> : <Search size={14} />}
+                {isHistoryLoading ? <SpinnerLoader size="xs" tone="white" /> : <Search size={14} />}
                 <span>Lookup</span>
               </button>
             </form>

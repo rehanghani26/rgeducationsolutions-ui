@@ -18,6 +18,7 @@ import { SECTION_OPTIONS } from '../../../constants/academicOptions.js';
 import Modal from '../../../components/ui/Modal.jsx';
 import { CheckboxInput, Input, SelectInput, TextareaInput } from '../../../components/ui/FormControls.jsx';
 import { useConfirmation } from '../../../hooks/useConfirmation.jsx';
+import { TableSkeleton } from '../../../components/ui/Loader.jsx';
 
 const blankForm = {
   firstName: '',
@@ -207,7 +208,7 @@ const StudentManagement = () => {
           </div>
 
           {loading ? (
-            <p className="text-xs font-semibold text-slate-500">Loading students...</p>
+            <TableSkeleton rows={6} cols={6} showHeader={false} label="Loading students..." />
           ) : filteredStudents.length === 0 ? (
             <p className="text-xs font-semibold text-slate-500">No student records found.</p>
           ) : (

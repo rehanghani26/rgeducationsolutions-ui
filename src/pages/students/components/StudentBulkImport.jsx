@@ -14,6 +14,7 @@ import { ErrorMessage } from '../../../components/ui/ProcurementUI.jsx';
 import { notifyApiError } from '../../../services/apiErrors.js';
 import { useConfirmation } from '../../../hooks/useConfirmation.jsx';
 import { formatStoredAddress } from '../../../utils/addressReference.js';
+import { ProgressBarLoader, SpinnerLoader } from '../../../components/ui/Loader.jsx';
 
 const panel = 'min-w-0 rounded-lg border border-[var(--border-color)] bg-[var(--surface-1)] p-3 sm:p-5';
 const muted = 'text-sm text-[var(--text-secondary)]';
@@ -87,8 +88,8 @@ function ImportPreview({ students, issues, importing, canImport, onSubmit }) {
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className={muted}>Showing {rows.length} of {students.length} valid rows.</p>
-            <button type="button" className="student-button student-primary" disabled={importing || !canImport} onClick={onSubmit}>
-              {importing ? 'Importing…' : `Import ${students.length} ${students.length === 1 ? 'student' : 'students'}`}
+            <button type="button" className="student-button student-primary inline-flex items-center gap-2" disabled={importing || !canImport} onClick={onSubmit}>
+              {importing && <SpinnerLoader size="xs" tone="white" />}{importing ? 'Importing…' : `Import ${students.length} ${students.length === 1 ? 'student' : 'students'}`}
             </button>
           </div>
         </>
@@ -267,10 +268,10 @@ function StudentImportPage({ scope }) {
             <Input className="sr-only student-file-input" id="student-import-file" aria-describedby="student-import-file-hint"
               type="file" accept=".csv,.xlsx,.xls,.txt" disabled={busy || !canImport} onChange={handleStudentImportFileChange} />
             <label htmlFor="student-import-file" className={secondary + (busy || !canImport ? ' !cursor-default opacity-60' : '')}>
-              <Upload size={16} aria-hidden="true" /> {isReading ? 'Reading spreadsheet…' : fileName ? 'Choose another file' : 'Choose file'}
+              {isReading ? <SpinnerLoader size="xs" /> : <Upload size={16} aria-hidden="true" />} {isReading ? 'Reading spreadsheet…' : fileName ? 'Choose another file' : 'Choose file'}
             </label>
             <p className={`mt-2 ${muted}`} id="student-import-file-hint" role={loadingOptions ? 'status' : undefined}>
-              {loadingOptions ? 'Loading academic session and class options…' : 'Choose or drop a CSV or Excel file.'}
+              {loadingOptions ? <span className="inline-flex items-center gap-2"><SpinnerLoader size="xs" /><span>Loading academic session and class options…</span></span> : 'Choose or drop a CSV or Excel file.'}
             </p>
             {fileName && <p className="mt-2 break-words text-sm font-semibold" role="status">{fileName}</p>}
           </div>
@@ -279,6 +280,7 @@ function StudentImportPage({ scope }) {
       </div>
 
       {preview && <ImportPreview {...preview} importing={isImporting} canImport={canImport} onSubmit={importStudents} />}
+      {isImporting && <ProgressBarLoader compact text="Importing student records…" className="max-w-md" />}
       {result && (
         <section className={`${panel} space-y-3`} aria-labelledby="student-import-results">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -299,8 +301,8 @@ function StudentImportPage({ scope }) {
       {['super-admin', 'school-admin', 'admin', 'director'].includes(role) && (
         <details className="text-sm">
           <summary className="cursor-pointer font-semibold text-slate-700 dark:text-slate-200">Data maintenance</summary>
-          <button type="button" className="student-link student-remove mt-1" disabled={isCleaning || busy} onClick={cleanRecords}>
-            {isCleaning ? 'Cleaning…' : 'Purge corrupted records'}
+          <button type="button" className="student-link student-remove mt-1 inline-flex items-center gap-1.5" disabled={isCleaning || busy} onClick={cleanRecords}>
+            {isCleaning && <SpinnerLoader size="xs" />}{isCleaning ? 'Cleaning…' : 'Purge corrupted records'}
           </button>
         </details>
       )}

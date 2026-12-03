@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Modal from '../../../components/ui/Modal.jsx';
+import { SpinnerLoader } from '../../../components/ui/Loader.jsx';
 import { ErrorMessage, Field } from '../../../components/ui/ProcurementUI.jsx';
 import { adjustStock } from '../../../services/inventoryService.js';
 import { clientKey, recordId } from '../../../utils/procurement.js';
@@ -49,7 +50,7 @@ export default function StockAdjustmentModal({ item, onClose, onSaved }) {
       <ErrorMessage error={remaining < 0 ? 'The removal exceeds the quantity available.' : error} />
       <div className="proc-form-footer">
         <button className="proc-btn" type="button" onClick={onClose} disabled={isSaving}>Cancel</button>
-        <button className="proc-btn proc-primary" type="submit" disabled={isSaving || signed === 0 || remaining < 0}>{isSaving ? 'Saving…' : 'Save adjustment'}</button>
+        <button className="proc-btn proc-primary" type="submit" disabled={isSaving || signed === 0 || remaining < 0}>{isSaving && <SpinnerLoader size="xs" tone="white" />}{isSaving ? 'Saving…' : 'Save adjustment'}</button>
       </div>
     </form>
   </Modal>;

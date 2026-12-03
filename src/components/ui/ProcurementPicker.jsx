@@ -36,7 +36,7 @@ export default function ProcurementPicker({ label, selected, onSelect, getOption
     {isOpen && <>
       <Field label={placeholder}><Input type="search" value={search} onChange={(event) => setSearch(event.target.value)} autoFocus /></Field>
       <div className="proc-picker-results">
-        {(options.loading || search.trim() !== query) && <Pending label="Searching" />}
+        {(options.loading || search.trim() !== query) && <Pending variant="dots" label="Searching" />}
         <ErrorMessage error={options.error} onRetry={options.refresh} />
         {options.data && search.trim() === query &&
           (options.data.length ? options.data.map((record) => <button type="button" key={recordId(record)} onClick={() => choose(record)}>

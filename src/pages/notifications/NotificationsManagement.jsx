@@ -16,6 +16,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import PageHeader from '../../components/ui/PageHeader.jsx';
+import { ListFeedSkeleton, OverlayLoader, SpinnerLoader } from '../../components/ui/Loader.jsx';
 import { useNotifications } from '../../context/NotificationContext.jsx';
 import { getNotifications } from '../../services/notificationService.js';
 import { formatDate } from '../../utils/formatters.js';
@@ -153,7 +154,7 @@ export default function NotificationsManagement() {
               onClick={enableBrowserPush}
               className="inline-flex items-center gap-1.5 rounded-xl bg-orange-500 px-3 py-2 text-xs font-bold text-white shadow-xs hover:bg-orange-600 disabled:opacity-60"
             >
-              <BellRing size={14} /> {pushBusy ? 'Enabling…' : 'Enable Browser Push'}
+              {pushBusy ? <SpinnerLoader size="xs" tone="white" /> : <BellRing size={14} />} {pushBusy ? 'Enabling…' : 'Enable Browser Push'}
             </button></CanButton>
           )}
           {(browserPushState === 'subscribed' || browserPushState === 'desktop_only') && (
@@ -168,7 +169,7 @@ export default function NotificationsManagement() {
                   : 'Background Web Push active (click to disable)'
               }
             >
-              <BellOff size={14} />{' '}
+              {pushBusy ? <SpinnerLoader size="xs" /> : <BellOff size={14} />}{' '}
               {browserPushState === 'desktop_only' ? 'Desktop Alerts Active' : 'Browser Push Active'}
             </button></CanButton>
           )}
@@ -272,9 +273,7 @@ export default function NotificationsManagement() {
           {error}
         </div>
       ) : isLoading && items.length === 0 ? (
-        <div className="rounded-2xl border border-[var(--border-color)] bg-[var(--surface-1)] p-8 text-center text-sm text-slate-500" role="status">
-          Loading notifications…
-        </div>
+        <ListFeedSkeleton rows={6} label="Loading notifications…" />
       ) : items.length === 0 ? (
         <div className="rounded-2xl border border-[var(--border-color)] bg-[var(--surface-1)] p-10 text-center">
           <Bell size={28} className="mx-auto mb-2 text-slate-400 opacity-60" />
@@ -284,7 +283,8 @@ export default function NotificationsManagement() {
           </p>
         </div>
       ) : (
-        <ul className="divide-y divide-[var(--border-color)] overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--surface-1)]">
+        <OverlayLoader show={isLoading} variant="dots" text="Refreshing notifications…" className="rounded-2xl">
+          <ul className="divide-y divide-[var(--border-color)] overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--surface-1)]">
           {items.map((item) => {
             const nid = item._id || item.id;
             const mod = String(item.module || item.type || 'general').toLowerCase();
@@ -377,7 +377,8 @@ export default function NotificationsManagement() {
               </li>
             );
           })}
-        </ul>
+          </ul>
+        </OverlayLoader>
       )}
 
       {/* Pagination */}

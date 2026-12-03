@@ -11,7 +11,7 @@ import StatsCard from "../../components/ui/StatsCard.jsx";
 import Modal from "../../components/ui/Modal.jsx";
 import { CurrencyInput } from "../../components/ui/CurrencyInput.jsx";
 import { getFees, collectFee, createExpense } from "../../services";
-import Loader from "../../components/ui/Loader.jsx";
+import { SpinnerLoader, TableSkeleton } from "../../components/ui/Loader.jsx";
 import { CanButton } from "../../config/buttonAccess.jsx";
 import { formatCurrency, dateOnly } from "../../utils";
 import { PAYMENT_METHOD_OPTIONS, FEE_STATUS_OPTIONS } from "../../constants";
@@ -231,7 +231,7 @@ const AllFees = () => {
         />
 
         {isLoading ? (
-          <Loader fullPage size="lg" text="Fetching finance records directly from API..." />
+          <TableSkeleton rows={7} cols={6} showHeader={false} label="Loading fee and finance records..." />
         ) : (
           <DataTable
             columns={columns}
@@ -300,9 +300,10 @@ const AllFees = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold cursor-pointer"
+              className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold cursor-pointer inline-flex items-center gap-2 disabled:opacity-60"
             >
-              Record Payment
+              {isSubmitting && <SpinnerLoader size="xs" tone="white" />}
+              {isSubmitting ? "Recording..." : "Record Payment"}
             </button>
           </div>
         </form>
@@ -349,9 +350,10 @@ const AllFees = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold cursor-pointer"
+              className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold cursor-pointer inline-flex items-center gap-2 disabled:opacity-60"
             >
-              Save Expense
+              {isSubmitting && <SpinnerLoader size="xs" tone="white" />}
+              {isSubmitting ? "Saving..." : "Save Expense"}
             </button>
           </div>
         </form>

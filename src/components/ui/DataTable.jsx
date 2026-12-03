@@ -379,14 +379,14 @@ const DataTable = ({
             </tr>
           </thead>
 
-          {/* Table Body: Skeleton Loading State */}
+          {/* Table Body: Shimmer Skeleton Loading State */}
           {loading ? (
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 animate-pulse">
+            <tbody className="divide-y divide-[var(--border-soft)]" role="status" aria-busy="true">
               {Array.from({ length: skeletonRows }).map((_, rIdx) => (
                 <tr key={rIdx} className="bg-white dark:bg-slate-900">
                   {selectable && (
                     <td className="py-4 px-4 text-center">
-                      <div className="w-4 h-4 mx-auto rounded bg-slate-200 dark:bg-slate-800" />
+                      <span className="rges-skeleton mx-auto block h-4 w-4 rounded" />
                     </td>
                   )}
                   {columns.map((col, cIdx) => {
@@ -399,12 +399,28 @@ const DataTable = ({
                         key={col.key || cIdx}
                         className={`py-3 px-3 sm:py-4 sm:px-4 ${mobileCellClass}`}
                       >
-                        <div
-                          className="h-3 rounded bg-slate-200 dark:bg-slate-800"
-                          style={{
-                            width: `${Math.max(35, (cIdx * 25 + 40) % 90)}%`,
-                          }}
-                        />
+                        {cIdx === 0 ? (
+                          <div className="flex items-center gap-2.5">
+                            <span className="rges-skeleton h-8 w-8 shrink-0 rounded-xl" />
+                            <div className="space-y-1.5 flex-1 min-w-0">
+                              <span
+                                className="rges-skeleton block h-3 rounded-md"
+                                style={{ width: `${55 + ((rIdx * 17) % 35)}%` }}
+                              />
+                              <span
+                                className="rges-skeleton block h-2.5 rounded-md"
+                                style={{ width: `${35 + ((rIdx * 13) % 30)}%` }}
+                              />
+                            </div>
+                          </div>
+                        ) : (
+                          <span
+                            className="rges-skeleton block h-3 rounded-md"
+                            style={{
+                              width: `${Math.max(40, (cIdx * 23 + rIdx * 11 + 42) % 90)}%`,
+                            }}
+                          />
+                        )}
                       </td>
                     );
                   })}

@@ -5,6 +5,7 @@ import setupService from '../../../services/setupService.js';
 import { getMasterPeriods } from '../../../services/masterPeriodService.js';
 import { CheckboxInput, Input } from '../../../components/ui/FormControls.jsx';
 import { notifyApiError } from '../../../services/apiErrors.js';
+import { SpinnerLoader, TableSkeleton } from '../../../components/ui/Loader.jsx';
 
 const STANDARD_8_PERIODS = [
   { periodNumber: 1, name: 'Period 1', startTime: '08:00', endTime: '08:45', isBreak: false },
@@ -120,11 +121,7 @@ export default function Step3MasterPeriods({ onComplete, onNext }) {
   };
 
   if (isInitialLoading) {
-    return (
-      <div className="flex items-center justify-center py-16">
-        <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
-      </div>
-    );
+    return <TableSkeleton rows={6} cols={4} showHeader={false} label="Loading bell schedule..." />;
   }
 
   return (
@@ -295,7 +292,7 @@ export default function Step3MasterPeriods({ onComplete, onNext }) {
         >
           {isLoading ? (
             <>
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <SpinnerLoader size="xs" tone="white" />
               Saving Bell Schedule...
             </>
           ) : (

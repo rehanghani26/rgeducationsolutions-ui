@@ -12,7 +12,7 @@ import appRoutes from './appRoutes.js';
 import { fetchRolePermissions } from '../store/slices/roleAccessSlice.js';
 import { useRoleAccess } from '../config/access.jsx';
 import DashboardLayout from '../layouts/DashboardLayout.jsx';
-import { AccessDeniedPage, Loader } from '../components/index.js';
+import { AccessDeniedPage, AppGateLoader } from '../components/index.js';
 
 /** Redirects unauthenticated users to /login */
 const AuthGuard = ({ children }) => {
@@ -27,7 +27,12 @@ const AuthGuard = ({ children }) => {
         <button type="button" className="proc-btn mt-4" onClick={() => dispatch(fetchRolePermissions(token))}>Retry</button>
       </div>
     );
-    return <Loader text="Loading role permissions?" />;
+    return (
+      <AppGateLoader
+        title="Loading role permissions…"
+        subtitle="Verifying your workspace access and navigation policies"
+      />
+    );
   }
   return children;
 };

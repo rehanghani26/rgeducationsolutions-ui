@@ -1,4 +1,5 @@
 import { addressValue, formatStoredAddress } from "../../../utils/addressReference.js";
+import { ProfileSkeleton } from "../../../components/ui/Loader.jsx";
 /**
  * @file StudentProfileView.jsx
  * @description Dedicated, comprehensive "My Profile" dashboard for logged-in students.
@@ -266,10 +267,10 @@ export default function StudentProfileView({ authUser: propAuthUser = null }) {
 
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center py-28 text-center space-y-3">
-        <Loader2 size={36} className="animate-spin text-orange-500" />
-        <span className="text-xs text-slate-400 font-semibold tracking-wide">
-          Loading your student profile details...
+      <div>
+        <ProfileSkeleton tabs={4} cards={4} label="Loading your student profile details..." />
+        <span className="sr-only">
+
         </span>
       </div>
     );

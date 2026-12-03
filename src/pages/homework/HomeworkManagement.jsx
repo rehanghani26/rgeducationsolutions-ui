@@ -12,7 +12,7 @@ import SearchFilters from '../../components/ui/SearchFilters.jsx';
 import StatusBadge from '../../components/ui/StatusBadge.jsx';
 import Modal from '../../components/ui/Modal.jsx';
 import ConfirmDialog from '../../components/ui/ConfirmDialog.jsx';
-import Loader from '../../components/ui/Loader.jsx';
+import { SpinnerLoader } from '../../components/ui/Loader.jsx';
 import { CanButton, getUserFromStorage, useRoleAccess } from '../../config/access.jsx';
 import homeworkService from '../../services/homeworkService.js';
 import { useSelector } from 'react-redux';
@@ -160,7 +160,7 @@ const SubmissionsList = ({ submissions = [], homeworkId, totalMarks, canGrade, o
               </button>
               <button type="submit" disabled={isSubmitting}
                 className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-500 disabled:opacity-60 flex items-center gap-1.5">
-                {isSubmitting && <Loader2 size={11} className="animate-spin" />} Submit Grade
+                {isSubmitting && <SpinnerLoader size="xs" tone="white" />} Submit Grade
               </button>
             </div>
           </form>
@@ -447,18 +447,14 @@ const HomeworkManagement = () => {
           />
         </div>
         <div className="p-3.5 sm:p-4">
-          {isLoading ? (
-            <Loader fullPage size="lg" text="Loading homework assignments..." />
-          ) : (
-            <DataTable
-              columns={columns}
-              data={homework}
-              loading={isLoading}
-              pagination={pagination}
-              onPageChange={setPage}
-              onRowClick={(row) => setDetailTarget(row)}
-            />
-          )}
+          <DataTable
+            columns={columns}
+            data={homework}
+            loading={isLoading}
+            pagination={pagination}
+            onPageChange={setPage}
+            onRowClick={(row) => setDetailTarget(row)}
+          />
         </div>
       </div>
 
@@ -530,7 +526,7 @@ const HomeworkManagement = () => {
               className="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200">Cancel</button>
             <button type="submit" disabled={isSubmitting}
               className="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold disabled:opacity-60 flex items-center gap-2">
-              {isSubmitting && <Loader2 size={12} className="animate-spin" />}
+              {isSubmitting && <SpinnerLoader size="xs" tone="white" />}
               {editTarget ? 'Save Changes' : 'Assign Homework'}
             </button>
           </div>
@@ -620,8 +616,8 @@ const HomeworkManagement = () => {
                 className="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200">Cancel</button>
               <button type="submit" disabled={isSubmitting}
                 className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-500 disabled:opacity-60 flex items-center gap-2">
-                {isSubmitting && <Loader2 size={11} className="animate-spin" />}
-                <Send size={11} /> Submit
+                {isSubmitting ? <SpinnerLoader size="xs" tone="white" /> : <Send size={11} />}
+                Submit
               </button>
             </div>
           </form>

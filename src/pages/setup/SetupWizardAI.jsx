@@ -14,6 +14,7 @@ import {
 import api from '../../services/api.js';
 import { formatTime } from '../../utils';
 import { Input } from '../../components/ui/FormControls.jsx';
+import { SpinnerLoader, WaveLoader } from '../../components/ui/Loader.jsx';
 
 const QUICK_PROMPTS = [
   '🧙 Check setup status and tell me what to do next',
@@ -183,10 +184,7 @@ export default function SetupWizardAI({ onStepCompleted, onStatusRefresh, status
             <div className="w-7 h-7 rounded-xl bg-purple-600 text-white flex items-center justify-center">
               <Bot className="w-4 h-4" />
             </div>
-            <div className="px-4 py-2.5 rounded-2xl bg-slate-800 text-xs text-slate-400 flex items-center gap-2 border border-slate-700">
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-purple-400" />
-              Executing setup tools & verifying database state...
-            </div>
+            <div className="px-4 py-2.5 rounded-2xl bg-slate-800 border border-slate-700"><WaveLoader bars={5} size="sm" text="Executing setup tools & verifying database state..." /></div>
           </div>
         )}
       </div>
@@ -230,7 +228,7 @@ export default function SetupWizardAI({ onStepCompleted, onStatusRefresh, status
             disabled={isSending || !input.trim()}
             className="p-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 active:scale-95 disabled:opacity-40 text-white rounded-xl shadow-lg transition cursor-pointer"
           >
-            {isSending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+            {isSending ? <SpinnerLoader size="xs" tone="white" /> : <Send className="w-4 h-4" />}
           </button>
         </form>
       </div>

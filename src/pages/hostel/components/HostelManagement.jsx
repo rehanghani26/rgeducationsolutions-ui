@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowUpRight, BedDouble, Building2, CheckCircle2, ClipboardL
 import Button from '../../../components/ui/Button.jsx';
 import EmptyState from '../../../components/ui/EmptyState.jsx';
 import FormSelect from '../../../components/ui/FormSelect.jsx';
+import { CardGridSkeleton, DetailSplitSkeleton } from '../../../components/ui/Loader.jsx';
 import Modal from '../../../components/ui/Modal.jsx';
 import PageHeader from '../../../components/ui/PageHeader.jsx';
 import { useAcademicSession } from '../../../context/AcademicSessionContext.jsx';
@@ -192,7 +193,13 @@ function HostelWorkspace({ hostelId }) {
     {notice && <p role="status" className={`inline-flex items-center gap-2 px-3 py-1.5 text-xs ${badge.success}`}>
       <CheckCircle2 size={15} aria-hidden="true" />{notice}
     </p>}
-    {(loading || sessionsLoading) && <p role="status" className={`text-sm ${text.secondary}`}>Loading hostel records…</p>}
+    {(loading || sessionsLoading) && (
+      hostelId ? (
+        <DetailSplitSkeleton items={4} label="Loading hostel details…" />
+      ) : (
+        <CardGridSkeleton cards={6} cols={3} metricsPerCard={3} label="Loading hostel records…" />
+      )
+    )}
     {error && <div className={`${card.base} flex flex-wrap items-center gap-3 p-4`}>
       <p role="alert" className={`text-sm ${text.danger}`}>{hostelError(error)}</p>
       <Button size="sm" variant="outline" onClick={reload}>Retry</Button>

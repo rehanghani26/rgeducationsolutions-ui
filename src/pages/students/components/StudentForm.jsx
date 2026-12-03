@@ -5,6 +5,7 @@ import { SECTION_OPTIONS } from '../../../constants/academicOptions.js';
 import { getClasses } from '../../../services/erpService.js';
 import { validateStudentStep } from '../../../utils/studentForm.js';
 import StudentFormFields from './StudentFormFields.jsx';
+import { SpinnerLoader } from '../../../components/ui/Loader.jsx';
 import './studentRegistration.css';
 
 const steps = [
@@ -172,6 +173,7 @@ export default function StudentForm({
             <Bookmark size={16} /> <span>Save draft</span>
           </button>}
           <button className="student-button student-primary" type="submit" disabled={locked}>
+            {submitting && <SpinnerLoader size="xs" tone="white" />}
             {submitting ? 'Saving…' : isReview ? (editing ? 'Save changes' : 'Register student') : 'Continue'}
           </button>
         </footer>

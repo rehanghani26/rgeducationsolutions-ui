@@ -16,6 +16,7 @@ import useSetupWizard from '../../hooks/useSetupWizard.js';
 import Step1SchoolProfile from './steps/Step1SchoolProfile.jsx';
 import SetupWizardAI from './SetupWizardAI.jsx';
 import Modal from '../../components/ui/Modal.jsx';
+import { Skeleton } from '../../components/ui/Loader.jsx';
 
 const STEPS_META = [
   { id: 1, key: 'schoolProfile', title: 'School Profile', icon: Building2 },
@@ -116,9 +117,7 @@ export default function SetupWizardModal({ isOpen, onClose, onComplete, initialM
                 <h2 className="text-base sm:text-lg font-extrabold tracking-tight">
                   School ERP Initial Setup Wizard
                 </h2>
-                <span className="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">
-                  {percentComplete}% Complete ({completedCount}/2 Steps)
-                </span>
+                {loading ? <Skeleton className="h-5 w-32" rounded="full" accent /> : <span className="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">{percentComplete}% Complete ({completedCount}/2 Steps)</span>}
               </div>
               <p className="text-xs text-slate-300 mt-0.5">
                 Configure the 2 core anchors that initialize all ERP student, academic & billing operations.

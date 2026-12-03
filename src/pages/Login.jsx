@@ -5,6 +5,7 @@ import { loginUser, clearError } from "../store/slices/authSlice.js";
 import { Lock, Mail, Loader2, Eye, EyeOff, ShieldCheck, KeyRound, CheckCircle2, X } from "lucide-react";
 import rgLogo from "../assets/logo/RGLOGO.png";
 import api from "../services/api.js";
+import { SpinnerLoader } from "../components/ui/Loader.jsx";
 
 const Login = () => {
   const { isAuthenticated, loading, error } = useSelector((state) => state.auth);
@@ -320,7 +321,7 @@ const Login = () => {
           >
             {loading || isCheckingSchool ? (
               <>
-                <Loader2 className="animate-spin" size={16} />
+                <SpinnerLoader size="xs" tone="white" />
                 <span>Signing in...</span>
               </>
             ) : (
@@ -435,7 +436,7 @@ const Login = () => {
                   className="flex-1 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-orange-500/25 transition-all cursor-pointer disabled:opacity-50"
                 >
                   {isForgotLoading ? (
-                    <Loader2 size={16} className="animate-spin" />
+                    <SpinnerLoader size="xs" tone="white" />
                   ) : (
                     <span>Set New Password</span>
                   )}

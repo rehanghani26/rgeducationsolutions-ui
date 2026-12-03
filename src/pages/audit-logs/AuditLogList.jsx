@@ -5,7 +5,7 @@ import DataTable from "../../components/ui/DataTable.jsx";
 import SearchFilters from "../../components/ui/SearchFilters.jsx";
 import ActivityTimeline from "../../components/ui/ActivityTimeline.jsx";
 import auditLogService from "../../services/auditLogService.js";
-import Loader from "../../components/ui/Loader.jsx";
+import { ListFeedSkeleton } from "../../components/ui/Loader.jsx";
 
 const AuditLogList = () => {
   const [page, setPage] = useState(1);
@@ -131,22 +131,23 @@ const AuditLogList = () => {
           onClear={handleSearchChange2}
         />
 
-        {isLoading ? (
-          <Loader fullPage size="lg" text="Fetching audit logs directly from API..." />
-        ) : (
-          <DataTable
-            columns={columns}
-            data={logs}
-            loading={isLoading}
-            pagination={pagination}
-            onPageChange={setPage}
-          />
-        )}
+        <DataTable
+          columns={columns}
+          data={logs}
+          loading={isLoading}
+          skeletonRows={8}
+          pagination={pagination}
+          onPageChange={setPage}
+        />
       </div>
 
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-sm">
         <h3 className="text-sm sm:text-base font-bold mb-3 sm:mb-4">Recent Activity Timeline</h3>
-        <ActivityTimeline logs={logs.slice(0, 15)} />
+        {isLoading && !logs.length ? (
+          <ListFeedSkeleton rows={5} compact label="Loading activity timeline…" />
+        ) : (
+          <ActivityTimeline logs={logs.slice(0, 15)} />
+        )}
       </div>
     </div>
   );

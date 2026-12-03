@@ -18,6 +18,7 @@ import {
 import { bg, border, text, badge, button, shadow } from "@/theme/color";
 import api from "../../../services/api.js";
 import { SelectInput } from '../../../components/ui/FormControls.jsx';
+import { SpinnerLoader } from '../../../components/ui/Loader.jsx';
 
 export default function AiStudentEditModal({
   student,
@@ -323,7 +324,7 @@ export default function AiStudentEditModal({
               >
                 {isSaving ? (
                   <>
-                    <Loader2 className="h-4 w-4 animate-spin" /> Saving...
+                    <SpinnerLoader size="xs" tone="white" /> Saving...
                   </>
                 ) : (
                   <>

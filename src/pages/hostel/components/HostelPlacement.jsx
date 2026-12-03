@@ -2,6 +2,7 @@ import { CanButton } from '../../../config/access.jsx';
 import { useState } from 'react';
 import { BedDouble, CalendarDays, CheckCircle2, Phone, Plus } from 'lucide-react';
 import Button from '../../../components/ui/Button.jsx';
+import { DotsLoader, Skeleton } from '../../../components/ui/Loader.jsx';
 import { useAcademicSession } from '../../../context/AcademicSessionContext.jsx';
 import useHostelData from '../../../hooks/useHostelData.js';
 import { hostelError } from '../../../services/hostelService.js';
@@ -24,7 +25,16 @@ export function HostelPlacement({ allocation, subtitle, loading = false, error, 
         {status && <span className={`${badge[status[1]]} px-2 py-0.5 text-xs`}>{status[0]}</span>}
         {action}
       </header>
-      {loading && <p role="status" className={`text-sm ${text.secondary}`}>Loading hostel allocation…</p>}
+      {loading && (
+        <div role="status" aria-busy="true" className="space-y-2.5 pt-1">
+          <div className="flex items-center justify-between gap-2">
+            <Skeleton className="h-4 w-44" />
+            <DotsLoader size="sm" text="Loading allocation…" />
+          </div>
+          <Skeleton className="h-3.5 w-3/4" />
+          <Skeleton className="h-3.5 w-1/2" />
+        </div>
+      )}
       {error && <p role="alert" className={`text-sm ${text.danger}`}>{hostelError(error)}</p>}
       {!loading && !error && !allocation && <p className={`text-sm ${text.secondary}`}>{emptyMessage}</p>}
       {allocation && (

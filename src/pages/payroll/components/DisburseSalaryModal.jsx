@@ -18,7 +18,7 @@ import {
 import { toast } from 'react-toastify';
 import api from '../../../services/api.js';
 import Modal from '../../../components/ui/Modal.jsx';
-import Loader from '../../../components/ui/Loader.jsx';
+import { SpinnerLoader } from '../../../components/ui/Loader.jsx';
 import {
   formatCurrency,
   MONTH_NAMES as MONTH_OPTIONS,
@@ -534,7 +534,7 @@ const DisburseSalaryModal = ({
               className="flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md transition cursor-pointer disabled:opacity-50 text-center"
             >
               {isProcessing ? (
-                <Loader size="sm" text="Disbursing..." className="text-white" />
+                <span className="inline-flex items-center gap-1.5"><SpinnerLoader size="xs" tone="white" /><span>Disbursing...</span></span>
               ) : (
                 <>
                   <CheckCircle2 size={14} />

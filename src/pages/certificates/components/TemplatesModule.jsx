@@ -29,6 +29,7 @@ import CertificatePreview from './CertificatePreview.jsx';
 import { MOCK_STUDENT_DATA, MOCK_CERTIFICATE_DATA } from '../constants/documentConstants.js';
 import { bg, border, shadow, text, button } from '@/theme/color';
 import { useConfirmation } from '../../../hooks/useConfirmation.jsx';
+import { DotsLoader } from '../../../components/ui/Loader.jsx';
 
 export default function TemplatesModule({ schoolSettings = {}, userRole = '' }) {
   const { requestConfirmation, confirmationDialog } = useConfirmation();
@@ -161,6 +162,7 @@ export default function TemplatesModule({ schoolSettings = {}, userRole = '' }) 
       </div>
 
       {/* Template Cards Grid */}
+      {isLoading && <DotsLoader size="sm" text="Syncing custom document templates..." className="py-1" />}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         {allDisplayTemplates.map((template) => {
           const isCert = template.category === 'certificate';

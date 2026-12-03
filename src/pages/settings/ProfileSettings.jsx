@@ -8,6 +8,7 @@ import { updateUserProfile } from "../../store/slices/authSlice.js";
 import { StudentProfileView } from "../students/index.js";
 import { getUserFromStorage } from "../../config/access.jsx";
 import { formatDateLong, formatDateTime } from "../../utils";
+import { ProfileSkeleton, SpinnerLoader } from "../../components/ui/Loader.jsx";
 import {
   User,
   Mail,
@@ -496,14 +497,7 @@ const ProfileSettings = () => {
   };
 
   if (isLoading) {
-    return (
-      <div className="flex flex-col items-center justify-center py-24 gap-3 text-slate-400">
-        <div className="relative size-12 flex items-center justify-center">
-          <Loader2 size={32} className="animate-spin text-indigo-600 dark:text-indigo-400" />
-        </div>
-        <p className="text-xs font-bold tracking-wide uppercase text-slate-500">Loading Account Profile...</p>
-      </div>
-    );
+    return <ProfileSkeleton tabs={3} cards={3} label="Loading Account Profile..." />;
   }
 
   const p = profile || authUser || {};
@@ -609,7 +603,7 @@ const ProfileSettings = () => {
                   className="absolute -bottom-1 -right-1 size-6 sm:size-7 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center shadow-lg transition-transform hover:scale-110 cursor-pointer disabled:opacity-60"
                   title="Upload profile photo"
                 >
-                  {isUploadingS3 ? <Loader2 size={12} className="animate-spin" /> : <Camera size={12} />}
+                  {isUploadingS3 ? <SpinnerLoader size="xs" tone="white" /> : <Camera size={12} />}
                 </button>
               </div>
 
@@ -688,7 +682,7 @@ const ProfileSettings = () => {
                   >
                     {isSavingChanges ? (
                       <>
-                        <Loader2 size={14} className="animate-spin" />
+                        <SpinnerLoader size="xs" tone="white" />
                         <span>Saving...</span>
                       </>
                     ) : (
@@ -796,12 +790,7 @@ const ProfileSettings = () => {
                   className="p-6 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/40 hover:border-indigo-500 dark:hover:border-indigo-400 transition flex flex-col items-center justify-center text-center cursor-pointer min-h-[130px]"
                 >
                   {isUploadingS3 ? (
-                    <div className="flex flex-col items-center gap-2 py-2">
-                      <Loader2 size={26} className="animate-spin text-indigo-600 dark:text-indigo-400" />
-                      <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
-                        Uploading file to S3...
-                      </span>
-                    </div>
+                    <SpinnerLoader size="md" text="Uploading file to S3..." className="py-2" />
                   ) : (
                     <>
                       <div className="size-11 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-1.5 shadow-xs">
@@ -977,7 +966,7 @@ const ProfileSettings = () => {
             >
               {isSavingChanges ? (
                 <>
-                  <Loader2 size={14} className="animate-spin" />
+                  <SpinnerLoader size="xs" tone="white" />
                   <span>Saving Changes...</span>
                 </>
               ) : (

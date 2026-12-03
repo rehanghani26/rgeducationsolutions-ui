@@ -6,7 +6,7 @@ import {
   UserCheck, Trash2, AlertCircle, UserPlus,
   ExternalLink, X, ArrowUpRight, User
 } from 'lucide-react';
-import Loader from '../../components/ui/Loader.jsx';
+import { CardGridSkeleton, ListFeedSkeleton, ProfileSkeleton, SpinnerLoader, TableSkeleton } from '../../components/ui/Loader.jsx';
 import Modal from '../../components/ui/Modal.jsx';
 import api from '../../services/api.js';
 import {
@@ -323,6 +323,10 @@ const ClassDetails = () => {
 
   const formattedAssignedAt = (activeTab === 'teachers') && (currentTeacher?.teacherName) && (currentTeacher.assignedAt) ? formatDate(currentTeacher.assignedAt) : undefined;
 
+  if (isLoading && !classData) {
+    return <ProfileSkeleton tabs={4} cards={4} label="Loading classroom profile…" />;
+  }
+
   return (
     <>
       {confirmationDialog}
@@ -578,7 +582,7 @@ const ClassDetails = () => {
                 </h4>
 
                 {isHistoryLoading ? (
-                  <Loader size="md" text="Loading assignment history..." />
+                  <ListFeedSkeleton rows={3} compact label="Loading assignment history…" />
                 ) : teacherHistory.length === 0 ? (
                   <div className="p-8 text-center text-xs text-slate-400">
                     No past teacher change records logged for this classroom yet.
@@ -668,7 +672,7 @@ const ClassDetails = () => {
               </div>
 
               {isStudentsLoading ? (
-                <Loader size="md" text="Loading classroom students..." />
+                <TableSkeleton rows={5} cols={6} showHeader={false} label="Loading classroom students…" />
               ) : studentsList.length === 0 ? (
                 <div className="p-12 text-center text-xs text-slate-400 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-3">
                   <GraduationCap size={32} className="mx-auto text-slate-300 dark:text-slate-600" />
@@ -753,7 +757,7 @@ const ClassDetails = () => {
               </div>
 
               {isTimetableLoading ? (
-                <Loader size="md" text="Loading timetable schedule..." />
+                <CardGridSkeleton cards={6} cols={3} metricsPerCard={0} label="Loading timetable schedule…" />
               ) : !timetableData && !classData?.timetableId ? (
                 <div className="p-12 text-center text-xs text-slate-400 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-3">
                   <Calendar size={32} className="mx-auto text-slate-300 dark:text-slate-600" />
@@ -883,7 +887,7 @@ const ClassDetails = () => {
                   disabled={isAssignTeacherSubmitting || !selectedTeacherId}
                   className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold flex items-center gap-2 shadow-md shadow-indigo-500/20"
                 >
-                  {isAssignTeacherSubmitting && <Loader size="sm" />}
+                  {isAssignTeacherSubmitting && <SpinnerLoader size="xs" tone="white" />}
                   <span>{isAssignTeacherSubmitting ? 'Saving...' : 'Confirm'}</span>
                 </button>
               </div>
@@ -979,7 +983,7 @@ const ClassDetails = () => {
                   disabled={isEnrollSubmitting || selectedEnrollIds.length === 0}
                   className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold flex items-center gap-2 shadow-md shadow-indigo-500/20"
                 >
-                  {isEnrollSubmitting && <Loader size="sm" />}
+                  {isEnrollSubmitting && <SpinnerLoader size="xs" tone="white" />}
                   <span>{isEnrollSubmitting ? 'Enrolling...' : `Enroll (${selectedEnrollIds.length}) Students`}</span>
                 </button>
               </div>
@@ -1091,7 +1095,7 @@ const ClassDetails = () => {
                   disabled={isTimetableSubmitting}
                   className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold flex items-center gap-2 shadow-md shadow-indigo-500/20"
                 >
-                  {isTimetableSubmitting && <Loader size="sm" />}
+                  {isTimetableSubmitting && <SpinnerLoader size="xs" tone="white" />}
                   <span>{isTimetableSubmitting ? 'Linking...' : 'Assign Timetable'}</span>
                 </button>
               </div>
@@ -1171,7 +1175,7 @@ const ClassDetails = () => {
                   disabled={isPromoteSubmitting}
                   className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold flex items-center gap-2"
                 >
-                  {isPromoteSubmitting && <Loader size="sm" />}
+                  {isPromoteSubmitting && <SpinnerLoader size="xs" tone="white" />}
                   <span>{isPromoteSubmitting ? 'Promoting...' : 'Confirm Promotion'}</span>
                 </button>
               </div>

@@ -9,6 +9,7 @@
  */
 
 import React, { useState, useEffect, useMemo } from 'react';
+import { ListFeedSkeleton } from '../../../components/ui/Loader.jsx';
 import {
   CreditCard,
   Search,
@@ -768,9 +769,9 @@ export default function IdCardsModule({ schoolSettings = {}, userRole = '', auth
 
                 <div className={`max-h-[460px] overflow-y-auto divide-y ${border.divider}`}>
                   {isLoading ? (
-                    <div className={`p-8 flex items-center justify-center gap-2 text-xs ${text.secondary}`}>
-                      <Loader2 size={16} className="animate-spin text-orange-500 dark:text-sky-400" />
-                      Loading {effectiveRecipientType} records...
+                    <div>
+                      <ListFeedSkeleton rows={5} compact className="p-3" label={`Loading ${effectiveRecipientType} records...`} />
+
                     </div>
                   ) : filteredRecipients.length === 0 ? (
                     <div className={`p-8 text-center text-xs ${text.secondary}`}>

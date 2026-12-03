@@ -7,6 +7,7 @@ import { ErrorMessage } from '../../../components/ui/ProcurementUI.jsx';
 import { useAcademicSession } from '../../../context/AcademicSessionContext.jsx';
 import { useProcurementResource } from '../../../hooks/useProcurement.js';
 import api from '../../../services/api.js';
+import { DotsLoader, Skeleton } from '../../../components/ui/Loader.jsx';
 
 async function getClassMaster() {
   const { data } = await api.get('/erp/class-master');
@@ -54,7 +55,7 @@ function RangeForm({ busy, setBusy, onClose, refresh }) {
         <SelectInput required label="Ending Class" name="endClassId" value={endClassId} options={options}
           onChange={(event) => setEnd(event.target.value)} disabled={!classes.length} />
       </fieldset>
-      {master.loading && <p className="proc-hint" role="status">Loading Class Master…</p>}
+      {master.loading && <DotsLoader size="sm" text="Loading Class Master…" className="py-1" />}
       <ErrorMessage error={master.error} onRetry={master.refresh} />
       {startClassId && endClassId && !range.length && <ErrorMessage error="Choose an Ending Class at or after the Starting Class." />}
       {range.length > 0 && <div className="flex flex-wrap gap-1.5" aria-label="Classes in the school range">
@@ -94,7 +95,12 @@ export default function SchoolClasses({ canManage, open, busy, setBusy, onOpen, 
         <span className="session-side-icon"><GraduationCap size={19} aria-hidden="true" /></span>
         <div className="session-side-card-text">
           <h2>School Classes</h2>
-          {loading ? <p role="status">Loading classes…</p> : !error && <p>{range}</p>}
+          {loading ? (
+            <div className="mt-1" role="status">
+              <Skeleton className="h-4 w-28" rounded="md" accent />
+              <span className="sr-only">Loading classes…</span>
+            </div>
+          ) : !error && <p>{range}</p>}
         </div>
         {classRange && classes.length > 0 && (
           <button type="button" className="session-icon-button session-classes-toggle"

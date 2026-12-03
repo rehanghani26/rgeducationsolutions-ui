@@ -5,6 +5,7 @@ import api from "../../services/api.js";
 import { useSchoolBranding } from "../../context/SchoolBrandingContext.jsx";
 import { Input } from '../../components/ui/FormControls.jsx';
 import { notifyApiError } from "../../services/apiErrors.js";
+import { SpinnerLoader } from "../../components/ui/Loader.jsx";
 
 const allowedTypes = ["image/jpeg", "image/png", "image/svg+xml", "image/webp"];
 const maxFileSize = 5 * 1024 * 1024;
@@ -195,12 +196,12 @@ const CompanyLogoUpload = ({ companyLogo, onLogoChange }) => {
         <div className="space-y-2">
           <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
             <div
-              className="h-full rounded-full bg-indigo-600 transition-all"
+              className="h-full rounded-full bg-gradient-to-r from-orange-500 to-amber-500 transition-all"
               style={{ width: `${progress}%` }}
             />
           </div>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400">
-            Uploading... {progress}%
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 inline-flex items-center gap-1.5">
+            <SpinnerLoader size="xs" /> Uploading... {progress}%
           </p>
         </div>
       )}
@@ -213,7 +214,7 @@ const CompanyLogoUpload = ({ companyLogo, onLogoChange }) => {
             disabled={isUploading}
             className="inline-flex items-center gap-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold py-2.5 px-4 rounded-lg text-xs shadow-sm shadow-orange-500/25 disabled:opacity-50"
           >
-            {isUploading ? <Loader2 className="animate-spin" size={15} /> : <UploadCloud size={15} />}
+            {isUploading ? <SpinnerLoader size="xs" tone="white" /> : <UploadCloud size={15} />}
             Upload Logo
           </button>
         )}
@@ -225,7 +226,7 @@ const CompanyLogoUpload = ({ companyLogo, onLogoChange }) => {
             disabled={isRemoving}
             className="inline-flex items-center gap-2 border border-red-200 dark:border-red-900/50 text-red-600 dark:text-red-400 font-bold py-2.5 px-4 rounded-lg text-xs disabled:opacity-50"
           >
-            {isRemoving ? <Loader2 className="animate-spin" size={15} /> : <Trash2 size={15} />}
+            {isRemoving ? <SpinnerLoader size="xs" /> : <Trash2 size={15} />}
             Remove Logo
           </button>
         )}

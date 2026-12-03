@@ -73,7 +73,8 @@ import ActivityTimeline from "../../components/ui/ActivityTimeline.jsx";
 import StatusBadge from "../../components/ui/StatusBadge.jsx";
 import Modal from "../../components/ui/Modal.jsx";
 import Button from "../../components/ui/Button.jsx";
-import Loader from "../../components/ui/Loader.jsx";
+import Loader, { ProfileSkeleton, SpinnerLoader } from "../../components/ui/Loader.jsx";
+import SidebarTabs from "../../components/ui/SidebarTabs.jsx";
 import EmbeddedPdfViewer from "../../components/ui/EmbeddedPdfViewer.jsx";
 import PdfViewerModal from "../../components/ui/PdfViewerModal.jsx";
 import ResetStudentPasswordModal from "./components/ResetStudentPasswordModal.jsx";
@@ -601,11 +602,10 @@ const StudentDetails = () => {
 
   if (isLoading) {
     return (
-      <Loader
-        fullPage
-        size="lg"
-        text="Loading student profile..."
-        className="py-24"
+      <ProfileSkeleton
+        tabs={6}
+        cards={4}
+        label="Loading student profile…"
       />
     );
   }
@@ -991,44 +991,14 @@ const StudentDetails = () => {
         </div>
       </div>
 
-      {/* ── Navigation Tabs ──────────────────────────────────────────────── */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl sm:rounded-2xl shadow-xs overflow-hidden">
-        {/* Unified Tab Row: all tabs visible & smoothly scrollable on touch */}
-        <div
-          className="flex items-center gap-1 sm:gap-1.5 p-1.5 sm:p-2 border-b border-slate-200/80 dark:border-slate-800 overflow-x-auto no-scrollbar scroll-smooth touch-pan-x"
-          style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-        >
-          {tabs.map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2.5 rounded-xl text-xs font-bold transition whitespace-nowrap shrink-0 cursor-pointer select-none ${
-                  isActive
-                    ? "bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 text-white shadow-xs shadow-orange-500/25 scale-[1.01]"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100/90 dark:hover:bg-slate-800/60"
-                }`}
-                title={tab.label}
-              >
-                <Icon
-                  size={14}
-                  className={`shrink-0 ${
-                    isActive
-                      ? "text-white"
-                      : "text-orange-500 dark:text-orange-400"
-                  }`}
-                />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Tab Content Area */}
-        <div className="p-3 sm:p-5 md:p-6">
+      {/* ── Navigation Tabs (Right Sidebar on Desktop) ──────────────────── */}
+      <SidebarTabs
+        tabs={tabs}
+        activeTab={activeTab}
+        onChange={setActiveTab}
+        title="Profile Sections"
+        position="right"
+      >
           {activeTab === "hostel" && (
             <StudentHostelPlacement key={studentId} studentId={student._id || student.id || studentId} />
           )}
@@ -1571,7 +1541,7 @@ const StudentDetails = () => {
                     <Clock size={15} className="text-orange-500" />
                     <span>Academic Session Progression Journey</span>
                   </h4>
-                  {isSessionHistoryLoading && <Loader size="sm" />}
+                  {isSessionHistoryLoading && <Loader variant="dots" size="sm" text="Syncing history…" />}
                 </div>
 
                 {sessionHistoryData?.history?.length > 0 ? (
@@ -1736,6 +1706,11 @@ const StudentDetails = () => {
                 </div>
 
                 <div className="flex justify-center p-2.5 sm:p-4 bg-slate-950/10 dark:bg-slate-950/50 rounded-xl sm:rounded-2xl border border-slate-100 dark:border-slate-800 min-h-[380px] sm:min-h-[480px] overflow-x-auto">
+                  {isIdTemplateLoading ? (
+                    <div className="w-full max-w-md self-center">
+                      <Loader variant="cards" cards={1} cols={1} metricsPerCard={3} label="Loading finalized ID card layout…" />
+                    </div>
+                  ) : (
                   <IdCardPreview
                     template={resolvedIdTemplate}
                     recipient={{
@@ -1765,6 +1740,7 @@ const StudentDetails = () => {
                     customConfig={defaultIdTemplate?.configuration || null}
                     title={`${student.name || "Student"} — ID Card`}
                   />
+                  )}
                 </div>
               </div>
             </div>
@@ -1803,10 +1779,11 @@ const StudentDetails = () => {
                     className="p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-slate-800 dark:hover:text-white transition cursor-pointer"
                     title="Refresh Certificates"
                   >
-                    <RefreshCw
-                      size={15}
-                      className={isCertsLoading ? "animate-spin" : ""}
-                    />
+                    {isCertsLoading ? (
+                      <SpinnerLoader size="xs" />
+                    ) : (
+                      <RefreshCw size={15} />
+                    )}
                   </button>
 
                   {canManage && (
@@ -1824,12 +1801,8 @@ const StudentDetails = () => {
 
               {/* Certificates List & Live Preview Split */}
               {isCertsLoading ? (
-                <div className="p-12 text-center text-slate-400 flex items-center justify-center gap-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
-                  <RefreshCw
-                    size={18}
-                    className="animate-spin text-amber-500"
-                  />
-                  <span>Loading issued certificate credentials...</span>
+                <div className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
+                  <Loader variant="list" rows={4} text="Loading issued certificate credentials..." />
                 </div>
               ) : studentCertificates.length === 0 ? (
                 <div className="py-16 text-center text-slate-400 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
@@ -2522,7 +2495,7 @@ const StudentDetails = () => {
                     Attendance Rate
                   </p>
                   <p className="text-lg sm:text-2xl font-black text-orange-600 dark:text-orange-400 mt-0.5 sm:mt-1 truncate">
-                    {attendanceData.summary?.percentage || "0%"}
+                    {isAttendanceLoading && !attendanceData.logs.length && !attendanceData.summary?.totalDays ? <Loader variant="skeleton" className="h-6 w-12 mx-auto mt-1" accent /> : (attendanceData.summary?.percentage || "0%")}
                   </p>
                 </div>
                 <div className="p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-center shadow-2xs">
@@ -2530,7 +2503,7 @@ const StudentDetails = () => {
                     Total Sessions
                   </p>
                   <p className="text-lg sm:text-2xl font-black text-slate-900 dark:text-white mt-0.5 sm:mt-1 truncate">
-                    {attendanceData.summary?.totalDays || 0}
+                    {isAttendanceLoading && !attendanceData.logs.length && !attendanceData.summary?.totalDays ? <Loader variant="skeleton" className="h-6 w-10 mx-auto mt-1" accent /> : (attendanceData.summary?.totalDays || 0)}
                   </p>
                 </div>
                 <div className="p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/40 text-center shadow-2xs">
@@ -2538,7 +2511,7 @@ const StudentDetails = () => {
                     Present Days
                   </p>
                   <p className="text-lg sm:text-2xl font-black text-emerald-700 dark:text-emerald-400 mt-0.5 sm:mt-1 truncate">
-                    {attendanceData.summary?.presentCount || 0}
+                    {isAttendanceLoading && !attendanceData.logs.length && !attendanceData.summary?.totalDays ? <Loader variant="skeleton" className="h-6 w-10 mx-auto mt-1" accent /> : (attendanceData.summary?.presentCount || 0)}
                   </p>
                 </div>
                 <div className="p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-rose-50/80 dark:bg-rose-950/30 border border-rose-200/80 dark:border-rose-800/40 text-center shadow-2xs">
@@ -2546,7 +2519,7 @@ const StudentDetails = () => {
                     Absent Days
                   </p>
                   <p className="text-lg sm:text-2xl font-black text-rose-700 dark:text-rose-400 mt-0.5 sm:mt-1 truncate">
-                    {attendanceData.summary?.absentCount || 0}
+                    {isAttendanceLoading && !attendanceData.logs.length && !attendanceData.summary?.totalDays ? <Loader variant="skeleton" className="h-6 w-10 mx-auto mt-1" accent /> : (attendanceData.summary?.absentCount || 0)}
                   </p>
                 </div>
                 <div className="p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/40 text-center shadow-2xs">
@@ -2554,8 +2527,7 @@ const StudentDetails = () => {
                     Late / Half Day
                   </p>
                   <p className="text-lg sm:text-2xl font-black text-amber-700 dark:text-amber-400 mt-0.5 sm:mt-1 truncate">
-                    {(attendanceData.summary?.lateCount || 0) +
-                      (attendanceData.summary?.halfDayCount || 0)}
+                    {isAttendanceLoading && !attendanceData.logs.length && !attendanceData.summary?.totalDays ? <Loader variant="skeleton" className="h-6 w-10 mx-auto mt-1" accent /> : ((attendanceData.summary?.lateCount || 0) + (attendanceData.summary?.halfDayCount || 0))}
                   </p>
                 </div>
                 <div className="p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-purple-50/80 dark:bg-purple-950/30 border border-purple-200/80 dark:border-purple-800/40 text-center shadow-2xs">
@@ -2563,15 +2535,15 @@ const StudentDetails = () => {
                     Approved Leave
                   </p>
                   <p className="text-lg sm:text-2xl font-black text-purple-700 dark:text-purple-400 mt-0.5 sm:mt-1 truncate">
-                    {attendanceData.summary?.leaveCount || 0}
+                    {isAttendanceLoading && !attendanceData.logs.length && !attendanceData.summary?.totalDays ? <Loader variant="skeleton" className="h-6 w-10 mx-auto mt-1" accent /> : (attendanceData.summary?.leaveCount || 0)}
                   </p>
                 </div>
               </div>
 
               {/* Records Table View */}
               {isAttendanceLoading ? (
-                <div className="p-12 text-center">
-                  <Loader size="md" text="Loading student attendance..." />
+                <div className="p-4 bg-white dark:bg-slate-800/40 rounded-2xl border border-slate-200/80 dark:border-slate-800">
+                  <Loader variant="table" rows={6} cols={5} showHeader={false} text="Loading student attendance..." />
                 </div>
               ) : attendanceData.logs.length === 0 ? (
                 <div className="py-16 text-center text-xs text-slate-400 space-y-3 bg-white dark:bg-slate-800/40 rounded-2xl border border-slate-200/80 dark:border-slate-800">
@@ -2790,12 +2762,11 @@ const StudentDetails = () => {
                     disabled={isLeaveLoading}
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition"
                   >
-                    <RefreshCw
-                      size={13}
-                      className={
-                        isLeaveLoading ? "animate-spin text-purple-600" : ""
-                      }
-                    />
+                    {isLeaveLoading ? (
+                      <SpinnerLoader size="xs" />
+                    ) : (
+                      <RefreshCw size={13} />
+                    )}
                     <span>Refresh</span>
                   </button>
                 </div>
@@ -2808,7 +2779,7 @@ const StudentDetails = () => {
                     Total Applications
                   </p>
                   <p className="text-lg sm:text-2xl font-black text-slate-900 dark:text-white mt-0.5 sm:mt-1 truncate">
-                    {leaveData.summary?.totalApplications || 0}
+                    {isLeaveLoading && !(leaveData.requests || []).length && !leaveData.summary?.totalApplications ? <Loader variant="skeleton" className="h-6 w-10 mx-auto mt-1" accent /> : (leaveData.summary?.totalApplications || 0)}
                   </p>
                 </div>
                 <div className="p-2.5 sm:p-4 rounded-xl sm:rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/40 text-center shadow-2xs">
@@ -2816,7 +2787,7 @@ const StudentDetails = () => {
                     Approved Days
                   </p>
                   <p className="text-lg sm:text-2xl font-black text-emerald-700 dark:text-emerald-400 mt-0.5 sm:mt-1 truncate">
-                    {leaveData.summary?.approvedDays || 0}
+                    {isLeaveLoading && !(leaveData.requests || []).length && !leaveData.summary?.totalApplications ? <Loader variant="skeleton" className="h-6 w-10 mx-auto mt-1" accent /> : (leaveData.summary?.approvedDays || 0)}
                   </p>
                 </div>
                 <div className="p-2.5 sm:p-4 rounded-xl sm:rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/40 text-center shadow-2xs">
@@ -2824,7 +2795,7 @@ const StudentDetails = () => {
                     Pending Requests
                   </p>
                   <p className="text-lg sm:text-2xl font-black text-amber-700 dark:text-amber-400 mt-0.5 sm:mt-1 truncate">
-                    {leaveData.summary?.pendingCount || 0}
+                    {isLeaveLoading && !(leaveData.requests || []).length && !leaveData.summary?.totalApplications ? <Loader variant="skeleton" className="h-6 w-10 mx-auto mt-1" accent /> : (leaveData.summary?.pendingCount || 0)}
                   </p>
                 </div>
                 <div className="p-2.5 sm:p-4 rounded-xl sm:rounded-2xl bg-rose-50/80 dark:bg-rose-950/30 border border-rose-200/80 dark:border-rose-800/40 text-center shadow-2xs">
@@ -2832,15 +2803,15 @@ const StudentDetails = () => {
                     Rejected Requests
                   </p>
                   <p className="text-lg sm:text-2xl font-black text-rose-700 dark:text-rose-400 mt-0.5 sm:mt-1 truncate">
-                    {leaveData.summary?.rejectedCount || 0}
+                    {isLeaveLoading && !(leaveData.requests || []).length && !leaveData.summary?.totalApplications ? <Loader variant="skeleton" className="h-6 w-10 mx-auto mt-1" accent /> : (leaveData.summary?.rejectedCount || 0)}
                   </p>
                 </div>
               </div>
 
               {/* Leave Applications Table */}
               {isLeaveLoading ? (
-                <div className="p-12 text-center">
-                  <Loader size="md" text="Loading student leave records..." />
+                <div className="p-4 bg-white dark:bg-slate-800/40 rounded-2xl border border-slate-200/80 dark:border-slate-800">
+                  <Loader variant="table" rows={5} cols={5} showHeader={false} text="Loading student leave records..." />
                 </div>
               ) : (leaveData.requests || []).length === 0 ? (
                 <div className="py-16 text-center text-xs text-slate-400 space-y-3 bg-white dark:bg-slate-800/40 rounded-2xl border border-slate-200/80 dark:border-slate-800">
@@ -2958,8 +2929,7 @@ const StudentDetails = () => {
               )}
             </div>
           )}
-        </div>
-      </div>
+      </SidebarTabs>
 
       {/* ── Photo Enlarge Modal ──────────────────────────────────────────── */}
       <Modal

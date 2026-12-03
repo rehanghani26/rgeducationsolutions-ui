@@ -44,7 +44,7 @@ import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { userService } from '../../services/userService.js';
 import { useAcademicSession } from '../../context/AcademicSessionContext.jsx';
-import Loader from '../../components/ui/Loader.jsx';
+import Loader, { ProfileSkeleton } from '../../components/ui/Loader.jsx';
 import ConfirmDialog from '../../components/ui/ConfirmDialog.jsx';
 import Modal from '../../components/ui/Modal.jsx';
 import { CurrencyInput } from '../../components/ui/CurrencyInput.jsx';
@@ -374,9 +374,11 @@ const UserDetails = () => {
 
   if (isLoading) {
     return (
-      <div className="flex h-96 items-center justify-center">
-        <Loader />
-      </div>
+      <ProfileSkeleton
+        tabs={4}
+        cards={4}
+        label="Loading staff profile…"
+      />
     );
   }
 

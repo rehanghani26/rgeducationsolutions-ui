@@ -896,7 +896,7 @@ const AllStudents = () => {
               Total Enrolled
             </p>
             <p className="text-lg sm:text-xl md:text-2xl font-black text-slate-900 dark:text-white leading-tight truncate">
-              {pagination.total || students.length}
+              {isLoading && !students.length ? <Loader variant="skeleton" className="h-6 w-14 mt-1" accent /> : (pagination.total || students.length)}
             </p>
           </div>
           <div className="w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 rounded-lg sm:rounded-xl md:rounded-2xl bg-orange-50 dark:bg-orange-950/60 text-orange-600 dark:text-orange-500 flex items-center justify-center shrink-0">
@@ -911,10 +911,12 @@ const AllStudents = () => {
               Active Students
             </p>
             <p className="text-lg sm:text-xl md:text-2xl font-black text-emerald-600 dark:text-emerald-400 leading-tight truncate">
-              {
+              {isLoading && !students.length ? (
+                <Loader variant="skeleton" className="h-6 w-14 mt-1" accent />
+              ) : (
                 students.filter((s) => (s.status || "active") === "active")
                   .length
-              }
+              )}
             </p>
           </div>
           <div className="w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 rounded-lg sm:rounded-xl md:rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
@@ -929,7 +931,11 @@ const AllStudents = () => {
               Aadhaar Verified
             </p>
             <p className="text-lg sm:text-xl md:text-2xl font-black text-orange-600 dark:text-orange-500 leading-tight truncate">
-              {students.filter((s) => Boolean(s.aadhaarNumber)).length}
+              {isLoading && !students.length ? (
+                <Loader variant="skeleton" className="h-6 w-14 mt-1" accent />
+              ) : (
+                students.filter((s) => Boolean(s.aadhaarNumber)).length
+              )}
             </p>
           </div>
           <div className="w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 rounded-lg sm:rounded-xl md:rounded-2xl bg-orange-50 dark:bg-orange-950/60 text-orange-600 dark:text-orange-500 flex items-center justify-center shrink-0">
@@ -944,11 +950,13 @@ const AllStudents = () => {
               Passout / Grad
             </p>
             <p className="text-lg sm:text-xl md:text-2xl font-black text-slate-700 dark:text-slate-300 leading-tight truncate">
-              {
+              {isLoading && !students.length ? (
+                <Loader variant="skeleton" className="h-6 w-14 mt-1" accent />
+              ) : (
                 students.filter((s) =>
                   (s.status || "").toLowerCase().includes("passout")
                 ).length
-              }
+              )}
             </p>
           </div>
           <div className="w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 rounded-lg sm:rounded-xl md:rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 flex items-center justify-center shrink-0">
@@ -1009,19 +1017,15 @@ const AllStudents = () => {
           onClear={handleSearchChange2}
         />
 
-        {isLoading ? (
-          <Loader fullPage size="lg" text="Fetching students directory..." />
-        ) : (
-          <DataTable
-            columns={columns}
-            data={students}
-            mobileColumns={["name", "class", "actions"]}
-            loading={isLoading}
-            pagination={pagination}
-            onPageChange={setPage}
-            onRowClick={(row) => navigate(`/students/${row.id || row._id}`)}
-          />
-        )}
+        <DataTable
+          columns={columns}
+          data={students}
+          mobileColumns={["name", "class", "actions"]}
+          loading={isLoading}
+          pagination={pagination}
+          onPageChange={setPage}
+          onRowClick={(row) => navigate(`/students/${row.id || row._id}`)}
+        />
       </div>
 
       {/* DB Credentials Reveal Modal (Super Admin Only) */}

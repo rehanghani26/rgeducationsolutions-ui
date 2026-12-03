@@ -13,6 +13,7 @@ import { SchoolBrandingProvider } from "./context/SchoolBrandingContext.jsx";
 import { ErrorBoundary, ServerMaintenance } from "./components/index.js";
 import { API_BASE_URL, API_HEALTH_URL } from "./services/api.js";
 import { showPendingApiError } from "./services/apiErrors.js";
+import "./components/ui/loader.css";
 import "./index.css";
 
 const AppBootstrap = () => {

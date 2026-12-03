@@ -8,9 +8,9 @@ import {
   useOutlet,
   useOutletContext,
 } from "react-router-dom";
-import { ArrowLeft, Save, Loader2, ChevronRight } from "lucide-react";
+import { ArrowLeft, Save, ChevronRight } from "lucide-react";
 
-import { AccessDeniedPage, Breadcrumb } from "../../components/index.js";
+import { AccessDeniedPage, Breadcrumb, FormSkeleton, SpinnerLoader } from "../../components/index.js";
 import { useSchoolBranding } from "../../context/SchoolBrandingContext.jsx";
 import api from "../../services/api.js";
 
@@ -107,13 +107,17 @@ const withSettingsWrapper = (
         </div>
 
         {/* Setting Page Component Body */}
-        <Component
-          {...mergedProps}
-          onNavigateToSyllabus={() => navigate("/settings/syllabus")}
-        />
+        {!selfManaged && mergedProps.loadingInitial ? (
+          <FormSkeleton sections={2} fields={4} label={`Loading ${title || 'configuration'}…`} />
+        ) : (
+          <Component
+            {...mergedProps}
+            onNavigateToSyllabus={() => navigate("/settings/syllabus")}
+          />
+        )}
 
         {/* Standardized Bottom Save Bar for Non-Self-Managed Forms (Hidden for students) */}
-        {!selfManaged && can('UPDATE_SETTINGS') && (
+        {!selfManaged && can('UPDATE_SETTINGS') && !mergedProps.loadingInitial && (
           <div className="flex justify-end pt-5 border-t border-slate-100 dark:border-slate-800">
             <button
               onClick={mergedProps.handleSubmit}
@@ -122,10 +126,7 @@ const withSettingsWrapper = (
               className="flex items-center gap-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 disabled:opacity-60 text-white font-bold py-3 px-6 rounded-xl shadow-lg shadow-orange-500/25 text-xs transition cursor-pointer"
             >
               {mergedProps.saving ? (
-                <>
-                  <Loader2 size={14} className="animate-spin" /> Saving
-                  Changes...
-                </>
+                <SpinnerLoader size="xs" tone="white" text="Saving Changes..." />
               ) : (
                 <>
                   <Save size={14} /> Save Configuration

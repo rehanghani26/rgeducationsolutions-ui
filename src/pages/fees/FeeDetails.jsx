@@ -10,7 +10,7 @@ import StatsCard from '../../components/ui/StatsCard.jsx';
 import Modal from '../../components/ui/Modal.jsx';
 import { CurrencyInput } from '../../components/ui/CurrencyInput.jsx';
 import feeService from '../../services/feeService.js';
-import Loader from '../../components/ui/Loader.jsx';
+import { SpinnerLoader } from '../../components/ui/Loader.jsx';
 import { formatCurrency, formatDate } from '../../utils';
 import { SelectInput } from '../../components/ui/FormControls.jsx';
 
@@ -208,7 +208,10 @@ const FeeDetails = () => {
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <CanButton id="COLLECT_FEE"><button type="button" onClick={() => setShowCollect(false)} className="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold cursor-pointer">Cancel</button></CanButton>
-            <button type="submit" disabled={isSubmitting} className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer">Record</button>
+            <button type="submit" disabled={isSubmitting} className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer inline-flex items-center gap-2 disabled:opacity-60">
+              {isSubmitting && <SpinnerLoader size="xs" tone="white" />}
+              {isSubmitting ? 'Recording…' : 'Record'}
+            </button>
           </div>
         </form>
       </Modal>

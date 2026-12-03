@@ -3,6 +3,7 @@ import { Save, Loader2, DollarSign, Building2, CreditCard } from 'lucide-react';
 import { toast } from 'react-toastify';
 import api from '../../../services/api.js';
 import Modal from '../../../components/ui/Modal.jsx';
+import { SpinnerLoader } from '../../../components/ui/Loader.jsx';
 import { CurrencyInput } from '../../../components/ui/CurrencyInput.jsx';
 import { formatCurrency, SALARY_PAYMENT_OPTIONS } from '../payrollUtils.js';
 import { Input, SelectInput } from '../../../components/ui/FormControls.jsx';
@@ -297,7 +298,7 @@ const AssignSalaryModal = ({ isOpen, onClose, staff, onSalaryAssigned }) => {
               disabled={isSaving}
               className="flex items-center justify-center gap-1.5 px-5 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-xs shadow-md transition cursor-pointer disabled:opacity-60 text-center"
             >
-              {isSaving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
+              {isSaving ? <SpinnerLoader size="xs" tone="white" /> : <Save size={14} />}
               <span>Save Structure</span>
             </button>
           </div>

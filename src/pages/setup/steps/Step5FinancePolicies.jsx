@@ -5,6 +5,7 @@ import setupService from '../../../services/setupService.js';
 import api from '../../../services/api.js';
 import { Input, SelectInput } from '../../../components/ui/FormControls.jsx';
 import { notifyApiError } from '../../../services/apiErrors.js';
+import { FormSkeleton, SpinnerLoader } from '../../../components/ui/Loader.jsx';
 
 export default function Step5FinancePolicies({ onComplete, onFinish }) {
   const [isLoading, setLoading] = useState(false);
@@ -60,11 +61,7 @@ export default function Step5FinancePolicies({ onComplete, onFinish }) {
   };
 
   if (isInitialLoading) {
-    return (
-      <div className="flex items-center justify-center py-16">
-        <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
-      </div>
-    );
+    return <FormSkeleton sections={1} fields={4} label="Loading finance policies..." />;
   }
 
   return (
@@ -161,7 +158,7 @@ export default function Step5FinancePolicies({ onComplete, onFinish }) {
         >
           {isLoading ? (
             <>
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <SpinnerLoader size="xs" tone="white" />
               Finalizing Setup...
             </>
           ) : (

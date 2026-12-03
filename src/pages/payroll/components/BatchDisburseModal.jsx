@@ -19,7 +19,7 @@ import { toast } from 'react-toastify';
 import api from '../../../services/api.js';
 import Modal from '../../../components/ui/Modal.jsx';
 import Table from '../../../components/Table/Table.jsx';
-import Loader from '../../../components/ui/Loader.jsx';
+import { ProgressBarLoader, SpinnerLoader, WaveLoader } from '../../../components/ui/Loader.jsx';
 import {
   MONTH_NAMES,
   PAYMENT_METHODS,
@@ -520,7 +520,10 @@ const BatchDisburseModal = ({
         {/* Scrollable Table of Selected Staff Members */}
         {isSubmitting ? (
           <div className="py-16 text-center">
-            <Loader text="Processing batch salary disbursements & creating transaction vouchers..." />
+            <div className="space-y-4">
+              <WaveLoader bars={6} size="md" text="Processing batch salary disbursements…" subtext="Creating transaction vouchers & updating session payroll allocation" />
+              <ProgressBarLoader compact className="max-w-sm mx-auto" />
+            </div>
           </div>
         ) : (
           <div className="space-y-1">
@@ -571,7 +574,7 @@ const BatchDisburseModal = ({
               disabled={isSubmitting || totalSelectedCount === 0 || isOverBudget}
               className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 disabled:opacity-50 text-white font-extrabold text-xs shadow-md transition cursor-pointer text-center"
             >
-              <CheckCircle2 size={15} />
+              {isSubmitting ? <SpinnerLoader size="xs" tone="white" /> : <CheckCircle2 size={15} />}
               <span>
                 {isSubmitting
                   ? 'Disbursing Batch...'

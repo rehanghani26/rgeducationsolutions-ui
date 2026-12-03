@@ -27,6 +27,7 @@ import { useAcademicSession } from "../../context/AcademicSessionContext.jsx";
 import PageHeader from "../../components/ui/PageHeader.jsx";
 import DataTable from "../../components/ui/DataTable.jsx";
 import { SelectInput } from "../../components/ui/FormControls.jsx";
+import { Skeleton } from "../../components/ui/Loader.jsx";
 import {
   getAttendanceById,
   getAttendanceRecords,
@@ -811,6 +812,7 @@ const AttendanceManagement = () => {
           user={user}
           sessionName={active?.sessionName}
           myAttData={myAttData}
+          loading={isLoading}
         />
       ) : isTeacherRole && activeMainTab === "teacher" ? (
         <PersonalAttendanceView
@@ -818,6 +820,7 @@ const AttendanceManagement = () => {
           user={user}
           sessionName={active?.sessionName}
           myAttData={myAttData}
+          loading={isLoading}
         />
       ) : viewMode === "view_record" && selectedRecord ? (
         <AttendanceDetailView
@@ -854,7 +857,7 @@ const AttendanceManagement = () => {
                     {activeMainTab === "teacher" ? "Total Faculty" : "Total Students"}
                   </p>
                   <p className="text-xl font-black text-slate-900 dark:text-white mt-0.5">
-                    {stats?.totalStudents ?? 0}
+                    {isLoading && !records.length ? <Skeleton className="h-6 w-14 mt-1" accent /> : (stats?.totalStudents ?? 0)}
                   </p>
                 </div>
                 <div className="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-100 dark:border-indigo-500/20 flex items-center justify-center shrink-0">
@@ -873,7 +876,7 @@ const AttendanceManagement = () => {
                     Present Today
                   </p>
                   <p className="text-xl font-black text-emerald-700 dark:text-emerald-400 mt-0.5">
-                    {stats?.todayPresent ?? 0}
+                    {isLoading && !records.length ? <Skeleton className="h-6 w-12 mt-1" accent /> : (stats?.todayPresent ?? 0)}
                   </p>
                 </div>
                 <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-100 dark:border-emerald-500/20 flex items-center justify-center shrink-0">
@@ -896,7 +899,7 @@ const AttendanceManagement = () => {
                     Absent Today
                   </p>
                   <p className="text-xl font-black text-rose-600 dark:text-rose-400 mt-0.5">
-                    {stats?.todayAbsent ?? 0}
+                    {isLoading && !records.length ? <Skeleton className="h-6 w-12 mt-1" accent /> : (stats?.todayAbsent ?? 0)}
                   </p>
                 </div>
                 <div className="w-8 h-8 rounded-lg bg-rose-50 dark:bg-rose-500/10 border border-rose-100 dark:border-rose-500/20 flex items-center justify-center shrink-0">
@@ -917,7 +920,7 @@ const AttendanceManagement = () => {
                     {activeMainTab === "teacher" ? "Pending Depts" : "Pending Sections"}
                   </p>
                   <p className="text-xl font-black text-amber-600 dark:text-amber-400 mt-0.5 truncate">
-                    {stats?.notTaken ?? "0 Pending"}
+                    {isLoading && !records.length ? <Skeleton className="h-6 w-20 mt-1" accent /> : (stats?.notTaken ?? "0 Pending")}
                   </p>
                 </div>
                 <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-500/10 border border-amber-100 dark:border-amber-500/20 flex items-center justify-center shrink-0">
@@ -946,7 +949,7 @@ const AttendanceManagement = () => {
                     Overall Rate
                   </p>
                   <p className={`text-xl font-black mt-0.5 ${overallTone.textClass}`}>
-                    {stats?.overallAttendance || `${overallRatePct}%`}
+                    {isLoading && !records.length ? <Skeleton className="h-6 w-14 mt-1" accent /> : (stats?.overallAttendance || `${overallRatePct}%`)}
                   </p>
                 </div>
                 <div className="w-8 h-8 rounded-lg bg-purple-50 dark:bg-purple-500/10 border border-purple-100 dark:border-purple-500/20 flex items-center justify-center shrink-0">

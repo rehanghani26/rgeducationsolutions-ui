@@ -79,7 +79,7 @@ function TeacherProfileEditor({ teacherId, initialStep }) {
     <PageHeader title={teacherId ? 'Edit teacher' : 'Register teacher'} subtitle={record?.name}
       breadcrumbs={[{ label: 'Teachers', to: ROUTES.TEACHERS.LIST }, { label: teacherId ? 'Edit profile' : 'Registration' }]} />
     {!canManage ? <ErrorMessage error="You do not have permission to manage teacher profiles." />
-      : loading ? <Pending label="Loading teacher profile…" />
+      : loading ? <Pending variant="form" sections={2} fields={4} label="Loading teacher profile…" />
       : loadError ? <ErrorMessage error={loadError} onRetry={() => setReload((value) => value + 1)} />
       : <TeacherForm form={form} onChange={setForm} files={files} onFilesChange={setFiles} record={record} initialStep={initialStep}
         editing={Boolean(teacherId)} saving={isSaving} error={saveError} onClearError={() => setSaveError(null)}

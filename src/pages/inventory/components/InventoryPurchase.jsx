@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Boxes, ReceiptText, RefreshCw, Trash2, Wallet } 
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Input, SelectInput } from '../../../components/ui/FormControls.jsx';
 import PageHeader from '../../../components/ui/PageHeader.jsx';
+import { SpinnerLoader } from '../../../components/ui/Loader.jsx';
 import ProcurementPicker from '../../../components/ui/ProcurementPicker.jsx';
 import { Empty, ErrorMessage, Field, Pending } from '../../../components/ui/ProcurementUI.jsx';
 import { useProcurementResource } from '../../../hooks/useProcurement.js';
@@ -51,7 +52,7 @@ function PurchaseBudget({ sessions, sessionId, onSession, budget, amounts, balan
         placeholder={sessions.loading ? 'Loading sessions…' : 'Choose a session'} placeholderDisabled emptyMessage="" onChange={onSession} />
     </Field>
     <ErrorMessage error={sessions.error} onRetry={sessions.refresh} />
-    {budget.loading && <Pending label="Checking budget" />}
+    {budget.loading && <Pending variant="list" label="Checking budget" />}
     <ErrorMessage error={budget.error} onRetry={budget.refresh} />
     <dl className="proc-amounts">
       {budget.data && <>
@@ -193,7 +194,7 @@ function PurchaseWorkspace() {
 
   const selections = new Map(lines.filter((line) => line.preset).map((line) => [line.item.id, line.key]));
   const action = isReviewing ? <button type="submit" className="proc-btn proc-primary" disabled={isSaving || Boolean(blocked || checking)}>
-    <ReceiptText size={15} /> {isSaving ? 'Recording…' : 'Record purchase'}
+    {isSaving ? <SpinnerLoader size="xs" tone="white" /> : <ReceiptText size={15} />} {isSaving ? 'Recording…' : 'Record purchase'}
   </button> : <button type="button" className="proc-btn proc-primary" disabled={!lines.length} onClick={() => showReview(true)}>
     Review purchase <ArrowRight size={15} />
   </button>;
@@ -227,7 +228,7 @@ function PurchaseWorkspace() {
           {isReviewing && <fieldset className="inventory-workspace__fields" disabled={isSaving}>
             <div className="proc-stack">
               <PurchaseProducts lines={lines} onChange={changeLine} onRemove={remove} />
-              {defaultVendor.loading && !vendorChoice && <Pending label="Loading vendor" />}
+              {defaultVendor.loading && !vendorChoice && <Pending variant="list" label="Loading vendor" />}
               {!vendorChoice && <ErrorMessage error={defaultVendor.error} onRetry={defaultVendor.refresh} />}
               <PurchaseDetailsFields form={form} field={field} vendor={vendor} onVendor={setVendor} dueDate={dueDate} paid={paid} />
               <ErrorMessage error={error} />

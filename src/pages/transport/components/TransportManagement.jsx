@@ -10,6 +10,7 @@ import FormInput from '../../../components/ui/FormInput.jsx';
 import FormSelect from '../../../components/ui/FormSelect.jsx';
 import Modal from '../../../components/ui/Modal.jsx';
 import PageHeader from '../../../components/ui/PageHeader.jsx';
+import { CardGridSkeleton, DetailSplitSkeleton } from '../../../components/ui/Loader.jsx';
 import { useAcademicSession } from '../../../context/AcademicSessionContext.jsx';
 import useTransportData from '../../../hooks/useTransportData.js';
 import { ROUTES } from '../../../routes/routes.js';
@@ -28,7 +29,7 @@ const vehicleUrl = (id) => base + '/vehicles/' + id;
 function StatusAction({ kind, label, record, changeStatus, busy }) {
   const next = record.status === 'active' ? 'inactive' : 'active';
   return (
-    <Button size="sm" variant="outline" icon={next === 'active' ? Power : PowerOff} disabled={busy} onClick={() => changeStatus(kind, record, next)}>
+    <Button size="sm" variant="outline" icon={next === 'active' ? Power : PowerOff} loading={busy} onClick={() => changeStatus(kind, record, next)}>
       {(next === 'active' ? 'Activate ' : 'Inactivate ') + label}
     </Button>
   );
@@ -456,7 +457,21 @@ function TransportWorkspace() {
       <div className="min-h-0 min-w-0 flex-1 space-y-4 overflow-y-auto p-4">
         {!vehicleOverview && <PageHeader {...{ title, breadcrumbs }} actions={headerActions} />}
         {notice && <p role="status" className={'text-sm ' + text.primary}>{notice}</p>}
-        {(loading || sessionsLoading) && <p role="status" className={'text-sm ' + text.secondary}>Loading transport records…</p>}
+        {(loading || sessionsLoading) && (
+          routeId || vehicleId ? (
+            <DetailSplitSkeleton
+              items={4}
+              label={routeId ? 'Loading route details…' : 'Loading vehicle schedule…'}
+            />
+          ) : (
+            <CardGridSkeleton
+              cards={6}
+              cols={3}
+              metricsPerCard={2}
+              label="Loading transport records…"
+            />
+          )
+        )}
         {error && <div className={card.base + ' flex flex-wrap items-center gap-3 p-4'}>
           <p role="alert" className={'text-sm ' + text.danger}>{transportError(error)}</p><Button size="sm" onClick={reload}>Retry</Button>
         </div>}
@@ -505,7 +520,7 @@ function TransportWorkspace() {
             )}
             {editor?.type === 'remove' && (
               <ConfirmationBox heading="Remove student from run" confirmationMessage={editor.assignment.studentName + ' will be removed from this run.'}
-                leftButtonName="Cancel" rightButtonName="Remove student" onLeftButtonClick={onClose} rightButtonDisabled={action.busy}
+                leftButtonName="Cancel" rightButtonName="Remove student" onLeftButtonClick={onClose} loading={action.busy} rightButtonDisabled={action.busy}
                 onRightButtonClick={handleActionChange}>
                 {action.error && <p role="alert" className={'text-sm ' + text.danger}>{action.error}</p>}
               </ConfirmationBox>

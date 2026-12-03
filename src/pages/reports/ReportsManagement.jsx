@@ -1,46 +1,65 @@
-import { useEffect, useState } from 'react';
-import api from '../../services/api.js';
-import PageHeader from '../../components/ui/PageHeader.jsx';
-import { formatCurrency } from '../../utils/formatters.js';
+import { NavLink, useLocation, useSearchParams } from 'react-router-dom';
+import { useRoleAccess } from '../../config/access.jsx';
+import { ROUTES } from '../../routes/routes.js';
+import { academicReport, canViewReport, reportDefinitions } from './reportDefinitions.js';
+import { reportCatalog } from './cases/reportCatalog.js';
+import { column } from './reportColumns.js';
+import { count, register, total } from './cases/reportCase.js';
+import { AccessDeniedPage } from '../../components/index.js';
+import { CaseCatalog, ModuleCatalog } from './components/ReportCatalog.jsx';
+import ReportContent from './components/ReportContent.jsx';
+import './reports.css';
 
-export default function ReportsManagement() {
-  const [rows, setRows] = useState(null);
-  const [error, setError] = useState('');
-  useEffect(() => {
-    let mounted = true;
-    api.get('/erp/reports/academic').then(({ data }) => {
-      if (mounted) setRows(data.data?.classes || []);
-    }).catch((cause) => { if (mounted) setError(cause.response?.data?.message || 'Unable to load reports.'); });
-    return () => { mounted = false; };
-  }, []);
+const academicCase = {
+  ...register('Class-wise academic summary', { metrics: [count('Classes'), total('Students', 'students'), total('Fees paid (INR)', 'amountPaid')] }),
+  id: 'class-summary',
+  columns: [...academicReport.columns, column('Attendance marks', 'attendanceTotal')],
+};
+
+function ReportsManagement() {
+  const access = useRoleAccess();
+  const { pathname } = useLocation();
+  const [params] = useSearchParams();
+  const current = reportDefinitions.find(({ path }) => path === pathname.replace(/\/$/, '').toLowerCase());
+  const reports = reportDefinitions.filter((report) => canViewReport(report, access));
+  const canViewAcademic = canViewReport(academicReport, access);
+  const reportId = params.get('report');
+  const session = params.get('session');
+  const tabSearch = session ? new URLSearchParams({ session }).toString() : '';
+  const tabs = [{ path: ROUTES.REPORTS, title: 'All reports' }, ...reports];
+  const catalog = current && reportCatalog[current.module];
+  const oldView = params.get('view');
+  const reportCase = catalog
+    ? catalog.cases.find(({ id }) => id === reportId) || (!reportId && oldView ? catalog.cases.find(({ dataset }) => dataset === oldView) : null)
+    : reportId === academicCase.id ? academicCase : null;
+  const isDenied = current ? !canViewReport(current, access) : reportCase && !canViewAcademic;
+  const selectedReport = current || academicReport;
+  const hasMissingReport = Boolean(reportId && !reportCase);
+  const backPath = { pathname: current?.path || ROUTES.REPORTS, search: tabSearch };
+
+  if (isDenied) {
+    return <AccessDeniedPage title="Access denied" message="Your role does not have access to this report." />;
+  }
+
   return (
-    <section className="space-y-4">
-      <PageHeader title="Class-wise Academic Reports" />
-      {error ? <p role="alert">{error}</p>
-        : rows === null ? <p role="status">Loading reports…</p>
-        : rows.length === 0 ? <p className="text-sm text-slate-500">No class reports for this session.</p>
-        : <div className="overflow-x-auto rounded-xl border dark:border-slate-700">
-          <table className="w-full text-left text-sm">
-            <thead><tr className="bg-slate-100 dark:bg-slate-800">
-              {['Class', 'Students', 'Passout', 'Attendance', 'Fees paid', 'Passed results'].map((label) =>
-                <th className="p-3" key={label}>{label}</th>)}
-            </tr></thead>
-            <tbody>{rows.map((row) => {
-              const formattedAmountPaid = formatCurrency(row.amountPaid);
-
-              return (
-              <tr className="border-t dark:border-slate-700" key={row.classId}>
-                <th className="p-3 font-semibold">{row.className}</th>
-                <td className="p-3">{row.students}</td>
-                <td className="p-3">{row.passout}</td>
-                <td className="p-3">{row.attendanceTotal ? Math.round(100 * row.present / row.attendanceTotal) + '%' : '—'}</td>
-                <td className="p-3">{formattedAmountPaid}</td>
-                <td className="p-3">{row.passed} / {row.graded}</td>
-              </tr>);
-            }
-            )}</tbody>
-          </table>
-        </div>}
+    <section className="reports-page space-y-4">
+      <header className="reports-header">
+        <h1 className="sr-only">Reports</h1>
+        <nav aria-label="Report modules" className="reports-tabs">
+          {tabs.map(({ path, title }) => (
+            <NavLink key={path} to={{ pathname: path, search: tabSearch }} end className="reports-tab">
+              {title}
+            </NavLink>
+          ))}
+        </nav>
+      </header>
+      {hasMissingReport && <p role="status" className="reports-state reports-muted">This report link is unavailable. Choose a report below.</p>}
+      {reportCase && <ReportContent key={selectedReport.module + '-' + reportCase.id}
+        report={selectedReport} reportCase={reportCase} backPath={backPath} />}
+      {!reportCase && current && <CaseCatalog key={current.module} report={current} session={session} />}
+      {!reportCase && !current && <ModuleCatalog reports={reports} canViewAcademic={canViewAcademic} session={session} />}
     </section>
   );
 }
+
+export default ReportsManagement;

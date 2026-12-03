@@ -30,6 +30,7 @@ import {
   Lock,
 } from "lucide-react";
 import { toast } from "react-toastify";
+import { SpinnerLoader, TableSkeleton } from "../../components/ui/Loader.jsx";
 import PageHeader from "../../components/ui/PageHeader.jsx";
 import Button from "../../components/ui/Button.jsx";
 import Modal from "../../components/ui/Modal.jsx";
@@ -1093,9 +1094,9 @@ const TimetableManagement = () => {
 
       {/* View Content Loading state */}
       {isLoadingSchedule ? (
-        <div className="py-20 flex flex-col items-center justify-center gap-3 text-slate-400 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
-          <RefreshCw size={24} className="animate-spin text-indigo-500" />
-          <p className="text-sm font-semibold">
+        <div className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <TableSkeleton rows={7} cols={6} showHeader={false} label="Loading dynamic master period slots..." />
+          <p className="sr-only">
             Loading dynamic master period slots...
           </p>
         </div>
@@ -1230,7 +1231,7 @@ const TimetableManagement = () => {
                       }`}
                     >
                       {isSaving ? (
-                        <RefreshCw size={14} className="animate-spin" />
+                        <SpinnerLoader size="xs" tone="white" />
                       ) : (
                         <Save size={14} />
                       )}
@@ -1488,7 +1489,7 @@ const TimetableManagement = () => {
                     size={32}
                     className="mx-auto text-indigo-400 opacity-60"
                   />
-                  <p className="text-sm font-semibold">
+                  <p className="sr-only">
                     Please select a teacher from the dropdown above.
                   </p>
                   <p className="text-xs">
@@ -1690,7 +1691,8 @@ const TimetableManagement = () => {
                   <label className="text-xs font-extrabold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5 flex items-center justify-between">
                     <span>Select Assigned Teacher</span>
                     {isLoadingOptions && (
-                      <span className="text-[10px] text-indigo-500 font-medium">
+                      <span className="inline-flex items-center gap-1.5 text-[10px] text-indigo-500 font-medium">
+                        <SpinnerLoader size="xs" />
                         Loading teachers...
                       </span>
                     )}

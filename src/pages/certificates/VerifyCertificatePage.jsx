@@ -16,11 +16,11 @@ import {
   Calendar,
   Building2,
   ArrowLeft,
-  Loader2,
 } from 'lucide-react';
 import { verifyCertificate } from './services/documentService.js';
 import { formatDateLong } from '../../utils';
 import ThemeToggle from '../../components/ui/ThemeToggle.jsx';
+import { ProgressBarLoader, SpinnerLoader } from '../../components/ui/Loader.jsx';
 import { bg, border, shadow, text } from '@/theme/color';
 
 export default function VerifyCertificatePage() {
@@ -73,9 +73,15 @@ export default function VerifyCertificatePage() {
         {/* Status Card */}
         <div className={`${bg.card} border ${border.default} rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 ${shadow.xl} backdrop-blur-xl`}>
           {isLoading ? (
-            <div className="py-12 text-center space-y-3">
-              <Loader2 size={32} className="animate-spin text-orange-500 dark:text-sky-400 mx-auto" />
-              <p className={`text-xs ${text.secondary} font-medium`}>Validating cryptographic token...</p>
+            <div className="flex flex-col items-center justify-center py-12 space-y-4">
+              <SpinnerLoader
+                size="lg"
+                text="Validating cryptographic token…"
+                subtext="Checking authenticity in the institution's registry"
+              />
+              <div className="w-44">
+                <ProgressBarLoader compact />
+              </div>
             </div>
           ) : error ? (
             <div className="py-8 text-center space-y-4">

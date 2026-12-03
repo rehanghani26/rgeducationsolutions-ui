@@ -4,6 +4,7 @@ import { Briefcase, FileCheck, FileText, LockKeyhole, UserRound, Wand2 } from 'l
 import ConfirmationBox from '../../../components/ui/ConfirmationBox.jsx';
 import { Input, SelectInput, SwitchInput, TextareaInput } from '../../../components/ui/FormControls.jsx';
 import { ErrorMessage } from '../../../components/ui/ProcurementUI.jsx';
+import { SpinnerLoader } from '../../../components/ui/Loader.jsx';
 import { BLOOD_GROUP_OPTIONS, COMMON_STATUS_OPTIONS, GENDER_OPTIONS, LOGIN_RESTRICTION_OPTIONS } from '../../../constants/commonOptions.js';
 import { TEACHER_EMPLOYMENT_FIELDS, TEACHER_ROLE_OPTIONS } from '../../../constants/teacherOptions.js';
 import { randomPassword, teacherUploadError, validateTeacherStep } from '../../../utils/teacherForm.js';
@@ -180,7 +181,7 @@ export default function TeacherForm({ form, onChange, files, onFilesChange, reco
         <div className="proc-actions">
           {index > 0 && <button type="button" className="proc-btn" disabled={saving} onClick={() => setIndex(index - 1)}>Back</button>}
           <button type="submit" className="proc-btn proc-primary" disabled={saving}>
-            {saving ? 'Saving…' : reviewing ? (editing ? 'Save changes' : 'Register teacher') : 'Continue'}
+            {saving ? <><SpinnerLoader size="xs" tone="white" /> Saving…</> : reviewing ? (editing ? 'Save changes' : 'Register teacher') : 'Continue'}
           </button>
         </div>
       </div>

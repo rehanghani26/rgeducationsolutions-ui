@@ -4,6 +4,7 @@ import { CalendarDays, Plus, RefreshCw } from 'lucide-react';
 import ConfirmationBox from '../../../components/ui/ConfirmationBox.jsx';
 import { CheckboxInput, Input, SelectInput, TextareaInput } from '../../../components/ui/FormControls.jsx';
 import { DataTable, Empty, ErrorMessage, Pending, Status } from '../../../components/ui/ProcurementUI.jsx';
+import { SpinnerLoader } from '../../../components/ui/Loader.jsx';
 import { notifyApiError } from '../../../services/apiErrors.js';
 import { getApplicantLeaveProfile, requestLeave, reviewLeave } from '../../../services/leaveService.js';
 import { formatDateShort } from '../../../utils/formatters.js';
@@ -109,7 +110,7 @@ export default function TeacherLeavePanel({ teacher, canReview }) {
       <h2 className="teacher-section-title"><CalendarDays size={17} /> Leave and attendance</h2>
       <div className="proc-actions">
         <button type="button" className="proc-btn proc-btn-sm" disabled={data.loading} onClick={() => setReload((value) => value + 1)}>
-          <RefreshCw size={14} /> Refresh
+          {data.loading ? <SpinnerLoader size="xs" /> : <RefreshCw size={14} />} Refresh
         </button>
         {!isApplying && <button type="button" className="proc-btn proc-primary" onClick={() => setApplying(true)}><Plus size={15} /> Apply for leave</button>}
       </div>
@@ -133,7 +134,7 @@ export default function TeacherLeavePanel({ teacher, canReview }) {
       <ErrorMessage error={saveError} />
       <div className="proc-actions">
         <button type="button" className="proc-btn" disabled={isSaving} onClick={handleApplyingChange}>Cancel</button>
-        <button type="submit" className="proc-btn proc-primary" disabled={isSaving}>{isSaving ? 'Submitting…' : 'Submit leave request'}</button>
+        <button type="submit" className="proc-btn proc-primary" disabled={isSaving}>{isSaving ? <><SpinnerLoader size="xs" tone="white" /> Submitting…</> : 'Submit leave request'}</button>
       </div>
     </form>}
     {data.active && <p className="teacher-leave-active" role="status">
@@ -145,7 +146,7 @@ export default function TeacherLeavePanel({ teacher, canReview }) {
         ['Awaiting review', data.summary.pendingCount ?? 0], ['Rejected', data.summary.rejectedCount ?? 0],
       ]} />
     </div>}
-    {data.loading ? <Pending label="Loading leave records…" /> :
+    {data.loading ? <Pending variant="table" rows={4} cols={5} label="Loading leave records…" /> :
       data.error ? <ErrorMessage error={data.error} onRetry={() => setReload((value) => value + 1)} /> :
       <DataTable label="Teacher leave requests" columns={columns} rows={data.records} empty={<Empty icon={CalendarDays} title="No leave requests" />} />}
     {review && <ConfirmationBox heading={approval ? 'Approve leave?' : 'Reject leave?'}

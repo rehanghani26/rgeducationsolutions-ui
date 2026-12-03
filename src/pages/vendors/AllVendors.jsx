@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Building2, CheckCircle2, CircleDollarSign, Package, Plus, ShoppingCart, Wallet } from 'lucide-react';
 import PageHeader from '../../components/ui/PageHeader.jsx';
+import { Skeleton } from '../../components/ui/Loader.jsx';
 import { DataTable, Empty, ErrorMessage, Metric, Pagination, Pending, SearchField, Status } from '../../components/ui/ProcurementUI.jsx';
 import { useDebouncedSearch, useProcurementResource } from '../../hooks/useProcurement.js';
 import { getVendors } from '../../services/vendorService.js';
@@ -72,6 +73,14 @@ export default function AllVendors() {
         </>}
       </>}
     />
+    {stats.loading && !summary && (
+      <div className="proc-metrics" role="status" aria-busy="true">
+        {[0, 1, 2, 3].map((i) => (
+          <Skeleton key={i} className="h-24 w-full" rounded="xl" accent={i === 0} />
+        ))}
+        <span className="sr-only">Loading vendor metrics…</span>
+      </div>
+    )}
     {summary && <div className="proc-metrics">
       <Metric icon={Building2} label="Vendors" value={summary.total} />
       <Metric icon={CheckCircle2} label="Active suppliers" value={summary.active} />
@@ -87,7 +96,7 @@ export default function AllVendors() {
         <SelectInput className="proc-input" aria-label="Vendor status" value={status} options={VENDOR_STATUS_OPTIONS} placeholder="All statuses"
           onChange={handleVendorStatusChange} />
       </div>
-      {list.loading && <Pending label="Loading vendors" />}
+      {list.loading && <Pending variant="table" rows={7} cols={6} label="Loading vendors…" />}
       <ErrorMessage error={list.error} onRetry={list.refresh} />
       {list.data && <>
         <DataTable label="Vendors" columns={columns} rows={list.data.vendors} empty={<Empty icon={Building2} title={search || category || status ? 'No matching vendors' : 'No vendors yet'} />} />

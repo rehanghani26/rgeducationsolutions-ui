@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
   X,
   ExternalLink,
@@ -12,6 +12,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import Modal from './Modal.jsx';
+import { OverlayLoader } from './Loader.jsx';
 
 /**
  * Normalizes a PDF URL so it renders cleanly in iframes:
@@ -80,6 +81,7 @@ export default function PdfViewerModal({
 }) {
   const [viewerMode, setViewerMode] = useState('native'); // 'native' | 'gdocs'
   const [hasLoadError, setLoadError] = useState(false);
+  const [isIframeLoading, setIframeLoading] = useState(true);
 
   const safeUrl = useMemo(() => resolvePdfUrl(url), [url]);
   const gdocsUrl = useMemo(() => getGoogleDocsViewerUrl(url), [url]);
@@ -90,6 +92,12 @@ export default function PdfViewerModal({
     }
     return safeUrl.includes('#') ? safeUrl : `${safeUrl}#toolbar=1&navpanes=1`;
   }, [viewerMode, gdocsUrl, safeUrl]);
+
+  useEffect(() => {
+    if (open && url) {
+      setIframeLoading(true);
+    }
+  }, [open, url, currentIframeSrc]);
 
   if (!open || !url) return null;
 
@@ -231,6 +239,7 @@ export default function PdfViewerModal({
 
         {/* ── Main Iframe Container ─────────────────────────────────────── */}
         <div className="flex-1 w-full h-full bg-slate-950 relative overflow-hidden">
+          {!hasLoadError && <OverlayLoader show={isIframeLoading} text="Loading document preview..." />}
           {hasLoadError ? (
             <div className="flex flex-col items-center justify-center h-full text-center p-6 space-y-3">
               <div className="p-3 rounded-2xl bg-amber-500/10 text-amber-400 border border-amber-500/20">
@@ -268,7 +277,8 @@ export default function PdfViewerModal({
               src={currentIframeSrc}
               title={title}
               className="w-full h-full border-0 bg-slate-900"
-              onError={() => setLoadError(true)}
+              onLoad={() => setIframeLoading(false)}
+              onError={() => { setIframeLoading(false); setLoadError(true); }}
             />
           )}
         </div>

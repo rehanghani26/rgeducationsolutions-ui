@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Archive, BarChart3, Boxes, Building2, CreditCard, Pencil, ReceiptText, ShoppingCart, Wallet } from 'lucide-react';
 import PageHeader from '../../components/ui/PageHeader.jsx';
+import { SpinnerLoader } from '../../components/ui/Loader.jsx';
 import Modal from '../../components/ui/Modal.jsx';
 import { DataTable, Empty, ErrorMessage, Metric, Pagination, Pending, Status } from '../../components/ui/ProcurementUI.jsx';
 import { useProcurementResource } from '../../hooks/useProcurement.js';
@@ -168,7 +169,7 @@ export default function VendorDetails() {
         {can('CREATE_PURCHASE_ORDER') && (!vendor.status || vendor.status === 'active') && <Link className="proc-btn proc-primary" to={ROUTES.INVENTORY.BUY + '?vendor=' + encodeURIComponent(recordId(vendor))}><ShoppingCart size={15} /> Buy from vendor</Link>}
       </>}
     />
-    {resource.loading && <Pending label="Loading vendor" />}
+    {resource.loading && <Pending variant="detail" label="Loading vendor details…" />}
     <ErrorMessage error={resource.error} onRetry={resource.refresh} />
     {vendor && <>
       <div className="proc-metrics">
@@ -211,7 +212,7 @@ export default function VendorDetails() {
         <ErrorMessage error={error} />
         <div className="proc-form-footer">
           <button type="button" className="proc-btn" disabled={isWorking} onClick={() => setDialog(null)}>Cancel</button>
-          <button type="button" className="proc-btn proc-primary" disabled={isWorking} onClick={remove}>{isWorking ? 'Saving…' : 'Deactivate'}</button>
+          <button type="button" className="proc-btn proc-primary" disabled={isWorking} onClick={remove}>{isWorking && <SpinnerLoader size="xs" tone="white" />}{isWorking ? 'Saving…' : 'Deactivate'}</button>
         </div>
       </div>
     </Modal>}

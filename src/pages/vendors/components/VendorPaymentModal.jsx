@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Modal from '../../../components/ui/Modal.jsx';
+import { SpinnerLoader } from '../../../components/ui/Loader.jsx';
 import { ErrorMessage, Field } from '../../../components/ui/ProcurementUI.jsx';
 import { recordVendorPayment } from '../../../services/vendorService.js';
 import { formatCurrency } from '../../../utils/index.js';
@@ -49,7 +50,7 @@ export default function VendorPaymentModal({ vendor, bills, bill, onClose, onSav
       <ErrorMessage error={error} />
       <div className="proc-form-footer">
         <button type="button" className="proc-btn" onClick={onClose} disabled={isSaving}>Cancel</button>
-        <button type="submit" className="proc-btn proc-primary" disabled={isSaving || amount <= 0 || amount > limit}>{isSaving ? 'Recording…' : 'Record payment'}</button>
+        <button type="submit" className="proc-btn proc-primary" disabled={isSaving || amount <= 0 || amount > limit}>{isSaving && <SpinnerLoader size="xs" tone="white" />}{isSaving ? 'Recording…' : 'Record payment'}</button>
       </div>
     </form>
   </Modal>;

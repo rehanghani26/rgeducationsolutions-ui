@@ -28,6 +28,7 @@ import {
 import { getActiveLeavesOnDate } from "../../../services/leaveService.js";
 import { DEPARTMENT_OPTIONS, SECTION_OPTIONS } from "../../../constants";
 import { SelectInput } from "../../../components/ui/FormControls.jsx";
+import { SpinnerLoader, TableSkeleton } from "../../../components/ui/Loader.jsx";
 import {
   ATTENDANCE_STATUS_CHOICES,
   REMARK_PRESETS,
@@ -919,7 +920,7 @@ const TakeAttendanceForm = ({
         <div className="flex flex-wrap items-center justify-between gap-3 bg-indigo-50/70 dark:bg-slate-800/80 border border-indigo-100 dark:border-slate-700 rounded-xl px-4 py-3">
           <div className="text-xs text-slate-600 dark:text-slate-400 flex items-center gap-2.5 flex-wrap">
             {isStatusLoading || isRosterLoading ? (
-              <Loader2 size={15} className="animate-spin text-indigo-500" />
+              <SpinnerLoader size="xs" />
             ) : roster.length > 0 ? (
               <CheckCircle2 size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
             ) : (
@@ -968,7 +969,7 @@ const TakeAttendanceForm = ({
               onClick={() => loadRoster({ silent: false, preserveCurrent: isEditing })}
               className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold transition-all shadow-xs cursor-pointer"
             >
-              {isRosterLoading ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />}
+              {isRosterLoading ? <SpinnerLoader size="xs" tone="white" /> : <RefreshCw size={13} />}
               <span>{isRosterLoading ? "Loading..." : isEditing ? "Sync New Members" : "Reload Roster"}</span>
             </button>
           </div>
@@ -1090,12 +1091,10 @@ const TakeAttendanceForm = ({
 
         {/* Roster Table */}
         {isRosterLoading ? (
-          <div className="flex items-center justify-center py-14 gap-3 text-slate-400">
-            <Loader2 size={22} className="animate-spin text-indigo-500" />
-            <span className="text-sm font-semibold">
-              Loading {attendeeType === "student" ? `${attClass} – ${attSection}` : attDepartment} roster...
-            </span>
-          </div>
+          <TableSkeleton rows={7} cols={4} showHeader={false} label={`Loading ${attendeeType === "student" ? `${attClass} – ${attSection}` : attDepartment} roster...`} />
+
+
+
         ) : roster.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-14 gap-2.5 text-slate-400 dark:text-slate-500 border border-dashed border-slate-300 dark:border-slate-700 rounded-xl">
             <GraduationCap size={34} className="text-slate-400 dark:text-slate-600" />
@@ -1238,7 +1237,7 @@ const TakeAttendanceForm = ({
               disabled={isSubmitting || duplicateBlocked || statusInfo.isFuture || statusInfo.outsideSession || readOnly || roster.length === 0}
               className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold shadow-md shadow-indigo-600/25 transition-all cursor-pointer"
             >
-              {isSubmitting ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
+              {isSubmitting ? <SpinnerLoader size="xs" tone="white" /> : <Save size={15} />}
               <span>
                 {isSubmitting
                   ? "Saving..."

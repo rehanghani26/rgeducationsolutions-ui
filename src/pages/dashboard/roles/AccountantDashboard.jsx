@@ -3,9 +3,11 @@ import { CreditCard, AlertTriangle, Wallet, Receipt } from "lucide-react";
 import StatCard from "../components/StatCard.jsx";
 import api from "../../../services/api.js";
 import { formatCurrency } from "../../../utils";
+import { Skeleton } from "../../../components/ui/Loader.jsx";
 
 const AccountantDashboard = () => {
   const [finance, setFinance] = useState(null);
+  const [isLoading, setLoading] = useState(true);
 
   useEffect(() => {
     let isMounted = true;
@@ -19,6 +21,8 @@ const AccountantDashboard = () => {
           expenses: eRes?.data || null,
         });
       }
+    }).finally(() => {
+      if (isMounted) setLoading(false);
     });
 
     return () => {
@@ -28,6 +32,14 @@ const AccountantDashboard = () => {
 
   return (
     <div className="space-y-4">
+      {isLoading && !finance ? (
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5 md:gap-4" role="status" aria-busy="true">
+          {[0, 1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-24 w-full" rounded="xl" accent={i === 0} />
+          ))}
+          <span className="sr-only">Loading finance overview…</span>
+        </div>
+      ) : (
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5 md:gap-4">
         <StatCard
           icon={CreditCard}
@@ -62,6 +74,7 @@ const AccountantDashboard = () => {
           iconColor="text-cyan-400"
         />
       </div>
+      )}
     </div>
   );
 };

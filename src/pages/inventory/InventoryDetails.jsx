@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Archive, ArrowDownUp, Boxes, ClipboardList, FileText, MapPin, Package, Pencil, ReceiptText, Wallet } from 'lucide-react';
 import PageHeader from '../../components/ui/PageHeader.jsx';
+import { SpinnerLoader } from '../../components/ui/Loader.jsx';
 import Modal from '../../components/ui/Modal.jsx';
 import { DataTable, Empty, ErrorMessage, Metric, Pending, Status } from '../../components/ui/ProcurementUI.jsx';
 import { useProcurementResource } from '../../hooks/useProcurement.js';
@@ -139,7 +140,7 @@ export default function InventoryDetails() {
           <button className="proc-btn proc-primary" type="button" onClick={() => setDialog({ kind: 'adjust' })}><ArrowDownUp size={15} /> Adjust stock</button>}
       </>}
     />
-    {resource.loading && <Pending label="Loading item details" />}
+    {resource.loading && <Pending variant="detail" label="Loading item details" />}
     <ErrorMessage error={resource.error} onRetry={resource.refresh} />
     {item && <>
       <div className="proc-metrics">
@@ -170,7 +171,7 @@ export default function InventoryDetails() {
         <ErrorMessage error={error} />
         <div className="proc-form-footer">
           <button className="proc-btn" type="button" disabled={isWorking} onClick={() => setDialog(null)}>Cancel</button>
-          <button className="proc-btn proc-primary" type="button" disabled={isWorking} onClick={remove}>{isWorking ? 'Saving…' : hasHistory ? 'Discontinue' : 'Remove item'}</button>
+          <button className="proc-btn proc-primary" type="button" disabled={isWorking} onClick={remove}>{isWorking && <SpinnerLoader size="xs" tone="white" />}{isWorking ? 'Saving…' : hasHistory ? 'Discontinue' : 'Remove item'}</button>
         </div>
       </div>
     </Modal>}

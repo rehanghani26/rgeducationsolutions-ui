@@ -131,7 +131,7 @@ export default function RoleAndAccessSettings() {
     });
   }
 
-  if (!catalog && !error) return <Loader text="Loading role policies?" />;
+  if (!catalog && !error) return <Loader variant="table" rows={6} cols={4} showHeader={false} text="Loading role policies…" />;
   if (!catalog) {
     return (
       <div role="alert" className="space-y-3 p-4">
@@ -240,7 +240,7 @@ export default function RoleAndAccessSettings() {
           <label className="block text-xs font-semibold" htmlFor="new-role-name">Role name</label>
           <div className="mt-2 flex flex-wrap gap-2">
             <input id="new-role-name" className="proc-input" value={name} onChange={(event) => setName(event.target.value)} maxLength={64} required />
-            <button type="submit" className="proc-btn proc-btn-sm !text-sm proc-primary" disabled={isCreateDisabled}>Create</button>
+            <button type="submit" className="proc-btn proc-btn-sm !text-sm proc-primary inline-flex items-center gap-1.5" disabled={isCreateDisabled}>{isBusy && <Loader size="xs" tone="white" />}Create</button>
           </div>
         </form>
       )}
@@ -261,8 +261,9 @@ export default function RoleAndAccessSettings() {
         </label>
         {canEditRole && (
           <div className="flex flex-wrap gap-2">
-            <button type="button" className="proc-btn proc-btn-sm !text-sm proc-primary" disabled={isSaveDisabled} onClick={handleSavePermissions}>
-              Save permissions
+            <button type="button" className="proc-btn proc-btn-sm !text-sm proc-primary inline-flex items-center gap-1.5" disabled={isSaveDisabled} onClick={handleSavePermissions}>
+              {isBusy && <Loader size="xs" tone="white" />}
+              {isBusy ? 'Saving…' : 'Save permissions'}
             </button>
             {draft && <button type="button" className="proc-btn proc-btn-sm !text-sm" disabled={isBusy} onClick={() => setDraft(null)}>Discard changes</button>}
             {canRestoreDefaults && (

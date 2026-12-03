@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Megaphone } from "lucide-react";
 import erpService from "../../../services/erpService.js";
-import Loader from "../../../components/ui/Loader.jsx";
+import { ListFeedSkeleton, Skeleton } from "../../../components/ui/Loader.jsx";
 import { formatDate } from "../../../utils";
 
 const NoticeBoardTab = () => {
@@ -32,12 +32,12 @@ const NoticeBoardTab = () => {
             </p>
           </div>
           <span className="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-indigo-500/20 text-indigo-400 border border-indigo-500/30">
-            {notices.length} Published Bulletins
+            {isLoading && !notices.length ? <Skeleton className="h-3.5 w-20" rounded="full" accent /> : `${notices.length} Published Bulletins`}
           </span>
         </div>
 
         {isLoading ? (
-          <Loader fullPage size="lg" text="Fetching notice board announcements..." />
+          <ListFeedSkeleton rows={4} label="Fetching notice board announcements..." />
         ) : notices.length === 0 ? (
           <div className="py-12 text-center text-xs font-semibold text-slate-500 dark:text-slate-400">
             No official announcements or notices published at this time.

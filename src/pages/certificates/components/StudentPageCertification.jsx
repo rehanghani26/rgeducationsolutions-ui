@@ -34,6 +34,7 @@ import {
 } from 'lucide-react';
 import PageHeader from '../../../components/ui/PageHeader.jsx';
 import Modal from '../../../components/ui/Modal.jsx';
+import { CardGridSkeleton, ProfileSkeleton } from '../../../components/ui/Loader.jsx';
 import { useSchoolBranding } from '../../../context/SchoolBrandingContext.jsx';
 import IdCardPreview from './IdCardPreview.jsx';
 import CertificatePreview from './CertificatePreview.jsx';
@@ -251,6 +252,10 @@ export default function StudentPageCertification({ authUser: propAuthUser = null
       />
 
       {/* ─── STUDENT CREDENTIAL BANNER ────────────────────────────────────── */}
+      {isLoadingStudent && !student ? (
+        <ProfileSkeleton tabs={2} cards={3} label="Loading student credentials..." />
+      ) : (
+      <>
       <div className="relative overflow-hidden rounded-2xl border border-orange-200 dark:border-slate-800 bg-gradient-to-r from-orange-50 via-amber-50 to-orange-100/70 dark:from-slate-900 dark:via-slate-900/90 dark:to-slate-950 p-3.5 sm:p-5 md:p-6 shadow-sm dark:shadow-2xl">
         <div className="absolute top-0 right-0 w-80 h-80 bg-orange-500/10 dark:bg-sky-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 sm:gap-6">
@@ -505,9 +510,9 @@ export default function StudentPageCertification({ authUser: propAuthUser = null
 
             {/* Certificate List / Empty State */}
             {isLoadingCertificates ? (
-              <div className="p-16 flex flex-col items-center justify-center gap-3 text-xs text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900/40 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-                <Loader2 size={24} className="animate-spin text-orange-500 dark:text-amber-400" />
-                <span>Loading your official certificates...</span>
+              <div>
+                <CardGridSkeleton cards={3} cols={3} metricsPerCard={2} label="Loading your official certificates..." />
+                <span className="sr-only">Loading your official certificates...</span>
               </div>
             ) : filteredCertificates.length === 0 ? (
               <div className="p-12 text-center bg-white dark:bg-slate-900/40 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-4 shadow-sm">
@@ -639,6 +644,8 @@ export default function StudentPageCertification({ authUser: propAuthUser = null
           />
         )}
       </Modal>
+      </>
+      )}
     </motion.div>
   );
 }

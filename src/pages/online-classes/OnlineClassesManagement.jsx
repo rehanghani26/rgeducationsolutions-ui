@@ -25,7 +25,7 @@ import DataTable from "../../components/ui/DataTable.jsx";
 import SearchFilters from "../../components/ui/SearchFilters.jsx";
 import Modal from "../../components/ui/Modal.jsx";
 import ConfirmDialog from "../../components/ui/ConfirmDialog.jsx";
-import Loader from "../../components/ui/Loader.jsx";
+import { SpinnerLoader } from "../../components/ui/Loader.jsx";
 import { CanButton, getUserFromStorage, useRoleAccess } from "../../config/access.jsx";
 import onlineClassService from "../../services/onlineClassService.js";
 import { useSelector } from "react-redux";
@@ -380,7 +380,7 @@ const OnlineClassesManagement = () => {
               title="Join Class"
             >
               {joiningId === (row._id || row.id) ? (
-                <Loader2 size={10} className="animate-spin" />
+                <SpinnerLoader size="xs" />
               ) : (
                 <Signal size={10} />
               )}
@@ -539,18 +539,14 @@ const OnlineClassesManagement = () => {
         </div>
 
         <div className="p-3.5 sm:p-4">
-          {isLoading ? (
-            <Loader fullPage size="lg" text="Loading online classes..." />
-          ) : (
-            <DataTable
-              columns={columns}
-              data={classes}
-              loading={isLoading}
-              pagination={pagination}
-              onPageChange={setPage}
-              onRowClick={(row) => setDetailTarget(row)}
-            />
-          )}
+          <DataTable
+            columns={columns}
+            data={classes}
+            loading={isLoading}
+            pagination={pagination}
+            onPageChange={setPage}
+            onRowClick={(row) => setDetailTarget(row)}
+          />
         </div>
       </div>
 
@@ -762,7 +758,7 @@ const OnlineClassesManagement = () => {
                 disabled={isSubmitting}
                 className="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-colors disabled:opacity-60 flex items-center gap-2"
               >
-                {isSubmitting && <Loader2 size={12} className="animate-spin" />}
+                {isSubmitting && <SpinnerLoader size="xs" tone="white" />}
                 {editTarget ? "Save Changes" : "Schedule Class"}
               </button>
             </div>
@@ -875,7 +871,7 @@ const OnlineClassesManagement = () => {
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-green-600 text-white text-xs font-bold hover:bg-green-500 transition-colors disabled:opacity-60"
                 >
                   {joiningId === (detailTarget._id || detailTarget.id) ? (
-                    <Loader2 size={12} className="animate-spin" />
+                    <SpinnerLoader size="xs" tone="white" />
                   ) : (
                     <Signal size={12} />
                   )}

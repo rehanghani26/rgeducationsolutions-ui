@@ -23,6 +23,7 @@ import { useSchoolBranding } from "../../context/SchoolBrandingContext.jsx";
 import { getUserFromStorage } from "../../config/access.jsx";
 import { Input, SelectInput } from '../../components/ui/FormControls.jsx';
 import { notifyApiError } from "../../services/apiErrors.js";
+import { SpinnerLoader } from "../../components/ui/Loader.jsx";
 
 const SchoolProfileSettings = ({ settings, setSettings, handleChange }) => {
   const { updateBranding } = useSchoolBranding();
@@ -661,12 +662,12 @@ const SchoolProfileSettings = ({ settings, setSettings, handleChange }) => {
                 <div className="space-y-2">
                   <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2">
                     <div
-                      className="bg-indigo-600 h-2 rounded-full transition-all"
+                      className="bg-gradient-to-r from-orange-500 to-amber-500 h-2 rounded-full transition-all"
                       style={{ width: `${logoProgress}%` }}
                     />
                   </div>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Uploading... {logoProgress}%
+                    <span className="inline-flex items-center gap-1.5"><SpinnerLoader size="xs" /> Uploading... {logoProgress}%</span>
                   </p>
                 </div>
               ) : (
@@ -736,12 +737,12 @@ const SchoolProfileSettings = ({ settings, setSettings, handleChange }) => {
                 <div className="space-y-2">
                   <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2">
                     <div
-                      className="bg-indigo-600 h-2 rounded-full transition-all"
+                      className="bg-gradient-to-r from-orange-500 to-amber-500 h-2 rounded-full transition-all"
                       style={{ width: `${bannerProgress}%` }}
                     />
                   </div>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Uploading... {bannerProgress}%
+                    <span className="inline-flex items-center gap-1.5"><SpinnerLoader size="xs" /> Uploading... {bannerProgress}%</span>
                   </p>
                 </div>
               ) : (

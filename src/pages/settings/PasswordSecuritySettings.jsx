@@ -1,6 +1,7 @@
 import { CanButton } from '../../config/access.jsx';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useSelector } from 'react-redux';
+import { ListFeedSkeleton, Skeleton } from '../../components/ui/Loader.jsx';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'react-toastify';
 import { format } from 'date-fns';
@@ -469,7 +470,7 @@ export default function PasswordSecuritySettings() {
             <span>Total Requests</span>
             <FileText size={16} className="text-indigo-400" />
           </div>
-          <div className="text-2xl font-black text-white font-mono">{stats.total || requests.length}</div>
+          <div className="text-2xl font-black text-white font-mono">{isLoading && !requests.length ? <Skeleton className="h-7 w-12 mt-1" accent /> : (stats.total || requests.length)}</div>
           <span className="text-[10px] text-slate-500">All submitted records</span>
         </div>
 
@@ -478,7 +479,7 @@ export default function PasswordSecuritySettings() {
             <span>Pending Review</span>
             <Clock size={16} className="text-amber-400" />
           </div>
-          <div className="text-2xl font-black text-amber-400 font-mono">{stats.pending || pendingRequests.length}</div>
+          <div className="text-2xl font-black text-amber-400 font-mono">{isLoading && !requests.length ? <Skeleton className="h-7 w-12 mt-1" accent /> : (stats.pending || pendingRequests.length)}</div>
           <span className="text-[10px] text-amber-400/70">Awaiting Admin Action</span>
         </div>
 
@@ -487,7 +488,7 @@ export default function PasswordSecuritySettings() {
             <span>Approved & Applied</span>
             <CheckCircle2 size={16} className="text-emerald-400" />
           </div>
-          <div className="text-2xl font-black text-emerald-400 font-mono">{stats.approved}</div>
+          <div className="text-2xl font-black text-emerald-400 font-mono">{isLoading && !requests.length ? <Skeleton className="h-7 w-12 mt-1" accent /> : stats.approved}</div>
           <span className="text-[10px] text-emerald-400/70">Updated in system</span>
         </div>
 
@@ -496,7 +497,7 @@ export default function PasswordSecuritySettings() {
             <span>Rejected</span>
             <XCircle size={16} className="text-rose-400" />
           </div>
-          <div className="text-2xl font-black text-rose-400 font-mono">{stats.rejected}</div>
+          <div className="text-2xl font-black text-rose-400 font-mono">{isLoading && !requests.length ? <Skeleton className="h-7 w-12 mt-1" accent /> : stats.rejected}</div>
           <span className="text-[10px] text-rose-400/70">Declined requests</span>
         </div>
       </div>
@@ -580,9 +581,9 @@ export default function PasswordSecuritySettings() {
           </div>
 
           {isLoading ? (
-            <div className="py-16 text-center text-slate-400 text-xs flex flex-col items-center gap-2">
-              <RefreshCw size={24} className="animate-spin text-indigo-400" />
-              <span>Loading student password change requests...</span>
+            <div className="w-full py-2">
+              <ListFeedSkeleton rows={4} label="Loading student password change requests..." />
+              <span className="sr-only">Loading student password change requests...</span>
             </div>
           ) : pendingRequests.length === 0 ? (
             <div className="rounded-2xl border border-slate-800 bg-slate-900/40 p-10 text-center space-y-2">
@@ -737,9 +738,9 @@ export default function PasswordSecuritySettings() {
           </div>
 
           {isLoading ? (
-            <div className="py-16 text-center text-slate-400 text-xs flex flex-col items-center gap-2">
-              <RefreshCw size={24} className="animate-spin text-indigo-400" />
-              <span>Loading request history records...</span>
+            <div className="w-full py-2">
+              <ListFeedSkeleton rows={4} label="Loading student password change requests..." />
+              <ListFeedSkeleton rows={4} label="Loading request history records..." />
             </div>
           ) : filteredHistory.length === 0 ? (
             <div className="rounded-2xl border border-slate-800 bg-slate-900/40 p-10 text-center space-y-2">

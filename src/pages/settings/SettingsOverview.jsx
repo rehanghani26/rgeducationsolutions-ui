@@ -40,6 +40,7 @@ import {
   profileSVG,
 } from "./settingIcons";
 import { Input } from '../../components/ui/FormControls.jsx';
+import { Skeleton } from '../../components/ui/Loader.jsx';
 
 // Helper to resolve absolute or relative image URLs
 const resolveImageUrl = (url) => {
@@ -842,15 +843,19 @@ const SettingsOverview = () => {
                       : "bg-white/80 dark:bg-stone-800/60 border-stone-200 dark:border-stone-800 hover:border-orange-300 dark:hover:border-orange-800"
                   }`}
                 >
-                  <div
-                    className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black shrink-0 ${
-                      isDone
-                        ? "bg-emerald-500 text-white"
-                        : "bg-orange-500/10 text-orange-600 dark:text-orange-400 font-bold"
-                    }`}
-                  >
-                    {isDone ? "✓" : `P${s.num}`}
-                  </div>
+                  {isSetupLoading ? (
+                    <Skeleton className="w-5 h-5" circle accent />
+                  ) : (
+                    <div
+                      className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black shrink-0 ${
+                        isDone
+                          ? "bg-emerald-500 text-white"
+                          : "bg-orange-500/10 text-orange-600 dark:text-orange-400 font-bold"
+                      }`}
+                    >
+                      {isDone ? "✓" : `P${s.num}`}
+                    </div>
+                  )}
                   <span
                     className={`text-[11px] font-bold truncate ${
                       isDone

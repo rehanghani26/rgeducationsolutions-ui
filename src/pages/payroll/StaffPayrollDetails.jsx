@@ -32,7 +32,7 @@ import { useSelector } from "react-redux";
 import { getUserFromStorage, getUserRole, useRoleAccess } from "../../config/access.jsx";
 import { ROLES } from "../../constants/roles.js";
 import Button from "../../components/ui/Button.jsx";
-import Loader from "../../components/ui/Loader.jsx";
+import { ProfileSkeleton } from "../../components/ui/Loader.jsx";
 
 // Subcomponents
 import AssignSalaryModal from "./components/AssignSalaryModal.jsx";
@@ -162,13 +162,11 @@ const StaffPayrollDetails = () => {
 
   if (isLoading) {
     return (
-      <div className="py-24">
-        <Loader
-          fullPage
-          size="lg"
-          text="Loading comprehensive staff payroll ledger..."
-        />
-      </div>
+      <ProfileSkeleton
+        tabs={4}
+        cards={4}
+        label="Loading comprehensive staff payroll ledger..."
+      />
     );
   }
 

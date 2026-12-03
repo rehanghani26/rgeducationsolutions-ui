@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { Save } from 'lucide-react';
 import PageHeader from '../../../components/ui/PageHeader.jsx';
-import Loader from '../../../components/ui/Loader.jsx';
+import { FormSkeleton } from '../../../components/ui/Loader.jsx';
 import Button from '../../../components/ui/Button.jsx';
 import { CurrencyInput } from '../../../components/ui/CurrencyInput.jsx';
 import feeService from '../../../services/feeService.js';
@@ -72,7 +72,7 @@ const FeeEdit = () => {
   };
 
   if (isLoading) {
-    return <Loader fullPage size="lg" text="Loading fee record from API..." className="py-24" />;
+    return <FormSkeleton sections={1} fields={4} label="Loading fee record..." className="max-w-lg py-4" />;
   }
 
   return (

@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { AlertTriangle, ArrowDownUp, Boxes, Building2, CircleDollarSign, Package, PackageX, Plus, ReceiptText, ShoppingCart, Wallet } from 'lucide-react';
 import PageHeader from '../../components/ui/PageHeader.jsx';
+import { DashboardSkeleton } from '../../components/ui/Loader.jsx';
 import { DataTable, Empty, ErrorMessage, Metric, Pagination, Pending, SearchField, Status } from '../../components/ui/ProcurementUI.jsx';
 import { useDebouncedSearch, useProcurementAccess, useProcurementResource } from '../../hooks/useProcurement.js';
 import { getAcademicSessions } from '../../services/budgetService.js';
@@ -131,6 +132,7 @@ export default function AllInventory() {
         {can('CREATE_PURCHASE_ORDER') && <Link className="proc-btn proc-primary" to={ROUTES.INVENTORY.BUY + (sessionId ? '?session=' + encodeURIComponent(sessionId) : '')}><ShoppingCart size={16} /> Buy items</Link>}
       </>}
     />
+    {summary.loading && !data && <DashboardSkeleton metrics={4} panels={1} compact label="Loading inventory summary" />}
     {data && <>
       <div className="proc-metrics">
         <Metric icon={Boxes} label="Stock items" value={data.totalItems} note={data.discontinuedCount ? data.discontinuedCount + ' discontinued' : undefined} />
@@ -157,7 +159,7 @@ export default function AllInventory() {
         {tab === 'catalog' && can('ADD_INVENTORY_ITEM') && <Link className="proc-btn" to={ROUTES.INVENTORY.ADD_STOCK}><Plus size={16} /> Add stock</Link>}
       </div>
       {tab === 'purchases' && <ErrorMessage error={sessions.error} onRetry={sessions.refresh} />}
-      {rows.loading && <Pending label={tab === 'catalog' ? 'Loading stock' : tab === 'purchases' ? 'Loading purchases' : 'Loading movements'} />}
+      {rows.loading && <Pending variant="table" label={tab === 'catalog' ? 'Loading stock' : tab === 'purchases' ? 'Loading purchases' : 'Loading movements'} />}
       <ErrorMessage error={rows.error} onRetry={rows.refresh} />
       {rows.data && <>
         <DataTable columns={columns} rows={rows.data[listKeys[tab]]} label={tabs.find(([key]) => key === tab)[1]}

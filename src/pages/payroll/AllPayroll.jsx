@@ -28,7 +28,7 @@ import {
 import { toast } from "react-toastify";
 import PageHeader from "../../components/ui/PageHeader.jsx";
 import Button from "../../components/ui/Button.jsx";
-import Loader from "../../components/ui/Loader.jsx";
+import { ListFeedSkeleton, Skeleton, TableSkeleton } from "../../components/ui/Loader.jsx";
 import api from "../../services/api.js";
 import { getUserFromStorage, getUserRole, useRoleAccess } from "../../config/access.jsx";
 import { ROLES } from "../../constants/roles.js";
@@ -430,7 +430,7 @@ const AllPayroll = () => {
             Disbursed This Month
           </p>
           <h3 className="text-xl font-black text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 mt-1">
-            <DollarSign size={18} /> {formattedMonthlyDisbursed}
+            {isLoading && !staffList.length ? <Skeleton className="h-6 w-24" accent /> : <><DollarSign size={18} /> {formattedMonthlyDisbursed}</>}
           </h3>
           <p className="text-[11px] text-slate-500 mt-1">
             Transferred & documented
@@ -442,7 +442,7 @@ const AllPayroll = () => {
             Pending Disbursement
           </p>
           <h3 className="text-xl font-black text-amber-600 dark:text-amber-400 flex items-center gap-1.5 mt-1">
-            <Clock size={18} /> {formattedMonthlyPending}
+            {isLoading && !staffList.length ? <Skeleton className="h-6 w-24" accent /> : <><Clock size={18} /> {formattedMonthlyPending}</>}
           </h3>
           <p className="text-[11px] text-slate-500 mt-1">
             {stats.pendingStaff} staff awaiting release
@@ -454,7 +454,7 @@ const AllPayroll = () => {
             Eligible Staff Directory
           </p>
           <h3 className="text-xl font-black text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5 mt-1">
-            <UserCheck size={18} /> {stats.totalStaff} Staff
+            {isLoading && !staffList.length ? <Skeleton className="h-6 w-20" accent /> : <><UserCheck size={18} /> {stats.totalStaff} Staff</>}
           </h3>
           <p className="text-[11px] text-slate-500 mt-1">
             Faculty & Non-Teaching (Admin excluded)
@@ -581,12 +581,13 @@ const AllPayroll = () => {
                 <tr>
                   <td
                     colSpan={canManagePayroll ? 10 : 9}
-                    className="p-12 text-center"
+                    className="p-4"
                   >
-                    <Loader
-                      fullPage
-                      size="md"
-                      text="Loading staff payroll directory..."
+                    <TableSkeleton
+                      rows={6}
+                      cols={8}
+                      showHeader={false}
+                      label="Loading staff payroll directory..."
                     />
                   </td>
                 </tr>
@@ -911,8 +912,8 @@ const AllPayroll = () => {
           )}
 
           {isLoading ? (
-            <div className="p-8 text-center">
-              <Loader fullPage size="md" text="Loading staff records..." />
+            <div className="p-3">
+              <ListFeedSkeleton rows={4} label="Loading staff records..." />
             </div>
           ) : filteredStaff.length === 0 ? (
             <div className="p-8 text-center text-slate-400 text-xs">

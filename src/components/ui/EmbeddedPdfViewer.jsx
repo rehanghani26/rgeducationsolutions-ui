@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
   FileText,
   ExternalLink,
@@ -10,6 +10,7 @@ import {
   Eye,
 } from 'lucide-react';
 import PdfViewerModal, { resolvePdfUrl, getGoogleDocsViewerUrl } from './PdfViewerModal.jsx';
+import { OverlayLoader } from './Loader.jsx';
 
 /**
  * EmbeddedPdfViewer — On-page embedded PDF viewer card with dual engine fallback & full-screen modal trigger.
@@ -25,6 +26,7 @@ export default function EmbeddedPdfViewer({
   const [isModalOpen, setModalOpen] = useState(false);
   const [viewerMode, setViewerMode] = useState('native'); // 'native' | 'gdocs'
   const [hasLoadError, setLoadError] = useState(false);
+  const [isIframeLoading, setIframeLoading] = useState(true);
 
   const safeUrl = useMemo(() => resolvePdfUrl(url), [url]);
   const gdocsUrl = useMemo(() => getGoogleDocsViewerUrl(url), [url]);
@@ -35,6 +37,12 @@ export default function EmbeddedPdfViewer({
     }
     return safeUrl.includes('#') ? safeUrl : `${safeUrl}#toolbar=1&navpanes=1`;
   }, [viewerMode, gdocsUrl, safeUrl]);
+
+  useEffect(() => {
+    if (url) {
+      setIframeLoading(true);
+    }
+  }, [url, currentSrc]);
 
   if (!url) {
     return (
@@ -152,6 +160,7 @@ export default function EmbeddedPdfViewer({
 
         {/* ── Embedded Viewer Frame ──────────────────────────────────────── */}
         <div style={{ height }} className="w-full relative bg-slate-100 dark:bg-slate-950 overflow-hidden">
+          {!hasLoadError && <OverlayLoader show={isIframeLoading} text="Loading document preview..." />}
           {hasLoadError ? (
             <div className="flex flex-col items-center justify-center h-full p-6 text-center space-y-3">
               <AlertCircle size={28} className="text-amber-500" />
@@ -186,7 +195,8 @@ export default function EmbeddedPdfViewer({
               src={currentSrc}
               title={title}
               className="w-full h-full border-0"
-              onError={() => setLoadError(true)}
+              onLoad={() => setIframeLoading(false)}
+              onError={() => { setIframeLoading(false); setLoadError(true); }}
             />
           )}
         </div>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Clock3, Compass, Flag, Loader2, MapPin, Navigation, Route } from 'lucide-react';
 import { raw } from '../../../theme/color.js';
+import { SpinnerLoader } from '../../../components/ui/Loader.jsx';
 import { mapboxToken } from '../../../utils/mapboxTransport.js';
 import './transportTheme.css';
 
@@ -337,7 +338,7 @@ export default function VectorTransportMap({
           >
             {loading ? (
               <>
-                <Loader2 size={13} className="shrink-0 animate-spin text-orange-500" aria-hidden="true" />
+                <SpinnerLoader size="xs" />
                 <span>Calculating connected route…</span>
               </>
             ) : activeIssue ? (

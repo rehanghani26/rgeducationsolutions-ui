@@ -3,6 +3,7 @@ import AddressPicker from '../../../components/ui/AddressPicker.jsx';
 import { useState } from 'react';
 import { Building2, CreditCard, MapPin } from 'lucide-react';
 import Modal from '../../../components/ui/Modal.jsx';
+import { SpinnerLoader } from '../../../components/ui/Loader.jsx';
 import { ErrorMessage, Field } from '../../../components/ui/ProcurementUI.jsx';
 import { createVendor, updateVendor } from '../../../services/vendorService.js';
 import { PAYMENT_TERMS, recordId, VENDOR_CATEGORIES, VENDOR_STATUS_OPTIONS } from '../../../utils/procurement.js';
@@ -102,7 +103,7 @@ export default function VendorFormModal({ vendor, onClose, onSaved }) {
       <ErrorMessage error={error} />
       <div className="proc-form-footer">
         <button className="proc-btn" type="button" onClick={onClose} disabled={isSaving}>Cancel</button>
-        <button className="proc-btn proc-primary" type="submit" disabled={isSaving}>{isSaving ? 'Saving…' : vendor ? 'Save vendor' : 'Register vendor'}</button>
+        <button className="proc-btn proc-primary" type="submit" disabled={isSaving}>{isSaving && <SpinnerLoader size="xs" tone="white" />}{isSaving ? 'Saving…' : vendor ? 'Save vendor' : 'Register vendor'}</button>
       </div>
     </form>
   </Modal>;

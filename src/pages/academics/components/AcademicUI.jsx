@@ -1,5 +1,6 @@
-﻿import { useEffect, useRef, useState } from 'react';
-import { AlertCircle, ArrowRight, BookOpen, Loader2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { AlertCircle, ArrowRight, BookOpen } from 'lucide-react';
+import Loader from '../../../components/ui/Loader.jsx';
 import './academics.css';
 
 export const idOf = (row) => String(row?._id || row?.id || '');
@@ -75,10 +76,10 @@ export function AcademicState({ icon: Icon = BookOpen, title, detail, action }) 
   </div>;
 }
 
-export function AcademicLoad({ state, title = 'Could not load academics' }) {
+export function AcademicLoad({ state, title = 'Could not load academics', variant = 'cards' }) {
   if (state.error) return <AcademicState icon={AlertCircle} title={title} detail={errorText(state.error)}
     action={state.reload && <button type="button" className="academic-btn" onClick={state.reload}>Try again</button>} />;
-  return <div className="academic-state" role="status"><Loader2 className="animate-spin" size={24} /> Loading…</div>;
+  return <Loader variant={variant} text="Loading academics…" />;
 }
 
 export function ActionFeedback({ action }) {

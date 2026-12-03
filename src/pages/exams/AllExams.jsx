@@ -13,7 +13,7 @@ import examService from "../../services/examService.js";
 import teacherService from "../../services/teacherService.js";
 import syllabusService from "../../services/syllabusService.js";
 import { getClassRoomsBySession } from "../../services/classService.js";
-import Loader from "../../components/ui/Loader.jsx";
+import { DotsLoader, SpinnerLoader, TableSkeleton } from "../../components/ui/Loader.jsx";
 import { CanButton } from "../../config/buttonAccess.jsx";
 import { SelectInput } from '../../components/ui/FormControls.jsx';
 
@@ -371,7 +371,7 @@ const AllExams = () => {
         />
 
         {isLoading ? (
-          <Loader fullPage size="lg" text="Fetching examinations list directly from API..." />
+          <TableSkeleton rows={7} cols={6} showHeader={false} label="Loading examinations..." />
         ) : (
           <DataTable
             columns={columns}
@@ -468,7 +468,7 @@ const AllExams = () => {
                     </div>
                     {/* Options */}
                     <div className="max-h-48 overflow-y-auto">
-                      {roomOptions.loading && <p className="p-2 text-xs">Loading classrooms…</p>}
+                      {roomOptions.loading && <DotsLoader size="sm" text="Loading classrooms…" className="p-3" />}
                       {roomOptions.error && <p className="p-2 text-xs" role="alert">{!sessionId || sessionId === 'legacy'
                         ? 'Choose an academic session first.' : 'Could not load classrooms. Reopen the exam form to retry.'}</p>}
                       {!roomOptions.loading && !roomOptions.error && targetOptions
@@ -581,7 +581,7 @@ const AllExams = () => {
                     {/* Options */}
                     <div className="max-h-44 overflow-y-auto">
                       {isTeachersLoading ? (
-                        <p className="text-center text-[11px] text-slate-400 py-4">Loading...</p>
+                        <DotsLoader size="sm" text="Loading teachers…" className="py-4 justify-center" />
                       ) : teachers.filter((t) => {
                           const name = t.name || `${t.firstName || ''} ${t.lastName || ''}`.trim();
                           return name.toLowerCase().includes(teacherSearch.toLowerCase()) ||
@@ -652,7 +652,7 @@ const AllExams = () => {
                     className="flex items-center gap-1 text-[10px] font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 px-2 py-0.5 rounded-md border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 transition disabled:opacity-50"
                     title="Load subjects, prescribed books, full marks, and pass marks from settings"
                   >
-                    <Sparkles size={11} className={`text-amber-500 ${isSyllabusLoading ? "animate-spin" : ""}`} />
+                    {isSyllabusLoading ? <SpinnerLoader size="xs" /> : <Sparkles size={11} className="text-amber-500" />}
                     {isSyllabusLoading ? "Loading..." : "Load published syllabus"}
                   </button>
                 )}
@@ -794,7 +794,7 @@ const AllExams = () => {
 
           <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
             <button type="button" onClick={() => setShowCreate(false)} className="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">Cancel</button>
-            <button type="submit" disabled={isSubmitting} className="px-5 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold disabled:opacity-60">{isSubmitting ? 'Creating...' : 'Create Exam'}</button>
+            <button type="submit" disabled={isSubmitting} className="px-5 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold disabled:opacity-60 inline-flex items-center gap-2">{isSubmitting && <SpinnerLoader size="xs" tone="white" />}{isSubmitting ? 'Creating...' : 'Create Exam'}</button>
           </div>
         </form>
       </Modal>

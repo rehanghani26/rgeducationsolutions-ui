@@ -1,4 +1,5 @@
 import { ArrowRight, Pencil, Save, ShoppingBasket, Trash2 } from 'lucide-react';
+import { SpinnerLoader } from '../../../components/ui/Loader.jsx';
 import { formatCurrency } from '../../../utils/formatters.js';
 import InventoryProductPhoto from './InventoryProductPhoto.jsx';
 import { Input } from '../../../components/ui/FormControls.jsx';
@@ -11,7 +12,7 @@ function SelectionButton({ reviewing, editing, saving, count, onReview }) {
   </button>;
   const action = editing ? 'Save item' : count === 1 ? 'Save stock' : 'Save ' + count + ' stock items';
   return <button type="submit" className="proc-btn proc-primary" disabled={saving || !count}>
-    <Save size={15} aria-hidden="true" /> {saving ? 'Saving…' : action}
+    {saving ? <SpinnerLoader size="xs" tone="white" /> : <Save size={15} aria-hidden="true" />} {saving ? 'Saving…' : action}
   </button>;
 }
 

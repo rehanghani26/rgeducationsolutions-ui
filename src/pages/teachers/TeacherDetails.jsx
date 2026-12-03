@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import ActivityTimeline from '../../components/ui/ActivityTimeline.jsx';
 import { DataTable, ErrorMessage, Pending, Status } from '../../components/ui/ProcurementUI.jsx';
+import { SpinnerLoader } from '../../components/ui/Loader.jsx';
 import { useAcademicSession } from '../../context/AcademicSessionContext.jsx';
 import { ROUTES } from '../../routes/routes.js';
 import { notifyApiError } from '../../services/apiErrors.js';
@@ -89,7 +90,7 @@ function TeacherDocuments({ teacher, canManage }) {
           <p className="teacher-note">{teacher.aadhaarFileName || 'No PDF available'}</p>
           {teacher.aadhaarNumber && <p className="teacher-note">Aadhaar ending in {teacher.aadhaarNumber.slice(-4)}</p>}
           {teacher.aadhaarFileName && <button type="button" className="proc-btn proc-btn-sm mt-2" disabled={isDownloading} onClick={download}>
-            <Download size={15} /> {isDownloading ? 'Downloading…' : 'Download PDF'}
+            {isDownloading ? <SpinnerLoader size="xs" /> : <Download size={15} />} {isDownloading ? 'Downloading…' : 'Download PDF'}
           </button>}
         </div>
       </div>
@@ -139,7 +140,7 @@ function TeacherActivity({ id }) {
   }, [id]);
   return <section className="teacher-panel">
     <h2 className="teacher-section-title"><Activity size={17} /> Activity and sign-ins</h2>
-    {state.loading ? <Pending label="Loading activity…" /> : state.error ? <ErrorMessage error={state.error} /> :
+    {state.loading ? <Pending variant="list" rows={4} label="Loading activity…" /> : state.error ? <ErrorMessage error={state.error} /> :
       <ActivityTimeline logs={state.activity.logs} loginHistory={state.activity.loginHistory} />}
   </section>;
 }
@@ -200,7 +201,7 @@ function Profile({ id }) {
   const subtitle = teacher && [teacher.designation, teacher.department, teacher.employeeId || teacher.teacherId].filter(Boolean).join(' · ');
   return <main className="teacher-page">
     <nav aria-label="Teacher navigation"><Link className="proc-btn proc-btn-sm" to={ROUTES.TEACHERS.LIST}><ArrowLeft size={15} /> Teachers</Link></nav>
-    {loading ? <Pending label="Loading teacher profile…" /> :
+    {loading ? <Pending variant="profile" label="Loading teacher profile…" /> :
       error ? <ErrorMessage error={error} onRetry={() => setReload((value) => value + 1)} /> : <>
         <header className="teacher-hero">
           <div className="teacher-hero-name">
@@ -213,7 +214,7 @@ function Profile({ id }) {
           <div className="proc-actions">
             {teacher.status && <Status value={teacher.status} label={teacher.status === 'active' ? 'Active' : teacher.status === 'inactive' ? 'Inactive' : teacher.status} />}
             {can('VIEW_TEACHER_CREDENTIALS') && <button type="button" className="proc-btn" disabled={isOpeningAccount}
-              onClick={credentials}><KeyRound size={15} /> Login details</button>}
+              onClick={credentials}>{isOpeningAccount ? <SpinnerLoader size="xs" /> : <KeyRound size={15} />} {isOpeningAccount ? 'Loading…' : 'Login details'}</button>}
             {canManage && <Link className="proc-btn proc-primary" to={ROUTES.TEACHERS.edit(teacherIdOf(teacher))}><Pencil size={15} /> Edit profile</Link>}
           </div>
         </header>

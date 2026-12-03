@@ -23,6 +23,7 @@ import { verifyCertificate } from '../services/documentService.js';
 import { getVerificationUrl } from '../utils/qrUtils.js';
 import { formatDateLong, formatDateTime } from '../../../utils';
 import { bg, border, shadow, text, input, button } from '@/theme/color';
+import { CardGridSkeleton, SpinnerLoader } from '../../../components/ui/Loader.jsx';
 
 export default function VerifyModule() {
   const [tokenInput, setTokenInput] = useState('');
@@ -90,13 +91,16 @@ export default function VerifyModule() {
             disabled={isLoading}
             className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white text-xs font-bold rounded-xl shadow-md hover:shadow-emerald-500/20 transition disabled:opacity-50 cursor-pointer"
           >
-            {isLoading ? <Loader2 size={15} className="animate-spin" /> : <ShieldCheck size={15} />}
+            {isLoading ? <SpinnerLoader size="xs" tone="white" /> : <ShieldCheck size={15} />}
             <span>Verify</span>
           </button>
         </form>
       </div>
 
       {/* Error / Not Found Message */}
+      {isLoading && !result && !error && (
+        <CardGridSkeleton cards={1} cols={1} metricsPerCard={3} label="Verifying certificate authenticity…" />
+      )}
       {error && (
         <div className="bg-rose-500/10 border border-rose-500/25 rounded-2xl p-5 flex items-center gap-3 text-rose-700 dark:text-rose-300 text-xs animate-fadeIn">
           <XCircle size={20} className="text-rose-600 dark:text-rose-400 flex-shrink-0" />

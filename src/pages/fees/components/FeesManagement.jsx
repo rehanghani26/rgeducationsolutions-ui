@@ -7,7 +7,7 @@ import {
   Search, Banknote, Landmark, Wallet, Receipt, Plus,
 } from 'lucide-react';
 import Button from '../../../components/ui/Button.jsx';
-import Loader from '../../../components/ui/Loader.jsx';
+import { Skeleton, TableSkeleton } from '../../../components/ui/Loader.jsx';
 import DataTable from '../../../components/ui/DataTable.jsx';
 import Modal from '../../../components/ui/Modal.jsx';
 import ConfirmDialog from '../../../components/ui/ConfirmDialog.jsx';
@@ -200,7 +200,11 @@ const FeesManagement = () => {
           <div key={label} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-sm">
             <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">{label}</span>
             <div className="flex items-center justify-between mt-1 sm:mt-2">
-              <span className={`text-lg sm:text-xl md:text-2xl font-black tracking-tight ${color === 'rose' && netOperatingIncome < 0 && label === 'Operating Balance' ? 'text-rose-500' : ''}`}>{value}</span>
+              {loading && !fees.length && !expenses.length ? (
+                <Skeleton className="h-7 w-24" rounded="md" accent />
+              ) : (
+                <span className={`text-lg sm:text-xl md:text-2xl font-black tracking-tight ${color === 'rose' && netOperatingIncome < 0 && label === 'Operating Balance' ? 'text-rose-500' : ''}`}>{value}</span>
+              )}
               <div className={`p-2 rounded-xl bg-${color}-500/10 text-${color}-500`}>{icon}</div>
             </div>
           </div>
@@ -238,7 +242,7 @@ const FeesManagement = () => {
         </div>
 
         {loading ? (
-          <Loader fullPage size="md" text="Decrypting ledger databases..." />
+          <TableSkeleton rows={6} cols={5} showHeader={false} label="Loading finance ledger..." />
         ) : activeTab === 'fees' ? (
           <DataTable columns={feeColumns} data={filteredFees} emptyTitle="No fee records found" />
         ) : (

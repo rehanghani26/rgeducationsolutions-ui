@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowUpRight, Calendar, Loader2, UserRound } from "lucide-react";
 import Modal from "../../../components/ui/Modal.jsx";
+import { TableSkeleton } from "../../../components/ui/Loader.jsx";
 import { ROUTES } from "../../../routes/routes.js";
 import { getStudentAttendance } from "../../../services";
 import { initialsOf, rateTone, statusConfig } from "./attendanceHelpers.js";
@@ -94,10 +95,7 @@ const StudentAttendanceHistoryModal = ({ member, canViewProfile = true, onClose 
     >
       <div className="space-y-4">
         {isLoading ? (
-          <div className="flex items-center justify-center py-12 gap-2.5 text-slate-500 text-xs font-semibold">
-            <Loader2 size={18} className="animate-spin text-indigo-500" />
-            <span>Loading attendance history...</span>
-          </div>
+          <TableSkeleton rows={5} cols={4} showHeader={false} showStats statsCount={3} label="Loading attendance history..." />
         ) : (
           <>
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center text-xs tabular-nums">

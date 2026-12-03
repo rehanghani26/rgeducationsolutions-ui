@@ -6,7 +6,6 @@ import DetailPageLayout, { EditButton } from '../../components/ui/DetailPageLayo
 import ActivityTimeline from '../../components/ui/ActivityTimeline.jsx';
 import examService from '../../services/examService.js';
 import resultService from '../../services/resultService.js';
-import Loader from '../../components/ui/Loader.jsx';
 
 const InfoGrid = ({ items }) => (
   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

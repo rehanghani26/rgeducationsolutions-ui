@@ -3,6 +3,7 @@ import { useAcademicSession } from '../../../context/AcademicSessionContext.jsx'
 import useTransportData from '../../../hooks/useTransportData.js';
 import Button from '../../../components/ui/Button.jsx';
 import EmptyState from '../../../components/ui/EmptyState.jsx';
+import { CardGridSkeleton } from '../../../components/ui/Loader.jsx';
 import { journeyName, transportError } from '../../../services/transportService.js';
 import { badge, bg, border, card, text } from '../../../theme/color.js';
 import './transportTheme.css';
@@ -19,9 +20,12 @@ export default function StudentTransport({ studentId, sessionId: requestedSessio
 
   if (loading || sessionsLoading) {
     return (
-      <p role="status" className={`text-sm ${text.secondary}`}>
-        Loading transport assignments…
-      </p>
+      <CardGridSkeleton
+        cards={2}
+        cols={2}
+        metricsPerCard={0}
+        label="Loading transport assignments…"
+      />
     );
   }
 

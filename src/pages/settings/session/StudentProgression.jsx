@@ -3,6 +3,7 @@ import { ArrowDownRight, ArrowUpRight, RotateCcw } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { CheckboxInput, SelectInput } from '../../../components/ui/FormControls.jsx';
 import { DataTable, Empty, ErrorMessage, Pagination, Pending, SearchField } from '../../../components/ui/ProcurementUI.jsx';
+import { DotsLoader } from '../../../components/ui/Loader.jsx';
 import { useAcademicSession } from '../../../context/AcademicSessionContext.jsx';
 import { useDebouncedSearch, useProcurementResource } from '../../../hooks/useProcurement.js';
 import api from '../../../services/api.js';
@@ -145,10 +146,10 @@ export default function StudentProgression({ session, sessions, busy, setBusy })
           <ArrowDownRight size={14} /> Demote Selected
         </button>
       </div>}
-      {busy && <p className="proc-hint" role="status">Updating student records…</p>}
+      {busy && <DotsLoader size="sm" text="Updating student records…" />}
       <ErrorMessage error={error} />
       <ErrorMessage error={roster.error} onRetry={roster.refresh} />
-      {roster.loading && <Pending label="Loading students" />}
+      {roster.loading && <Pending variant="table" label="Loading students" />}
       {roster.data && <>
         <DataTable label="Students in the current session" rows={students} columns={columns}
           empty={<Empty title="No students found" />} />

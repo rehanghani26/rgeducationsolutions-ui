@@ -7,6 +7,7 @@ import { ROUTES } from '../../routes/routes.js';
 import api from '../../services/api.js';
 import { useAcademicSession } from '../../context/AcademicSessionContext.jsx';
 import PageHeader from '../../components/ui/PageHeader.jsx';
+import { ListFeedSkeleton, SpinnerLoader } from '../../components/ui/Loader.jsx';
 import Modal from '../../components/ui/Modal.jsx';
 import FormInput from '../../components/ui/FormInput.jsx';
 import FormSelect from '../../components/ui/FormSelect.jsx';
@@ -80,7 +81,7 @@ export default function LibraryManagement() {
       {error && !form && <p role="alert" className="text-sm text-red-600">{error}</p>}
       <FormInput name="catalog-search" label="Search catalog" value={search} onChange={(event) => setSearch(event.target.value)} />
       <section className="space-y-2">
-        {isLoading ? <p role="status">Loading library…</p> : matches.length ? <ul className="divide-y rounded-xl border dark:border-slate-700">
+        {isLoading ? <ListFeedSkeleton rows={5} compact label="Loading library catalog…" /> : matches.length ? <ul className="divide-y rounded-xl border dark:border-slate-700">
           {matches.map((book) => <li key={idOf(book)} className="flex flex-wrap justify-between gap-2 p-3 text-sm">
             <span><strong>{book.title}</strong> · {book.author}</span>
             <span>{Math.max(0, book.totalQty - book.issuedQty)} available</span>
@@ -89,13 +90,13 @@ export default function LibraryManagement() {
       </section>
       <section className="space-y-2">
         <h2 className="text-sm font-semibold">Loans for this session</h2>
-        {loans.length ? <ul className="divide-y rounded-xl border dark:border-slate-700">{loans.map((loan) => (
+        {isLoading ? <ListFeedSkeleton rows={3} compact label="Loading active loans…" /> : loans.length ? <ul className="divide-y rounded-xl border dark:border-slate-700">{loans.map((loan) => (
           <li className="grid gap-1 p-3 text-sm sm:grid-cols-3" key={idOf(loan)}>
             <span>{loan.book?.title || loan.bookId?.title || 'Book'}</span>
             <span>{loan.student?.name || loan.studentId?.name || 'Student'}{loan.className && ' · ' + loan.className}</span>
             <span>{loan.returnDate ? 'Returned ' + formatDate(loan.returnDate) : 'Due ' + formatDate(loan.dueDate)}</span>
           </li>
-        ))}</ul> : !isLoading && <p className="text-sm text-slate-500">No loans for this session.</p>}
+        ))}</ul> : <p className="text-sm text-slate-500">No loans for this session.</p>}
       </section>
       <Modal open={Boolean(form)} onClose={() => setForm(null)} title={form?.mode === 'book' ? 'Add book' : 'Issue book'} size="sm">
         {form && <form className="space-y-3" onSubmit={save}>
@@ -112,7 +113,7 @@ export default function LibraryManagement() {
             <FormInput label="Due date" type="date" {...field('dueDate')} />
           </>}
           {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-          <button className={button} disabled={isSaving} type="submit">{isSaving ? 'Saving…' : 'Save'}</button>
+          <button className={`${button} inline-flex items-center justify-center gap-2`} disabled={isSaving} type="submit">{isSaving && <SpinnerLoader size="xs" tone="white" />}{isSaving ? 'Saving…' : 'Save'}</button>
         </form>}
       </Modal>
     </section>

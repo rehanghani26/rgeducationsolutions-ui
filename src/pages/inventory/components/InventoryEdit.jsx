@@ -199,7 +199,7 @@ export default function InventoryEdit() {
   return <div className="proc-page">
     <InventoryPageHeader editing={Boolean(id)} />
     {!canManageStock ? <Empty title="Your role has read-only inventory access" /> :
-      resource.loading ? <Pending label="Loading item" /> :
+      resource.loading ? <Pending variant="form" label="Loading item" /> :
       <ErrorMessage error={resource.error} onRetry={resource.refresh} />}
   </div>;
 }

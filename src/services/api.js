@@ -10,7 +10,7 @@ const localUrl = "http://localhost:5000/api/v1";
 const devUrl = "https://inventorymanagementserver-9tyo.onrender.com/api/v1";
 
 // Choose localUrl or devUrl.
-const apiBaseUrl = devUrl;
+const apiBaseUrl = localUrl;
 
 export const API_BASE_URL = apiBaseUrl;
 export const API_HEALTH_URL =

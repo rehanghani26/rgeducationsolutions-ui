@@ -94,7 +94,7 @@ export default function AllTeacher() {
           <option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option>
         </SelectInput>
       </div>
-      {directory.loading ? <Pending label="Loading teachers…" />
+      {directory.loading ? <Pending variant="table" rows={7} cols={6} label="Loading teachers…" />
         : directory.error ? <ErrorMessage error={directory.error} onRetry={() => setReload((value) => value + 1)} />
         : <>
           <DataTable label="Teachers" columns={columns} rows={directory.rows}

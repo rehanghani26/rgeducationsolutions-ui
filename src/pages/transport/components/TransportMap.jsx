@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Loader2, MapPin, Minus, Plus, Route } from 'lucide-react';
 import { raw } from '../../../theme/color.js';
+import { SpinnerLoader } from '../../../components/ui/Loader.jsx';
 import VectorTransportMap from './VectorTransportMap.jsx';
 import './transportTheme.css';
 import { awsLocation } from '../../../services/awsLocation.js';
@@ -354,7 +355,7 @@ function OsmTileFallbackMap({ points = [], selectedId = '', onSelect, directions
 
         {(loading || error) && (
           <div className="absolute bottom-2.5 left-2.5 right-2.5 z-10 flex items-center gap-2 rounded-xl border border-orange-200/80 bg-white/95 px-3 py-1.5 text-xs font-medium text-stone-700 shadow-sm dark:border-stone-700 dark:bg-stone-900/95 dark:text-stone-200">
-            {loading ? <Loader2 size={13} className="animate-spin text-orange-500" /> : <AlertTriangle size={13} className="text-amber-500" />}
+            {loading ? <SpinnerLoader size="xs" /> : <AlertTriangle size={13} className="text-amber-500" />}
             <span className="truncate">{loading ? 'Calculating connected route…' : transportError(error)}</span>
           </div>
         )}

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Bookmark, GraduationCap } from 'lucide-react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import Loader from '../../../components/ui/Loader.jsx';
+import { FormSkeleton } from '../../../components/ui/Loader.jsx';
 import { ROUTES } from '../../../routes/routes.js';
 import api from '../../../services/api.js';
 import studentService from '../../../services/studentService.js';
@@ -120,7 +120,7 @@ function StudentEditor({ studentId }) {
     }
   }
 
-  if (loading) return <Loader fullPage size="lg" text="Loading student record…" />;
+  if (loading) return <div className="student-registration"><FormSkeleton sections={2} fields={4} label="Loading student record…" /></div>;
 
   const handleClearStudentDraft = () => {
     clearStudentDraft();

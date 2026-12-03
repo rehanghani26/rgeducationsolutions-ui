@@ -20,6 +20,7 @@ import SectionCard from "../components/SectionCard.jsx";
 import api from "../../../services/api.js";
 import { getUserFromStorage } from "../../../config/access.jsx";
 import { formatCurrency } from "../../../utils";
+import { Skeleton } from "../../../components/ui/Loader.jsx";
 
 const StaffDashboard = () => {
   const navigate = useNavigate();
@@ -114,7 +115,7 @@ const StaffDashboard = () => {
             </div>
           </div>
           <h3 className="text-base sm:text-lg md:text-xl font-black text-slate-900 dark:text-white mt-1 truncate leading-tight">
-            {attStats.total > 0 ? `${attStats.present} / ${attStats.total}` : "N/A"}
+            {isLoading ? <Skeleton className="h-6 w-20 mt-1" accent /> : (attStats.total > 0 ? `${attStats.present} / ${attStats.total}` : "N/A")}
           </h3>
           <p className="text-[9.5px] sm:text-[11px] text-emerald-600 dark:text-emerald-400 font-bold mt-1 flex items-center gap-1 truncate">
             <CheckCircle2 size={11} className="shrink-0" /> {attStats.percentage !== "N/A" ? `${attStats.percentage}% Rate` : "N/A"}
@@ -135,7 +136,7 @@ const StaffDashboard = () => {
             </div>
           </div>
           <h3 className="text-base sm:text-lg md:text-xl font-black text-slate-900 dark:text-white mt-1 truncate leading-tight">
-            {leaveStats.approved} Approved
+            {isLoading ? <Skeleton className="h-6 w-20 mt-1" accent /> : `${leaveStats.approved} Approved`}
           </h3>
           <p className="text-[9.5px] sm:text-[11px] text-amber-600 dark:text-amber-400 font-bold mt-1 truncate">
             {leaveStats.pending > 0
@@ -158,7 +159,7 @@ const StaffDashboard = () => {
             </div>
           </div>
           <h3 className="text-base sm:text-lg md:text-xl font-black text-slate-900 dark:text-white mt-1 truncate leading-tight">
-            {formattedAdjustedNetPay}
+            {isLoading && !payrollData ? <Skeleton className="h-6 w-20 mt-1" accent /> : formattedAdjustedNetPay}
           </h3>
           <p className="text-[9.5px] sm:text-[11px] text-slate-500 mt-1 font-semibold truncate">
             Status:{" "}
