@@ -7,7 +7,8 @@ import {
 
 // ─── API URL Configuration (Easily Switch Local / Dev) ──────────────────────
 const localUrl = "http://localhost:5000/api/v1";
-const devUrl = "https://inventorymanagementserver-9tyo.onrender.com/api/v1";
+// const devUrl = "https://inventorymanagementserver-9tyo.onrender.com/api/v1";
+const devUrl = "https://api.rgeducationsolutions.in/api/v1";
 
 // Choose localUrl or devUrl.
 const apiBaseUrl = devUrl;
