@@ -7,7 +7,6 @@ const postalColumns = {
   city: [],
   state: [],
   postalCode: ['pincode', 'zipCode', 'postcode'],
-  country: [],
 };
 
 function getColumnName(field, prefix) {
@@ -32,7 +31,7 @@ export function readImportAddress(row, { prefix = '', name = 'Address' } = {}) {
   if (!address && !hasPostalParts) return {};
 
   const label = address || formatAddressLine(
-    postal.addressLine1, postal.addressLine2, postal.city, postal.state, postal.postalCode, postal.country
+    postal.addressLine1, postal.addressLine2, postal.city, postal.state, postal.postalCode
   );
   if ([label, ...Object.values(postal)].some((value) => value.length > 500)) {
     throw new Error(name + ' and its postal fields must each be 500 characters or fewer.');

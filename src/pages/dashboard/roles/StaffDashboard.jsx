@@ -14,6 +14,7 @@ import {
   DollarSign,
   ChevronRight,
   Sparkles,
+  Library,
 } from "lucide-react";
 import StatCard from "../components/StatCard.jsx";
 import SectionCard from "../components/SectionCard.jsx";
@@ -21,6 +22,7 @@ import api from "../../../services/api.js";
 import { getUserFromStorage } from "../../../config/access.jsx";
 import { formatCurrency } from "../../../utils";
 import { Skeleton } from "../../../components/ui/Loader.jsx";
+import LatestNoticesWidget from "../../../components/notices/LatestNoticesWidget.jsx";
 
 const StaffDashboard = () => {
   const navigate = useNavigate();
@@ -264,7 +266,43 @@ const StaffDashboard = () => {
             </button>
           </div>
         </div>
+
+        {String(user.role || "").toLowerCase() === "librarian" && (
+          <div className="bg-white dark:bg-slate-900 border border-orange-200 dark:border-orange-900/50 rounded-2xl p-3.5 sm:p-4 shadow-xs space-y-3 md:col-span-2">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+              <h4 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
+                <Library size={18} className="text-orange-500" />
+                Central Library &amp; Circulation Desk
+              </h4>
+              <button
+                onClick={() => navigate("/library")}
+                className="text-xs font-bold text-orange-600 dark:text-orange-400 hover:underline flex items-center gap-1 cursor-pointer"
+              >
+                Open Library <ArrowRight size={12} />
+              </button>
+            </div>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Manage book catalog inventory, issue and return copies for students and faculty, track overdue loans, and settle library fines.
+            </p>
+            <div className="flex flex-wrap gap-2 pt-1">
+              <button
+                onClick={() => navigate("/library")}
+                className="px-3 py-1.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-xs font-bold text-white shadow-xs transition cursor-pointer flex items-center gap-1.5"
+              >
+                <Library size={13} /> Open Library Workspace
+              </button>
+              <button
+                onClick={() => navigate("/library/prescribed-books")}
+                className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300 transition cursor-pointer"
+              >
+                Prescribed Book Lists
+              </button>
+            </div>
+          </div>
+        )}
       </div>
+
+      <LatestNoticesWidget title="Staff Notice Board" limit={4} />
     </div>
   );
 };

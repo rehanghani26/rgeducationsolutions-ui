@@ -1,539 +1,798 @@
-import { CanButton } from '../../config/access.jsx';
-import AddressPicker from '../../components/ui/AddressPicker.jsx';
-import React, { useState, useEffect, useMemo } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import {
-  Users,
-  UserPlus,
-  Shield,
-  ShieldAlert,
-  ShieldCheck,
-  Search,
-  RefreshCw,
-  MoreVertical,
-  CheckCircle2,
-  XCircle,
-  KeyRound,
-  Trash2,
-  Edit,
-  Eye,
-  Lock,
-  GraduationCap,
   BookOpen,
-  Wallet,
-  Library,
-  Briefcase,
-  Award,
-  Calendar,
-  UserCheck,
-  User,
-  Copy,
+  Building2,
   Check,
-  Sparkles,
-  Phone,
-  Building,
-  ArrowRight
+  Copy,
+  Eye,
+  EyeOff,
+  KeyRound,
+  MoreVertical,
+  Plus,
+  Power,
+  Shield,
+  ShieldCheck,
+  Trash2,
+  UserCheck,
+  Users,
+  Wand2,
 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import { CanButton } from '../../config/access.jsx';
 import { userService } from '../../services/userService.js';
-import Loader, { SpinnerLoader, TableSkeleton } from '../../components/ui/Loader.jsx';
-import ConfirmDialog from '../../components/ui/ConfirmDialog.jsx';
-import Modal from '../../components/ui/Modal.jsx';
-import { ROUTES } from '../../routes/routes.js';
 import { notifyApiError } from '../../services/apiErrors.js';
-import { SelectInput } from '../../components/ui/FormControls.jsx';
+import { ROUTES } from '../../routes/routes.js';
+import { addressValue, formatStoredAddress } from '../../utils/addressReference.js';
+import { formatDate } from '../../utils/index.js';
+import AddressPicker from '../../components/ui/AddressPicker.jsx';
+import Button from '../../components/ui/Button.jsx';
+import ConfirmDialog from '../../components/ui/ConfirmDialog.jsx';
+import { CurrencyInput } from '../../components/ui/CurrencyInput.jsx';
+import DataTable from '../../components/ui/DataTable.jsx';
+import { Input, SelectInput, SwitchInput } from '../../components/ui/FormControls.jsx';
+import Modal from '../../components/ui/Modal.jsx';
+import PageHeader from '../../components/ui/PageHeader.jsx';
+import SearchFilters from '../../components/ui/SearchFilters.jsx';
+import StatusBadge from '../../components/ui/StatusBadge.jsx';
+import {
+  GENDER_OPTIONS,
+  ROLE_CONFIG,
+  STAFF_FILTER_ROLE_ORDER,
+  generateSecurePassword,
+  getRoleConfig,
+  getUserId,
+  isStaffRoleExcluded,
+  isTeachingStaff,
+  normalizeStaffRole,
+  normalizeUserFromResponse,
+} from './components/userManagementConfig.js';
+import {
+  ResetUserPasswordModal,
+  UserAvatar,
+  UserCredentialsModal,
+  UserRoleBadge,
+} from './components/UserProfileParts.jsx';
 
-// Role Badge & Color Mapping (Excludes students and parents)
-const ROLE_CONFIG = {
-  'super-admin': {
-    label: 'Super Admin (Director)',
-    badge: 'bg-purple-100 text-purple-800 border-purple-200 dark:bg-purple-950/50 dark:text-purple-300 dark:border-purple-800/60',
-    avatarBg: 'bg-gradient-to-br from-purple-500 to-indigo-600 text-white',
-    icon: ShieldAlert,
-    ring: 'ring-purple-400/40',
-  },
-  'school-admin': {
-    label: 'Admin',
-    badge: 'bg-indigo-100 text-indigo-800 border-indigo-200 dark:bg-indigo-950/50 dark:text-indigo-300 dark:border-indigo-800/60',
-    avatarBg: 'bg-gradient-to-br from-indigo-500 to-blue-600 text-white',
-    icon: ShieldCheck,
-    ring: 'ring-indigo-400/40',
-  },
-  'principal': {
-    label: 'Principal',
-    badge: 'bg-blue-100 text-blue-800 border-blue-200 dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-800/60',
-    avatarBg: 'bg-gradient-to-br from-blue-500 to-cyan-600 text-white',
-    icon: GraduationCap,
-    ring: 'ring-blue-400/40',
-  },
-  'teacher': {
-    label: 'Teacher',
-    badge: 'bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/60',
-    avatarBg: 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white',
-    icon: BookOpen,
-    ring: 'ring-emerald-400/40',
-  },
-  'accountant': {
-    label: 'Accountant',
-    badge: 'bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60',
-    avatarBg: 'bg-gradient-to-br from-amber-500 to-orange-600 text-white',
-    icon: Wallet,
-    ring: 'ring-amber-400/40',
-  },
-  'librarian': {
-    label: 'Librarian',
-    badge: 'bg-rose-100 text-rose-800 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800/60',
-    avatarBg: 'bg-gradient-to-br from-rose-500 to-pink-600 text-white',
-    icon: Library,
-    ring: 'ring-rose-400/40',
-  },
-  'peon': {
-    label: 'Peon / Support Staff',
-    badge: 'bg-orange-100 text-orange-800 border-orange-200 dark:bg-orange-950/50 dark:text-orange-300 dark:border-orange-800/60',
-    avatarBg: 'bg-gradient-to-br from-orange-500 to-amber-600 text-white',
-    icon: UserCheck,
-    ring: 'ring-orange-400/40',
-  },
-};
-
-const DEFAULT_ROLE_CONFIG = {
-  label: 'Staff Member',
-  badge: 'bg-slate-100 text-slate-800 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
-  avatarBg: 'bg-gradient-to-br from-slate-500 to-slate-700 text-white',
-  icon: User,
-  ring: 'ring-slate-400/40',
-};
-
-// Initial state for user creation (NO super-admin, NO student)
-const initialFormData = {
+const INITIAL_CREATE_FORM = {
   name: '',
   username: '',
   email: '',
-  password: '',
-  role: 'teacher',
   employeeId: '',
+  role: 'teacher',
+  password: '',
   phone: '',
-  address: '',
+  gender: '',
   designation: '',
   department: '',
-  qualification: '',
-  gender: '',
   salary: '',
+  addressDetails: '',
+  address: '',
   isActive: true,
-  isClassTeacher: false,
-  classTeacherOf: '',
+  forcePasswordChange: true,
 };
 
-const generateSecurePassword = () => {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%';
-  let password = '';
-  for (let i = 0; i < 10; i++) {
-    password += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  return password;
-};
+function UserRowActions({
+  user,
+  currentUserId,
+  onView,
+  onCredentials,
+  onToggleStatus,
+  onDelete,
+}) {
+  const [isMenuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef(null);
 
-const AllUsers = () => {
+  const userId = getUserId(user);
+  const isSuperAdmin = normalizeStaffRole(user.role) === 'super-admin';
+  const isSelf = Boolean(currentUserId && userId && String(currentUserId) === userId);
+  const isActive = user.isActive !== false;
+
+  useEffect(() => {
+    if (!isMenuOpen) return undefined;
+    const handleOutside = (event) => {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, [isMenuOpen]);
+
+  return (
+    <div
+      className="flex items-center justify-end gap-1"
+      onClick={(e) => e.stopPropagation()}
+    >
+      {/* Desktop actions */}
+      <div className="hidden sm:flex items-center justify-end gap-1">
+        <button
+          type="button"
+          onClick={() => onView(user)}
+          title="View Full Dossier"
+          className="p-1.5 rounded-lg text-slate-500 hover:text-orange-600 hover:bg-orange-50 dark:text-slate-400 dark:hover:text-orange-400 dark:hover:bg-orange-950/30 transition cursor-pointer"
+        >
+          <Eye className="h-4 w-4" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onCredentials(user)}
+          title="View Credentials & Security"
+          className="p-1.5 rounded-lg text-slate-500 hover:text-amber-600 hover:bg-amber-50 dark:text-slate-400 dark:hover:text-amber-400 dark:hover:bg-amber-950/30 transition cursor-pointer"
+        >
+          <KeyRound className="h-4 w-4" />
+        </button>
+
+        {!isSuperAdmin && !isSelf && (
+          <CanButton id="TOGGLE_USER_STATUS">
+            <button
+              type="button"
+              onClick={() => onToggleStatus(user)}
+              title={isActive ? 'Deactivate Account' : 'Activate Account'}
+              className={`p-1.5 rounded-lg transition cursor-pointer ${
+                isActive
+                  ? 'text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:text-slate-400 dark:hover:text-rose-400 dark:hover:bg-rose-950/30'
+                  : 'text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950/30'
+              }`}
+            >
+              <Power className="h-4 w-4" />
+            </button>
+          </CanButton>
+        )}
+
+        {!isSuperAdmin && !isSelf && (
+          <CanButton id="DELETE_USER">
+            <button
+              type="button"
+              onClick={() => onDelete(user)}
+              title="Delete Staff Account"
+              className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:text-slate-400 dark:hover:text-rose-400 dark:hover:bg-rose-950/30 transition cursor-pointer"
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+          </CanButton>
+        )}
+      </div>
+
+      {/* Mobile compact menu */}
+      <div className="sm:hidden relative" ref={menuRef}>
+        <button
+          type="button"
+          onClick={() => setMenuOpen((prev) => !prev)}
+          aria-label="Open row actions"
+          className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 cursor-pointer"
+        >
+          <MoreVertical className="h-4 w-4" />
+        </button>
+
+        {isMenuOpen && (
+          <div className="absolute right-0 top-full mt-1 w-44 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-lg py-1 z-30 text-xs font-medium">
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                onView(user);
+              }}
+              className="w-full px-3 py-2 text-left flex items-center gap-2 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+            >
+              <Eye className="h-3.5 w-3.5 text-orange-500" />
+              <span>View Dossier</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                onCredentials(user);
+              }}
+              className="w-full px-3 py-2 text-left flex items-center gap-2 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+            >
+              <KeyRound className="h-3.5 w-3.5 text-amber-500" />
+              <span>Credentials &amp; Key</span>
+            </button>
+
+            {!isSuperAdmin && !isSelf && (
+              <CanButton id="TOGGLE_USER_STATUS">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onToggleStatus(user);
+                  }}
+                  className="w-full px-3 py-2 text-left flex items-center gap-2 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                >
+                  <Power className="h-3.5 w-3.5 text-slate-500" />
+                  <span>{isActive ? 'Deactivate' : 'Activate'}</span>
+                </button>
+              </CanButton>
+            )}
+
+            {!isSuperAdmin && !isSelf && (
+              <CanButton id="DELETE_USER">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onDelete(user);
+                  }}
+                  className="w-full px-3 py-2 text-left flex items-center gap-2 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  <span>Delete Account</span>
+                </button>
+              </CanButton>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default function AllUsers() {
   const navigate = useNavigate();
-  const { user: currentUser } = useSelector((state) => state.auth);
+  const currentAuthUser = useSelector((state) => state.auth?.user);
+  const currentUserId = getUserId(currentAuthUser);
 
-  // Data state
   const [users, setUsers] = useState([]);
-  const [roles, setRoles] = useState([]);
+  const [rolesList, setRolesList] = useState([]);
   const [isLoading, setLoading] = useState(true);
-  const [isRefreshing, setRefreshing] = useState(false);
 
-  // Filters & UI state
   const [search, setSearch] = useState('');
   const [selectedRoleTab, setSelectedRoleTab] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
-  const [copiedId, setCopiedId] = useState(null);
 
-  // Modals state
-  const [shouldShowCreateModal, setShowCreateModal] = useState(false);
-  const [shouldShowResetPwdModal, setShowResetPwdModal] = useState(false);
-  const [shouldShowRolesDirectory, setShowRolesDirectory] = useState(false);
+  const [copiedEmailId, setCopiedEmailId] = useState('');
 
-  // Active item in action
-  const [selectedUser, setSelectedUser] = useState(null);
-  const [formData, setFormData] = useState(initialFormData);
-  const [newPassword, setNewPassword] = useState('');
-  const [editEmail, setEditEmail] = useState('');
-  const [isEditingActiveStatus, setEditStatus] = useState(true);
-  const [isFormSubmitting, setFormSubmitting] = useState(false);
+  // Modal states
+  const [isCreateOpen, setCreateOpen] = useState(false);
+  const [createForm, setCreateForm] = useState(INITIAL_CREATE_FORM);
+  const [hasEditedUsername, setEditedUsername] = useState(false);
+  const [shouldShowCreatePassword, setShowCreatePassword] = useState(true);
+  const [isCreating, setCreating] = useState(false);
 
-  // Confirm dialogs
-  const [confirmStatusChange, setConfirmStatusChange] = useState(null);
-  const [confirmDelete, setConfirmDelete] = useState(null);
+  const [isRolesModalOpen, setRolesModalOpen] = useState(false);
+  const [credentialsModalState, setCredentialsModalState] = useState({
+    user: null,
+    isJustCreated: false,
+  });
+  const [resetPasswordUser, setResetPasswordUser] = useState(null);
 
-  // Load users and roles (excluding students and parents)
-  const loadData = async (isRefresh = false) => {
+  const [statusToggleTarget, setStatusToggleTarget] = useState(null);
+  const [isTogglingStatus, setTogglingStatus] = useState(false);
+
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [isDeleting, setDeleting] = useState(false);
+
+  const loadDirectory = async () => {
+    setLoading(true);
     try {
-      if (isRefresh) setRefreshing(true);
-      else setLoading(true);
-
-      const [usersResult, rolesResult] = await Promise.allSettled([
+      const [usersRes, rolesRes] = await Promise.all([
         userService.getUsers({ limit: 100 }),
-        userService.getRoles(),
+        userService.getRoles().catch(() => ({ roles: [] })),
       ]);
 
-      if (usersResult.status === 'fulfilled' && usersResult.value) {
-        const res = usersResult.value;
-        const rawUsers =
-          res.users ||
-          res.data?.users ||
-          (Array.isArray(res.data) ? res.data : []) ||
-          [];
-        const staffOnly = rawUsers.filter(
-          (u) => !['student', 'parent'].includes((u.role || '').toLowerCase())
-        );
-        setUsers(staffOnly);
-      } else if (usersResult.status === 'rejected') {
-        console.error('Failed to load users:', usersResult.reason);
-        notifyApiError(usersResult.reason, 'Failed to load users');
-      }
+      const rawUsers = Array.isArray(usersRes?.users) ? usersRes.users : [];
+      const staffOnly = rawUsers.filter((u) => !isStaffRoleExcluded(u.role));
+      setUsers(staffOnly);
 
-      if (rolesResult.status === 'fulfilled' && rolesResult.value) {
-        const res = rolesResult.value;
-        const rawRoles =
-          res.roles ||
-          res.data?.roles ||
-          (Array.isArray(res.data) ? res.data : []) ||
-          [];
-        setRoles(rawRoles);
+      if (Array.isArray(rolesRes?.roles)) {
+        setRolesList(rolesRes.roles);
       }
-    } catch (err) {
-      console.error('Failed to load user management data:', err);
-      notifyApiError(err, 'Failed to load users');
+    } catch (error) {
+      notifyApiError(error, 'Failed to load staff directory');
     } finally {
       setLoading(false);
-      setRefreshing(false);
     }
   };
 
   useEffect(() => {
-    loadData();
+    loadDirectory();
   }, []);
 
-  // Filtered users list
+  const roleCounts = useMemo(() => {
+    const counts = { all: users.length };
+    users.forEach((u) => {
+      const normalized = normalizeStaffRole(u.role);
+      counts[normalized] = (counts[normalized] || 0) + 1;
+      if (u.isClassTeacher && normalized !== 'class-teacher') {
+        counts['class-teacher'] = (counts['class-teacher'] || 0) + 1;
+      }
+    });
+    return counts;
+  }, [users]);
+
+  const metrics = useMemo(() => {
+    const total = users.length;
+    const active = users.filter((u) => u.isActive !== false).length;
+    const teaching = users.filter((u) => isTeachingStaff(u)).length;
+    const operations = Math.max(0, total - teaching);
+    return { total, active, teaching, operations };
+  }, [users]);
+
+  const activePrincipal = useMemo(
+    () =>
+      users.find(
+        (u) => normalizeStaffRole(u.role) === 'principal' && u.isActive !== false
+      ) || null,
+    [users]
+  );
+
+  const roleFilterTabs = useMemo(() => {
+    const customSlugs = rolesList
+      .filter((r) => String(r.id || '').startsWith('custom-'))
+      .map((r) => ({ id: r.id, label: r.name || getRoleConfig(r.id).label }));
+
+    const baseTabs = [
+      { id: 'all', label: 'All Staff', count: roleCounts.all || 0 },
+      ...STAFF_FILTER_ROLE_ORDER.map((roleId) => ({
+        id: roleId,
+        label: getRoleConfig(roleId).shortLabel,
+        count: roleCounts[roleId] || 0,
+      })),
+      ...(roleCounts['class-teacher']
+        ? [
+            {
+              id: 'class-teacher',
+              label: 'Class Teachers',
+              count: roleCounts['class-teacher'],
+            },
+          ]
+        : []),
+      ...customSlugs.map((custom) => ({
+        id: custom.id,
+        label: custom.label,
+        count: roleCounts[normalizeStaffRole(custom.id)] || 0,
+      })),
+    ];
+
+    return baseTabs;
+  }, [roleCounts, rolesList]);
+
   const filteredUsers = useMemo(() => {
-    return users.filter((u) => {
-      // Exclude students
-      if (['student', 'parent'].includes((u.role || '').toLowerCase())) return false;
+    const query = search.trim().toLowerCase();
 
-      // Search term
-      const query = search.toLowerCase().trim();
-      const matchesSearch =
-        !query ||
-        [u.name, u.username, u.email, u.employeeId, u.phone, u.designation, u.department, u.role]
-          .filter(Boolean)
-          .some((val) => val.toLowerCase().includes(query));
+    return users.filter((user) => {
+      const normalizedRole = normalizeStaffRole(user.role);
 
-      // Role tab
-      const userRole = (u.role || '').toLowerCase();
-      let matchesRole = true;
-      if (selectedRoleTab === 'super-admin') {
-        matchesRole = userRole === 'super-admin';
-      } else if (selectedRoleTab === 'admin') {
-        matchesRole = userRole === 'school-admin' || userRole === 'admin';
-      } else if (selectedRoleTab === 'principal') {
-        matchesRole = userRole === 'principal';
-      } else if (selectedRoleTab === 'teacher') {
-        matchesRole = userRole === 'teacher';
-      } else if (selectedRoleTab === 'class-teacher') {
-        matchesRole = userRole === 'teacher' && Boolean(u.isClassTeacher);
-      } else if (selectedRoleTab === 'accountant') {
-        matchesRole = userRole === 'accountant';
-      } else if (selectedRoleTab === 'librarian') {
-        matchesRole = userRole === 'librarian';
-      } else if (selectedRoleTab === 'peon') {
-        matchesRole = userRole === 'peon';
-      } else if (selectedRoleTab !== 'all') {
-        matchesRole = userRole === selectedRoleTab.toLowerCase();
+      if (selectedRoleTab !== 'all') {
+        if (selectedRoleTab === 'class-teacher') {
+          if (!user.isClassTeacher && normalizedRole !== 'class-teacher') {
+            return false;
+          }
+        } else if (normalizedRole !== normalizeStaffRole(selectedRoleTab)) {
+          return false;
+        }
       }
 
-      // Status filter
-      let matchesStatus = true;
-      if (statusFilter === 'active') matchesStatus = u.isActive === true;
-      if (statusFilter === 'inactive') matchesStatus = u.isActive === false;
+      const isUserActive = user.isActive !== false;
+      if (statusFilter === 'active' && !isUserActive) return false;
+      if (statusFilter === 'inactive' && isUserActive) return false;
 
-      return matchesSearch && matchesRole && matchesStatus;
+      if (!query) return true;
+      return (
+        String(user.name || '').toLowerCase().includes(query) ||
+        String(user.username || '').toLowerCase().includes(query) ||
+        String(user.email || '').toLowerCase().includes(query) ||
+        String(user.phone || '').toLowerCase().includes(query) ||
+        String(user.employeeId || '').toLowerCase().includes(query) ||
+        String(user.designation || '').toLowerCase().includes(query) ||
+        String(user.department || '').toLowerCase().includes(query)
+      );
     });
   }, [users, search, selectedRoleTab, statusFilter]);
 
-  // Statistics across company staff
-  const stats = useMemo(() => {
-    const total = users.length;
-    const superAdminCount = users.filter((u) => (u.role || '').toLowerCase() === 'super-admin').length;
-    const adminCount = users.filter((u) => ['school-admin', 'admin'].includes((u.role || '').toLowerCase())).length;
-    const principalCount = users.filter((u) => (u.role || '').toLowerCase() === 'principal').length;
-    const teacherCount = users.filter((u) => (u.role || '').toLowerCase() === 'teacher').length;
-    const classTeacherCount = users.filter((u) => (u.role || '').toLowerCase() === 'teacher' && Boolean(u.isClassTeacher)).length;
-    const accountantCount = users.filter((u) => (u.role || '').toLowerCase() === 'accountant').length;
-    const librarianCount = users.filter((u) => (u.role || '').toLowerCase() === 'librarian').length;
-    const peonCount = users.filter((u) => (u.role || '').toLowerCase() === 'peon').length;
-    const activeCount = users.filter((u) => u.isActive).length;
+  const handleCopyEmail = async (e, user) => {
+    e.stopPropagation();
+    if (!user?.email) return;
+    try {
+      await navigator.clipboard.writeText(user.email);
+      const id = getUserId(user);
+      setCopiedEmailId(id);
+      toast.success('Email copied to clipboard!');
+      setTimeout(() => setCopiedEmailId(''), 1800);
+    } catch (error) {
+      notifyApiError(error, 'Could not copy email');
+    }
+  };
 
-    return {
-      total,
-      superAdminCount,
-      adminCount,
-      principalCount,
-      teacherCount,
-      classTeacherCount,
-      accountantCount,
-      librarianCount,
-      peonCount,
-      activeCount,
-      activeRate: total > 0 ? Math.round((activeCount / total) * 100) : 100,
-    };
-  }, [users]);
+  const handleOpenCreateModal = () => {
+    setCreateForm({
+      ...INITIAL_CREATE_FORM,
+      role: selectedRoleTab !== 'all' && selectedRoleTab !== 'super-admin' && selectedRoleTab !== 'class-teacher'
+        ? selectedRoleTab
+        : 'teacher',
+      password: generateSecurePassword(),
+    });
+    setEditedUsername(false);
+    setShowCreatePassword(true);
+    setCreateOpen(true);
+  };
 
-  // Handle Create User Submit (Super Admin blocked)
+  const handleCreateNameChange = (value) => {
+    setCreateForm((prev) => {
+      if (hasEditedUsername) {
+        return { ...prev, name: value };
+      }
+      const suggested = value
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '.')
+        .replace(/^\.+|\.+$/g, '');
+      return { ...prev, name: value, username: suggested };
+    });
+  };
+
   const handleCreateSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.name || !formData.username || !formData.email || !formData.password) {
-      toast.error('Please fill in all required fields');
+    if (
+      !createForm.name.trim() ||
+      !createForm.username.trim() ||
+      !createForm.email.trim() ||
+      !createForm.password.trim()
+    ) {
+      toast.error('Full name, username, email, and initial password are required.');
       return;
     }
 
-    if (formData.role === 'super-admin') {
-      toast.error('Super Admin accounts cannot be created here. Please select School Admin or another role.');
-      return;
-    }
-
+    setCreating(true);
     try {
-      setFormSubmitting(true);
-      const res = await userService.createUser(formData);
-      if (res.success) {
-        toast.success(res.message || 'User created successfully!');
-        setShowCreateModal(false);
-        setFormData(initialFormData);
-        loadData(true);
+      const payload = {
+        ...createForm,
+        salary: createForm.salary ? Number(createForm.salary) : 0,
+      };
+      const res = await userService.createUser(payload);
+      const createdUser = normalizeUserFromResponse(res);
+
+      if (res?.success && createdUser) {
+        toast.success(`Staff account created for ${createdUser.name}!`);
+        setCreateOpen(false);
+        await loadDirectory();
+        setCredentialsModalState({
+          user: {
+            ...createdUser,
+            tempPassword: createForm.password,
+          },
+          isJustCreated: true,
+        });
+      } else {
+        toast.error(res?.message || 'Failed to create staff account.');
       }
-    } catch (err) {
-      notifyApiError(err, 'Failed to create user');
+    } catch (error) {
+      notifyApiError(error, 'Could not create staff user');
     } finally {
-      setFormSubmitting(false);
+      setCreating(false);
     }
   };
 
-  // Handle Credentials (Email & Password) Update Submit
-  const handleResetPasswordSubmit = async (e) => {
-    e.preventDefault();
-    if (!selectedUser) return;
-
+  const handleConfirmToggleStatus = async () => {
+    if (!statusToggleTarget) return;
+    const id = getUserId(statusToggleTarget);
+    setTogglingStatus(true);
     try {
-      setFormSubmitting(true);
-      const updates = {};
-      if (editEmail && editEmail.trim() && editEmail.trim() !== selectedUser.email) {
-        updates.email = editEmail.trim();
-      }
-      if (
-        isEditingActiveStatus !== selectedUser.isActive &&
-        (selectedUser.role || '').toLowerCase() !== 'super-admin'
-      ) {
-        updates.isActive = isEditingActiveStatus;
-      }
-
-      if (Object.keys(updates).length > 0) {
-        await userService.updateUser(selectedUser.id || selectedUser._id, updates);
-      }
-
-      if (newPassword && newPassword.trim()) {
-        await userService.resetPassword(
-          selectedUser.id || selectedUser._id,
-          newPassword,
-          true
+      const res = await userService.toggleStatus(id);
+      if (res?.success) {
+        const nextActive = res.data?.isActive ?? !(statusToggleTarget.isActive !== false);
+        toast.success(
+          `${statusToggleTarget.name} is now ${nextActive ? 'active' : 'inactive'}.`
         );
+        setStatusToggleTarget(null);
+        await loadDirectory();
+      } else {
+        toast.error(res?.message || 'Failed to update status');
       }
-
-      toast.success(`Credentials & access updated for ${selectedUser.name}!`);
-      setShowResetPwdModal(false);
-      setNewPassword('');
-      setEditEmail('');
-      setSelectedUser(null);
-      loadData(true);
-    } catch (err) {
-      notifyApiError(err, 'Failed to update credentials');
+    } catch (error) {
+      notifyApiError(error, 'Could not change user status');
     } finally {
-      setFormSubmitting(false);
+      setTogglingStatus(false);
     }
   };
 
-  // Handle Status Toggle
-  const handleToggleStatus = async () => {
-    if (!confirmStatusChange) return;
-    setFormSubmitting(true);
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    const id = getUserId(deleteTarget);
+    setDeleting(true);
     try {
-      const res = await userService.toggleStatus(confirmStatusChange.id || confirmStatusChange._id);
-      if (res.success) {
-        toast.success(res.message || 'User status updated');
-        setConfirmStatusChange(null);
-        loadData(true);
+      const res = await userService.deleteUser(id);
+      if (res?.success) {
+        toast.success(`Deleted staff account ${deleteTarget.name}.`);
+        setDeleteTarget(null);
+        await loadDirectory();
+      } else {
+        toast.error(res?.message || 'Failed to delete account');
       }
-    } catch (err) {
-      notifyApiError(err, 'Failed to update status');
+    } catch (error) {
+      notifyApiError(error, 'Could not delete staff account');
     } finally {
-      setFormSubmitting(false);
+      setDeleting(false);
     }
   };
 
-  // Handle Delete User
-  const handleDeleteUser = async () => {
-    if (!confirmDelete) return;
-    setFormSubmitting(true);
-    try {
-      const res = await userService.deleteUser(confirmDelete.id || confirmDelete._id);
-      if (res.success) {
-        toast.success(res.message || 'User deleted successfully');
-        setConfirmDelete(null);
-        loadData(true);
-      }
-    } catch (err) {
-      notifyApiError(err, 'Failed to delete user');
-    } finally {
-      setFormSubmitting(false);
-    }
+  const handleClearFilters = () => {
+    setSearch('');
+    setSelectedRoleTab('all');
+    setStatusFilter('all');
   };
 
-  // Copy helper
-  const handleCopy = (text, id) => {
-    navigator.clipboard.writeText(text);
-    setCopiedId(id);
-    setTimeout(() => setCopiedId(null), 2000);
-  };
+  const createRoleOptions = useMemo(() => {
+    const base = [
+      { value: 'teacher', label: 'Teacher (Faculty)' },
+      { value: 'school-admin', label: 'Admin (Operations)' },
+      {
+        value: 'principal',
+        label: activePrincipal
+          ? `Principal (Assigned to ${activePrincipal.name})`
+          : 'Principal (Institutional Head - Max 1)',
+        disabled: Boolean(activePrincipal),
+      },
+      { value: 'accountant', label: 'Accountant (Finance)' },
+      { value: 'librarian', label: 'Librarian (Library)' },
+      { value: 'peon', label: 'Peon / Support Staff' },
+    ];
 
-  // Open Reset Credentials Modal
-  const openResetPwdModal = (user) => {
-    setSelectedUser(user);
-    setEditEmail(user.email || '');
-    setEditStatus(user.isActive !== false);
-    setNewPassword(generateSecurePassword());
-    setShowResetPwdModal(true);
-  };
+    const custom = rolesList
+      .filter(
+        (r) =>
+          String(r.id || '').startsWith('custom-') &&
+          !base.some((opt) => opt.value === r.id)
+      )
+      .map((r) => ({ value: r.id, label: r.name || getRoleConfig(r.id).label }));
 
-  const handleFormDataChange = () => {
-    setFormData({ ...initialFormData, password: generateSecurePassword() });
-    setShowCreateModal(true);
-  };
+    return [...base, ...custom];
+  }, [activePrincipal, rolesList]);
 
-  const handleFormDataChange2 = (e) => {
-    const val = e.target.value;
-    if (val === 'class-teacher') {
-      setFormData({
-        ...formData,
-        role: 'teacher',
-        isClassTeacher: true,
-        designation: formData.designation || 'Class Teacher',
-      });
-    } else if (val === 'teacher') {
-      setFormData({
-        ...formData,
-        role: 'teacher',
-        isClassTeacher: false,
-        designation: formData.designation === 'Class Teacher' ? '' : formData.designation,
-      });
-    } else {
-      setFormData({
-        ...formData,
-        role: val,
-        isClassTeacher: false,
-        classTeacherOf: '',
-      });
-    }
-  };
-
-  const handleCopyUsernameEmailAndPassword = () => {
-    const creds = `Username: ${selectedUser?.username}\nEmail: ${editEmail}\nPassword: ${newPassword}`;
-    navigator.clipboard.writeText(creds);
-    toast.success('Credentials copied to clipboard!');
-  };
-
-  return (
-    <div className="space-y-4 pb-8">
-      {/* ── Page Header ──────────────────────────────────────────────────────── */}
-      <div className="flex flex-col gap-3 sm:gap-4 sm:flex-row sm:items-center sm:justify-between mb-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl bg-indigo-600/10 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-400">
-              <Shield className="h-4 w-4 sm:h-5 sm:w-5" />
-            </span>
-            <h1 className="text-lg sm:text-xl md:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-              Company User Management
-            </h1>
-            <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] sm:text-xs font-semibold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-300/40">
-              Admin Exclusive
+  const directoryColumns = useMemo(
+    () => [
+      {
+        key: 'user',
+        label: 'Staff Member',
+        sortable: true,
+        showOnMobile: true,
+        sortValue: (row) => String(row.name || '').toLowerCase(),
+        render: (row) => (
+          <div className="flex items-center gap-3 min-w-0">
+            <UserAvatar user={row} size="sm" showStatusDot />
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="font-bold text-slate-900 dark:text-white text-xs sm:text-sm truncate">
+                  {row.name || 'Unnamed Staff'}
+                </span>
+                {row.employeeId && (
+                  <span className="rounded-md bg-orange-50 dark:bg-orange-950/40 text-orange-700 dark:text-orange-300 border border-orange-200/70 dark:border-orange-800/40 px-1.5 py-0.5 text-[10px] font-mono font-bold">
+                    {row.employeeId}
+                  </span>
+                )}
+              </div>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                @{row.username || '—'}
+                {row.designation ? ` • ${row.designation}` : ''}
+              </p>
+            </div>
+          </div>
+        ),
+      },
+      {
+        key: 'role',
+        label: 'Role & Duties',
+        sortable: true,
+        showOnMobile: true,
+        sortValue: (row) => normalizeStaffRole(row.role),
+        render: (row) => (
+          <div className="flex flex-col items-start gap-1">
+            <UserRoleBadge role={row.role} />
+            {row.isClassTeacher && (
+              <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/40 px-1.5 py-0.5 text-[10px] font-bold">
+                Class Teacher{row.classTeacherOf ? `: ${row.classTeacherOf}` : ''}
+              </span>
+            )}
+          </div>
+        ),
+      },
+      {
+        key: 'contact',
+        label: 'Contact & Department',
+        hideOnMobile: true,
+        render: (row) => {
+          const rowId = getUserId(row);
+          const isCopied = copiedEmailId === rowId;
+          return (
+            <div className="space-y-0.5 min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span className="text-xs font-medium text-slate-700 dark:text-slate-200 truncate max-w-[190px]">
+                  {row.email || '—'}
+                </span>
+                {row.email && (
+                  <button
+                    type="button"
+                    onClick={(e) => handleCopyEmail(e, row)}
+                    title="Copy email"
+                    className="p-0.5 text-slate-400 hover:text-orange-500 transition cursor-pointer shrink-0"
+                  >
+                    {isCopied ? (
+                      <Check className="h-3 w-3 text-emerald-500" />
+                    ) : (
+                      <Copy className="h-3 w-3" />
+                    )}
+                  </button>
+                )}
+              </div>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                {row.phone || 'No phone'}
+                {row.department ? ` • ${row.department}` : ''}
+              </p>
+            </div>
+          );
+        },
+      },
+      {
+        key: 'status',
+        label: 'Status',
+        sortable: true,
+        hideOnMobile: true,
+        sortValue: (row) => (row.isActive !== false ? 1 : 0),
+        render: (row) => (
+          <div className="flex flex-col items-start gap-1">
+            <StatusBadge status={row.isActive !== false ? 'active' : 'inactive'} />
+            <span className="text-[10px] text-slate-400">
+              {row.lastLogin ? `Seen ${formatDate(row.lastLogin)}` : 'Never signed in'}
             </span>
           </div>
-          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-            Manage company staff, leadership, faculty, support staff, credentials, and class teacher duties. (Students excluded)
-          </p>
+        ),
+      },
+      {
+        key: 'actions',
+        label: 'Actions',
+        align: 'right',
+        showOnMobile: true,
+        render: (row) => (
+          <UserRowActions
+            user={row}
+            currentUserId={currentUserId}
+            onView={(u) => navigate(ROUTES.userDetail(getUserId(u)))}
+            onCredentials={(u) =>
+              setCredentialsModalState({ user: u, isJustCreated: false })
+            }
+            onToggleStatus={(u) => setStatusToggleTarget(u)}
+            onDelete={(u) => setDeleteTarget(u)}
+          />
+        ),
+      },
+    ],
+    [copiedEmailId, currentUserId, navigate]
+  );
+
+  const directoryRoles = useMemo(() => {
+    if (rolesList.length > 0) return rolesList;
+    return STAFF_FILTER_ROLE_ORDER.map((id) => ({
+      id,
+      name: ROLE_CONFIG[id]?.label || id,
+      description: ROLE_CONFIG[id]?.description || '',
+      category: ROLE_CONFIG[id]?.category || 'Staff',
+      maxCount: ROLE_CONFIG[id]?.maxCount || 'multiple',
+      userCount: roleCounts[id] || 0,
+    }));
+  }, [rolesList, roleCounts]);
+
+  return (
+    <div className="space-y-4 sm:space-y-6 pb-8">
+      <PageHeader
+        title="User Management"
+        subtitle="Administer leadership, teaching faculty, support accounts, roles, and access security"
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <CanButton id="VIEW_STAFF_ROLES">
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={Shield}
+                onClick={() => setRolesModalOpen(true)}
+              >
+                Roles Directory
+              </Button>
+            </CanButton>
+
+            <CanButton id="CREATE_USER">
+              <Button
+                variant="primary"
+                size="sm"
+                icon={Plus}
+                onClick={handleOpenCreateModal}
+              >
+                Add Staff User
+              </Button>
+            </CanButton>
+          </div>
+        }
+      />
+
+      {/* KPI Summary Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                Total Staff
+              </p>
+              <p className="mt-1 text-2xl font-black text-slate-900 dark:text-white tabular-nums">
+                {metrics.total}
+              </p>
+            </div>
+            <div className="h-10 w-10 rounded-xl bg-orange-500/10 text-orange-600 dark:text-orange-400 flex items-center justify-center shrink-0">
+              <Users className="h-5 w-5" />
+            </div>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap">
-          <CanButton id="VIEW_STAFF_ROLES"><button
-            type="button"
-            onClick={() => setShowRolesDirectory(true)}
-            className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700/70 cursor-pointer"
-          >
-            <Sparkles className="h-3.5 w-3.5 text-indigo-500" />
-            <span>Roles Directory ({roles.length})</span>
-          </button></CanButton>
+        <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                Active Accounts
+              </p>
+              <p className="mt-1 text-2xl font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
+                {metrics.active}
+              </p>
+            </div>
+            <div className="h-10 w-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+              <UserCheck className="h-5 w-5" />
+            </div>
+          </div>
+        </div>
 
-          <button
-            type="button"
-            onClick={() => loadData(true)}
-            disabled={isRefreshing}
-            className="flex items-center justify-center rounded-xl border border-slate-200 bg-white p-1.5 text-slate-600 shadow-2xs transition hover:bg-slate-50 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700/70 cursor-pointer"
-            title="Refresh Data"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin text-indigo-600' : ''}`} />
-          </button>
+        <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                Teaching Faculty
+              </p>
+              <p className="mt-1 text-2xl font-black text-amber-600 dark:text-amber-400 tabular-nums">
+                {metrics.teaching}
+              </p>
+            </div>
+            <div className="h-10 w-10 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+              <BookOpen className="h-5 w-5" />
+            </div>
+          </div>
+        </div>
 
-          <CanButton id="CREATE_USER"><button
-            type="button"
-            onClick={handleFormDataChange}
-            className="flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-md shadow-indigo-600/30 transition hover:bg-indigo-700 active:scale-95 cursor-pointer"
-          >
-            <UserPlus className="h-3.5 w-3.5" />
-            <span>Add New Staff</span>
-          </button></CanButton>
+        <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                Leadership &amp; Ops
+              </p>
+              <p className="mt-1 text-2xl font-black text-indigo-600 dark:text-indigo-400 tabular-nums">
+                {metrics.operations}
+              </p>
+            </div>
+            <div className="h-10 w-10 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+              <Building2 className="h-5 w-5" />
+            </div>
+          </div>
         </div>
       </div>
 
-
-
-      {/* ── Quick Role Filter Tabs ───────────────────────────────────────────── */}
-      <div className="flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm dark:border-slate-800 dark:bg-[#1C1B1A]">
-        {[
-          { id: 'all', label: 'All Staff', count: stats.total },
-          { id: 'super-admin', label: 'Super Admin (Director)', count: stats.superAdminCount },
-          { id: 'admin', label: 'Admins', count: stats.adminCount },
-          { id: 'principal', label: 'Principal (1 Only)', count: stats.principalCount },
-          { id: 'teacher', label: 'Teachers', count: stats.teacherCount },
-          { id: 'class-teacher', label: 'Class Teachers', count: stats.classTeacherCount },
-          { id: 'accountant', label: 'Accountants', count: stats.accountantCount },
-          { id: 'librarian', label: 'Librarians', count: stats.librarianCount },
-          { id: 'peon', label: 'Peons & Support', count: stats.peonCount },
-        ].map((tab) => {
+      {/* Role Filter Pills */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+        {roleFilterTabs.map((tab) => {
           const isActive = selectedRoleTab === tab.id;
           return (
             <button
               key={tab.id}
               type="button"
               onClick={() => setSelectedRoleTab(tab.id)}
-              className={`flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold whitespace-nowrap transition cursor-pointer ${
                 isActive
-                  ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/80 dark:hover:text-white'
+                  ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white border-orange-500 shadow-sm shadow-orange-500/25'
+                  : 'bg-white text-slate-600 border-slate-200 hover:border-orange-300 dark:bg-slate-900 dark:text-slate-300 dark:border-slate-800'
               }`}
             >
               <span>{tab.label}</span>
               <span
-                className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                className={`rounded-full px-1.5 py-0.2 text-[10px] font-extrabold tabular-nums ${
                   isActive
                     ? 'bg-white/20 text-white'
                     : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
@@ -546,685 +805,405 @@ const AllUsers = () => {
         })}
       </div>
 
-      {/* ── Filters & Search Toolbar ────────────────────────────────────────── */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-1 items-center gap-3">
-          <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search staff by name, email, username, phone, employee ID..."
-              className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-4 text-xs text-slate-800 shadow-sm placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-800 dark:bg-[#1C1B1A] dark:text-slate-200"
-            />
-          </div>
-
-          <div className="flex items-center gap-2">
-            <SelectInput
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-sm focus:border-indigo-500 focus:outline-none dark:border-slate-800 dark:bg-[#1C1B1A] dark:text-slate-300"
-            >
-              <option value="all">All Status</option>
-              <option value="active">Active Only</option>
-              <option value="inactive">Inactive Only</option>
-            </SelectInput>
-          </div>
+      {/* Directory Table Card */}
+      <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
+        <div className="p-3.5 sm:p-4 border-b border-slate-100 dark:border-slate-800">
+          <SearchFilters
+            search={search}
+            onSearchChange={setSearch}
+            placeholder="Search by staff name, @username, email, employee ID, phone, or department..."
+            filters={[
+              {
+                key: 'status',
+                label: 'Account Status',
+                value: statusFilter,
+                onChange: setStatusFilter,
+                options: [
+                  { value: 'all', label: 'All Statuses' },
+                  { value: 'active', label: 'Active Only' },
+                  { value: 'inactive', label: 'Inactive Only' },
+                ],
+              },
+            ]}
+            onClear={handleClearFilters}
+          />
         </div>
 
-        <div className="flex items-center gap-2 self-end sm:self-auto">
-          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-            Showing <strong className="text-slate-900 dark:text-white">{filteredUsers.length}</strong> of{' '}
-            {users.length} staff
-          </span>
-        </div>
+        <DataTable
+          columns={directoryColumns}
+          data={filteredUsers}
+          keyField="_id"
+          loading={isLoading}
+          pagination
+          pageSize={20}
+          pageSizeOptions={[10, 20, 50]}
+          mobileColumns={['user', 'role', 'actions']}
+          onRowClick={(row) => navigate(ROUTES.userDetail(getUserId(row)))}
+          emptyIcon={<Users size={24} />}
+          emptyTitle="No Matching Staff Accounts"
+          emptyDescription={
+            search || selectedRoleTab !== 'all' || statusFilter !== 'all'
+              ? 'No staff members match your current filters.'
+              : 'Get started by adding your first institutional staff account.'
+          }
+          emptyAction={
+            search || selectedRoleTab !== 'all' || statusFilter !== 'all' ? (
+              <Button variant="secondary" size="sm" onClick={handleClearFilters}>
+                Clear Filters
+              </Button>
+            ) : (
+              <CanButton id="CREATE_USER">
+                <Button
+                  variant="primary"
+                  size="sm"
+                  icon={Plus}
+                  onClick={handleOpenCreateModal}
+                >
+                  Add Staff User
+                </Button>
+              </CanButton>
+            )
+          }
+        />
       </div>
 
-      {/* ── Content View (Table or Grid) ────────────────────────────────────── */}
-      {isLoading ? (
-        <TableSkeleton rows={7} cols={5} showHeader={false} label="Loading staff accounts…" />
-      ) : filteredUsers.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white py-16 text-center dark:border-slate-800 dark:bg-[#1C1B1A]">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-500 dark:bg-indigo-950/40 dark:text-indigo-400">
-            <Users className="h-7 w-7" />
-          </div>
-          <h3 className="mt-4 text-base font-bold text-slate-900 dark:text-white">No Staff Members Found</h3>
-          <p className="mt-1 max-w-sm text-xs text-slate-500 dark:text-slate-400">
-            {search || selectedRoleTab !== 'all' || statusFilter !== 'all'
-              ? 'No staff match your active filter criteria.'
-              : 'There are no company staff registered yet.'}
-          </p>
-        </div>
-      ) : (
-        /* ── TABLE VIEW ──────────────────────────────────────────────────────── */
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-[#1C1B1A]">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-slate-600 dark:text-slate-300">
-              <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:border-slate-800/80 dark:bg-slate-800/50 dark:text-slate-400">
-                <tr>
-                  <th className="px-5 py-3.5">Staff User</th>
-                  <th className="px-4 py-3.5">Assigned Role</th>
-                  <th className="px-4 py-3.5">Email Address</th>
-                  <th className="px-4 py-3.5">Account Status</th>
-                  <th className="px-5 py-3.5 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 font-medium">
-                {filteredUsers.map((u) => {
-                  const roleKey = (u.role || '').toLowerCase();
-                  const roleCfg = ROLE_CONFIG[roleKey] || DEFAULT_ROLE_CONFIG;
-                  const RoleIcon = roleCfg.icon;
-                  const isCurrent = (currentUser?.id || currentUser?._id) === (u.id || u._id);
-
-                  const handleImgError = (e) => {
-                    e.target.style.display = 'none';
-                    const fallback = e.target.parentElement?.querySelector('.avatar-fallback');
-                    if (fallback) fallback.style.display = 'flex';
-                  };
-
-                  return (
-                    <tr
-                      key={u.id || u._id}
-                      className={`transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-800/40 ${
-                        !u.isActive ? 'bg-slate-50/50 opacity-70 dark:bg-slate-900/40' : ''
-                      }`}
-                    >
-                      {/* User Info */}
-                      <td className="px-5 py-3.5">
-                        <div className="flex items-center gap-3">
-                          {u.avatar || u.photo || u.imagesRef?.img ? (
-                            <img
-                              src={u.avatar || u.photo || u.imagesRef?.img}
-                              alt={u.name || u.username}
-                              className={`h-10 w-10 flex-shrink-0 rounded-xl object-cover shadow-sm ring-2 ${roleCfg.ring}`}
-                              onError={handleImgError}
-                            />
-                          ) : null}
-                          <div
-                            className={`avatar-fallback h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl font-bold shadow-sm ring-2 ${roleCfg.ring} ${roleCfg.avatarBg}`}
-                            style={{ display: u.avatar || u.photo || u.imagesRef?.img ? 'none' : 'flex' }}
-                          >
-                            {(u.name || u.username || 'U').charAt(0).toUpperCase()}
-                          </div>
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-2">
-                              <Link
-                                to={`/user-management/${u.id || u._id}`}
-                                className="truncate font-bold text-slate-900 hover:text-indigo-600 dark:text-white dark:hover:text-indigo-400"
-                              >
-                                {u.name || u.username}
-                              </Link>
-                              {isCurrent && (
-                                <span className="rounded-md bg-indigo-50 px-1.5 py-0.2 text-[9px] font-extrabold text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400">
-                                  YOU
-                                </span>
-                              )}
-                            </div>
-                            <span className="truncate text-[11px] text-slate-400">
-                              @{u.username} {u.employeeId && `• ID: ${u.employeeId}`}
-                            </span>
-                          </div>
-                        </div>
-                      </td>
-
-                      {/* Role Badge */}
-                      <td className="px-4 py-3.5">
-                        {roleKey === 'teacher' && u.isClassTeacher ? (
-                          <div className="flex flex-col gap-1 items-start">
-                            <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-800 shadow-xs dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
-                              <GraduationCap className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                              <span>Class Teacher</span>
-                            </span>
-                            <span className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400 pl-0.5">
-                              {u.classTeacherOf || 'Class Assigned'}
-                            </span>
-                          </div>
-                        ) : (
-                          <span
-                            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-bold shadow-xs ${roleCfg.badge}`}
-                          >
-                            <RoleIcon className="h-3.5 w-3.5" />
-                            <span>{roleCfg.label}</span>
-                          </span>
-                        )}
-                      </td>
-
-                      {/* Email Address */}
-                      <td className="px-4 py-3.5">
-                        <div className="flex items-center gap-1.5 text-xs font-mono text-slate-600 dark:text-slate-300">
-                          <span className="truncate max-w-[200px]">{u.email}</span>
-                          <button
-                            type="button"
-                            onClick={() => handleCopy(u.email, `email-${u.id || u._id}`)}
-                            className="rounded p-1 text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400"
-                            title="Copy email"
-                          >
-                            {copiedId === `email-${u.id || u._id}` ? (
-                              <Check className="h-3 w-3 text-emerald-600" />
-                            ) : (
-                              <Copy className="h-3 w-3" />
-                            )}
-                          </button>
-                        </div>
-                      </td>
-
-                      {/* Status */}
-                      <td className="px-4 py-3.5">
-                        <CanButton id="TOGGLE_USER_STATUS"><button
-                          type="button"
-                          disabled={isCurrent || roleKey === 'super-admin'}
-                          onClick={() => setConfirmStatusChange(u)}
-                          className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-bold transition shadow-xs ${
-                            u.isActive
-                              ? 'border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
-                              : 'border border-rose-300 bg-rose-50 text-rose-800 hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-300'
-                          } ${isCurrent || roleKey === 'super-admin' ? 'cursor-not-allowed opacity-75' : 'cursor-pointer active:scale-95'}`}
-                          title={
-                            roleKey === 'super-admin'
-                              ? 'Super Admin (Director) account cannot be deactivated'
-                              : isCurrent
-                              ? 'Cannot deactivate self'
-                              : u.isActive
-                              ? 'Click to disable user (cannot login)'
-                              : 'Click to enable user login'
-                          }
-                        >
-                          <span
-                            className={`h-2 w-2 rounded-full ${
-                              u.isActive ? 'bg-emerald-500' : 'bg-rose-500'
-                            }`}
-                          />
-                          <span>{u.isActive ? 'Active' : 'Disabled (Cannot Login)'}</span>
-                        </button></CanButton>
-                      </td>
-
-                      {/* Actions */}
-                      <td className="px-5 py-3.5 text-right">
-                        <div className="flex items-center justify-end gap-2">
-                          <Link
-                            to={`/user-management/${u.id || u._id}`}
-                            className="flex items-center gap-1.5 rounded-xl bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700 transition hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300"
-                            title="View Full Profile Details"
-                          >
-                            <span>Details</span>
-                            <ArrowRight className="h-3 w-3" />
-                          </Link>
-
-                          <CanButton id="RESET_USER_PASSWORD"><button
-                            type="button"
-                            onClick={() => openResetPwdModal(u)}
-                            className="flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 shadow-xs transition hover:border-amber-300 hover:bg-amber-50 hover:text-amber-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-amber-950/40"
-                            title="Manage Email & Password"
-                          >
-                            <KeyRound className="h-3.5 w-3.5 text-amber-500" />
-                            <span>Security</span>
-                          </button></CanButton>
-
-                          {!isCurrent && roleKey !== 'super-admin' && (
-                            <CanButton id="DELETE_USER"><button
-                              type="button"
-                              onClick={() => setConfirmDelete(u)}
-                              className="rounded-xl p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
-                              title="Delete User"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </button></CanButton>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-
-      {/* ── CREATE USER MODAL (NO super-admin, NO student) ──────────────────── */}
+      {/* Create Staff Modal */}
       <Modal
-        open={shouldShowCreateModal}
-        isOpen={shouldShowCreateModal}
-        onClose={() => setShowCreateModal(false)}
-        title="Add New Company Staff User"
+        open={isCreateOpen}
+        onClose={() => !isCreating && setCreateOpen(false)}
+        title="Add Institutional Staff Account"
+        subtitle="Create login credentials and role classification for a staff member"
+        size="lg"
       >
         <form onSubmit={handleCreateSubmit} className="space-y-4">
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Create staff credentials and personal details. Super Admin and Student accounts cannot be created here.
-          </p>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                Full Name *
-              </label>
-              <input
-                type="text"
-                required
-                value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                placeholder="e.g. Eleanor Vance"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                Username *
-              </label>
-              <input
-                type="text"
-                required
-                value={formData.username}
-                onChange={(e) => setFormData({ ...formData, username: e.target.value })}
-                placeholder="e.g. evance"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                Email Address *
-              </label>
-              <input
-                type="email"
-                required
-                value={formData.email}
-                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                placeholder="e.g. evance@school.edu"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                Primary Phone
-              </label>
-              <input
-                type="text"
-                value={formData.phone}
-                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                placeholder="e.g. +1 555-0199"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-              />
-            </div>
-          </div>
-
-          <AddressPicker label="Residential Address" name="address" value={formData.address}
-            onAddressChange={(address) => setFormData((current) => ({ ...current, address }))} />
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                Assigned Role *
-              </label>
-              <SelectInput
-                required
-                value={
-                  formData.role === 'teacher'
-                    ? formData.isClassTeacher
-                      ? 'class-teacher'
-                      : 'teacher'
-                    : formData.role
-                }
-                onChange={handleFormDataChange2}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-              >
-                <option value="school-admin">Admin (Multiple)</option>
-                <option value="principal" disabled={stats.principalCount >= 1}>
-                  Principal {stats.principalCount >= 1 ? '— (1 Only, Already Assigned)' : '— (Strictly 1 in School)'}
-                </option>
-                <option value="teacher">Teacher (Subject Teacher)</option>
-                <option value="class-teacher">Class Teacher (Teacher with class assignment)</option>
-                <option value="accountant">Accountant (Multiple)</option>
-                <option value="librarian">Librarian (Multiple)</option>
-                <option value="peon">Peon / Support Staff (Multiple)</option>
-                {roles.filter((role) => role.canCreate && role.id.startsWith('custom-')).map((role) => (
-                  <option key={role.id} value={role.id}>{role.name}</option>
-                ))}
-              </SelectInput>
-            </div>
-
-            <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                Employee ID
-              </label>
-              <input
-                type="text"
-                value={formData.employeeId}
-                onChange={(e) => setFormData({ ...formData, employeeId: e.target.value })}
-                placeholder="e.g. EMP201"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-              />
-            </div>
-          </div>
-
-          {formData.role === 'teacher' && (
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-3.5 dark:border-emerald-900/40 dark:bg-emerald-950/20">
-              <div className="flex items-center justify-between">
-                <div>
-                  <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                    Assign as Class Teacher?
-                  </span>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Designate this teacher as the primary class teacher.
-                  </p>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={Boolean(formData.isClassTeacher)}
-                  onChange={(e) => setFormData({ ...formData, isClassTeacher: e.target.checked })}
-                  className="h-4 w-4 rounded text-indigo-600 focus:ring-indigo-500"
-                />
-              </div>
-
-              {formData.isClassTeacher && (
-                <div className="mt-3">
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                    Class & Section (e.g. Class 10 - Section A) *
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.classTeacherOf || ''}
-                    onChange={(e) => setFormData({ ...formData, classTeacherOf: e.target.value })}
-                    placeholder="e.g. Class 10 - Section A"
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                  />
-                </div>
-              )}
-            </div>
-          )}
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                Designation
-              </label>
-              <input
-                type="text"
-                value={formData.designation}
-                onChange={(e) => setFormData({ ...formData, designation: e.target.value })}
-                placeholder="e.g. Senior Professor / Caretaker"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                Department
-              </label>
-              <input
-                type="text"
-                value={formData.department}
-                onChange={(e) => setFormData({ ...formData, department: e.target.value })}
-                placeholder="e.g. Science / Operations"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-              />
-            </div>
-          </div>
-
-          <div>
-            <div className="flex items-center justify-between mb-1">
-              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                Initial Password *
-              </label>
-              <button
-                type="button"
-                onClick={() => setFormData({ ...formData, password: generateSecurePassword() })}
-                className="text-[11px] font-bold text-indigo-600 hover:underline dark:text-indigo-400"
-              >
-                Auto-Generate Strong Password
-              </button>
-            </div>
-            <input
-              type="text"
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <Input
+              label="Full Name"
               required
-              value={formData.password}
-              onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              value={createForm.name}
+              onChange={(e) => handleCreateNameChange(e.target.value)}
+              placeholder="e.g. Rajesh Kumar Sharma"
             />
-          </div>
 
-          <div className="flex items-center justify-between rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
-            <div>
-              <span className="text-xs font-bold text-slate-800 dark:text-slate-200">Active Account</span>
-              <p className="text-[11px] text-slate-400">User will be able to log in immediately</p>
-            </div>
-            <input
-              type="checkbox"
-              checked={formData.isActive}
-              onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
-              className="h-4 w-4 rounded text-indigo-600 focus:ring-indigo-500"
+            <SelectInput
+              label="Staff Role"
+              required
+              value={createForm.role}
+              options={createRoleOptions}
+              onValueChange={(val) =>
+                setCreateForm((prev) => ({ ...prev, role: val }))
+              }
+              showPlaceholder={false}
             />
-          </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2">
-            <button
-              type="button"
-              onClick={() => setShowCreateModal(false)}
-              className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={isFormSubmitting}
-              className="flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2 text-xs font-bold text-white shadow-md shadow-indigo-600/30 transition hover:bg-indigo-700 disabled:opacity-50"
-            >
-              {isFormSubmitting ? <><SpinnerLoader size="xs" tone="white" /> Creating...</> : 'Create Staff User'}
-            </button>
-          </div>
-        </form>
-      </Modal>
+            <Input
+              label="Login Username"
+              required
+              value={createForm.username}
+              onChange={(e) => {
+                setEditedUsername(true);
+                setCreateForm((prev) => ({
+                  ...prev,
+                  username: e.target.value.toLowerCase().replace(/\s+/g, ''),
+                }));
+              }}
+              placeholder="e.g. rajesh.sharma"
+              inputClassName="font-mono"
+            />
 
-      {/* ── USER CREDENTIALS & SECURITY MODAL ────────────────────────────── */}
-      <Modal
-        open={shouldShowResetPwdModal}
-        isOpen={shouldShowResetPwdModal}
-        onClose={() => setShowResetPwdModal(false)}
-        title="Manage User Credentials & Access"
-      >
-        <form onSubmit={handleResetPasswordSubmit} className="space-y-4">
-          <div className="flex items-center justify-between rounded-xl border border-indigo-100 bg-indigo-50/60 p-3 text-xs dark:border-indigo-900/40 dark:bg-indigo-950/30">
-            <div>
-              <p className="font-bold text-slate-800 dark:text-slate-200">
-                {selectedUser?.name}{' '}
-                <span className="font-normal text-slate-500">(@{selectedUser?.username})</span>
-              </p>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                Role: <strong className="capitalize font-semibold">{selectedUser?.role}</strong>
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={handleCopyUsernameEmailAndPassword}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-white px-2.5 py-1.5 text-xs font-bold text-indigo-600 shadow-xs hover:bg-indigo-50 dark:bg-slate-800 dark:text-indigo-400"
-              title="Copy username, email, and password"
-            >
-              <Copy className="h-3.5 w-3.5" />
-              <span>Copy Credentials</span>
-            </button>
-          </div>
-
-          {/* Email Address */}
-          <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-              Email Address *
-            </label>
-            <input
+            <Input
+              label="Official Email"
               type="email"
               required
-              value={editEmail}
-              onChange={(e) => setEditEmail(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              value={createForm.email}
+              onChange={(e) =>
+                setCreateForm((prev) => ({ ...prev, email: e.target.value }))
+              }
+              placeholder="rajesh@rges.edu.in"
+            />
+
+            <Input
+              label="Employee ID"
+              value={createForm.employeeId}
+              onChange={(e) =>
+                setCreateForm((prev) => ({
+                  ...prev,
+                  employeeId: e.target.value.toUpperCase(),
+                }))
+              }
+              placeholder="e.g. EMP-104 (Optional)"
+              inputClassName="font-mono uppercase"
+            />
+
+            <Input
+              label="Phone Number"
+              value={createForm.phone}
+              onChange={(e) =>
+                setCreateForm((prev) => ({ ...prev, phone: e.target.value }))
+              }
+              placeholder="+91 9876543210"
             />
           </div>
 
-          {/* Password */}
-          <div>
-            <div className="flex items-center justify-between mb-1">
-              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                New Password *
+          {/* Initial Password Box */}
+          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <label className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                Initial Login Password <span className="text-rose-500">*</span>
               </label>
               <button
                 type="button"
-                onClick={() => setNewPassword(generateSecurePassword())}
-                className="text-[11px] font-bold text-indigo-600 hover:underline dark:text-indigo-400"
+                onClick={() => {
+                  setCreateForm((prev) => ({
+                    ...prev,
+                    password: generateSecurePassword(),
+                  }));
+                  setShowCreatePassword(true);
+                }}
+                className="inline-flex items-center gap-1 text-[11px] font-bold text-orange-600 hover:text-orange-700 dark:text-orange-400 cursor-pointer"
               >
-                Auto-Generate Strong Password
+                <Wand2 className="h-3.5 w-3.5" />
+                <span>Generate Password</span>
               </button>
             </div>
-            <input
-              type="text"
-              required
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+
+            <div className="relative">
+              <Input
+                type={shouldShowCreatePassword ? 'text' : 'password'}
+                required
+                value={createForm.password}
+                onChange={(e) =>
+                  setCreateForm((prev) => ({ ...prev, password: e.target.value }))
+                }
+                placeholder="Min 6 characters"
+                inputClassName="font-mono font-bold pr-10"
+              />
+              <button
+                type="button"
+                onClick={() => setShowCreatePassword((prev) => !prev)}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                title={shouldShowCreatePassword ? 'Hide' : 'Reveal'}
+              >
+                {shouldShowCreatePassword ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </button>
+            </div>
+
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                Require password reset on first sign-in
+              </span>
+              <SwitchInput
+                checked={Boolean(createForm.forcePasswordChange)}
+                onChange={(e) =>
+                  setCreateForm((prev) => ({
+                    ...prev,
+                    forcePasswordChange: e.target.checked,
+                  }))
+                }
+                aria-label="Force password change on first login"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <SelectInput
+              label="Gender"
+              value={createForm.gender}
+              options={GENDER_OPTIONS}
+              onValueChange={(val) =>
+                setCreateForm((prev) => ({ ...prev, gender: val }))
+              }
+              showPlaceholder={false}
+            />
+
+            <Input
+              label="Designation"
+              value={createForm.designation}
+              onChange={(e) =>
+                setCreateForm((prev) => ({ ...prev, designation: e.target.value }))
+              }
+              placeholder="e.g. Senior PGT"
+            />
+
+            <Input
+              label="Department"
+              value={createForm.department}
+              onChange={(e) =>
+                setCreateForm((prev) => ({ ...prev, department: e.target.value }))
+              }
+              placeholder="e.g. Science"
+            />
+
+            <CurrencyInput
+              label="Monthly Salary"
+              value={createForm.salary}
+              onChange={(e) =>
+                setCreateForm((prev) => ({
+                  ...prev,
+                  salary: e && typeof e === 'object' && 'target' in e ? e.target.value : e,
+                }))
+              }
+              placeholder="0"
+              showWords={false}
             />
           </div>
 
-          {/* Enable / Disable User Account */}
-          {(selectedUser?.role || '').toLowerCase() !== 'super-admin' && (
-            <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 dark:border-slate-800 dark:bg-slate-800/40">
-              <div className="flex items-center justify-between">
-                <div>
-                  <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                    Account Status
-                  </span>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    {isEditingActiveStatus
-                      ? 'User is active and able to log in to all assigned portals.'
-                      : 'User is disabled. They will be immediately blocked from logging in.'}
-                  </p>
-                </div>
-                <label className="relative inline-flex cursor-pointer items-center">
-                  <input
-                    type="checkbox"
-                    checked={isEditingActiveStatus}
-                    onChange={(e) => setEditStatus(e.target.checked)}
-                    className="peer sr-only"
-                  />
-                  <div className="peer h-6 w-11 rounded-full bg-slate-200 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-slate-300 after:bg-white after:transition-all after:content-[''] peer-checked:bg-emerald-600 peer-checked:after:translate-x-full peer-checked:after:border-white dark:border-slate-700 dark:bg-slate-700"></div>
-                </label>
-              </div>
-            </div>
-          )}
+          <AddressPicker
+            label="Residential Address"
+            name="addressDetails"
+            value={addressValue(createForm)}
+            onAddressChange={(details) =>
+              setCreateForm((prev) => ({
+                ...prev,
+                addressDetails: details || null,
+                address:
+                  formatStoredAddress(details) ||
+                  (typeof details === 'string' ? details : ''),
+              }))
+            }
+          />
 
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-            <button
-              type="button"
-              onClick={() => setShowResetPwdModal(false)}
-              className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+            <Button
+              variant="secondary"
+              onClick={() => setCreateOpen(false)}
+              disabled={isCreating}
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              disabled={isFormSubmitting}
-              className="flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2 text-xs font-bold text-white shadow-md shadow-indigo-600/30 transition hover:bg-indigo-700 disabled:opacity-50"
+              variant="primary"
+              icon={ShieldCheck}
+              loading={isCreating}
             >
-              {isFormSubmitting ? <><SpinnerLoader size="xs" tone="white" /> Saving...</> : 'Save Credentials & Access'}
-            </button>
+              Create Staff Account
+            </Button>
           </div>
         </form>
       </Modal>
 
-      {/* ── ROLES DIRECTORY MODAL ───────────────────────────────────────────── */}
+      {/* Roles Directory Modal */}
       <Modal
-        open={shouldShowRolesDirectory}
-        isOpen={shouldShowRolesDirectory}
-        onClose={() => setShowRolesDirectory(false)}
-        title="System Roles & Staff Hierarchy"
+        open={isRolesModalOpen}
+        onClose={() => setRolesModalOpen(false)}
+        title="Institutional Role Hierarchy"
+        subtitle="System roles, member capacities, and permission boundaries"
+        size="lg"
       >
-        <div className="space-y-4">
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Overview of company staff and leadership roles available in the institution.
-          </p>
+        <div className="space-y-3 max-h-[65vh] overflow-y-auto pr-1">
+          {directoryRoles.map((roleItem) => {
+            const cfg = getRoleConfig(roleItem.id, roleItem.name);
+            const RoleIcon = cfg.icon;
+            const normalizedId = normalizeStaffRole(roleItem.id);
+            const count =
+              roleItem.userCount ?? roleCounts[normalizedId] ?? 0;
 
-          <div className="max-h-[60vh] space-y-3 overflow-y-auto pr-1">
-            {roles.map((r) => {
-              const cfg = ROLE_CONFIG[r.id] || DEFAULT_ROLE_CONFIG;
-              const Icon = cfg.icon;
-
-              return (
-                <div
-                  key={r.id}
-                  className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-[#1C1B1A]"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <div
-                        className={`flex h-10 w-10 items-center justify-center rounded-xl shadow-xs ${cfg.avatarBg}`}
-                      >
-                        <Icon className="h-5 w-5" />
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <h4 className="font-bold text-slate-900 dark:text-white">{r.name}</h4>
-                          <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                            {r.category}
-                          </span>
-                        </div>
-                        <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{r.description}</p>
-                      </div>
-                    </div>
-
-                    <div className="text-right flex-shrink-0">
-                      <span className="block text-lg font-black text-indigo-600 dark:text-indigo-400">
-                        {r.userCount}
+            return (
+              <div
+                key={roleItem.id}
+                className="p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 flex flex-wrap items-center justify-between gap-3"
+              >
+                <div className="flex items-start gap-3 min-w-0 flex-1">
+                  <div className={`p-2.5 rounded-xl border shrink-0 ${cfg.badge}`}>
+                    <RoleIcon className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="text-sm font-bold text-slate-900 dark:text-white">
+                        {roleItem.name || cfg.label}
+                      </p>
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-200/70 text-slate-600 dark:bg-slate-700 dark:text-slate-300">
+                        {roleItem.category || cfg.category}
                       </span>
-                      <span className="text-[10px] text-slate-400">staff</span>
+                      {roleItem.maxCount === 1 && (
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300">
+                          Max 1 Account
+                        </span>
+                      )}
                     </div>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+                      {roleItem.description || cfg.description}
+                    </p>
                   </div>
                 </div>
-              );
-            })}
-          </div>
 
-          <div className="flex justify-end pt-2">
-            <button
-              type="button"
-              onClick={() => setShowRolesDirectory(false)}
-              className="rounded-xl bg-slate-100 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200"
-            >
-              Close
-            </button>
-          </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2.5 py-1 text-xs font-bold text-slate-700 dark:text-slate-200 tabular-nums">
+                    {count} {count === 1 ? 'member' : 'members'}
+                  </span>
+                  <Button
+                    variant="outline"
+                    size="xs"
+                    onClick={() => {
+                      setSelectedRoleTab(normalizedId);
+                      setRolesModalOpen(false);
+                    }}
+                  >
+                    Filter
+                  </Button>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </Modal>
 
-      {/* ── CONFIRM STATUS TOGGLE DIALOG ────────────────────────────────────── */}
-      <ConfirmDialog
-        isOpen={Boolean(confirmStatusChange)}
-        title={confirmStatusChange?.isActive ? 'Deactivate Staff Account?' : 'Activate Staff Account?'}
-        message={
-          confirmStatusChange?.isActive
-            ? `Are you sure you want to deactivate ${confirmStatusChange?.name}? They will immediately lose access to the system.`
-            : `Are you sure you want to activate ${confirmStatusChange?.name}? They will be able to log in.`
-        }
-        confirmText={confirmStatusChange?.isActive ? 'Deactivate' : 'Activate'}
-        type={confirmStatusChange?.isActive ? 'warning' : 'primary'}
-        onConfirm={handleToggleStatus}
-        loading={isFormSubmitting}
-        onCancel={() => setConfirmStatusChange(null)}
+      {/* Credentials Summary Modal */}
+      <UserCredentialsModal
+        user={credentialsModalState.user}
+        isJustCreated={credentialsModalState.isJustCreated}
+        onClose={() => setCredentialsModalState({ user: null, isJustCreated: false })}
+        onOpenResetPassword={(u) => setResetPasswordUser(u)}
       />
 
-      {/* ── CONFIRM DELETE USER DIALOG ──────────────────────────────────────── */}
+      {/* Reset Password Modal */}
+      <ResetUserPasswordModal
+        open={Boolean(resetPasswordUser)}
+        user={resetPasswordUser}
+        onClose={() => setResetPasswordUser(null)}
+        onSuccess={() => {
+          loadDirectory();
+        }}
+      />
+
+      {/* Status Toggle Confirm Dialog */}
       <ConfirmDialog
-        isOpen={Boolean(confirmDelete)}
-        title="Delete Staff Account"
-        message={`Are you sure you want to permanently delete "${confirmDelete?.name}" (@${confirmDelete?.username})? This action cannot be undone.`}
-        confirmText="Delete Permanently"
+        isOpen={Boolean(statusToggleTarget)}
+        title={
+          statusToggleTarget?.isActive !== false
+            ? 'Deactivate Staff Account?'
+            : 'Reactivate Staff Account?'
+        }
+        message={
+          statusToggleTarget?.isActive !== false
+            ? `${statusToggleTarget?.name} will immediately lose portal login access until reactivated.`
+            : `${statusToggleTarget?.name} will regain portal login access with their assigned role permissions.`
+        }
+        confirmText={
+          statusToggleTarget?.isActive !== false ? 'Deactivate Account' : 'Activate Account'
+        }
+        type={statusToggleTarget?.isActive !== false ? 'danger' : 'primary'}
+        loading={isTogglingStatus}
+        onConfirm={handleConfirmToggleStatus}
+        onCancel={() => setStatusToggleTarget(null)}
+      />
+
+      {/* Delete Confirm Dialog */}
+      <ConfirmDialog
+        isOpen={Boolean(deleteTarget)}
+        title="Delete Staff Account?"
+        message={`Are you sure you want to permanently remove ${deleteTarget?.name || 'this user'} (@${deleteTarget?.username || ''})? This action cannot be undone.`}
+        confirmText="Delete Staff Account"
         type="danger"
-        onConfirm={handleDeleteUser}
-        loading={isFormSubmitting}
-        onCancel={() => setConfirmDelete(null)}
+        loading={isDeleting}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setDeleteTarget(null)}
       />
     </div>
   );
-};
-
-export default AllUsers;
+}

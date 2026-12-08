@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Bell, BellRing, CalendarCheck, CalendarDays, CheckCheck, ChevronDown, LogOut, Maximize2,
-  Menu, Minimize2, Palmtree, Settings, Sparkles, User,
+  Megaphone, Menu, Minimize2, Palmtree, Settings, Sparkles, User,
 } from 'lucide-react';
 import { useNotifications } from '../context/NotificationContext.jsx';
 import { AccessGuard } from '../config/access.jsx';
@@ -44,7 +44,14 @@ function HeaderNotifications({ onClose }) {
     return {
       ...item,
       id: item._id || item.id,
-      Icon: module === 'attendance' ? CalendarCheck : module === 'leave' ? Palmtree : Bell,
+      Icon:
+        module === 'notices'
+          ? Megaphone
+          : module === 'attendance'
+            ? CalendarCheck
+            : module === 'leave'
+              ? Palmtree
+              : Bell,
       time: isValidDate(date) ? formatDateTime(date) : '',
     };
   });

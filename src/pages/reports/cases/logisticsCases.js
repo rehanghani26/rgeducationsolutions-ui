@@ -76,3 +76,29 @@ export const hostelCases = [
   breakdown('Allocation trends by month', 'Month', month('assignedAt'), occupancy, allocations),
   breakdown('Hostel declared capacity by category', 'Category', 'category', [count('Hostels'), total('Declared capacity', 'capacity'), average('Average capacity', 'capacity')], hostels),
 ];
+
+const books = { dataset: 'books' };
+const loans = { dataset: 'loans' };
+const stockMetrics = [
+  count('Titles'), total('Total copies', 'totalQty'),
+  total('Issued', 'issuedQty'), total('Available', 'availableQty'),
+];
+const loanMetrics = [
+  count('Loans'), total('Assessed fines', 'fine'),
+  total('Collected fines', 'finePaid'), total('Pending fines', 'fineDue'),
+];
+
+export const libraryCases = [
+  register('Library book catalog', { ...books, metrics: stockMetrics }),
+  register('Books with available copies', { ...books, where: (row) => (row.availableQty || 0) > 0, metrics: stockMetrics }),
+  register('Out-of-stock book titles', { ...books, where: (row) => (row.availableQty || 0) <= 0, metrics: stockMetrics }),
+  register('Full circulation register', { ...loans, metrics: loanMetrics }),
+  register('Currently issued books', { ...loans, where: equals('status', 'issued'), metrics: loanMetrics }),
+  register('Overdue books register', { ...loans, where: (row) => Boolean(row.isOverdue), metrics: loanMetrics }),
+  register('Loans with unpaid fines', { ...loans, where: (row) => (row.fineDue || 0) > 0, metrics: loanMetrics }),
+  register('Returned & closed loans', { ...loans, where: equals('status', 'returned'), metrics: loanMetrics }),
+  breakdown('Catalog stock by category', 'Category', 'category', stockMetrics, books),
+  breakdown('Circulation by borrower type', 'Borrower type', 'borrowerType', loanMetrics, loans),
+  breakdown('Active loans by class', 'Class', (row) => groupName(row) || 'Staff / General', loanMetrics, { ...loans, where: equals('status', 'issued') }),
+  breakdown('Issue volume by month', 'Month', month('issueDate'), loanMetrics, loans),
+];

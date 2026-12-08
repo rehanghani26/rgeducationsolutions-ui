@@ -2,7 +2,7 @@ import React from "react";
 import { Shield } from "lucide-react";
 import { Input, SwitchInput } from '../../components/ui/FormControls.jsx';
 
-const SecuritySettings = ({ settings = {}, handleChange }) => {
+const SecuritySettings = ({ settings = {}, handleChange, isEditing = false }) => {
   return (
     <div className="space-y-6 max-w-3xl">
       <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
@@ -24,6 +24,7 @@ const SecuritySettings = ({ settings = {}, handleChange }) => {
               name="enableDataEncryption"
               checked={Boolean(settings?.enableDataEncryption)}
               onChange={handleChange}
+              disabled={!isEditing}
               id="enableDataEncryption"
               className="shrink-0"
             />
@@ -43,6 +44,7 @@ const SecuritySettings = ({ settings = {}, handleChange }) => {
               name="enableAuditLog"
               checked={Boolean(settings?.enableAuditLog)}
               onChange={handleChange}
+              disabled={!isEditing}
               id="enableAuditLog"
               className="shrink-0"
             />
@@ -64,6 +66,7 @@ const SecuritySettings = ({ settings = {}, handleChange }) => {
             name="enableTwoFactor"
             checked={Boolean(settings?.enableTwoFactor)}
             onChange={handleChange}
+            disabled={!isEditing}
             id="enableTwoFactor"
             className="shrink-0"
           />
@@ -92,14 +95,18 @@ const SecuritySettings = ({ settings = {}, handleChange }) => {
                 name="sessionTimeout"
                 value={settings?.sessionTimeout ?? ""}
                 onChange={handleChange}
+                readOnly={!isEditing}
+                readOnlyDisplay={!isEditing}
                 min="5"
                 max="480"
                 placeholder="e.g. 30"
                 className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 font-bold text-sm"
               />
-              <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 dark:text-slate-400">
-                mins
-              </span>
+              {isEditing && (
+                <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 dark:text-slate-400">
+                  mins
+                </span>
+              )}
             </div>
           </div>
 
@@ -116,14 +123,18 @@ const SecuritySettings = ({ settings = {}, handleChange }) => {
                 name="passwordExpiry"
                 value={settings?.passwordExpiry ?? ""}
                 onChange={handleChange}
+                readOnly={!isEditing}
+                readOnlyDisplay={!isEditing}
                 min="0"
                 max="365"
                 placeholder="e.g. 90"
                 className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 font-bold text-sm"
               />
-              <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 dark:text-slate-400">
-                days
-              </span>
+              {isEditing && (
+                <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 dark:text-slate-400">
+                  days
+                </span>
+              )}
             </div>
           </div>
         </div>

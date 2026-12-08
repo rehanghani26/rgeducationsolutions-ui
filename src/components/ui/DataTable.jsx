@@ -437,7 +437,15 @@ const DataTable = ({
                 >
                   <div className="max-w-md mx-auto space-y-3">
                     <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto">
-                      {emptyIcon || <Inbox size={24} />}
+                      {!emptyIcon ? (
+                        <Inbox size={24} />
+                      ) : React.isValidElement(emptyIcon) ? (
+                        emptyIcon
+                      ) : typeof emptyIcon === "function" || (typeof emptyIcon === "object" && emptyIcon.$$typeof) ? (
+                        React.createElement(emptyIcon, { size: 24 })
+                      ) : (
+                        emptyIcon
+                      )}
                     </div>
                     <div>
                       <h4 className="text-sm font-bold text-slate-800 dark:text-slate-200">

@@ -9,6 +9,7 @@ import {
   Check,
   CheckCheck,
   ExternalLink,
+  Megaphone,
   Palmtree,
   RefreshCw,
   Search,
@@ -23,6 +24,7 @@ import { formatDate } from '../../utils/formatters.js';
 
 const MODULE_TABS = [
   { key: 'all', label: 'All' },
+  { key: 'notices', label: 'Notice Board' },
   { key: 'attendance', label: 'Attendance' },
   { key: 'leave', label: 'Leave' },
   { key: 'academic', label: 'Academic' },
@@ -289,11 +291,13 @@ export default function NotificationsManagement() {
             const nid = item._id || item.id;
             const mod = String(item.module || item.type || 'general').toLowerCase();
             const Icon =
-              mod === 'attendance'
-                ? CalendarCheck
-                : mod === 'leave'
-                  ? Palmtree
-                  : Bell;
+              mod === 'notices'
+                ? Megaphone
+                : mod === 'attendance'
+                  ? CalendarCheck
+                  : mod === 'leave'
+                    ? Palmtree
+                    : Bell;
             const formattedDate = formatDate(item.date || item.createdAt);
 
             return (
@@ -309,11 +313,13 @@ export default function NotificationsManagement() {
                 >
                   <span
                     className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
-                      mod === 'attendance'
-                        ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
-                        : mod === 'leave'
-                          ? 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400'
-                          : 'bg-slate-500/15 text-slate-600 dark:text-slate-300'
+                      mod === 'notices'
+                        ? 'bg-orange-500/15 text-orange-600 dark:text-orange-400'
+                        : mod === 'attendance'
+                          ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                          : mod === 'leave'
+                            ? 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400'
+                            : 'bg-slate-500/15 text-slate-600 dark:text-slate-300'
                     }`}
                   >
                     <Icon size={17} />

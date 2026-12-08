@@ -10,13 +10,13 @@ const columns = {
   firstName: ['first'], lastName: ['last', 'surname'], employeeId: ['employeeCode', 'empId'],
   email: ['emailAddress', 'loginEmail'], password: ['pass'], phone: ['phoneNumber', 'contactNumber', 'mobile'],
   alternatePhone: ['altPhone'], gender: ['sex'], dob: ['dateOfBirth'], bloodGroup: ['blood'],
-  address: [], emergencyContactName: ['emergencyName'], emergencyContactPhone: ['emergencyPhone'],
+  emergencyContactName: ['emergencyName'], emergencyContactPhone: ['emergencyPhone'],
   emergencyContactRelation: ['emergencyRelation'], aadhaarNumber: ['aadhaar', 'aadhar', 'aadharNumber', 'aadhaarNo'],
   designation: ['title'], department: ['dept'], qualification: ['degree'], specialization: ['speciality'],
   experience: ['experienceYears', 'yearsOfExperience'], employmentType: ['employment'],
   joiningDate: ['joining', 'dateOfJoining', 'joined'], salary: ['monthlySalary'], role: [],
   status: [], accountExpiryDate: ['expiryDate'], loginRestriction: [], forcePasswordChange: [],
-  twoFactorEnabled: [],
+  twoFactorEnabled: [], address: [],
 };
 
 const addressColumns = getImportPostalColumns();
@@ -48,7 +48,8 @@ function teacherSampleRows() {
     const teacher = {
       firstName, lastName, phone: '00000000' + number, email: 'teacher.sample' + number + '@example.test',
       employmentType: 'Full-time', joiningDate: '2026-04-01', role: 'teacher', loginRestriction: 'none', ...employment,
-      addressLine1: '12 School Road', city: 'Pune', state: 'Maharashtra', postalCode: '411001', country: 'India',
+      address: '12 School Road, Near Main Gate, Pune, Maharashtra, 411001',
+      addressLine1: '12 School Road', addressLine2: 'Near Main Gate', city: 'Pune', state: 'Maharashtra', postalCode: '411001',
     };
     return teacherTemplateHeaders.map((key) => teacher[key] ?? '');
   });
@@ -94,7 +95,7 @@ export async function downloadTeacherTemplate(format) {
     ['Login restriction', 'Use None, School network, or Office hours. A blank cell uses None.'],
     ['Dates', 'Use YYYY-MM-DD or an Excel date.'],
     ['Phone and Aadhaar', 'Use Text format to preserve leading zeroes. The Aadhaar number is optional.'],
-    ['Address', 'Use address for full text, postal columns for separate parts, or both. Format postalCode as Text.'],
+    ['Address', 'Use address for full text, postal columns (addressLine1, addressLine2, city, state, postalCode) for separate parts, or both. Format postalCode as Text.'],
     ['Files and teaching', 'Add a photo and Aadhaar PDF from the teacher profile. Assign teaching periods in the timetable.'],
   ], [26, 100]);
   downloadSpreadsheetFile(new Blob([XLSX.write(workbook, { type: 'array', bookType: 'xlsx', compression: true })], {

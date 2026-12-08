@@ -57,6 +57,7 @@ import { getStudentById, getStudents } from '../../../services/studentService.js
 import { getUserFromStorage } from '../../../config/access.jsx';
 import { notifyApiError } from '../../../services/apiErrors.js';
 import StudentHostelPlacement from '../../hostel/components/HostelPlacement.jsx';
+import StudentLibraryPanel from '../../library/components/StudentLibraryPanel.jsx';
 
 const resolveImageUrl = (url) => {
   if (!url || typeof url !== 'string') return '';
@@ -187,7 +188,10 @@ export default function StudentProfileView({ authUser: propAuthUser = null }) {
         academicYear: data?.academicYear || '2025-2026',
         parentName: data?.parentName || user?.parentName || 'Authorized Guardian',
         parentContact: data?.parentContact || data?.guardianContact || '—',
-        parentEmail: data?.parentEmail || '—',
+        parentEmail: (() => {
+          const email = data?.parentEmail || (data?.parentId?.email && !String(data.parentId.email).toLowerCase().endsWith('@parent.school.local') ? data.parentId.email : '');
+          return email || '—';
+        })(),
         aadhaarNumber: data?.aadhaarNumber || '—',
         photo: resolvedPhoto,
         avatar: resolvedPhoto,
@@ -309,6 +313,8 @@ export default function StudentProfileView({ authUser: propAuthUser = null }) {
       />
 
       <StudentHostelPlacement />
+
+      <StudentLibraryPanel studentId="me" compact />
 
       {/* ─── PROFILE HERO BANNER ──────────────────────────────────────────── */}
       <div className="relative overflow-hidden rounded-2xl border border-orange-200 dark:border-orange-500/20 bg-gradient-to-r from-orange-50 via-amber-50 to-orange-100/70 dark:from-[#181716] dark:via-[#2A180C] dark:to-[#1F140A] p-3.5 sm:p-5 md:p-6 shadow-xs dark:shadow-xl">

@@ -5,7 +5,6 @@ import {
   GraduationCap,
   Users,
   Wallet,
-  Sparkles,
 } from "lucide-react";
 
 export const DASHBOARD_TABS = [
@@ -101,4 +100,3 @@ const DashboardTabBar = ({ activeTab = "home", onTabChange }) => {
 };
 
 export default DashboardTabBar;
-

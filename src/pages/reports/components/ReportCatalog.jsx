@@ -11,7 +11,7 @@ import { Input } from '../../../components/ui/FormControls.jsx';
 const moduleIcons = {
   students: GraduationCap, teachers: Users, attendance: CalendarCheck, exams: ClipboardList,
   results: BarChart3, 'online-classes': Presentation, homework: BookOpen, leave: Briefcase, payroll: WalletCards,
-  transport: Bus, hostel: Home,
+  transport: Bus, hostel: Home, library: BookOpen,
 };
 
 const moduleDescriptions = {
@@ -26,6 +26,7 @@ const moduleDescriptions = {
   payroll: 'Salaries and disbursements',
   transport: 'Fleet, routes and seat usage',
   hostel: 'Rooms, beds and allocations',
+  library: 'Catalog, loans and overdue fines',
 };
 
 function getReportLink(pathname, session, report) {

@@ -100,6 +100,7 @@ export const ROUTES = {
   TRANSPORT:     '/transport',
   HOSTEL:        '/hostel',
   CERTIFICATES:  '/certificates',
+  NOTICES:       '/notices',
   NOTIFICATIONS: '/notifications',
   REPORTS:       '/reports',
 
@@ -109,7 +110,7 @@ export const ROUTES = {
   verifyCertificate: (token = ':token') => `/verify/certificate/${token}`,
 
   // ── System ───────────────────────────────────────────────────────────────
-  AUDIT_LOGS: '/audit-logs',
+  AUDIT_LOGS: '/settings/audit-logs',
   SETTINGS:   '/settings',
   SETUP_WIZARD: '/settings/wizard',
   ROLE_ACCESS: '/settings/role-access',

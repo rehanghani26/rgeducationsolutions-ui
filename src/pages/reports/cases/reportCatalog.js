@@ -1,7 +1,7 @@
 import { attendanceCases, examCases, resultCases } from './academicCases.js';
 import { leaveCases, payrollCases } from './hrCases.js';
 import { homeworkCases, onlineCases } from './learningCases.js';
-import { hostelCases, transportCases } from './logisticsCases.js';
+import { hostelCases, libraryCases, transportCases } from './logisticsCases.js';
 import { studentCases, teacherCases } from './peopleCases.js';
 
 export const reportCatalog = {
@@ -16,4 +16,5 @@ export const reportCatalog = {
   payroll: { group: 'HR and Payroll', cases: payrollCases },
   transport: { group: 'Operations', cases: transportCases },
   hostel: { group: 'Operations', cases: hostelCases },
+  library: { group: 'Operations', cases: libraryCases },
 };

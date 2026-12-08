@@ -72,9 +72,9 @@ export async function getSettings() {
   }
 }
 
-export async function getNotices() {
+export async function getNotices(params = {}) {
   try {
-    const response = await api.get('/erp/notices');
+    const response = await api.get('/notices', { params });
     return response.data;
   } catch (error) {
     console.error('Error fetching notices:', error);
@@ -83,14 +83,12 @@ export async function getNotices() {
 }
 
 export async function createNotice(data) {
-  const response = await api.post('/erp/notices', data);
-  toast.success('Notice published successfully');
+  const response = await api.post('/notices', data);
   return { status: response.status, data: response.data };
 }
 
 export async function deleteNotice(id) {
-  const response = await api.delete(`/erp/notices/${id}`);
-  toast.success('Notice removed successfully');
+  const response = await api.delete(`/notices/${id}`);
   return response.data;
 }
 

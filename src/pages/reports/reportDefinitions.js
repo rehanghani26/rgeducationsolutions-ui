@@ -4,7 +4,7 @@ import {
 } from '../../constants/urls.js';
 import { ROUTES } from '../../routes/routes.js';
 import { attendanceRate, column, countItems, dateColumn, groupName, money, reportId, statusColumn } from './reportColumns.js';
-import { hostelReport, transportReport } from './reportWorkspaces.js';
+import { hostelReport, libraryReport, transportReport } from './reportWorkspaces.js';
 
 const statusFilter = (...values) => ({ name: 'status', label: 'Status', values });
 const searchFilter = { name: 'search', label: 'Search', type: 'search' };
@@ -118,6 +118,7 @@ export const reportDefinitions = [
   },
   transportReport,
   hostelReport,
+  libraryReport,
 ].map((report) => ({
   ...report,
   path: '/' + (report.path || report.module) + '/reports',

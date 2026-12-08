@@ -2,7 +2,7 @@ import React from "react";
 import { UserCheck } from "lucide-react";
 import { Input, SelectInput, SwitchInput } from '../../components/ui/FormControls.jsx';
 
-const PolicySettings = ({ settings = {}, handleChange }) => {
+const PolicySettings = ({ settings = {}, handleChange, isEditing = false }) => {
   return (
     <div className="space-y-6 max-w-3xl">
       <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
@@ -30,14 +30,18 @@ const PolicySettings = ({ settings = {}, handleChange }) => {
               name="attendanceRequirement"
               value={settings?.attendanceRequirement ?? ""}
               onChange={handleChange}
+              readOnly={!isEditing}
+              readOnlyDisplay={!isEditing}
               min="0"
               max="100"
               placeholder="e.g. 75 or 85"
               className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 font-bold text-sm"
             />
-            <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 dark:text-slate-400">
-              %
-            </span>
+            {isEditing && (
+              <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 dark:text-slate-400">
+                %
+              </span>
+            )}
           </div>
         </div>
 
@@ -49,6 +53,7 @@ const PolicySettings = ({ settings = {}, handleChange }) => {
               name="enableTimesheet"
               checked={Boolean(settings?.enableTimesheet)}
               onChange={handleChange}
+              disabled={!isEditing}
               id="enableTimesheet"
               className="shrink-0"
             />
@@ -71,6 +76,7 @@ const PolicySettings = ({ settings = {}, handleChange }) => {
                 name="timesheetFrequency"
                 value={settings?.timesheetFrequency ?? ""}
                 onChange={handleChange}
+                readOnly={!isEditing}
                 className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
               >
                 <option value="">Select cycle</option>
@@ -89,6 +95,8 @@ const PolicySettings = ({ settings = {}, handleChange }) => {
                 name="overtimeMultiplier"
                 value={settings?.overtimeMultiplier ?? ""}
                 onChange={handleChange}
+                readOnly={!isEditing}
+                readOnlyDisplay={!isEditing}
                 step="0.1"
                 min="1"
                 placeholder="e.g. 1.5"
@@ -106,6 +114,7 @@ const PolicySettings = ({ settings = {}, handleChange }) => {
               name="enableLeavePolicy"
               checked={Boolean(settings?.enableLeavePolicy)}
               onChange={handleChange}
+              disabled={!isEditing}
               id="enableLeavePolicy"
               className="shrink-0"
             />
@@ -129,6 +138,8 @@ const PolicySettings = ({ settings = {}, handleChange }) => {
                 name="annualLeaveDays"
                 value={settings?.annualLeaveDays ?? ""}
                 onChange={handleChange}
+                readOnly={!isEditing}
+                readOnlyDisplay={!isEditing}
                 min="0"
                 placeholder="e.g. 15"
                 className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
@@ -144,6 +155,8 @@ const PolicySettings = ({ settings = {}, handleChange }) => {
                 name="sickLeaveDays"
                 value={settings?.sickLeaveDays ?? ""}
                 onChange={handleChange}
+                readOnly={!isEditing}
+                readOnlyDisplay={!isEditing}
                 min="0"
                 placeholder="e.g. 10"
                 className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-indigo-500 focus:outline-none"

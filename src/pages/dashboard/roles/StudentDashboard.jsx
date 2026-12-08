@@ -120,6 +120,7 @@ export default function StudentDashboard() {
           </div>
           <div className="student-dashboard-actions">
             <a className="overview-link" href="#student-insights">View charts</a>
+            <Link className="overview-link" to={ROUTES.LIBRARY}>My library</Link>
             <Link className="overview-link" to={ROUTES.STUDENTS.LIST}>My profile</Link>
             <Link className="overview-link" to={ROUTES.CERTIFICATES + '?tab=id-cards'}>My ID card</Link>
             <Link className="overview-link" to={ROUTES.CERTIFICATES + '?tab=certificates'}>My certificates</Link>
@@ -132,7 +133,9 @@ export default function StudentDashboard() {
           detail={attendance.rate == null ? 'No eligible days recorded this month' : `${period} · approved leave excluded`} tone="success" />
         <OverviewMetric icon={CreditCard} label="Fee balance" value={fees ? formatCurrency(fees.due) : '—'}
           detail={fees ? fees.dueDate ? `Due ${dateLabel(fees.dueDate)} · ${formatCurrency(fees.paid)} paid` : `${formatCurrency(fees.paid)} paid` : 'No fee account recorded'} />
-        <OverviewMetric icon={BookOpen} label="Library loans" value={library.borrowed} detail="Books currently borrowed" tone="neutral" />
+        <OverviewMetric icon={BookOpen} label="Library loans" value={library.borrowed}
+          detail={library.unpaidFines > 0 ? `Fine due: ${formatCurrency(library.unpaidFines)}` : 'Books currently borrowed'}
+          tone={library.unpaidFines > 0 ? 'danger' : 'neutral'} />
       </div>
 
       <StudentMetrics attendance={attendance} homework={homework} results={results} exams={exams} library={library} period={period} />
@@ -171,7 +174,7 @@ export default function StudentDashboard() {
         </OverviewPanel>
       </div>
 
-      <OverviewPanel title="School notices" icon={ClipboardList}>
+      <OverviewPanel title="School notices" icon={ClipboardList} link={{ label: 'Open notice board', to: ROUTES.NOTICES }}>
         <OverviewDates items={notices.map((item) => ({ ...item, detail: item.message }))} empty="No notices for students." />
       </OverviewPanel>
     </div>

@@ -33,7 +33,16 @@ const extendOptions = (records, rows) => {
 
 function Review({ form, onEdit }) {
   const sections = [
-    [['Name', [form.firstName, form.lastName].filter(Boolean).join(' ')], ['Date of birth', form.dob], ['Student phone', form.contactNumber]],
+    [
+      ['Name', [form.firstName, form.lastName].filter(Boolean).join(' ')],
+      ['Date of birth', form.dob],
+      ['Student phone', form.contactNumber],
+      ['Address line 1', form.addressLine1],
+      ['Address line 2', form.addressLine2],
+      ['City', form.city],
+      ['State', form.state],
+      ['Postal code', form.postalCode],
+    ],
     [['Class and section', [form.className, form.sectionName].filter(Boolean).join(' · ')], ['Academic session', form.academicYear],
       ['Legacy student', form.isLegacyStudent ? 'Yes' : 'No'], ['Admission date', form.admissionDate], ['Joining date', form.joiningDate]],
     [['Primary guardian', form.parentName], ['Guardian phone', form.parentContact], ['Guardian email', form.parentEmail]],

@@ -57,4 +57,7 @@ export { default as leaveService } from './leaveService.js';
 export * from './notificationService.js';
 export { default as notificationService } from './notificationService.js';
 
+export * from './libraryService.js';
+export { default as libraryService } from './libraryService.js';
+
 

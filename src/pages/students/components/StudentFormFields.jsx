@@ -1,4 +1,5 @@
 import AddressPicker from '../../../components/ui/AddressPicker.jsx';
+import { postalSelection } from '../../../utils/addressReference.js';
 import { useState } from 'react';
 import { Check, FileText, Image, Plus, RefreshCw, Trash2, Upload } from 'lucide-react';
 import {
@@ -256,7 +257,27 @@ export default function StudentFormFields({ step, form, patch, errors, editing, 
       <Group title="Contact details">
         {field('contactNumber', 'Student phone', { type: 'tel' })}
         {field('alternatePhone', 'Alternate phone', { type: 'tel' })}
-        {field('address', 'Home address', { type: 'textarea', wide: true, autoComplete: 'street-address' })}
+        <AddressPicker
+          id="addressLine1"
+          name="addressLine1"
+          label="Address line 1"
+          value={form.addressLine1 ?? ''}
+          placeholder="House / Street address (search or type)"
+          errorMessage={errors.addressLine1}
+          errorClassName="student-error"
+          className="student-field student-wide"
+          onSelectAddress={(picked) => {
+            const { country: _country, ...selected } = postalSelection(picked);
+            patch({
+              ...selected,
+              address: selected.addressDetails?.label || selected.addressLine1 || '',
+            });
+          }}
+        />
+        {field('addressLine2', 'Address line 2', { wide: true, autoComplete: 'address-line2', placeholder: 'Apartment, suite, landmark (optional)', maxLength: 500 })}
+        {field('city', 'City', { autoComplete: 'address-level2', maxLength: 500 })}
+        {field('state', 'State', { autoComplete: 'address-level1', maxLength: 500 })}
+        {field('postalCode', 'Postal code', { autoComplete: 'postal-code', maxLength: 20 })}
       </Group>
     </>
   );

@@ -1,6 +1,6 @@
 import { ROUTES } from '../../routes/routes.js';
 import { runLabel } from '../../services/transportService.js';
-import { column, countItems, dateColumn, groupName, reportId } from './reportColumns.js';
+import { column, countItems, dateColumn, groupName, money, reportId } from './reportColumns.js';
 
 function transportRuns(data) {
   const vehicles = new Map(data.vehicles.map((vehicle) => [reportId(vehicle), vehicle.plate]));
@@ -103,6 +103,36 @@ export const hostelReport = {
       columns: [
         column('Hostel', 'name'), column('Category', 'category'), column('Declared capacity', 'capacity'),
         column('Assigned wardens', (row) => countItems(row.wardens)),
+      ],
+    },
+  ],
+};
+
+export const libraryReport = {
+  title: 'Library',
+  module: 'library',
+  url: '/erp/library/workspace',
+  source: ROUTES.LIBRARY,
+  datasets: [
+    {
+      id: 'books', label: 'Catalog inventory', key: 'books',
+      columns: [
+        column('Title', 'title'), column('Author', 'author'), column('ISBN', 'isbn'),
+        column('Category', 'category'), column('Rack', 'rackLocation'),
+        column('Total copies', 'totalQty'), column('Issued', 'issuedQty'),
+        column('Available', 'availableQty'), column('Status', 'status'),
+      ],
+    },
+    {
+      id: 'loans', label: 'Circulation & fines', key: 'issues',
+      columns: [
+        column('Book', 'bookTitle'), column('Borrower', 'borrowerName'),
+        column('Type', 'borrowerType'), column('Class / Code', (row) => groupName(row) || row.borrowerCode),
+        dateColumn('Issued', 'issueDate'), dateColumn('Due', 'dueDate'),
+        dateColumn('Returned', 'returnDate'),
+        column('Fine', (row) => money(row.fine)),
+        column('Fine due', (row) => money(row.fineDue)),
+        column('Status', 'displayStatus'),
       ],
     },
   ],

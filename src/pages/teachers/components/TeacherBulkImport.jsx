@@ -21,6 +21,11 @@ const teacherColumns = [
   { key: 'department', label: 'Department', render: ({ teacher }) => teacher.department || '—' },
   { key: 'email', label: 'Login email', render: ({ teacher }) => teacher.email || 'Generated on import' },
   { key: 'address', label: 'Address', render: ({ address }) => address || '—' },
+  { key: 'addressLine1', label: 'Address line 1', render: ({ addressLine1 }) => addressLine1 || '—' },
+  { key: 'addressLine2', label: 'Address line 2', render: ({ addressLine2 }) => addressLine2 || '—' },
+  { key: 'city', label: 'City', render: ({ city }) => city || '—' },
+  { key: 'state', label: 'State', render: ({ state }) => state || '—' },
+  { key: 'postalCode', label: 'Postal code', render: ({ postalCode }) => postalCode || '—' },
 ];
 
 function RowIssues({ issues }) {
@@ -106,9 +111,18 @@ export default function TeacherBulkImport() {
 
   const count = preview?.teachers.length || 0;
   const readyLabel = count + (count === 1 ? ' teacher' : ' teachers');
-  const previewRows = preview?.teachers.slice(0, 10).map((row) => ({
-    ...row, address: formatStoredAddress(row.teacher.address),
-  })) || [];
+  const previewRows = preview?.teachers.slice(0, 10).map((row) => {
+    const details = typeof row.teacher.address === 'object' && row.teacher.address ? row.teacher.address : null;
+    return {
+      ...row,
+      address: formatStoredAddress(row.teacher.address),
+      addressLine1: details?.addressLine1 || '',
+      addressLine2: details?.addressLine2 || '',
+      city: details?.city || '',
+      state: details?.state || '',
+      postalCode: details?.postalCode || '',
+    };
+  }) || [];
   const handleDraggingChange = (event) => { event.preventDefault(); if (!busy) setDragging(true); };
 
   const handleDraggingChange2 = (event) => { event.preventDefault(); setDragging(false); choose(event.dataTransfer.files[0]); };
@@ -134,7 +148,7 @@ export default function TeacherBulkImport() {
               <li>Use at least six characters for a password, or leave the column blank to generate one.</li>
               <li>Use None, School network, or Office hours for login restriction. A blank cell uses None.</li>
               <li>Use Excel dates or YYYY-MM-DD. Format phone numbers and Aadhaar numbers as text to preserve leading zeroes.</li>
-              <li>Use address for full text or enter the postal parts in separate columns. Format postalCode as Text in Excel.</li>
+              <li>Use address for full text or enter the separate address columns (addressLine1, addressLine2, city, state, postalCode). Format postalCode as Text in Excel.</li>
               <li>Upload the photo and Aadhaar PDF from the teacher profile. Assign subjects and classes in the Class Timetable Builder.</li>
             </ul>
           </details>
