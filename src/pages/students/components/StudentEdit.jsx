@@ -5,18 +5,19 @@ import { FormSkeleton } from '../../../components/ui/Loader.jsx';
 import { ROUTES } from '../../../routes/routes.js';
 import api from '../../../services/api.js';
 import studentService from '../../../services/studentService.js';
-import { clearStudentDraft, emptyStudentForm, getStudentDraft, saveStudentDraft, studentFormPayload, studentToForm } from '../../../utils/studentForm.js';
+import { clearStudentDraft, emptyStudentForm, getStudentDraft, saveStudentDraft, studentAddressFields, studentFormPayload, studentToForm } from '../../../utils/studentForm.js';
 import StudentForm from './StudentForm.jsx';
 import { useAcademicSession } from '../../../context/AcademicSessionContext.jsx';
 import { SECTION_OPTIONS } from '../../../constants/academicOptions.js';
 
 function formFromIntake(intake) {
   const [firstName, ...lastName] = intake.name.trim().split(/\s+/);
-  const { gender, dob, bloodGroup, contactNumber, address, email, parentName, parentContact, parentEmail } = intake;
+  const { gender, dob, bloodGroup, contactNumber, email, parentName, parentContact, parentEmail } = intake;
   return {
     ...emptyStudentForm(),
-    firstName, lastName: lastName.join(' '), gender, dob, bloodGroup, contactNumber, address, email,
+    firstName, lastName: lastName.join(' '), gender, dob, bloodGroup, contactNumber, email,
     parentName, parentContact, parentEmail,
+    ...studentAddressFields(intake),
   };
 }
 

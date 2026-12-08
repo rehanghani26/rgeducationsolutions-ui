@@ -2,7 +2,7 @@ import React from "react";
 import { Package } from "lucide-react";
 import { Input, SwitchInput } from '../../components/ui/FormControls.jsx';
 
-const InventorySettings = ({ settings = {}, handleChange }) => {
+const InventorySettings = ({ settings = {}, handleChange, isEditing = false }) => {
   return (
     <div className="space-y-6 max-w-3xl">
       <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
@@ -22,6 +22,7 @@ const InventorySettings = ({ settings = {}, handleChange }) => {
             name="enableInventoryTracking"
             checked={Boolean(settings?.enableInventoryTracking)}
             onChange={handleChange}
+            disabled={!isEditing}
             id="trackInventory"
             className="shrink-0"
           />
@@ -41,6 +42,7 @@ const InventorySettings = ({ settings = {}, handleChange }) => {
             name="lowStockAlert"
             checked={Boolean(settings?.lowStockAlert)}
             onChange={handleChange}
+            disabled={!isEditing}
             id="lowStockAlert"
             className="shrink-0"
           />
@@ -67,6 +69,8 @@ const InventorySettings = ({ settings = {}, handleChange }) => {
               name="lowStockThreshold"
               value={settings?.lowStockThreshold ?? ""}
               onChange={handleChange}
+              readOnly={!isEditing}
+              readOnlyDisplay={!isEditing}
               min="1"
               placeholder="e.g. 10"
               className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 font-bold text-sm"
@@ -79,6 +83,7 @@ const InventorySettings = ({ settings = {}, handleChange }) => {
               name="enableBarcode"
               checked={Boolean(settings?.enableBarcode)}
               onChange={handleChange}
+              disabled={!isEditing}
               id="enableBarcode"
               className="shrink-0"
             />

@@ -216,6 +216,16 @@ export const SETTINGS_ITEMS = [
       "Manage shared module access, actions, and leave review scope for each role.",
   },
   {
+    path: "audit-logs",
+    priority: 13.7,
+    category: "system",
+    label: "Security Audit Logs",
+    icon: () => securitySVG,
+    badge: "Audit Trail",
+    description:
+      "Inspect security logs, user actions, record mutations, and system-wide administrative activity.",
+  },
+  {
     path: "notifications",
     priority: 14,
     category: "system",
@@ -448,9 +458,24 @@ const SettingsOverview = () => {
     const module = {
       'my-profile': 'profile', 'password-security': 'profile', session: 'sessions',
       'master-period': 'academics', 'class-timetable': 'academics', syllabus: 'syllabus',
-      'budget-allocation': 'budget', portal: 'portal', notice: 'notifications', 'role-access': 'role-access',
+      'budget-allocation': 'budget', portal: 'portal', notice: 'notifications',
+      'role-access': 'role-access', 'audit-logs': 'audit-logs',
     }[item.path] || 'settings';
     if (!hasModule(module) || (isStudent && !studentAllowedPaths.includes(item.path))) {
+      return false;
+    }
+    if (item.path === "audit-logs" && !can("VIEW_AUDIT_LOGS")) {
+      return false;
+    }
+    if (
+      item.path === "notice" &&
+      !(
+        can("CREATE_NOTIFICATION") ||
+        can("EDIT_NOTICE") ||
+        can("DELETE_NOTICE") ||
+        can("MANAGE_ALL_NOTICES")
+      )
+    ) {
       return false;
     }
     if (
@@ -873,17 +898,12 @@ const SettingsOverview = () => {
       )}
 
       {/* Settings Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {filteredItems.map((item) => {
           let label = item.label;
-          let description = item.description;
-          let badge = item.badge;
 
           if (!isStudent && item.path === "password-security") {
             label = "Password Requests & Security";
-            description =
-              "Review, approve or reject student password change requests, execute direct password resets, and maintain permanent audit records.";
-            badge = "Authority";
           }
 
           const stepDone = getStepDone(item);
@@ -893,12 +913,7 @@ const SettingsOverview = () => {
               key={item.path}
               icon={item.icon}
               title={label}
-              badge={badge}
-              stepBadge={item.stepBadge}
               stepDone={stepDone}
-              priority={item.priority}
-              description={description}
-              category={item.category}
               onClick={() => navigate(`/settings/${item.path}`)}
             />
           );

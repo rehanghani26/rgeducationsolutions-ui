@@ -82,6 +82,7 @@ const AppRoutes = () => {
           </AuthGuard>
         }
       >
+        <Route path="/audit-logs" element={<Navigate to={ROUTES.AUDIT_LOGS} replace />} />
         {protectedRoutes.map((route, idx) => {
           const Component = route.element;
           if (route.children && Array.isArray(route.children)) {

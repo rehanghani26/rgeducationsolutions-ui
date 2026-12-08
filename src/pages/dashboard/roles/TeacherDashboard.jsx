@@ -8,6 +8,7 @@ import api from "../../../services/api.js";
 import { getUserFromStorage } from "../../../config/access.jsx";
 import { DAY_NAMES_LOWER } from "../../../constants";
 import { ListFeedSkeleton, Skeleton } from "../../../components/ui/Loader.jsx";
+import LatestNoticesWidget from "../../../components/notices/LatestNoticesWidget.jsx";
 
 const getCurrentDayId = () => {
   const todayName = DAY_NAMES_LOWER[new Date().getDay()];
@@ -131,6 +132,7 @@ const TeacherDashboard = () => {
         </div>
 
         <div className="space-y-4">
+          <LatestNoticesWidget title="Faculty & School Notices" limit={4} />
           <SectionCard title="Class Teacher Overview">
             <div className="space-y-3 text-xs">
               <div className="flex items-center justify-between rounded-lg bg-slate-100 p-2.5 dark:bg-slate-800/40">

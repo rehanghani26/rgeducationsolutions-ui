@@ -9,6 +9,7 @@ export * from './hostel/index.js';
 export * from './inventory/index.js';
 export * from './leave/index.js';
 export * from './library/index.js';
+export * from './notices/index.js';
 export * from './notifications/index.js';
 export * from './online-classes/index.js';
 export * from './payroll/index.js';

@@ -1,4 +1,4 @@
-import { memo, useState, useEffect, useCallback, useMemo } from "react";
+import { memo, useState, useEffect, useCallback } from "react";
 import { useSelector } from "react-redux";
 import {
   Outlet,
@@ -8,9 +8,10 @@ import {
   useOutlet,
   useOutletContext,
 } from "react-router-dom";
-import { ArrowLeft, Save, ChevronRight } from "lucide-react";
+import { ArrowLeft, Save, ChevronRight, CheckCircle2, Edit3, X } from "lucide-react";
+import { toast } from "react-toastify";
 
-import { AccessDeniedPage, Breadcrumb, FormSkeleton, SpinnerLoader } from "../../components/index.js";
+import { FormSkeleton, SpinnerLoader } from "../../components/index.js";
 import { useSchoolBranding } from "../../context/SchoolBrandingContext.jsx";
 import api from "../../services/api.js";
 
@@ -39,6 +40,7 @@ import {
 } from "./pages.js";
 
 import { StudentProfileView } from "../students/index.js";
+import AuditLogList from "../audit-logs/AuditLogList.jsx";
 import { getUserFromStorage, useRoleAccess } from "../../config/access.jsx";
 import { SetupWizardPage } from "../setup/index.js";
 import { notifyApiError } from "../../services/apiErrors.js";
@@ -67,43 +69,90 @@ const withSettingsWrapper = (
   const WrappedSettingPage = (props) => {
     const context = useOutletContext() || {};
     const navigate = useNavigate();
+    const location = useLocation();
     const mergedProps = { ...context, ...props };
-    const authUser = useSelector((state) => state.auth?.user);
-    const userRole = (authUser?.role || "").toLowerCase().replace(/_/g, '-');
-    const isStudent = userRole === 'student';
     const { can } = useRoleAccess();
+    const [isEditing, setIsEditing] = useState(false);
+
+    useEffect(() => {
+      setIsEditing(false);
+    }, [location.pathname]);
+
+    const canEdit = !selfManaged && can('UPDATE_SETTINGS') && !mergedProps.loadingInitial;
+
+    const handleCancelEdit = () => {
+      mergedProps.handleResetChanges?.();
+      setIsEditing(false);
+    };
+
+    const handleSaveClick = async (e) => {
+      const ok = await mergedProps.handleSubmit?.(e);
+      if (ok) {
+        setIsEditing(false);
+      }
+    };
 
     return (
-      <div className="space-y-4">
+      <div className="space-y-5">
         {/* Unified Subpage Header & Breadcrumb */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-slate-200/70 dark:border-slate-800">
-          <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-[var(--border-color)]">
+          <div className="flex flex-wrap items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={() => navigate("/settings")}
-              className="group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/90 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs transition shadow-2xs cursor-pointer border border-slate-200/60 dark:border-slate-700/60"
+              className="group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--surface-2)] hover:border-orange-500/40 text-[var(--text-primary)] font-bold text-xs transition shadow-sm cursor-pointer border border-[var(--border-color)]"
               title="Return to Settings Overview"
             >
-              <ArrowLeft size={14} className="group-hover:-translate-x-0.5 transition-transform" />
+              <ArrowLeft size={14} className="text-[var(--text-secondary)] group-hover:text-orange-500 group-hover:-translate-x-0.5 transition-all" />
               <span>Back to Settings</span>
             </button>
 
-            <span className="text-slate-300 dark:text-slate-700 select-none">/</span>
+            <span className="text-[var(--border-color)] select-none">/</span>
 
-            <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs">
+            <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs min-w-0">
               <button
                 type="button"
                 onClick={() => navigate("/settings")}
-                className="text-slate-500 dark:text-slate-400 hover:text-orange-500 dark:hover:text-orange-400 font-semibold transition cursor-pointer"
+                className="text-[var(--text-secondary)] hover:text-orange-500 font-semibold transition cursor-pointer shrink-0"
               >
                 Settings
               </button>
-              <ChevronRight size={12} className="text-slate-300 dark:text-slate-600 shrink-0" />
-              <span className="font-extrabold text-slate-900 dark:text-white truncate">
+              <ChevronRight size={12} className="text-[var(--text-secondary)] opacity-60 shrink-0" />
+              <span className="font-extrabold text-[var(--text-primary)] truncate">
                 {title}
               </span>
             </nav>
           </div>
+
+          {canEdit && (
+            <div className="flex items-center gap-2 shrink-0">
+              {!isEditing ? (
+                <button
+                  type="button"
+                  onClick={() => setIsEditing(true)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold text-xs shadow-sm shadow-orange-500/20 transition cursor-pointer"
+                >
+                  <Edit3 size={13} />
+                  <span>Edit</span>
+                </button>
+              ) : (
+                <>
+                  <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-orange-500/25 bg-orange-500/10 px-2.5 py-1 text-[11px] font-bold text-orange-600 dark:text-orange-400">
+                    Editing Mode
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleCancelEdit}
+                    disabled={mergedProps.saving}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--border-color)] bg-[var(--surface-2)] hover:border-rose-500/40 text-[var(--text-primary)] font-bold text-xs transition cursor-pointer disabled:opacity-50"
+                  >
+                    <X size={13} />
+                    <span>Cancel</span>
+                  </button>
+                </>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Setting Page Component Body */}
@@ -112,27 +161,44 @@ const withSettingsWrapper = (
         ) : (
           <Component
             {...mergedProps}
+            isEditing={selfManaged ? true : isEditing}
+            canEdit={canEdit}
+            onStartEdit={() => setIsEditing(true)}
             onNavigateToSyllabus={() => navigate("/settings/syllabus")}
           />
         )}
 
-        {/* Standardized Bottom Save Bar for Non-Self-Managed Forms (Hidden for students) */}
-        {!selfManaged && can('UPDATE_SETTINGS') && !mergedProps.loadingInitial && (
-          <div className="flex justify-end pt-5 border-t border-slate-100 dark:border-slate-800">
-            <button
-              onClick={mergedProps.handleSubmit}
-              type="button"
-              disabled={mergedProps.saving}
-              className="flex items-center gap-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 disabled:opacity-60 text-white font-bold py-3 px-6 rounded-xl shadow-lg shadow-orange-500/25 text-xs transition cursor-pointer"
-            >
-              {mergedProps.saving ? (
-                <SpinnerLoader size="xs" tone="white" text="Saving Changes..." />
-              ) : (
-                <>
-                  <Save size={14} /> Save Configuration
-                </>
-              )}
-            </button>
+        {/* Standardized Bottom Save Bar — Visible only in Edit Mode */}
+        {canEdit && isEditing && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-orange-500/25 bg-[var(--surface-2)]/80 px-4 py-3.5 sm:px-5">
+            <p className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+              <CheckCircle2 size={14} className="shrink-0 text-orange-500" aria-hidden="true" />
+              <span>Changes sync across school headers, portals, and generated documents.</span>
+            </p>
+            <div className="ml-auto flex items-center gap-2">
+              <button
+                onClick={handleCancelEdit}
+                type="button"
+                disabled={mergedProps.saving}
+                className="inline-flex items-center gap-1.5 border border-[var(--border-color)] bg-[var(--surface-1)] hover:border-rose-500/40 disabled:opacity-50 text-[var(--text-primary)] font-bold py-2.5 px-4 rounded-xl text-xs transition cursor-pointer"
+              >
+                <X size={14} /> Cancel
+              </button>
+              <button
+                onClick={handleSaveClick}
+                type="button"
+                disabled={mergedProps.saving}
+                className="inline-flex items-center gap-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 disabled:opacity-60 text-white font-bold py-2.5 px-5 rounded-xl shadow-md shadow-orange-500/20 text-xs transition cursor-pointer"
+              >
+                {mergedProps.saving ? (
+                  <SpinnerLoader size="xs" tone="white" text="Saving Changes..." />
+                ) : (
+                  <>
+                    <Save size={14} /> Save Configuration
+                  </>
+                )}
+              </button>
+            </div>
           </div>
         )}
       </div>
@@ -356,6 +422,16 @@ export const settingPageRoutes = [
     title: "Role & Permission Governance",
   },
   {
+    path: "audit-logs",
+    module: 'audit-logs',
+    action: 'VIEW_AUDIT_LOGS',
+    Component: withSettingsWrapper(AuditLogList, {
+      selfManaged: true,
+      title: "Security Audit Logs",
+    }),
+    title: "Security Audit Logs",
+  },
+  {
     path: "access",
     module: 'role-access',
     Component: withSettingsWrapper(RoleAndAccessSettings, {
@@ -389,6 +465,7 @@ const Settings = () => {
   const { hasModule } = useRoleAccess();
   const canReadSettings = hasModule("settings");
   const [settings, setSettings] = useState({});
+  const [savedSettings, setSavedSettings] = useState({});
   const [isSaving, setSaving] = useState(false);
   const [isLoadingInitial, setLoadingInitial] = useState(true);
 
@@ -413,8 +490,9 @@ const Settings = () => {
       .get("/erp/settings")
       .then((res) => {
         if (res.data?.settings) {
-          setSettings((prev) => ({ ...prev, ...res.data.settings }));
           const s = res.data.settings;
+          setSettings((prev) => ({ ...prev, ...s }));
+          setSavedSettings((prev) => ({ ...prev, ...s }));
           const campus = setGlobalCampusAddress(s);
           updateBranding({
             schoolName: s.schoolName,
@@ -431,6 +509,21 @@ const Settings = () => {
   useEffect(() => {
     refreshSettings();
   }, [refreshSettings]);
+
+  const syncSavedSettings = useCallback((fields) => {
+    setSavedSettings((prev) => ({ ...prev, ...fields }));
+  }, []);
+
+  const handleResetChanges = useCallback(() => {
+    setSettings(savedSettings);
+    const campus = setGlobalCampusAddress(savedSettings);
+    updateBranding({
+      schoolName: savedSettings.schoolName,
+      schoolLogo: savedSettings.companyLogo || savedSettings.schoolLogo || "",
+      schoolMotto: savedSettings.schoolMotto,
+      schoolAddress: campus?.label || "",
+    });
+  }, [savedSettings, updateBranding]);
 
   // Global change handler for input controls
   const handleChange = useCallback((e) => {
@@ -467,7 +560,7 @@ const Settings = () => {
               missing.length > 3 ? ` (+${missing.length - 3} more)` : ""
             }`
           );
-          return;
+          return false;
         }
       }
 
@@ -484,10 +577,12 @@ const Settings = () => {
         } = settings;
 
         const res = await api.put("/erp/settings", cleanSettings);
-        toast.success("Settings saved successfully!");
+        if (res.data?.success === false) return false;
+        toast.success(res.data?.message || "Settings saved successfully!");
 
         if (res.data?.settings) {
           setSettings((prev) => ({ ...prev, ...res.data.settings }));
+          setSavedSettings((prev) => ({ ...prev, ...res.data.settings }));
           const campus = setGlobalCampusAddress(res.data.settings);
           updateBranding({
             schoolName: res.data.settings.schoolName,
@@ -498,9 +593,13 @@ const Settings = () => {
             schoolMotto: res.data.settings.schoolMotto,
             schoolAddress: campus?.label || "",
           });
+        } else {
+          setSavedSettings(settings);
         }
+        return true;
       } catch (err) {
         notifyApiError(err, "Failed to save settings.");
+        return false;
       } finally {
         setSaving(false);
       }
@@ -508,42 +607,20 @@ const Settings = () => {
     [location.pathname, settings, updateBranding]
   );
 
-  // Derive dynamic breadcrumbs based on active sub-route
-  const breadcrumbData = useMemo(() => {
-    const currentSubPath = location.pathname
-      .replace(/^\/settings\/?/, "")
-      .toLowerCase();
-    if (!currentSubPath) {
-      return ["Settings"];
-    }
-
-    const matchedRoute = settingPageRoutes.find(
-      (r) => r.path && r.path.toLowerCase() === currentSubPath
-    );
-
-    const subTitle =
-      matchedRoute?.title ||
-      currentSubPath
-        .split("-")
-        .map((s) => s.charAt(0).toUpperCase() + s.slice(1))
-        .join(" ");
-
-    return [{ label: "Settings", path: "/settings" }, subTitle];
-  }, [location.pathname]);
-
-
   const outletContext = {
     settings,
     setSettings,
     handleChange,
     handleSubmit,
+    handleResetChanges,
+    syncSavedSettings,
     saving: isSaving,
     loadingInitial: isLoadingInitial,
     refreshSettings,
   };
 
   return (
-    <div className="p-3.5 sm:p-4 min-h-full bg-[var(--surface-1)] border border-[var(--border-soft)] rounded-2xl shadow-xs space-y-4">
+    <div className="p-3.5 sm:p-5 min-h-full bg-[var(--surface-1)] border border-[var(--border-color)] rounded-2xl shadow-sm space-y-5">
       {outlet ? <Outlet context={outletContext} /> : <SettingsOverview />}
     </div>
   );

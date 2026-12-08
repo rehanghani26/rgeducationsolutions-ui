@@ -41,7 +41,7 @@ const columns = {
   careerInterest: [],
   parentName: ['guardian', 'guardianName', 'parent'],
   parentContact: ['parentPhone', 'parentNumber', 'guardianContact', 'guardianPhone'],
-  parentEmail: ['guardianEmail'],
+  parentEmail: ['guardianEmail', 'parentEmailAddress', 'guardianEmailAddress'],
   fatherName: [],
   fatherOccupation: [],
   fatherOrganization: ['fatherOrg', 'fatherCompany'],
@@ -49,7 +49,6 @@ const columns = {
   motherContact: ['motherPhone', 'motherMobile'],
   motherOccupation: [],
   guardianRelation: ['relationship'],
-  guardianAddress: [],
   aadhaarNumber: ['aadhaar', 'aadhar', 'aadharNumber', 'aadhaarNo', 'aadharNo', 'adharNumber', 'adharNo'],
   documents: [],
   academicHistory: [],
@@ -63,15 +62,14 @@ const columns = {
 
 const studentImportHeaders = Object.keys(columns);
 const addressColumns = getImportPostalColumns();
-const guardianAddressColumns = getImportPostalColumns('guardian');
 export const studentTemplateHeaders = [
   'firstName', 'lastName', 'classId', 'sectionId', 'dob', 'gender', 'isLegacyStudent',
   'admissionDate', 'joiningDate', 'contactNumber', 'email', 'password', 'parentName', 'parentContact',
   'parentEmail', 'fatherName', 'motherName', 'aadhaarNumber', 'address',
-  ...Object.keys(addressColumns), 'guardianAddress', ...Object.keys(guardianAddressColumns),
+  ...Object.keys(addressColumns),
 ];
 const keyFor = (value) => String(value ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
-const headerMap = new Map(Object.entries({ ...columns, ...addressColumns, ...guardianAddressColumns, name: ['studentName'] })
+const headerMap = new Map(Object.entries({ ...columns, ...addressColumns, name: ['studentName'] })
   .flatMap(([key, aliases]) => [key, ...aliases].map((alias) => [keyFor(alias), key])));
 const dateFields = ['dob', 'admissionDate', 'joiningDate', 'transferCertificateDate', 'accountExpiryDate'];
 const boolFields = ['isLegacyStudent', 'forcePasswordChange', 'twoFactorEnabled'];
@@ -94,8 +92,10 @@ export async function studentTemplateWorkbook(classes = [], session) {
   const example = {
     firstName: 'Asha', lastName: 'Sharma', classId: grade?.name || 'Class 1', sectionId: 'Section A',
     isLegacyStudent: false, admissionDate, joiningDate: admissionDate, dob: '2019-08-12', gender: 'Female',
-    contactNumber: '0987654321', email: 'asha@example.test', parentName: 'Maya Sharma', fatherName: 'Dev Sharma',
-    addressLine1: '12 School Road', city: 'Pune', state: 'Maharashtra', postalCode: '411001', country: 'India',
+    contactNumber: '0987654321', email: 'asha@example.test', parentName: 'Maya Sharma',
+    parentContact: '0987654320', parentEmail: 'maya.sharma@example.test', fatherName: 'Dev Sharma', motherName: 'Maya Sharma',
+    address: '12 School Road, Near Main Gate, Pune, Maharashtra, 411001',
+    addressLine1: '12 School Road', addressLine2: 'Near Main Gate', city: 'Pune', state: 'Maharashtra', postalCode: '411001',
   };
   const widths = studentTemplateHeaders.map((key) => Math.max(key.length + 4, 19));
   const blankRow = studentTemplateHeaders.map((key) =>
@@ -119,7 +119,8 @@ export async function studentTemplateWorkbook(classes = [], session) {
     ['isLegacyStudent', 'Use TRUE or FALSE. A blank cell means FALSE.'],
     ['gender', 'Use Male, Female, or Other.'],
     ['Phone and Aadhaar', 'Format these columns as Text to preserve leading zeroes.'],
-    ['Addresses', 'Use address and guardianAddress for full text, postal columns for separate parts, or both. Format postal codes as Text.'],
+    ['Addresses', 'Use address for full text, postal columns (addressLine1, addressLine2, city, state, postalCode) for separate parts, or both. Format postalCode as Text.'],
+    ['parentEmail', 'Optional. Enter the primary parent or guardian email address for notifications and records.'],
     ['email', 'Leave blank to generate the student login email. Use a unique address when filling this column.'],
     ['password', 'Optional. Enter a student login password of at least 6 characters. Use Text format. Leave it blank to generate one.'],
     ['Admission and roll numbers', 'The portal assigns these when you import.'],
@@ -211,7 +212,6 @@ function normalizeStudentRow(raw, date1904, classes) {
   return {
     ...values,
     ...readImportAddress(raw),
-    ...readImportAddress(raw, { prefix: 'guardian', name: 'Guardian address' }),
     firstName,
     lastName,
     classId: cls.id,
@@ -221,6 +221,7 @@ function normalizeStudentRow(raw, date1904, classes) {
     parentName: values.parentName || values.fatherName || '',
     isLegacyStudent: values.isLegacyStudent ?? false,
     email: normalizeEmail(values.email),
+    parentEmail: normalizeEmail(values.parentEmail),
   };
 }
 

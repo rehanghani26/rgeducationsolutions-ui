@@ -27,8 +27,8 @@ import {
   Building2,
   BadgeCheck,
   Bell,
+  Megaphone,
   BarChart3,
-  Shield,
   Video,
   NotebookPen,
   UserCog,
@@ -68,6 +68,13 @@ export const NAV_SECTIONS = [
         icon:       User,
         roles:      [...ALL_STAFF, ROLES.STUDENT, ROLES.PARENT],
         permission: 'profile',
+      },
+      {
+        name:       'Notice Board',
+        path:       ROUTES.NOTICES,
+        icon:       Megaphone,
+        roles:      [...ALL_STAFF, ROLES.STUDENT, ROLES.PARENT],
+        permission: 'notifications',
       },
       {
         name:       'Students',
@@ -250,13 +257,6 @@ export const NAV_SECTIONS = [
         permission: 'user-management',
       },
       {
-        name:       'Audit Logs',
-        path:       ROUTES.AUDIT_LOGS,
-        icon:       Shield,
-        roles:      [ROLES.SUPER_ADMIN],
-        permission: 'audit-logs',
-      },
-      {
         name:       'Password Requests',
         path:       ROUTES.PASSWORD_REQUESTS,
         icon:       KeyRound,
@@ -293,7 +293,6 @@ export const filterNavForUser = (user, canManageHostel) => {
     .map((section) => ({
       ...section,
       items: section.items.filter((item) => {
-        if (item.path === ROUTES.AUDIT_LOGS) return canAccessButton(user, 'VIEW_AUDIT_LOGS');
         if (item.path === ROUTES.PASSWORD_REQUESTS) return canAccessButton(user, 'REVIEW_PASSWORD_REQUESTS');
         if (item.path === ROUTES.USER_MANAGEMENT) return canAccessButton(user, 'VIEW_STAFF_ACCOUNTS');
         if (item.permission === 'hostel') return Boolean(canManageHostel) && hasModuleAccess(user, 'hostel');
@@ -311,5 +310,6 @@ export const filterNavForUser = (user, canManageHostel) => {
  */
 export const isNavActive = (pathname, path) => {
   if (path === ROUTES.DASHBOARD) return pathname === ROUTES.DASHBOARD;
+  if (path === ROUTES.SETTINGS && pathname.startsWith(ROUTES.PASSWORD_REQUESTS)) return false;
   return pathname === path || pathname.startsWith(`${path}/`);
 };

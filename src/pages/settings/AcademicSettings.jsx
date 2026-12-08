@@ -2,7 +2,7 @@ import React from "react";
 import { Award } from "lucide-react";
 import { Input, SwitchInput } from '../../components/ui/FormControls.jsx';
 
-const AcademicSettings = ({ settings = {}, handleChange }) => {
+const AcademicSettings = ({ settings = {}, handleChange, isEditing = false }) => {
   return (
     <div className="space-y-6 max-w-3xl">
       <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
@@ -30,14 +30,18 @@ const AcademicSettings = ({ settings = {}, handleChange }) => {
                 name="defaultPassingPercentage"
                 value={settings?.defaultPassingPercentage ?? ""}
                 onChange={handleChange}
+                readOnly={!isEditing}
+                readOnlyDisplay={!isEditing}
                 min="0"
                 max="100"
                 placeholder="e.g. 40"
                 className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm font-bold"
               />
-              <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 dark:text-slate-400">
-                %
-              </span>
+              {isEditing && (
+                <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 dark:text-slate-400">
+                  %
+                </span>
+              )}
             </div>
           </div>
 
@@ -53,6 +57,8 @@ const AcademicSettings = ({ settings = {}, handleChange }) => {
               name="gradePointScale"
               value={settings?.gradePointScale ?? ""}
               onChange={handleChange}
+              readOnly={!isEditing}
+              readOnlyDisplay={!isEditing}
               step="0.1"
               min="1"
               max="10"
@@ -68,6 +74,7 @@ const AcademicSettings = ({ settings = {}, handleChange }) => {
             name="enableGradeDistribution"
             checked={Boolean(settings?.enableGradeDistribution)}
             onChange={handleChange}
+            disabled={!isEditing}
             id="enableGradeDistribution"
             className="shrink-0"
           />

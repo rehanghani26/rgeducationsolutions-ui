@@ -24,7 +24,7 @@ const fieldGuide = [
   ['Class and section', 'Use the names, codes, or IDs listed in the workbook. Blank class uses Class 1 if offered, otherwise the first configured class. Blank section uses Section A.'],
   ['Legacy and dates', 'Use true or false for isLegacyStudent. Blank means false. Use YYYY-MM-DD or an Excel date. Admission and joining dates can differ.'],
   ['Student login password', 'Use the password column to enter at least 6 characters. Format it as Text in Excel. A blank cell gets a generated password.'],
-  ['Addresses', 'Use address and guardianAddress for full text, or fill in the postal columns. Format postal codes as Text in Excel.'],
+  ['Addresses', 'Use address for full text, or fill in the separate address columns (addressLine1, addressLine2, city, state, postalCode). Format postalCode as Text in Excel.'],
   ['Documents and history', 'Optional documents and academicHistory cells accept JSON arrays. Documents use name and url. History entries use school, class, year, and percentage.'],
   ['Identifiers', 'Admission and roll numbers are assigned on import. In Excel, format phone and Aadhaar columns as Text to preserve leading zeroes.'],
 ];
@@ -44,13 +44,20 @@ function RowIssues({ issues }) {
 }
 
 function ImportPreview({ students, issues, importing, canImport, onSubmit }) {
-  const rows = students.slice(0, 8).map(({ number, student }) => ({
-    number,
-    student,
-    address: formatStoredAddress(student.address),
-    guardianAddress: formatStoredAddress(student.guardianAddress),
-  }));
-  const previewColumns = ['Row', 'Student', 'Class and section', 'Legacy', 'Admission', 'Joining', 'Address', 'Guardian address'];
+  const rows = students.slice(0, 8).map(({ number, student }) => {
+    const details = typeof student.address === 'object' && student.address ? student.address : null;
+    return {
+      number,
+      student,
+      address: formatStoredAddress(student.address),
+      addressLine1: details?.addressLine1 || '',
+      addressLine2: details?.addressLine2 || '',
+      city: details?.city || '',
+      state: details?.state || '',
+      postalCode: details?.postalCode || '',
+    };
+  });
+  const previewColumns = ['Row', 'Student', 'Class and section', 'Parent email', 'Admission', 'Joining', 'Address', 'Address line 1', 'Address line 2', 'City', 'State', 'Postal code'];
   return (
     <section className={`${panel} space-y-3`} aria-labelledby="student-import-preview">
       <div className="flex flex-wrap items-baseline justify-between gap-1">
@@ -66,21 +73,25 @@ function ImportPreview({ students, issues, importing, canImport, onSubmit }) {
               <thead className="bg-slate-50 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
                 <tr>
                   {previewColumns.map((label, index) => (
-                    <th scope="col" key={label} className={`px-2.5 py-2 sm:px-3.5 ${index === 4 || index === 5 ? 'hidden md:table-cell' : ''}`}>{label}</th>
+                    <th scope="col" key={label} className={`whitespace-nowrap px-2.5 py-2 sm:px-3.5 ${index === 4 || index === 5 ? 'hidden md:table-cell' : ''}`}>{label}</th>
                   ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
-                {rows.map(({ number, student, address, guardianAddress }) => (
+                {rows.map(({ number, student, address, addressLine1, addressLine2, city, state, postalCode }) => (
                   <tr key={number}>
                     <td className="px-2.5 py-2 text-slate-600 sm:px-3.5 dark:text-slate-300">{number}</td>
                     <th scope="row" className="break-words px-2.5 py-2 font-semibold sm:px-3.5">{student.firstName} {student.lastName}</th>
                     <td className="px-2.5 py-2 sm:px-3.5">{student.class} · {student.section}</td>
-                    <td className="px-2.5 py-2 sm:px-3.5">{student.isLegacyStudent ? 'Yes' : 'No'}</td>
+                    <td className="break-words px-2.5 py-2 sm:px-3.5">{student.parentEmail || '—'}</td>
                     <td className="hidden px-3.5 py-2 tabular-nums md:table-cell">{student.admissionDate || '—'}</td>
                     <td className="hidden px-3.5 py-2 tabular-nums md:table-cell">{student.joiningDate || '—'}</td>
                     <td className="min-w-40 break-words px-2.5 py-2 sm:px-3.5">{address || '—'}</td>
-                    <td className="min-w-40 break-words px-2.5 py-2 sm:px-3.5">{guardianAddress || '—'}</td>
+                    <td className="min-w-32 break-words px-2.5 py-2 sm:px-3.5">{addressLine1 || '—'}</td>
+                    <td className="min-w-28 break-words px-2.5 py-2 sm:px-3.5">{addressLine2 || '—'}</td>
+                    <td className="px-2.5 py-2 sm:px-3.5">{city || '—'}</td>
+                    <td className="px-2.5 py-2 sm:px-3.5">{state || '—'}</td>
+                    <td className="px-2.5 py-2 tabular-nums sm:px-3.5">{postalCode || '—'}</td>
                   </tr>
                 ))}
               </tbody>

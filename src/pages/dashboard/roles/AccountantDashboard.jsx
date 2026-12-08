@@ -4,6 +4,7 @@ import StatCard from "../components/StatCard.jsx";
 import api from "../../../services/api.js";
 import { formatCurrency } from "../../../utils";
 import { Skeleton } from "../../../components/ui/Loader.jsx";
+import LatestNoticesWidget from "../../../components/notices/LatestNoticesWidget.jsx";
 
 const AccountantDashboard = () => {
   const [finance, setFinance] = useState(null);
@@ -75,6 +76,8 @@ const AccountantDashboard = () => {
         />
       </div>
       )}
+
+      <LatestNoticesWidget title="Accounts & School Notices" limit={4} />
     </div>
   );
 };

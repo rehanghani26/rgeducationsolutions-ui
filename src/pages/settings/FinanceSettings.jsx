@@ -2,7 +2,7 @@ import React from "react";
 import { DollarSign } from "lucide-react";
 import { Input, SwitchInput } from '../../components/ui/FormControls.jsx';
 
-const FinanceSettings = ({ settings = {}, handleChange }) => {
+const FinanceSettings = ({ settings = {}, handleChange, isEditing = false }) => {
   return (
     <div className="space-y-6 max-w-3xl">
       <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
@@ -29,6 +29,8 @@ const FinanceSettings = ({ settings = {}, handleChange }) => {
               name="currencySymbol"
               value={settings?.currencySymbol ?? ""}
               onChange={handleChange}
+              readOnly={!isEditing}
+              readOnlyDisplay={!isEditing}
               placeholder="e.g. ₹ or $"
               className="w-full max-w-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 font-bold text-sm"
             />
@@ -47,14 +49,18 @@ const FinanceSettings = ({ settings = {}, handleChange }) => {
                 name="lateFeesPercentage"
                 value={settings?.lateFeesPercentage ?? ""}
                 onChange={handleChange}
+                readOnly={!isEditing}
+                readOnlyDisplay={!isEditing}
                 min="0"
                 step="0.5"
                 placeholder="e.g. 5"
                 className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 font-bold text-sm"
               />
-              <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 dark:text-slate-400">
-                %
-              </span>
+              {isEditing && (
+                <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 dark:text-slate-400">
+                  %
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -65,6 +71,7 @@ const FinanceSettings = ({ settings = {}, handleChange }) => {
             name="enableInstallmentPayment"
             checked={Boolean(settings?.enableInstallmentPayment)}
             onChange={handleChange}
+            disabled={!isEditing}
             id="enableInstallmentPayment"
             className="shrink-0"
           />
@@ -85,6 +92,7 @@ const FinanceSettings = ({ settings = {}, handleChange }) => {
               name="enableAutoReminder"
               checked={Boolean(settings?.enableAutoReminder)}
               onChange={handleChange}
+              disabled={!isEditing}
               id="enableAutoReminder"
               className="shrink-0"
             />
@@ -111,14 +119,18 @@ const FinanceSettings = ({ settings = {}, handleChange }) => {
                 name="reminderDaysBefore"
                 value={settings?.reminderDaysBefore ?? ""}
                 onChange={handleChange}
+                readOnly={!isEditing}
+                readOnlyDisplay={!isEditing}
                 min="1"
                 max="30"
                 placeholder="e.g. 5"
                 className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 font-bold text-sm"
               />
-              <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 dark:text-slate-400">
-                days
-              </span>
+              {isEditing && (
+                <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 dark:text-slate-400">
+                  days
+                </span>
+              )}
             </div>
           </div>
         </div>

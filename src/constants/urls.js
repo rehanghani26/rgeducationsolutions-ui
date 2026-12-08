@@ -120,6 +120,23 @@ export const ERP_URLS = {
   DASHBOARD: '/dashboard',
 };
 
+// ─── Library & Circulation ────────────────────────────────────────────────────
+export const LIBRARY_URLS = {
+  WORKSPACE:       '/erp/library/workspace',
+  BOOKS:           '/erp/library/books',
+  BOOK_BY_ID:      (id) => `/erp/library/books/${id}`,
+  BOOK_STATUS:     (id) => `/erp/library/books/${id}/status`,
+  BORROWERS:       '/erp/library/borrowers',
+  STUDENT_LIBRARY: (studentId) => `/erp/library/students/${studentId}`,
+  ISSUES:          '/erp/library/issues',
+  ISSUE:           '/erp/library/issue',
+  RETURN:          (id) => `/erp/library/issues/${id}/return`,
+  RENEW:           (id) => `/erp/library/issues/${id}/renew`,
+  FINE:            (id) => `/erp/library/issues/${id}/fine`,
+  HISTORY:         '/erp/library/history',
+  SETTINGS:        '/erp/library/settings',
+};
+
 // ─── Online Classes ───────────────────────────────────────────────────────────
 export const ONLINE_CLASS_URLS = {
   BASE:      '/online-classes',
@@ -187,6 +204,21 @@ export const LEAVE_URLS = {
   ACTIVE_ON_DATE: '/leaves/active-on-date',
 };
 
+// ─── Notices ──────────────────────────────────────────────────────────────────
+export const NOTICE_URLS = {
+  BASE:        '/notices',
+  ROLES:       '/notices/roles',
+  TIMELINE:    '/notices/timeline',
+  BY_ID:       (id) => `/notices/${id}`,
+  PIN:         (id) => `/notices/${id}/pin`,
+  ARCHIVE:     (id) => `/notices/${id}/archive`,
+  RESTORE:     (id) => `/notices/${id}/restore`,
+  PUBLISH:     (id) => `/notices/${id}/publish`,
+  NOTIFY:      (id) => `/notices/${id}/notify`,
+  READ:        (id) => `/notices/${id}/read`,
+  ACKNOWLEDGE: (id) => `/notices/${id}/acknowledge`,
+};
+
 // ─── Notifications ────────────────────────────────────────────────────────────
 export const NOTIFICATION_URLS = {
   BASE:             '/notifications',
@@ -218,6 +250,7 @@ export const API_URLS = {
   SYLLABUS:       SYLLABUS_URLS,
   ATTENDANCE:     ATTENDANCE_URLS,
   LEAVES:         LEAVE_URLS,
+  NOTICES:        NOTICE_URLS,
   NOTIFICATIONS:  NOTIFICATION_URLS,
   AUDIT_LOGS:     AUDIT_LOG_URLS,
   ERP:            ERP_URLS,

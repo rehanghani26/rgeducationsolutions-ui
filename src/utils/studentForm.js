@@ -1,4 +1,4 @@
-import { addressValue } from "./addressReference.js";
+import { addressValue, formatAddressLine, formatStoredAddress } from "./addressReference.js";
 import { dateOnly } from './formatters.js';
 
 export const currentAcademicYear = (now = new Date()) => {
@@ -22,6 +22,7 @@ export function emptyStudentForm() {
     firstName: '', lastName: '', gender: 'Male', dob: '', bloodGroup: '',
     nationality: 'Indian', motherTongue: 'Hindi', studentCategory: 'General',
     contactNumber: '', alternatePhone: '', address: '',
+    addressLine1: '', addressLine2: '', city: '', state: '', postalCode: '', addressDetails: null,
     classId: '', class: '', className: '', sectionId: '', section: '', sectionName: '',
     academicYear: currentAcademicYear(), sessionId: null, isLegacyStudent: false,
     admissionDate: today(), joiningDate: today(), admissionType: 'New Admission',
@@ -41,7 +42,36 @@ export function emptyStudentForm() {
 }
 
 export const normalizeEmail = (value) => (value || '').trim().toLowerCase();
+export const realParentEmail = (value) => {
+  const email = normalizeEmail(value);
+  return email && !email.endsWith('@parent.school.local') ? email : '';
+};
 export const isLegacyStudent = (value) => value === true || value === 'true';
+
+export function studentAddressFields(source) {
+  const raw = typeof source === 'string' ? source : addressValue(source);
+  const details = typeof raw === 'object' && raw
+    ? raw
+    : (source?.addressDetails && typeof source.addressDetails === 'object' ? source.addressDetails : null);
+  const fallbackLabel = formatStoredAddress(raw || source?.address);
+  const hasParts = Boolean(
+    details && (details.addressLine1 || details.addressLine2 || details.city || details.state || details.postalCode)
+  );
+  const addressLine1 = source?.addressLine1 ?? (hasParts ? (details.addressLine1 || '') : fallbackLabel);
+  const addressLine2 = source?.addressLine2 ?? details?.addressLine2 ?? '';
+  const city = source?.city ?? details?.city ?? '';
+  const state = source?.state ?? details?.state ?? '';
+  const postalCode = source?.postalCode ?? details?.postalCode ?? '';
+  return {
+    address: fallbackLabel || formatAddressLine(addressLine1, addressLine2, city, state, postalCode),
+    addressDetails: details || null,
+    addressLine1,
+    addressLine2,
+    city,
+    state,
+    postalCode,
+  };
+}
 
 const recordId = (value) => value?._id || value?.id || (typeof value === 'object' ? '' : value) || '';
 const pickFields = (fields, source) => Object.fromEntries(
@@ -67,7 +97,7 @@ export function studentToForm(student) {
     lastName: student.lastName ?? lastNames.join(' '),
     gender: { female: 'Female', other: 'Other' }[gender] || 'Male',
     bloodGroup: String(student.bloodGroup || '').trim().toUpperCase(),
-    address: addressValue(student),
+    ...studentAddressFields(student),
     guardianAddress: addressValue(student, 'guardianAddress'),
     classId: recordId(student.classId) || (className === 'N/A' ? '' : className),
     class: className === 'N/A' ? '' : className, className: className === 'N/A' ? '' : className,
@@ -82,7 +112,7 @@ export function studentToForm(student) {
     isLegacyStudent: isLegacyStudent(student.isLegacyStudent),
     parentName: student.parentName || parent.name || student.guardianName || student.fatherName || '',
     parentContact: student.parentContact || parent.phone || student.guardianPhone || student.emergencyContact || student.contactNumber || '',
-    parentEmail: student.parentEmail || parent.email || student.guardianEmail || '',
+    parentEmail: realParentEmail(student.parentEmail) || realParentEmail(parent.email) || realParentEmail(student.guardianEmail),
     contactNumber: student.contactNumber || student.phone || student.mobileNumber || '',
     alternatePhone: student.alternatePhone || student.altPhone || '',
     aadhaarNumber: String(student.aadhaarNumber || student.aadharNumber || student.aadhaarNo || student.aadharNo || ''),
@@ -108,6 +138,37 @@ export function studentFormPayload(form, editing = false) {
     }
   }
   payload.email = normalizeEmail(form.email);
+  payload.parentEmail = normalizeEmail(form.parentEmail);
+  const addressParts = {
+    addressLine1: payload.addressLine1 || '',
+    addressLine2: payload.addressLine2 || '',
+    city: payload.city || '',
+    state: payload.state || '',
+    postalCode: payload.postalCode || '',
+  };
+  if (Object.values(addressParts).some(Boolean)) {
+    const existing = form.addressDetails && typeof form.addressDetails === 'object' ? form.addressDetails : null;
+    const sameParts = existing && ['addressLine1', 'addressLine2', 'city', 'state', 'postalCode']
+      .every((key) => String(existing[key] || '').trim() === addressParts[key]);
+    const label = (sameParts && existing.label) || formatAddressLine(
+      addressParts.addressLine1, addressParts.addressLine2, addressParts.city, addressParts.state, addressParts.postalCode
+    );
+    payload.address = label;
+    payload.addressDetails = {
+      ...addressParts,
+      country: sameParts ? (existing.country || '') : '',
+      label,
+      location: sameParts ? (existing.location || null) : null,
+    };
+  } else {
+    payload.address = '';
+    payload.addressDetails = null;
+  }
+  delete payload.addressLine1;
+  delete payload.addressLine2;
+  delete payload.city;
+  delete payload.state;
+  delete payload.postalCode;
   payload.name = [payload.firstName, payload.lastName].filter(Boolean).join(' ');
   payload.isLegacyStudent = isLegacyStudent(form.isLegacyStudent);
   for (const key of ['dob', 'admissionDate', 'joiningDate', 'transferCertificateDate', 'accountExpiryDate']) {

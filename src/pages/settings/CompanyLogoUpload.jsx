@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { ImagePlus, Loader2, Trash2, UploadCloud, X } from "lucide-react";
+import { ImagePlus, Trash2, UploadCloud, X } from "lucide-react";
 import { toast } from "react-toastify";
 import api from "../../services/api.js";
 import { useSchoolBranding } from "../../context/SchoolBrandingContext.jsx";
@@ -29,6 +29,14 @@ const CompanyLogoUpload = ({ companyLogo, onLogoChange }) => {
       setPreviewUrl(companyLogo || "");
     }
   }, [companyLogo, selectedFile]);
+
+  useEffect(() => {
+    return () => {
+      if (previewUrl && previewUrl.startsWith("blob:")) {
+        URL.revokeObjectURL(previewUrl);
+      }
+    };
+  }, [previewUrl]);
 
   const validateFile = (file) => {
     if (!allowedTypes.includes(file.type)) {
@@ -126,13 +134,13 @@ const CompanyLogoUpload = ({ companyLogo, onLogoChange }) => {
   };
 
   return (
-    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-4 space-y-4">
+    <div className="bg-[var(--surface-1)] border border-[var(--border-color)] rounded-2xl p-4 space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h4 className="font-extrabold text-sm text-slate-900 dark:text-white">
+          <h4 className="font-extrabold text-sm text-[var(--text-primary)]">
             Company Logo
           </h4>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-[11px] text-[var(--text-secondary)] mt-1">
             JPG, PNG, SVG, WEBP up to 5MB
           </p>
         </div>
@@ -156,8 +164,8 @@ const CompanyLogoUpload = ({ companyLogo, onLogoChange }) => {
         onDrop={handleDrop}
         className={`border-2 border-dashed rounded-xl p-5 text-center transition ${
           isDragging
-            ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-950"
-            : "border-slate-300 dark:border-slate-600"
+            ? "border-orange-500 bg-orange-500/10"
+            : "border-[var(--border-color)] bg-[var(--surface-2)]/40"
         }`}
       >
         {previewUrl ? (
@@ -165,22 +173,22 @@ const CompanyLogoUpload = ({ companyLogo, onLogoChange }) => {
             <img
               src={previewUrl}
               alt="Company logo preview"
-              className="h-20 max-w-[220px] object-contain rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-2"
+              className="h-20 max-w-[220px] object-contain rounded-lg bg-white dark:bg-stone-900 border border-[var(--border-color)] p-2"
             />
-            <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+            <p className="text-xs font-semibold text-[var(--text-secondary)]">
               {isLocalPreview ? "Preview ready to upload" : "Current company logo"}
             </p>
           </div>
         ) : (
           <div className="space-y-2">
-            <ImagePlus size={26} className="mx-auto text-indigo-600" />
-            <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+            <ImagePlus size={26} className="mx-auto text-orange-500" />
+            <p className="text-xs font-semibold text-[var(--text-secondary)]">
               Drop your company logo here
             </p>
           </div>
         )}
 
-        <label className="inline-flex items-center gap-2 mt-4 px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold cursor-pointer">
+        <label className="inline-flex items-center gap-2 mt-4 px-4 py-2 rounded-lg bg-[var(--surface-2)] border border-[var(--border-color)] hover:border-orange-500/50 text-xs font-bold text-[var(--text-primary)] cursor-pointer">
           <UploadCloud size={15} />
           Choose Logo
           <Input
@@ -194,13 +202,13 @@ const CompanyLogoUpload = ({ companyLogo, onLogoChange }) => {
 
       {isUploading && (
         <div className="space-y-2">
-          <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+          <div className="h-2 rounded-full bg-[var(--surface-2)] overflow-hidden">
             <div
               className="h-full rounded-full bg-gradient-to-r from-orange-500 to-amber-500 transition-all"
               style={{ width: `${progress}%` }}
             />
           </div>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400 inline-flex items-center gap-1.5">
+          <p className="text-[11px] text-[var(--text-secondary)] inline-flex items-center gap-1.5">
             <SpinnerLoader size="xs" /> Uploading... {progress}%
           </p>
         </div>

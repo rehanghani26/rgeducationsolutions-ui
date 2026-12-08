@@ -44,10 +44,11 @@ import {
   AllHostels,
   HostelDetails,
   CertificatesManagement,
+  NoticeBoardPage,
   NotificationsManagement,
   ReportsManagement,
   reportDefinitions,
-  AuditLogList,
+  // AuditLogList, // Moved to Settings -> Security Audit Logs tab
   Settings,
   settingPageRoutes,
   ProfileSettings,
@@ -134,6 +135,7 @@ const appRoutes = [
   { path: ROUTES.HOSTEL, element: AllHostels, name: 'hostel', module: 'hostel' },
   { path: ROUTES.HOSTEL + '/:hostelId', element: HostelDetails, name: 'hostel-details', module: 'hostel' },
   { path: ROUTES.CERTIFICATES, element: CertificatesManagement, name: 'certificates', module: 'certificates' },
+  { path: ROUTES.NOTICES, element: NoticeBoardPage, name: 'notices', module: 'notifications' },
   { path: ROUTES.NOTIFICATIONS, element: NotificationsManagement, name: 'notifications', module: 'notifications' },
   { path: ROUTES.REPORTS, element: ReportsManagement, name: 'reports', module: 'reports' },
   ...reportDefinitions.map(({ module, path }) => ({
@@ -143,7 +145,7 @@ const appRoutes = [
   // System
   { path: ROUTES.USER_MANAGEMENT, element: AllUsers, name: 'user-management', module: 'user-management', action: 'VIEW_STAFF_ACCOUNTS' },
   { path: ROUTES.USER_DETAIL, element: UserDetails, name: 'user-detail', module: 'user-management', action: 'VIEW_STAFF_ACCOUNTS' },
-  { path: ROUTES.AUDIT_LOGS, element: AuditLogList, name: 'audit-logs', module: 'audit-logs', action: 'VIEW_AUDIT_LOGS' },
+  // Audit Logs moved to Settings -> /settings/audit-logs
   { path: ROUTES.PROFILE, element: ProfileSettings, name: 'profile', module: 'profile' },
   { path: ROUTES.SETTINGS, element: Settings, name: 'settings', children: settingPageRoutes },
 

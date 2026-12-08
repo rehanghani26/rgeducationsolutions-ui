@@ -68,6 +68,7 @@ import {
   GraduationCap,
   BedDouble,
   Bus,
+  BookOpen,
 } from "lucide-react";
 import ActivityTimeline from "../../components/ui/ActivityTimeline.jsx";
 import StatusBadge from "../../components/ui/StatusBadge.jsx";
@@ -80,6 +81,7 @@ import PdfViewerModal from "../../components/ui/PdfViewerModal.jsx";
 import ResetStudentPasswordModal from "./components/ResetStudentPasswordModal.jsx";
 import StudentHostelPlacement from "../hostel/components/HostelPlacement.jsx";
 import StudentTransport from "../transport/components/StudentTransport.jsx";
+import StudentLibraryPanel from "../library/components/StudentLibraryPanel.jsx";
 import {
   getStudentById,
   getStudentActivity,
@@ -124,7 +126,7 @@ const StudentDetails = () => {
   const userRole = user?.role || "";
 
   const isSuperAdmin = [ROLES.SUPER_ADMIN, "superadmin"].includes(userRole);
-  const { can } = useRoleAccess();
+  const { can, hasModule } = useRoleAccess();
   const canSeeCredentials = can('VIEW_STUDENT_CREDENTIALS');
 
   const [searchParams] = useSearchParams();
@@ -549,6 +551,12 @@ const StudentDetails = () => {
       label: "Transport",
       shortLabel: "Transport",
       icon: Bus,
+    }] : []),
+    ...(hasModule("library") ? [{
+      id: "library",
+      label: "Library Books",
+      shortLabel: "Library",
+      icon: BookOpen,
     }] : []),
     {
       id: "id-card",
@@ -1005,6 +1013,9 @@ const StudentDetails = () => {
           {activeTab === "transport" && (
             <StudentTransport studentId={String(student._id || student.id || studentId)} />
           )}
+          {activeTab === "library" && (
+            <StudentLibraryPanel key={studentId} studentId={student._id || student.id || studentId} />
+          )}
 
           {/* ── 1. OVERVIEW TAB ──────────────────────────────────────────── */}
           {activeTab === "overview" && (
@@ -1313,12 +1324,12 @@ const StudentDetails = () => {
                           Parent Email
                         </span>
                         <p className="font-bold text-slate-800 dark:text-slate-100 mt-0.5 truncate font-mono text-[11px] sm:text-xs">
-                          {student.parentEmail ||
-                            student.parentId?.email ||
+                          {(student.parentEmail && !String(student.parentEmail).toLowerCase().endsWith('@parent.school.local') ? student.parentEmail : '') ||
+                            (student.parentId?.email && !String(student.parentId.email).toLowerCase().endsWith('@parent.school.local') ? student.parentId.email : '') ||
                             "—"}
                         </p>
                       </div>
-                      {student.parentEmail && (
+                      {student.parentEmail && !String(student.parentEmail).toLowerCase().endsWith('@parent.school.local') && (
                         <a
                           href={`mailto:${student.parentEmail}`}
                           className="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg bg-orange-50 dark:bg-orange-950/60 text-orange-600 dark:text-orange-400 hover:bg-orange-100 dark:hover:bg-orange-900/40 text-xs font-bold flex items-center gap-1 transition shrink-0"
@@ -2204,8 +2215,10 @@ const StudentDetails = () => {
                     <span className="text-[10px] font-bold text-slate-400 uppercase">
                       Email Address
                     </span>
-                    <p className="font-extrabold text-slate-900 dark:text-white text-xs sm:text-sm font-mono truncate">
-                      {student.parentEmail || "—"}
+                      <p className="font-extrabold text-slate-900 dark:text-white text-xs sm:text-sm font-mono truncate">
+                      {(student.parentEmail && !String(student.parentEmail).toLowerCase().endsWith('@parent.school.local') ? student.parentEmail : '') ||
+                        (student.parentId?.email && !String(student.parentId.email).toLowerCase().endsWith('@parent.school.local') ? student.parentId.email : '') ||
+                        "—"}
                     </p>
                   </div>
                 </div>

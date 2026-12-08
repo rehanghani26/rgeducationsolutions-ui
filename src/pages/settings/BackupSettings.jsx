@@ -2,7 +2,7 @@ import React from "react";
 import { Database } from "lucide-react";
 import { SelectInput, SwitchInput } from '../../components/ui/FormControls.jsx';
 
-const BackupSettings = ({ settings = {}, handleChange }) => {
+const BackupSettings = ({ settings = {}, handleChange, isEditing = false }) => {
   return (
     <div className="space-y-6 max-w-3xl">
       <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
@@ -22,6 +22,7 @@ const BackupSettings = ({ settings = {}, handleChange }) => {
             name="autoBackupEnabled"
             checked={Boolean(settings?.autoBackupEnabled)}
             onChange={handleChange}
+            disabled={!isEditing}
             id="autoBackupEnabled"
             className="shrink-0"
           />
@@ -46,6 +47,7 @@ const BackupSettings = ({ settings = {}, handleChange }) => {
             name="backupFrequency"
             value={settings?.backupFrequency ?? ""}
             onChange={handleChange}
+            readOnly={!isEditing}
             className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
           >
             <option value="">Select frequency</option>
