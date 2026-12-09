@@ -7,7 +7,7 @@ export async function getNotices(params = {}) {
 }
 
 export async function getNoticeRoles() {
-  const { data } = await api.get(NOTICE_URLS.ROLES);
+  const { data } = await api.get(NOTICE_URLS.ROLES, { localErrorUi: true });
   return data?.data && !data?.roles ? data.data : data;
 }
 
