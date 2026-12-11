@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useLayoutEffect } from "react";
 import { Outlet, Link, useLocation, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { logoutUser } from "../store/slices/authSlice.js";
 import { filterNavForUser, isNavActive } from "../config/navigation.js";
+import { hasModuleAccess } from "../config/access.jsx";
 import DashboardHeader from "./DashboardHeader.jsx";
 import ErrorBoundary from "../components/ui/ErrorBoundary.jsx";
 import { Skeleton } from "../components/ui/Loader.jsx";
@@ -68,8 +69,15 @@ const DashboardLayout = () => {
   const [hasAvatarImageError, setAvatarImgError] = useState(false);
 
   const { user } = useSelector((state) => state.auth);
+  const roleAccessState = useSelector((state) => state.roleAccess || {});
+  const canQueryHostel = Boolean(
+    user &&
+    user.role !== "student" &&
+    roleAccessState.permissions &&
+    hasModuleAccess(user, "hostel")
+  );
   const hostelAccess = useHostelData("/access", {
-    enabled: Boolean(user && user.role !== "student"),
+    enabled: canQueryHostel,
     account: user && [user.schoolId, user._id || user.id, user.role].join(":"),
   });
   const dispatch = useDispatch();
@@ -89,6 +97,22 @@ const DashboardLayout = () => {
     setMobileDrawerOpen(false);
   }, [location.pathname]);
 
+  useLayoutEffect(() => {
+    const htmlEl = document.documentElement;
+    const bodyEl = document.body;
+    const prevHtmlOverflow = htmlEl.style.overflow;
+    const prevBodyOverflow = bodyEl.style.overflow;
+
+    window.scrollTo(0, 0);
+    htmlEl.style.overflow = "hidden";
+    bodyEl.style.overflow = "hidden";
+
+    return () => {
+      htmlEl.style.overflow = prevHtmlOverflow;
+      bodyEl.style.overflow = prevBodyOverflow;
+    };
+  }, []);
+
   const { active, sessionId, sessionsLoading, sessionsError } = useAcademicSession();
   const academicYear = active?.sessionName || (sessionsLoading ? "Loading…" : sessionsError ? "Unavailable" : "No active year");
 
@@ -97,7 +121,6 @@ const DashboardLayout = () => {
   }, [refreshBranding]);
 
   // Reactive dynamic role permissions from Redux Toolkit store (zero duplicate API calls)
-  const roleAccessState = useSelector((state) => state.roleAccess || {});
   const navSections = React.useMemo(
     () => filterNavForUser(user, hostelAccess.data?.canManage),
     [user, roleAccessState.permissions, hostelAccess.data?.canManage]
@@ -147,7 +170,7 @@ const DashboardLayout = () => {
 
   return (
     <div
-      className={`flex h-screen overflow-hidden ${bg.page} font-sans ${text.primary}`}
+      className={`dashboard-app-shell fixed inset-0 flex h-[100dvh] w-full overflow-hidden ${bg.page} font-sans ${text.primary}`}
     >
       {/* ── Mobile Drawer Backdrop (always in DOM, CSS controls visibility) ── */}
       <div
@@ -444,7 +467,7 @@ const DashboardLayout = () => {
       </aside>
 
       {/* ── Main Container (Header + Content) ──────────────────────────────── */}
-      <div className="flex h-screen min-w-0 min-h-0 flex-1 flex-col overflow-hidden">
+      <div className="flex h-full min-w-0 min-h-0 flex-1 flex-col overflow-hidden">
         <DashboardHeader account={account} academicYear={academicYear} isAcademicYearLoading={sessionsLoading}
           schoolName={schoolName} navSections={navSections} isSidebarOpen={isSidebarOpen} isMobileDrawerOpen={isMobileDrawerOpen}
           onOpenSidebar={() => setMobileDrawerOpen(true)} onLogout={handleLogout} />

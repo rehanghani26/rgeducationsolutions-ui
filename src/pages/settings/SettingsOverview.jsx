@@ -307,8 +307,10 @@ const SettingsOverview = () => {
     .toLowerCase()
     .replace(/_/g, "-");
   const isStudent = userRole === "student";
-  const { hasModule, can } = useRoleAccess();
-  const wizard = useSetupWizard(!isStudent);
+  const { hasModule, can, policy } = useRoleAccess();
+  const canSetupSettings = Boolean(policy && !isStudent && hasModule("settings"));
+  const canReadSessions = Boolean(policy && !isStudent && hasModule("sessions"));
+  const wizard = useSetupWizard(canSetupSettings);
   const [isWizardModalOpen, setWizardModalOpen] = useState(false);
   const [wizardModalMode, setWizardModalMode] = useState("manual");
 
@@ -317,6 +319,10 @@ const SettingsOverview = () => {
   const [isSetupLoading, setSetupLoading] = useState(true);
 
   useEffect(() => {
+    if (!canReadSessions) {
+      setSetupLoading(false);
+      return;
+    }
     const fetchSetupState = async () => {
       try {
         // Try the fast /active endpoint first, fall back to full list
@@ -334,9 +340,8 @@ const SettingsOverview = () => {
         setSetupLoading(false);
       }
     };
-    if (!isStudent) fetchSetupState();
-    else setSetupLoading(false);
-  }, [isStudent]);
+    fetchSetupState();
+  }, [canReadSessions]);
 
   // Derive step completion from active session metadata
   const { schoolClasses } = useAcademicSession();
@@ -368,7 +373,11 @@ const SettingsOverview = () => {
   }, [authUser?.photo, authUser?.avatar, authUser?.imagesRef?.img]);
 
   useEffect(() => {
+    if (!policy || !hasModule("profile")) {
+      return undefined;
+    }
     let active = true;
+    const canReadStudents = hasModule("students");
     const fetchFreshPhoto = async () => {
       try {
         let resolved = "";
@@ -385,7 +394,7 @@ const SettingsOverview = () => {
         // 2. If student and has profileId, fetch student by id
         const targetProfileId =
           authUser?.profileId || userFromStorage?.profileId;
-        if (!resolved && isStudent && targetProfileId) {
+        if (!resolved && isStudent && canReadStudents && targetProfileId) {
           try {
             const sRes = await getStudentById(targetProfileId);
             const std = sRes?.student || sRes?.data || sRes;
@@ -397,8 +406,8 @@ const SettingsOverview = () => {
           } catch (e) {}
         }
 
-        // 3. Fallback: getStudents (scoped to student by backend)
-        if (!resolved && isStudent) {
+        // 3. Fallback: getStudents (only when role has students module access)
+        if (!resolved && isStudent && canReadStudents) {
           try {
             const sRes = await getStudents({ limit: 10 });
             const list =
@@ -902,7 +911,10 @@ const SettingsOverview = () => {
         {filteredItems.map((item) => {
           let label = item.label;
 
-          if (!isStudent && item.path === "password-security") {
+          if (
+            item.path === "password-security" &&
+            (can("REVIEW_PASSWORD_REQUESTS") || can("DIRECT_PASSWORD_RESET"))
+          ) {
             label = "Password Requests & Security";
           }
 

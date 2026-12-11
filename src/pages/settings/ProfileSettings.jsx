@@ -649,7 +649,7 @@ const ProfileSettings = () => {
                 type="button"
                 onClick={() => navigate('/settings/password-security')}
                 className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs transition cursor-pointer"
-                title="Send password change request to Super Admin & view history"
+                title="Manage password, change requests, and security history"
               >
                 <KeyRound size={13} className="text-amber-400" />
                 <span>Password & Security</span>

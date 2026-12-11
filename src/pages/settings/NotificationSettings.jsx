@@ -11,6 +11,7 @@ import {
   MessageSquare,
   Palmtree,
   Send,
+  ShieldCheck,
   Smartphone,
   Sparkles,
   WifiOff,
@@ -147,6 +148,15 @@ export default function NotificationSettings({
     onScheduledPublish: true,
     onUpdate: false,
     ...(moduleSettings.notices || {}),
+  };
+  const securityCfg = {
+    enabled: true,
+    onRequestSubmitted: true,
+    onRequestReviewed: true,
+    onRequestCancelled: true,
+    onDirectReset: true,
+    onOwnChange: true,
+    ...(moduleSettings.security || {}),
   };
 
   const updateModuleFlag = useCallback(
@@ -582,6 +592,99 @@ export default function NotificationSettings({
                 checked={Boolean(noticeCfg.onUpdate)}
                 onChange={(e) =>
                   updateModuleFlag("notices", "onUpdate", e.target.checked)
+                }
+                className="w-full justify-between text-xs"
+              />
+            </div>
+          </div>
+
+          {/* Password & Security Rules */}
+          <div className="space-y-2.5 rounded-xl border border-[var(--border-color)] bg-[var(--surface-1)] p-4 md:col-span-2">
+            <div className="flex items-center justify-between">
+              <span className="flex items-center gap-2 text-sm font-bold">
+                <ShieldCheck size={16} className="text-emerald-500" /> Password
+                &amp; Security Alerts
+              </span>
+              <StatusPill
+                ready={securityCfg.enabled !== false}
+                label={securityCfg.enabled !== false ? "Active" : "Paused"}
+              />
+            </div>
+
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              <SwitchInput
+                name="security_enabled"
+                disabled={!canEditGlobal}
+                label="Enable Password & Security notifications"
+                checked={securityCfg.enabled !== false}
+                onChange={(e) =>
+                  updateModuleFlag("security", "enabled", e.target.checked)
+                }
+                className="w-full justify-between text-xs"
+              />
+              <SwitchInput
+                name="security_request_submitted"
+                disabled={!canEditGlobal}
+                label="On Password Request Submitted (Authorized Reviewers)"
+                checked={securityCfg.onRequestSubmitted !== false}
+                onChange={(e) =>
+                  updateModuleFlag(
+                    "security",
+                    "onRequestSubmitted",
+                    e.target.checked
+                  )
+                }
+                className="w-full justify-between text-xs"
+              />
+              <SwitchInput
+                name="security_request_reviewed"
+                disabled={!canEditGlobal}
+                label="On Request Approved / Rejected (Requester)"
+                checked={securityCfg.onRequestReviewed !== false}
+                onChange={(e) =>
+                  updateModuleFlag(
+                    "security",
+                    "onRequestReviewed",
+                    e.target.checked
+                  )
+                }
+                className="w-full justify-between text-xs"
+              />
+              <SwitchInput
+                name="security_request_cancelled"
+                disabled={!canEditGlobal}
+                label="On Pending Request Cancelled (Reviewers)"
+                checked={securityCfg.onRequestCancelled !== false}
+                onChange={(e) =>
+                  updateModuleFlag(
+                    "security",
+                    "onRequestCancelled",
+                    e.target.checked
+                  )
+                }
+                className="w-full justify-between text-xs"
+              />
+              <SwitchInput
+                name="security_direct_reset"
+                disabled={!canEditGlobal}
+                label="On Direct Administrative Password Reset (Target User)"
+                checked={securityCfg.onDirectReset !== false}
+                onChange={(e) =>
+                  updateModuleFlag(
+                    "security",
+                    "onDirectReset",
+                    e.target.checked
+                  )
+                }
+                className="w-full justify-between text-xs"
+              />
+              <SwitchInput
+                name="security_own_change"
+                disabled={!canEditGlobal}
+                label="On Self-Service Password Update Confirmation"
+                checked={securityCfg.onOwnChange !== false}
+                onChange={(e) =>
+                  updateModuleFlag("security", "onOwnChange", e.target.checked)
                 }
                 className="w-full justify-between text-xs"
               />

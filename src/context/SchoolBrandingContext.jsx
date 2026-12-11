@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from "react";
 import api from "../services/api.js";
+import { getUserFromStorage, hasModuleAccess } from "../config/access.jsx";
 import { getGlobalCampusAddress, setGlobalCampusAddress } from "../utils/globalAddress.js";
 
 const BRANDING_STORAGE_KEY = "rg_school_branding";
@@ -92,7 +93,9 @@ export const SchoolBrandingProvider = ({ children }) => {
     }
 
     try {
-      const res = await api.get("/erp/settings").catch(() => null);
+      const user = getUserFromStorage();
+      const endpoint = user && hasModuleAccess(user, "settings") ? "/erp/settings" : "/erp/school";
+      const res = await api.get(endpoint).catch(() => null);
       if (res?.data) {
         const s = res.data.settings || {};
         const sch = res.data.school || {};
