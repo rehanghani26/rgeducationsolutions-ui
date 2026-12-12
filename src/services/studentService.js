@@ -39,6 +39,11 @@ export async function getStudentById(id) {
   return response.data;
 }
 
+export async function updateStudentStatus(id, data) {
+  const response = await api.patch(`${STUDENT_URLS.BY_ID(id)}/status`, data, { localErrorUi: true });
+  return response.data;
+}
+
 /**
  * Fetch activity / audit logs for a student.
  * @param {string} id

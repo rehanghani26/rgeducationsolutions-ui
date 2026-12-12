@@ -22,7 +22,7 @@ import {
   CalendarDays,
 } from "lucide-react";
 import { ROUTES } from "../routes/routes.js";
-import rgLogo from "../assets/logo/RGLOGO.png";
+import rgLogo from "../assets/logo/rgesLogo.png";
 import { useSchoolBranding } from "../context/SchoolBrandingContext.jsx";
 import { AcademicSessionProvider, useAcademicSession } from "../context/AcademicSessionContext.jsx";
 import { NotificationProvider } from "../context/NotificationContext.jsx";

@@ -8,6 +8,7 @@ import "react-toastify/dist/ReactToastify.css";
 import { store } from "./store/index.js";
 import AppRoutes from "./routes/AppRoutes.jsx";
 import SessionBootstrap from "./components/SessionBootstrap.jsx";
+import ImageViewer from "./components/ui/ImageViewer.jsx";
 import { ThemeProvider, useTheme } from "./theme/ThemeContext.jsx";
 import { SchoolBrandingProvider } from "./context/SchoolBrandingContext.jsx";
 import { ErrorBoundary, ServerMaintenance } from "./components/index.js";
@@ -51,6 +52,7 @@ const AppBootstrap = () => {
 
   return (
     <BrowserRouter>
+      <ImageViewer />
       {/* ── Server Maintenance Fullscreen Overlay ─── */}
       {isServerDown && (
         <ServerMaintenance errorInfo={serverErrorInfo} onRetry={handleRetry} />

@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ShieldCheck, ArrowRight, Lock } from 'lucide-react';
-import rgLogo from '../assets/logo/RGLOGO.png';
+import rgLogo from '../assets/logo/rgesLogo.png';
 
 const Signup = () => {
   const navigate = useNavigate();
@@ -41,7 +41,7 @@ const Signup = () => {
             >
               <img
                 src={rgLogo}
-                alt="RG EduCore Logo"
+                alt="RGES logo"
                 style={{
                   width: "100%",
                   height: "100%",

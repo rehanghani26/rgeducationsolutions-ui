@@ -65,7 +65,7 @@ export default function AiStudentCertificateCard({
         <div className="rounded-2xl border-4 border-double border-amber-500/40 p-6 bg-stone-50/50 dark:bg-stone-900/50 text-center space-y-4">
           <div>
             <h2 className="text-base font-black tracking-wider text-orange-500 uppercase">
-              {schoolInfo.schoolName || "RG EduCore Model Senior School"}
+              {schoolInfo.schoolName || "RGES"}
             </h2>
             <p className="text-[11px] text-stone-400">
               {schoolInfo.schoolAddress || "Knowledge City, Institutional Area, New Delhi - 110001"}

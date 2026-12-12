@@ -84,12 +84,12 @@ export default function AIUserMessage({ message, user: propUser }) {
       </div>
 
       {/* User Avatar: Profile Photo if available, otherwise stylish Initials */}
-      <div className="relative flex h-8.5 w-8.5 sm:h-9 sm:w-9 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#FF7900] to-[#FFA000] p-0.5 shadow-md shadow-[#FF7900]/25 overflow-hidden">
+      <div className="relative flex h-8 w-8 sm:h-9 sm:w-9 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#FF7900] to-[#FFA000] p-0.5 shadow-md shadow-[#FF7900]/25 overflow-hidden">
         {photo && !hasImageError ? (
           <img
             src={photo}
             alt={user?.name || "User"}
-            className="h-full w-full rounded-[10px] object-cover"
+            className="h-full w-full rounded-[10px] object-cover block"
             onError={() => setImgError(true)}
           />
         ) : (

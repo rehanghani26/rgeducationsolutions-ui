@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useLayoutEffect } from "react";
 import AISidebar from "./AiSidebar.jsx";
 import AIHeader from "./AiHeader.jsx";
 import VoiceAssistantBanner from "./VoiceAssistantBanner.jsx";
@@ -34,9 +34,25 @@ export default function AIChatLayout({
   onSendMessage,
   children,
 }) {
+  useLayoutEffect(() => {
+    const htmlEl = document.documentElement;
+    const bodyEl = document.body;
+    const prevHtmlOverflow = htmlEl.style.overflow;
+    const prevBodyOverflow = bodyEl.style.overflow;
+
+    window.scrollTo(0, 0);
+    htmlEl.style.overflow = "hidden";
+    bodyEl.style.overflow = "hidden";
+
+    return () => {
+      htmlEl.style.overflow = prevHtmlOverflow;
+      bodyEl.style.overflow = prevBodyOverflow;
+    };
+  }, []);
+
   return (
     <div
-      className="flex h-screen w-screen overflow-hidden bg-[#111111] text-[#FFFFFF]"
+      className="dashboard-app-shell fixed inset-0 flex h-[100dvh] w-full overflow-hidden bg-[#111111] text-[#FFFFFF]"
     >
       {/* Left Sidebar (Divided into Chat History & AI Copilot Hub) */}
       <AISidebar
@@ -83,7 +99,7 @@ export default function AIChatLayout({
 
         {/* Scrollable Center Content */}
         <div className="relative flex flex-1 min-h-0 overflow-hidden">
-          <div className="relative flex-1 overflow-y-auto scrollbar-thin">
+          <div className="relative flex-1 overflow-y-auto overflow-x-hidden scrollbar-thin">
             {children}
           </div>
         </div>

@@ -27,7 +27,7 @@ export default function AISuggestionCard({ item, onClick }) {
       <div>
         <div className="flex items-center justify-between mb-2 sm:mb-2.5">
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <div className="flex h-7.5 w-7.5 sm:h-8 sm:w-8 items-center justify-center rounded-lg sm:rounded-xl bg-[#202024] border border-white/[0.08] text-[#FFA000] group-hover:border-[#FF7900]/40 group-hover:bg-[#FF7900]/15 group-hover:text-[#FF7900] transition-all duration-200 shadow-xs flex-shrink-0">
+            <div className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-lg sm:rounded-xl bg-[#202024] border border-white/[0.08] text-[#FFA000] group-hover:border-[#FF7900]/40 group-hover:bg-[#FF7900]/15 group-hover:text-[#FF7900] transition-all duration-200 shadow-xs flex-shrink-0">
               {Icon && <Icon className="h-4 w-4 transition-transform duration-200 group-hover:scale-110" />}
             </div>
             {item.tag && (
@@ -41,7 +41,7 @@ export default function AISuggestionCard({ item, onClick }) {
             )}
           </div>
 
-          <div className="flex h-5 w-5 sm:h-5.5 sm:w-5.5 items-center justify-center rounded-full bg-white/[0.04] text-[#71717A] opacity-60 group-hover:opacity-100 group-hover:bg-[#FF7900]/15 group-hover:text-[#FFA000] transition-all duration-200">
+          <div className="flex h-5 w-5 sm:h-6 sm:w-6 items-center justify-center rounded-full bg-white/[0.04] text-[#71717A] opacity-60 group-hover:opacity-100 group-hover:bg-[#FF7900]/15 group-hover:text-[#FFA000] transition-all duration-200">
             <ArrowUpRight className="h-3 w-3 sm:h-3.5 sm:w-3.5 transform transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </div>
         </div>

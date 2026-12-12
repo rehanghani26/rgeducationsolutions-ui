@@ -461,7 +461,7 @@ export default function AIRightPanel({
             {/* Footer */}
             <div className="border-t border-white/[0.08] px-4 py-3 bg-[#141416]/95 text-center">
               <span className="text-[10px] text-[#71717A]">
-                RG EduCore &middot; Enterprise AI Intelligence v2.0
+                RGES AI
               </span>
             </div>
           </motion.aside>

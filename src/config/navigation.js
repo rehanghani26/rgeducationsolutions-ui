@@ -32,7 +32,6 @@ import {
   Video,
   NotebookPen,
   UserCog,
-  User,
   KeyRound,
   School,
 } from 'lucide-react';
@@ -61,13 +60,6 @@ export const NAV_SECTIONS = [
         icon:       LayoutDashboard,
         roles:      [...ALL_STAFF, ROLES.STUDENT, ROLES.PARENT],
         permission: 'dashboard',
-      },
-      {
-        name:       'My Profile',
-        path:       ROUTES.PROFILE,
-        icon:       User,
-        roles:      [...ALL_STAFF, ROLES.STUDENT, ROLES.PARENT],
-        permission: 'profile',
       },
       {
         name:       'Notice Board',

@@ -11,14 +11,15 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('push', (event) => {
   if (!event.data) return;
 
+  const defaultTitle = 'RGES Notification';
   let payload = {};
   try {
     payload = event.data.json();
   } catch {
-    payload = { title: 'RG EduCore Notification', body: event.data.text() };
+    payload = { body: event.data.text() };
   }
 
-  const title = payload.title || 'RG EduCore Notification';
+  const title = payload.title || defaultTitle;
   const options = {
     body: payload.body || payload.message || '',
     tag: payload.id || payload.module || 'rges-notification',
