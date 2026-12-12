@@ -183,7 +183,7 @@ function getHeadingIcon(headingText = "") {
     text.includes("school") ||
     text.includes("overview") ||
     text.includes("campus") ||
-    text.includes("educore")
+    text.includes("rges")
   )
     return { icon: School, color: "text-[#FFA000]" };
   if (
@@ -400,7 +400,7 @@ export default function AITextResponse({ text = "" }) {
           key={index}
           className="mt-4 mb-2 flex items-center gap-2 text-base font-bold text-[#FFFFFF] tracking-tight border-b border-[#303030] pb-1"
         >
-          <HIcon className={`h-4.5 w-4.5 flex-shrink-0 ${meta.color}`} />
+          <HIcon className={`h-4 w-4 flex-shrink-0 ${meta.color}`} />
           <span>{cleanTitle}</span>
         </h2>
       );

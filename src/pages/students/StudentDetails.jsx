@@ -79,6 +79,9 @@ import SidebarTabs from "../../components/ui/SidebarTabs.jsx";
 import EmbeddedPdfViewer from "../../components/ui/EmbeddedPdfViewer.jsx";
 import PdfViewerModal from "../../components/ui/PdfViewerModal.jsx";
 import ResetStudentPasswordModal from "./components/ResetStudentPasswordModal.jsx";
+import StudentStatusDialog from "./components/StudentStatusDialog.jsx";
+import { studentStatusLabel } from "../../constants/studentOptions.js";
+import { useAcademicSession } from "../../context/AcademicSessionContext.jsx";
 import StudentHostelPlacement from "../hostel/components/HostelPlacement.jsx";
 import StudentTransport from "../transport/components/StudentTransport.jsx";
 import StudentLibraryPanel from "../library/components/StudentLibraryPanel.jsx";
@@ -141,8 +144,11 @@ const StudentDetails = () => {
   }, [urlTab]);
 
   const canManage = can('EDIT_STUDENT');
+  const { readOnly: isSessionReadOnly } = useAcademicSession();
 
   const [student, setStudent] = useState(null);
+  const [isStatusOpen, setStatusOpen] = useState(false);
+  const [profileRevision, setProfileRevision] = useState(0);
   const [activity, setActivity] = useState({ logs: [], loginHistory: [] });
   const [isLoading, setLoading] = useState(false);
   const [copiedField, setCopiedField] = useState("");
@@ -470,7 +476,7 @@ const StudentDetails = () => {
       }
     };
     fetchDetail();
-  }, [studentId]);
+  }, [studentId, profileRevision]);
 
   const handleCopy = (text, field) => {
     if (!text) return;
@@ -653,30 +659,42 @@ const StudentDetails = () => {
     setShowResetPasswordModal(true);
   };
 
+  const isStudentUnavailable = ['hold', 'transferred'].includes(student.status);
+  const canChangeStatus = canManage && !isSessionReadOnly &&
+    (isStudentUnavailable || !student.status || student.status === 'active');
+  const statusLabel = studentStatusLabel(student.status || 'active');
+
+  function handleStatusSaved(status) {
+    setStatusOpen(false);
+    setProfileRevision((revision) => revision + 1);
+    toast.success(`Student status updated to ${studentStatusLabel(status)}.`);
+  }
+
   return (
     <div className="space-y-4 pb-8">
       {/* ── Top Navigation Bar ────────────────────────────────────────────── */}
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 sm:gap-2 text-xs font-medium text-slate-500 dark:text-slate-400 min-w-0">
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <div className="flex items-center gap-1.5 sm:gap-2 text-xs font-semibold text-[var(--text-secondary)] min-w-0">
           <Link
             to="/students"
-            className="hover:text-orange-500 dark:hover:text-orange-400 flex items-center gap-1 transition shrink-0"
+            className="hover:text-orange-500 inline-flex items-center gap-1.5 transition shrink-0"
           >
             <ArrowLeft size={14} />
             <span>Students</span>
           </Link>
-          <ChevronRight size={12} className="text-slate-400 shrink-0" />
-          <span className="text-slate-900 dark:text-slate-200 font-bold truncate max-w-[120px] sm:max-w-none">
+          <ChevronRight size={12} className="opacity-60 shrink-0" />
+          <span className="text-[var(--text-primary)] font-bold truncate max-w-[160px] sm:max-w-none">
             {student.name}
           </span>
         </div>
 
         {/* Desktop Actions */}
-        <div className="hidden sm:flex items-center gap-2">
+        <div className="hidden sm:flex items-center gap-2 flex-wrap">
           {canSeeCredentials && (
             <button
+              type="button"
               onClick={handleFetchCredentials}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-emerald-700 bg-emerald-50 dark:bg-emerald-950/50 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 transition shadow-sm"
+              className="h-8 inline-flex items-center gap-1.5 px-3 rounded-lg text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 hover:bg-emerald-500/15 transition cursor-pointer"
               title="View Student Database Password"
             >
               <Eye size={13} />
@@ -685,51 +703,56 @@ const StudentDetails = () => {
           )}
           {canSeeCredentials && (
             <button
+              type="button"
               onClick={() => setShowResetPasswordModal(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-orange-700 bg-orange-50 dark:bg-orange-950/50 dark:text-orange-300 border border-orange-200 dark:border-orange-800 hover:bg-orange-100 transition shadow-sm cursor-pointer"
+              className="h-8 inline-flex items-center gap-1.5 px-3 rounded-lg text-xs font-semibold text-[var(--text-primary)] bg-[var(--surface-1)] border border-[var(--border-color)] hover:border-orange-500/40 transition cursor-pointer"
               title="Reset Student Password"
             >
-              <KeyRound size={13} />
+              <KeyRound size={13} className="text-orange-500" />
               <span>Reset Password</span>
             </button>
           )}
           <Link
             to={`/id-cards?studentId=${studentId}`}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-orange-400 hover:text-orange-600 dark:hover:text-orange-400 transition shadow-sm"
+            className="h-8 inline-flex items-center gap-1.5 px-3 rounded-lg text-xs font-semibold text-[var(--text-primary)] bg-[var(--surface-1)] border border-[var(--border-color)] hover:border-orange-500/40 transition"
           >
-            <CreditCard size={14} className="text-orange-500" />
+            <CreditCard size={13} className="text-orange-500" />
             <span>ID Card</span>
           </Link>
-          <Link
-            to={`/students/${studentId}/edit`}
-            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-bold text-white bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 active:from-orange-700 active:to-amber-700 transition shadow-md shadow-orange-500/25"
-          >
-            <Edit3 size={13} />
-            <span>Edit Profile</span>
-          </Link>
+          {canManage && !isStudentUnavailable && (
+            <Link
+              to={`/students/${studentId}/edit`}
+              className="h-8 inline-flex items-center gap-1.5 px-3.5 rounded-lg text-xs font-semibold text-white bg-orange-500 hover:bg-orange-600 transition shadow-sm"
+            >
+              <Edit3 size={13} />
+              <span>Edit Profile</span>
+            </Link>
+          )}
         </div>
 
-        {/* Mobile Actions: Edit Profile + Three-dot dropdown for DB Credentials & ID Card */}
+        {/* Mobile Actions: Edit Profile + Dropdown */}
         <div
           className="flex sm:hidden items-center gap-1.5 shrink-0"
           ref={mobileActionsRef}
         >
-          <Link
-            to={`/students/${studentId}/edit`}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-gradient-to-r from-orange-500 to-amber-500 transition shadow-sm"
-          >
-            <Edit3 size={12} />
-            <span>Edit</span>
-          </Link>
+          {canManage && !isStudentUnavailable && (
+            <Link
+              to={`/students/${studentId}/edit`}
+              className="h-8 inline-flex items-center gap-1 px-3 rounded-lg text-xs font-semibold text-white bg-orange-500 transition shadow-sm"
+            >
+              <Edit3 size={12} />
+              <span>Edit</span>
+            </Link>
+          )}
 
           <div className="relative">
             <button
               type="button"
               onClick={() => setMobileActionsOpen((prev) => !prev)}
-              className={`p-1.5 rounded-lg transition border ${
+              className={`h-8 w-8 inline-flex items-center justify-center rounded-lg transition border cursor-pointer ${
                 isMobileActionsOpen
-                  ? "border-orange-400 bg-orange-500/10 text-orange-600 dark:text-orange-400"
-                  : "text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700"
+                  ? "border-orange-500/50 bg-orange-500/10 text-orange-600 dark:text-orange-400"
+                  : "text-[var(--text-secondary)] bg-[var(--surface-1)] border-[var(--border-color)]"
               }`}
               aria-label="More actions"
             >
@@ -737,12 +760,12 @@ const StudentDetails = () => {
             </button>
 
             {isMobileActionsOpen && (
-              <div className="absolute right-0 top-full mt-1.5 w-48 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl z-50 p-1 space-y-1 animate-in fade-in zoom-in-95">
+              <div className="absolute right-0 top-full mt-1.5 w-48 rounded-xl bg-[var(--surface-1)] border border-[var(--border-color)] shadow-xl z-50 p-1 space-y-1">
                 {canSeeCredentials && (
                   <button
                     type="button"
                     onClick={handleFetchCredentialsAction}
-                    className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-left transition"
+                    className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10 text-left transition cursor-pointer"
                   >
                     <Eye size={14} />
                     <span>DB Credentials</span>
@@ -752,21 +775,16 @@ const StudentDetails = () => {
                   <button
                     type="button"
                     onClick={handleMobileActionsOpenChange}
-                    className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-orange-700 dark:text-orange-400 hover:bg-orange-50 dark:hover:bg-orange-950/40 text-left transition cursor-pointer"
+                    className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-orange-600 dark:text-orange-400 hover:bg-orange-500/10 text-left transition cursor-pointer"
                   >
                     <KeyRound size={14} />
                     <span>Reset Password</span>
                   </button>
                 )}
-                {/*
-                  </button>
-                )}
-                <Link
-                */}
                 <Link
                   to={`/id-cards?studentId=${studentId}`}
                   onClick={() => setMobileActionsOpen(false)}
-                  className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-left transition"
+                  className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--surface-2)] text-left transition"
                 >
                   <CreditCard size={14} className="text-orange-500" />
                   <span>ID Card</span>
@@ -777,30 +795,16 @@ const StudentDetails = () => {
         </div>
       </div>
 
-      {/* ── Modern Profile Hero Banner ────────────────────────────────────── */}
-      <div className="relative rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-        {/* Decorative Header Gradient Banner */}
-        <div className="h-16 sm:h-36 md:h-44 w-full bg-gradient-to-r from-[#181716] via-[#2A180C] to-[#1F140A] relative overflow-hidden border-b border-orange-500/20">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(249,115,22,0.25),transparent_60%)]" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_80%,rgba(245,158,11,0.18),transparent_50%)]" />
-          <div className="absolute -right-12 -bottom-12 w-64 h-64 rounded-full bg-orange-500/10 blur-3xl pointer-events-none" />
+      {/* ── Executive Student Identity Card ───────────────────────────────── */}
+      <div className="rounded-2xl overflow-hidden bg-[var(--surface-1)] border border-[var(--border-color)] shadow-sm">
+        <div className="h-1 w-full bg-gradient-to-r from-orange-500 via-amber-500 to-orange-400" />
 
-          {/* Quick Corner Tag — Desktop only */}
-          <div className="hidden sm:flex absolute top-4 right-4 items-center gap-2">
-            <span className="text-[11px] font-mono font-bold px-3 py-1 rounded-full bg-black/40 backdrop-blur-md text-white/90 border border-white/10 flex items-center gap-1.5">
-              <School size={12} className="text-orange-400" />
-              <span>{student.academicYear || "Academic Year 2025-26"}</span>
-            </span>
-          </div>
-        </div>
-
-        {/* Profile Details overlapping the banner */}
-        <div className="px-3 sm:px-6 pb-3 sm:pb-6 pt-0 relative flex flex-col md:flex-row items-start md:items-end justify-between gap-3 sm:gap-4 -mt-8 sm:-mt-16 md:-mt-20">
-          <div className="flex items-center sm:items-end gap-3 sm:gap-5 w-full md:w-auto min-w-0">
-            {/* Avatar with Click-to-Zoom */}
+        <div className="p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-5">
+          {/* Avatar & Identity */}
+          <div className="flex items-start sm:items-center gap-3.5 sm:gap-5 min-w-0 flex-1">
             <div
               onClick={() => photoUrl && setPhotoModalOpen(true)}
-              className={`relative w-14 h-14 sm:w-28 sm:h-28 md:w-32 md:h-32 rounded-xl sm:rounded-2xl overflow-hidden border-2 sm:border-4 border-white dark:border-slate-900 shadow-lg sm:shadow-2xl bg-gradient-to-br from-orange-500 to-amber-600 flex-shrink-0 ${
+              className={`relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border border-[var(--border-color)] bg-[var(--surface-2)] flex-shrink-0 shadow-sm ${
                 photoUrl ? "cursor-pointer group" : ""
               }`}
             >
@@ -809,190 +813,171 @@ const StudentDetails = () => {
                   <img
                     src={photoUrl}
                     alt={student.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                    className="w-full h-full object-cover group-hover:scale-105 transition duration-200"
                   />
-                  <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs font-bold gap-1">
-                    <Eye size={16} />
+                  <div className="absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-[11px] font-semibold gap-1">
+                    <Eye size={13} />
                     <span>View</span>
                   </div>
                 </>
               ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center text-white">
-                  <User size={20} className="sm:hidden text-white/80" />
-                  <User
-                    size={40}
-                    className="hidden sm:block text-white/80 mb-1"
-                  />
-                  <span className="font-extrabold text-[10px] sm:text-xs uppercase tracking-wider">
-                    {student.name?.slice(0, 2) || "ST"}
-                  </span>
+                <div className="w-full h-full flex items-center justify-center bg-orange-500/10 text-orange-600 dark:text-orange-400 font-bold text-xl">
+                  {student.name?.slice(0, 2)?.toUpperCase() || "ST"}
                 </div>
               )}
 
-              {/* Status Dot — Desktop only */}
-              <div
-                className={`hidden sm:block absolute bottom-2 right-2 w-4 h-4 rounded-full border-2 border-white dark:border-slate-900 ${
+              <span
+                className={`absolute bottom-1.5 right-1.5 w-3 h-3 rounded-full ring-2 ring-[var(--surface-1)] ${
                   student.status === "active"
                     ? "bg-emerald-500"
                     : student.status === "Passout"
                       ? "bg-amber-500"
-                      : "bg-slate-400"
+                      : "bg-stone-400"
                 }`}
-                title={`Status: ${student.status || "Active"}`}
+                title={`Status: ${statusLabel}`}
               />
             </div>
 
-            {/* Student Name & Meta */}
-            <div className="space-y-1 sm:space-y-2 mb-0.5 sm:mb-1 min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                <h1 className="text-base sm:text-xl md:text-2xl font-bold text-slate-900 dark:text-white tracking-tight truncate">
+            <div className="min-w-0 flex-1 space-y-1.5 sm:space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-lg sm:text-2xl font-bold text-[var(--text-primary)] tracking-tight truncate">
                   {student.name}
                 </h1>
-                <div className="hidden sm:inline-flex">
-                  <StatusBadge status={student.status || "active"} />
-                </div>
-                {student.aadhaarNumber && (
-                  <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                    <CheckCircle2 size={12} />
-                    <span>Aadhaar Verified</span>
-                  </span>
+                <StatusBadge status={student.status || "active"} label={statusLabel} />
+                {canChangeStatus && (
+                  <button
+                    type="button"
+                    onClick={() => setStatusOpen(true)}
+                    className="h-6 px-2.5 rounded-full text-[11px] font-semibold border border-[var(--border-color)] bg-[var(--surface-2)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-orange-500/40 transition cursor-pointer"
+                  >
+                    Change status
+                  </button>
                 )}
               </div>
 
-              {/* Mobile-only small class tag & status */}
-              <div className="flex sm:hidden items-center gap-1.5 flex-wrap">
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-orange-500/10 text-orange-600 dark:text-orange-400 text-[10.5px] font-bold border border-orange-500/20">
-                  <School size={10} className="text-orange-500 shrink-0" />
-                  <span className="truncate">{classSection}</span>
-                </span>
-                <span className="font-mono text-[10px] font-bold text-slate-500 px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 rounded">
-                  {student.admissionNumber || "ADM-N/A"}
-                </span>
-              </div>
-
-              {/* Desktop Badges Row */}
-              <div className="hidden sm:flex flex-wrap items-center gap-2 text-xs">
-                {/* Admission No with Copy */}
-                <div
-                  onClick={() =>
-                    handleCopy(student.admissionNumber, "Admission No")
-                  }
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-50 dark:bg-orange-950/60 border border-orange-200/70 dark:border-orange-800/40 text-orange-700 dark:text-orange-300 font-mono font-bold cursor-pointer hover:bg-orange-100 dark:hover:bg-orange-900/40 transition"
-                  title="Click to copy admission number"
+              {/* Clean Single-Line Metadata */}
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-[var(--text-secondary)]">
+                <button
+                  type="button"
+                  onClick={() => handleCopy(student.admissionNumber, "Admission No")}
+                  title="Copy admission number"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-orange-500/10 text-orange-700 dark:text-orange-300 border border-orange-500/20 font-mono font-semibold hover:bg-orange-500/15 transition cursor-pointer"
                 >
-                  <Hash size={12} className="text-orange-500" />
                   <span>{student.admissionNumber || "ADM-N/A"}</span>
                   {copiedField === "Admission No" ? (
                     <Check size={11} className="text-emerald-500" />
                   ) : (
-                    <Copy size={11} className="opacity-60" />
+                    <Copy size={11} className="opacity-70" />
                   )}
-                </div>
+                </button>
 
-                {/* Class & Section Pill */}
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-bold">
-                  <School size={13} className="text-orange-500" />
-                  <span>{classSection}</span>
+                <span className="text-[var(--text-primary)] font-semibold">
+                  {classSection}
                 </span>
 
-                {/* Roll Number */}
                 {student.rollNumber != null && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono font-bold">
-                    <span className="text-[10px] text-slate-400 uppercase">
-                      Roll:
+                  <>
+                    <span className="opacity-40">•</span>
+                    <span>
+                      Roll <strong className="text-[var(--text-primary)] font-semibold">#{student.rollNumber}</strong>
                     </span>
-                    <span>#{student.rollNumber}</span>
-                  </span>
+                  </>
                 )}
 
-                {/* Gender */}
                 {student.gender && (
-                  <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold">
-                    {student.gender}
-                  </span>
+                  <>
+                    <span className="opacity-40">•</span>
+                    <span className="capitalize">{student.gender}</span>
+                  </>
+                )}
+
+                {student.aadhaarNumber && (
+                  <>
+                    <span className="opacity-40 hidden sm:inline">•</span>
+                    <span className="hidden sm:inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-semibold">
+                      <CheckCircle2 size={12} />
+                      <span>Aadhaar Verified</span>
+                    </span>
+                  </>
                 )}
               </div>
             </div>
           </div>
 
-          {/* Quick Contact Chips — Desktop only */}
-          <div className="hidden sm:flex flex-wrap items-center gap-2 self-stretch md:self-end pt-2 md:pt-0">
-            {student.contactNumber && (
-              <a
-                href={`tel:${student.contactNumber}`}
-                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-orange-50 dark:hover:bg-orange-950/60 text-slate-700 dark:text-slate-200 hover:text-orange-600 dark:hover:text-orange-400 text-xs font-bold transition border border-slate-200/80 dark:border-slate-700"
-              >
-                <Phone size={13} className="text-orange-500" />
-                <span>{student.contactNumber}</span>
-              </a>
-            )}
-            {student.email && (
-              <div className="flex items-center gap-1.5">
+          {/* Direct Contact Actions */}
+          {(student.contactNumber || student.email) && (
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {student.contactNumber && (
                 <a
-                  href={`mailto:${student.email}`}
-                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-orange-50 dark:hover:bg-orange-950/60 text-slate-700 dark:text-slate-200 hover:text-orange-600 dark:hover:text-orange-400 text-xs font-bold transition border border-slate-200/80 dark:border-slate-700"
+                  href={`tel:${student.contactNumber}`}
+                  className="h-8 inline-flex items-center gap-1.5 px-3 rounded-lg bg-[var(--surface-2)] hover:border-orange-500/40 text-[var(--text-primary)] text-xs font-semibold transition border border-[var(--border-color)] tabular-nums"
                 >
-                  <Mail size={13} className="text-orange-500" />
-                  <span className="truncate max-w-[150px]">
-                    {student.email}
-                  </span>
+                  <Phone size={13} className="text-orange-500 shrink-0" />
+                  <span>{student.contactNumber}</span>
                 </a>
-                {student.isEmailVerified ? (
-                  <span
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-xs font-bold shadow-xs"
-                    title="Student email is verified"
+              )}
+              {student.email && (
+                <div className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[var(--surface-2)] border border-[var(--border-color)] hover:border-orange-500/40 transition min-w-0">
+                  <a
+                    href={`mailto:${student.email}`}
+                    className="inline-flex items-center gap-1.5 text-[var(--text-primary)] hover:text-orange-600 dark:hover:text-orange-400 text-xs font-semibold min-w-0"
                   >
-                    <CheckCircle2 size={13} />
-                    <span>Verified</span>
-                  </span>
-                ) : (
+                    <Mail size={13} className="text-orange-500 shrink-0" />
+                    <span className="truncate max-w-[180px]">{student.email}</span>
+                  </a>
                   <span
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 text-xs font-bold shadow-xs"
-                    title="Student email is not verified"
+                    className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold shrink-0 ${
+                      student.isEmailVerified
+                        ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                        : "bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                    }`}
+                    title={student.isEmailVerified ? "Email verified" : "Email pending verification"}
                   >
-                    <AlertCircle size={13} />
-                    <span>Not Verified</span>
+                    {student.isEmailVerified ? <CheckCircle2 size={11} /> : <AlertCircle size={11} />}
+                    <span className="hidden sm:inline">
+                      {student.isEmailVerified ? "Verified" : "Pending"}
+                    </span>
                   </span>
-                )}
-              </div>
-            )}
-          </div>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         {/* ── Key Highlights Strip ────────────────────────────────────────── */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 divide-x divide-slate-200/80 dark:divide-slate-800 text-xs">
-          <div className="p-2.5 sm:p-3.5 sm:px-6">
-            <p className="text-[9.5px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">
-              Class &amp; Section
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-px border-t border-[var(--border-color)] bg-[var(--border-color)] text-xs">
+          <div className="bg-[var(--surface-2)]/70 px-4 py-3 sm:px-5">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] truncate">
+              Academic Session
             </p>
-            <p className="font-extrabold text-xs sm:text-sm text-slate-800 dark:text-slate-100 mt-0.5 truncate">
-              {classSection}
-            </p>
-          </div>
-          <div className="p-2.5 sm:p-3.5 sm:px-6">
-            <p className="text-[9.5px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">
-              Roll Number
-            </p>
-            <p className="font-extrabold font-mono text-xs sm:text-sm text-slate-800 dark:text-slate-100 mt-0.5 truncate">
-              {student.rollNumber != null ? `#${student.rollNumber}` : "—"}
+            <p className="font-bold text-xs sm:text-sm text-[var(--text-primary)] mt-0.5 truncate tabular-nums">
+              {student.academicYear || "2025-2026"}
             </p>
           </div>
-          <div className="p-2.5 sm:p-3.5 sm:px-6">
-            <p className="text-[9.5px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">
+          <div className="bg-[var(--surface-2)]/70 px-4 py-3 sm:px-5">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] truncate">
+              Guardian / Parent
+            </p>
+            <p className="font-bold text-xs sm:text-sm text-[var(--text-primary)] mt-0.5 truncate">
+              {student.parentName || student.parentId?.name || "—"}
+            </p>
+          </div>
+          <div className="bg-[var(--surface-2)]/70 px-4 py-3 sm:px-5">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] truncate">
               UIDAI Aadhaar
             </p>
-            <p className="font-extrabold text-xs sm:text-sm text-slate-800 dark:text-slate-100 mt-0.5 truncate">
+            <p className="font-bold text-xs sm:text-sm text-[var(--text-primary)] mt-0.5 truncate tabular-nums">
               {student.aadhaarNumber
-                ? `•••• ${student.aadhaarNumber.slice(-4)}`
+                ? `•••• ${String(student.aadhaarNumber).slice(-4)}`
                 : "Not Attached"}
             </p>
           </div>
-          <div className="p-2.5 sm:p-3.5 sm:px-6">
-            <p className="text-[9.5px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">
+          <div className="bg-[var(--surface-2)]/70 px-4 py-3 sm:px-5">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] truncate">
               Blood Group
             </p>
-            <div className="flex items-center gap-1 font-extrabold text-xs sm:text-sm text-rose-600 dark:text-rose-400 mt-0.5 truncate">
-              <Droplet size={11} className="fill-current shrink-0" />
+            <div className="flex items-center gap-1.5 font-bold text-xs sm:text-sm text-rose-600 dark:text-rose-400 mt-0.5 truncate">
+              <Droplet size={12} className="fill-current shrink-0" />
               <span>{student.bloodGroup || "—"}</span>
             </div>
           </div>
@@ -1008,10 +993,10 @@ const StudentDetails = () => {
         position="right"
       >
           {activeTab === "hostel" && (
-            <StudentHostelPlacement key={studentId} studentId={student._id || student.id || studentId} />
+            <StudentHostelPlacement key={studentId + profileRevision} studentId={student._id || student.id || studentId} />
           )}
           {activeTab === "transport" && (
-            <StudentTransport studentId={String(student._id || student.id || studentId)} />
+            <StudentTransport key={studentId + profileRevision} studentId={String(student._id || student.id || studentId)} />
           )}
           {activeTab === "library" && (
             <StudentLibraryPanel key={studentId} studentId={student._id || student.id || studentId} />
@@ -1350,7 +1335,7 @@ const StudentDetails = () => {
                         </p>
                       </div>
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 shrink-0">
-                        {student.status === "active" ? "Active" : "Inactive"}
+                        {statusLabel}
                       </span>
                     </div>
                   </div>
@@ -2945,6 +2930,9 @@ const StudentDetails = () => {
       </SidebarTabs>
 
       {/* ── Photo Enlarge Modal ──────────────────────────────────────────── */}
+      {isStatusOpen && (
+        <StudentStatusDialog student={student} onClose={() => setStatusOpen(false)} onSaved={handleStatusSaved} />
+      )}
       <Modal
         open={Boolean(isPhotoModalOpen && photoUrl)}
         onClose={() => setPhotoModalOpen(false)}

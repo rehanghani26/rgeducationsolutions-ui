@@ -9,6 +9,7 @@ export function getCurrentPayPeriod() {
 
 async function readReportPage(report, { page, sessionId, filters, signal }) {
   const { period, ...params } = filters;
+  params.report = 'true';
   if (period) {
     const date = new Date(period + '-01T00:00:00');
     params.month = date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });

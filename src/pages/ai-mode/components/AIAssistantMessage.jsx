@@ -12,7 +12,7 @@ export const AnimatedAiAvatar = memo(function AnimatedAiAvatar({
   const active = isSpeaking || isThinking;
 
   return (
-    <div className="relative flex h-8.5 w-8.5 sm:h-9 sm:w-9 flex-shrink-0 items-center justify-center">
+    <div className="relative flex h-8 w-8 sm:h-9 sm:w-9 flex-shrink-0 items-center justify-center">
       {/* Soft Ambient Sunset Glow (Smooth, Non-Flickering) */}
       <motion.div
         animate={{
@@ -57,7 +57,7 @@ export const AnimatedAiAvatar = memo(function AnimatedAiAvatar({
           }}
           className="flex items-center justify-center relative z-10 text-white"
         >
-          <Sparkles className="h-4.5 w-4.5 text-white fill-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.4)]" />
+          <Sparkles className="h-4 w-4 text-white fill-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.4)]" />
         </motion.div>
       </div>
     </div>

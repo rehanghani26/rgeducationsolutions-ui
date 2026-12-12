@@ -10,7 +10,7 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { logoutUser } from "../store/slices/authSlice.js";
-import rgLogo from "../assets/logo/RGLOGO.png";
+import rgLogo from "../assets/logo/rgesLogo.png";
 
 const COUNTDOWN_SECONDS = 30;
 
@@ -92,7 +92,7 @@ const SuspendedPage = () => {
         <div className="flex flex-col items-center mb-5 sm:mb-6">
           <img
             src={rgLogo}
-            alt="RG EduCore"
+            alt="RGES logo"
             style={{ mixBlendMode: "screen" }}
             className="w-16 h-16 sm:w-20 sm:h-20 object-contain mb-3 opacity-90"
           />

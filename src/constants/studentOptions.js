@@ -23,6 +23,15 @@ export const ENROLLMENT_STATUS_OPTIONS = [
   { value: "Withdrawn", label: "Withdrawn" },
 ];
 
+export const STUDENT_STATUS_OPTIONS = [
+  { value: 'active', label: 'Regular' },
+  { value: 'hold', label: 'Hold' },
+  { value: 'transferred', label: 'Transfer' },
+];
+
+export const studentStatusLabel = (status) =>
+  STUDENT_STATUS_OPTIONS.find(({ value }) => value === status)?.label || status;
+
 export const HOUSE_OPTIONS = [
   { value: "", label: "No House Assigned" },
   { value: "Blue House", label: "Blue House" },

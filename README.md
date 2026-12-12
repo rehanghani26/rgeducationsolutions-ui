@@ -1,1 +1,1 @@
-# InventoryManagementUI
+# RGES School ERP

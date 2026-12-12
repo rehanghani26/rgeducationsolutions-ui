@@ -1,12 +1,13 @@
 import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from "react";
 import api from "../services/api.js";
+import { getUserFromStorage, hasModuleAccess } from "../config/access.jsx";
 import { getGlobalCampusAddress, setGlobalCampusAddress } from "../utils/globalAddress.js";
 
 const BRANDING_STORAGE_KEY = "rg_school_branding";
 
 const defaultBranding = {
   schoolLogo: "",
-  schoolName: "RG EduCore",
+  schoolName: "RGES",
   schoolMotto: "School ERP",
   schoolAddress: "",
 };
@@ -30,9 +31,11 @@ const getStoredBranding = () => {
     const raw = window.localStorage.getItem(BRANDING_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
+      const isLegacyDefault = parsed.schoolName === "RG EduCore" &&
+        !parsed.schoolLogo && parsed.schoolMotto === defaultBranding.schoolMotto;
       return {
         schoolLogo: parsed.schoolLogo || "",
-        schoolName: parsed.schoolName || defaultBranding.schoolName,
+        schoolName: isLegacyDefault ? defaultBranding.schoolName : parsed.schoolName || defaultBranding.schoolName,
         schoolMotto: parsed.schoolMotto || defaultBranding.schoolMotto,
         schoolAddress: getGlobalCampusAddress()?.label || "",
       };
@@ -92,7 +95,9 @@ export const SchoolBrandingProvider = ({ children }) => {
     }
 
     try {
-      const res = await api.get("/erp/settings").catch(() => null);
+      const user = getUserFromStorage();
+      const endpoint = user && hasModuleAccess(user, "settings") ? "/erp/settings" : "/erp/school";
+      const res = await api.get(endpoint).catch(() => null);
       if (res?.data) {
         const s = res.data.settings || {};
         const sch = res.data.school || {};

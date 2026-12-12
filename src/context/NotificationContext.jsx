@@ -217,7 +217,7 @@ export function NotificationProvider({ children }) {
                 // Trigger native OS desktop notification via SSE when desktop fallback is active
                 if (isDesktopAlertsEnabled() && !(await getCurrentBrowserPushSubscription().catch(() => null))) {
                   try {
-                    const desktopNotif = new window.Notification(payload.title || 'RG EduCore', {
+                    const desktopNotif = new window.Notification(payload.title || 'RGES', {
                       body: payload.message || '',
                       tag: nid || payload.module || 'rges-notification',
                     });

@@ -2,13 +2,25 @@ import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { loginUser, clearError } from "../store/slices/authSlice.js";
-import { Lock, Mail, Loader2, Eye, EyeOff, ShieldCheck, KeyRound, CheckCircle2, X } from "lucide-react";
-import rgLogo from "../assets/logo/RGLOGO.png";
+import {
+  Lock,
+  Mail,
+  Loader2,
+  Eye,
+  EyeOff,
+  ShieldCheck,
+  KeyRound,
+  CheckCircle2,
+  X,
+} from "lucide-react";
+import rgLogo from "../assets/logo/rgesLogo.png";
 import api from "../services/api.js";
 import { SpinnerLoader } from "../components/ui/Loader.jsx";
 
 const Login = () => {
-  const { isAuthenticated, loading, error } = useSelector((state) => state.auth);
+  const { isAuthenticated, loading, error } = useSelector(
+    (state) => state.auth
+  );
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -159,7 +171,8 @@ const Login = () => {
       }, 2000);
     } catch (err) {
       setForgotError(
-        err.response?.data?.message || "Failed to reset password. Please check your details."
+        err.response?.data?.message ||
+          "Failed to reset password. Please check your details."
       );
     } finally {
       setForgotLoading(false);
@@ -213,7 +226,7 @@ const Login = () => {
             >
               <img
                 src={rgLogo}
-                alt="RG EduCore Logo"
+                alt="RGES logo"
                 style={{
                   width: "100%",
                   height: "100%",
@@ -225,11 +238,8 @@ const Login = () => {
             </div>
           </div>
           <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
-            RG EduCore
+            RGES
           </h2>
-          <p className="text-orange-400/90 text-[10px] sm:text-[11px] mt-1 uppercase tracking-widest font-bold">
-            The Core of Smarter School Management
-          </p>
         </div>
 
         {/* Error Banner */}
@@ -300,7 +310,9 @@ const Login = () => {
                 onClick={() => setShowPassword(!shouldShowPassword)}
                 className="absolute right-3.5 top-3 text-stone-500 hover:text-stone-300 transition-colors focus:outline-none cursor-pointer"
                 tabIndex={-1}
-                aria-label={shouldShowPassword ? "Hide password" : "Show password"}
+                aria-label={
+                  shouldShowPassword ? "Hide password" : "Show password"
+                }
               >
                 {shouldShowPassword ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
@@ -325,16 +337,12 @@ const Login = () => {
                 <span>Signing in...</span>
               </>
             ) : (
-              <span>Sign In to School ERP</span>
+              <span>Log In to RGES</span>
             )}
           </button>
         </div>
 
         {/* Footer info: Institutional Registration is via Admin Panel */}
-        <div className="mt-6 pt-4 border-t border-white/5 text-center flex items-center justify-center gap-1.5 text-stone-400 text-[11px]">
-          <ShieldCheck size={13} className="text-orange-400 shrink-0" />
-          <span>School onboarding is managed via RGES Admin Portal</span>
-        </div>
       </div>
 
       {/* ── Forgot Password Modal ────────────────────────────────────────── */}

@@ -46,6 +46,7 @@ import {
   exportStudentsCsv,
 } from "../../services";
 import { SECTION_OPTIONS } from "../../constants/academicOptions.js";
+import { studentStatusLabel } from "../../constants/studentOptions.js";
 import Loader from "../../components/ui/Loader.jsx";
 import { CanButton } from "../../config/buttonAccess.jsx";
 
@@ -362,6 +363,7 @@ const AllStudents = () => {
   const { can } = useRoleAccess();
   const canBulkImport = can('BULK_IMPORT_STUDENTS');
   const canSeeCredentials = can('VIEW_STUDENT_CREDENTIALS');
+  const canManageStatus = can('EDIT_STUDENT');
 
   const [activeCredentialsModal, setActiveCredentialsModal] = useState(null);
   const [shouldShowPasswordText, setShowPasswordText] = useState(false);
@@ -450,6 +452,7 @@ const AllStudents = () => {
     setLoading(true);
     try {
       const res = await getStudents({
+        view: "directory",
         page,
         limit: 20,
         search,
@@ -686,7 +689,7 @@ const AllStudents = () => {
     {
       key: "status",
       label: "Status",
-      render: (row) => <StatusBadge status={row.status || "active"} />,
+      render: (row) => <StatusBadge status={row.status || "active"} label={studentStatusLabel(row.status || "active")} />,
     },
     {
       key: "actions",
@@ -1007,10 +1010,12 @@ const AllStudents = () => {
                 setPage(1);
               },
               options: [
-                { value: "", label: "All Status" },
-                { value: "active", label: "Active" },
+                { value: "", label: "Current directory" },
+                { value: "active", label: "Regular" },
                 { value: "inactive", label: "Inactive" },
                 { value: "Passout", label: "Passout" },
+                { value: "hold", label: "Hold" },
+                ...(canManageStatus ? [{ value: "transferred", label: "Transfer" }] : []),
               ],
             },
           ]}
@@ -1020,7 +1025,7 @@ const AllStudents = () => {
         <DataTable
           columns={columns}
           data={students}
-          mobileColumns={["name", "class", "actions"]}
+          mobileColumns={["name", "class", "status", "actions"]}
           loading={isLoading}
           pagination={pagination}
           onPageChange={setPage}

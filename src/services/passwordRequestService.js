@@ -1,4 +1,5 @@
 import api from "./api.js";
+
 export async function submitPasswordChangeRequest({ newPassword, notes }) {
   const res = await api.post("/profile/password-change-request", {
     newPassword,
@@ -12,11 +13,6 @@ export async function getPasswordChangeRequests(params = {}) {
   return res.data;
 }
 
-/**
- * Review a password change request (Accept or Reject - Super Admin only)
- * @param {string} id
- * @param {{ action: 'approve' | 'reject', adminNotes?: string }} payload
- */
 export async function reviewPasswordChangeRequest(id, { action, adminNotes }) {
   const res = await api.patch(
     `/profile/password-change-requests/${id}/review`,
@@ -28,19 +24,37 @@ export async function reviewPasswordChangeRequest(id, { action, adminNotes }) {
   return res.data;
 }
 
-/**
- * Super Admin direct password reset for any user/student
- * @param {{ targetUserId: string, newPassword: string, adminNotes?: string }} payload
- */
+export async function cancelPasswordChangeRequest(id) {
+  const res = await api.patch(`/profile/password-change-requests/${id}/cancel`);
+  return res.data;
+}
+
+export async function searchResettableAccounts(params = {}) {
+  const res = await api.get("/profile/resettable-accounts", { params });
+  return res.data;
+}
+
 export async function directPasswordReset({
   targetUserId,
+  targetModel,
   newPassword,
   adminNotes,
+  forcePasswordChange = false,
 }) {
   const res = await api.post("/profile/direct-password-reset", {
     targetUserId,
+    targetModel,
     newPassword,
     adminNotes,
+    forcePasswordChange,
+  });
+  return res.data;
+}
+
+export async function changeOwnPassword({ currentPassword, newPassword }) {
+  const res = await api.patch("/profile/change-password", {
+    currentPassword,
+    newPassword,
   });
   return res.data;
 }

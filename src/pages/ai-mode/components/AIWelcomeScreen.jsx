@@ -8,7 +8,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import { motion } from "framer-motion";
-import rgLogo from "../../../assets/logo/RGLOGO.png";
+import rgLogo from "../../../assets/logo/rgesLogo.png";
 
 const CORE_CARDS = [
   {
@@ -189,7 +189,7 @@ export default function AIWelcomeScreen({
                       </span>
                     </div>
 
-                    <div className="flex h-5.5 w-5.5 items-center justify-center rounded-full bg-white/[0.04] text-[#71717A] opacity-60 group-hover:opacity-100 group-hover:bg-[#FF7900]/15 group-hover:text-[#FFA000] transition-all duration-200">
+                    <div className="flex h-6 w-6 items-center justify-center rounded-full bg-white/[0.04] text-[#71717A] opacity-60 group-hover:opacity-100 group-hover:bg-[#FF7900]/15 group-hover:text-[#FFA000] transition-all duration-200">
                       <ArrowUpRight className="h-3.5 w-3.5 transform transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </div>
                   </div>

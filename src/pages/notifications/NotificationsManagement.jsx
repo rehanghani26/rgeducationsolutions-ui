@@ -14,6 +14,7 @@ import {
   RefreshCw,
   Search,
   Settings,
+  ShieldCheck,
   Trash2,
 } from 'lucide-react';
 import PageHeader from '../../components/ui/PageHeader.jsx';
@@ -27,6 +28,7 @@ const MODULE_TABS = [
   { key: 'notices', label: 'Notice Board' },
   { key: 'attendance', label: 'Attendance' },
   { key: 'leave', label: 'Leave' },
+  { key: 'security', label: 'Security' },
   { key: 'academic', label: 'Academic' },
   { key: 'finance', label: 'Finance' },
   { key: 'general', label: 'General' },
@@ -297,7 +299,9 @@ export default function NotificationsManagement() {
                   ? CalendarCheck
                   : mod === 'leave'
                     ? Palmtree
-                    : Bell;
+                    : mod === 'security'
+                      ? ShieldCheck
+                      : Bell;
             const formattedDate = formatDate(item.date || item.createdAt);
 
             return (
@@ -319,7 +323,9 @@ export default function NotificationsManagement() {
                           ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
                           : mod === 'leave'
                             ? 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400'
-                            : 'bg-slate-500/15 text-slate-600 dark:text-slate-300'
+                            : mod === 'security'
+                              ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                              : 'bg-slate-500/15 text-slate-600 dark:text-slate-300'
                     }`}
                   >
                     <Icon size={17} />

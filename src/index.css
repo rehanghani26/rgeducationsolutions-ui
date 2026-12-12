@@ -41,6 +41,16 @@
     padding: 0;
   }
 
+  #root {
+    min-height: 100%;
+  }
+
+  html:has(.dashboard-app-shell),
+  body:has(.dashboard-app-shell) {
+    overflow: hidden;
+    height: 100%;
+  }
+
   body {
     font-family: 'Hanken Grotesk', Inter, system-ui, -apple-system, sans-serif;
     background-color: var(--bg-primary);

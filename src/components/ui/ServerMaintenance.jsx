@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { useTheme } from "../../theme/ThemeContext.jsx";
 import axios from "axios";
-import rgLogo from "../../assets/logo/RGLOGO.png";
+import rgLogo from "../../assets/logo/rgesLogo.png";
 import { API_BASE_URL, API_HEALTH_URL } from "../../services/api.js";
 
 // ── Animated gear SVG ──────────────────────────────────────────
@@ -198,14 +198,14 @@ export default function ServerMaintenance({ errorInfo = null, onRetry = null }) 
           >
             <img
               src={rgLogo}
-              alt="RG EduCore Logo"
+              alt="RGES logo"
               style={{ mixBlendMode: "screen" }}
               className="w-full h-full object-contain"
             />
           </div>
           <div>
             <div className={`font-bold text-sm leading-tight ${isDark ? "text-white" : "text-slate-900"}`}>
-              RG EduCore ERP
+              RGES
             </div>
             <div className={`text-[11px] font-medium ${isDark ? "text-slate-400" : "text-slate-500"}`}>
               Campus Management System
@@ -599,7 +599,7 @@ export default function ServerMaintenance({ errorInfo = null, onRetry = null }) 
         }`}
       >
         <span>
-          &copy; {new Date().getFullYear()} RG EduCore &mdash; Campus ERP
+          &copy; {new Date().getFullYear()} rgeducationSolutions
         </span>
         <div className="flex items-center gap-1.5">
           <Clock size={11} />

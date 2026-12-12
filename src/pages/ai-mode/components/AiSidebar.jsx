@@ -30,7 +30,7 @@ import {
   Terminal,
 } from "lucide-react";
 import AIProviderStatus from "./AIProviderStatus.jsx";
-import rgLogo from "../../../assets/logo/RGLOGO.png";
+import rgLogo from "../../../assets/logo/rgesLogo.png";
 
 function getDateGroup(dateVal) {
   if (!dateVal) return "Previous";
@@ -196,11 +196,11 @@ export default function AISidebar({
       <aside
         className={`
           fixed inset-y-0 left-0 z-50 flex flex-col
-          border-r border-[#2C2C30] bg-[#141416] text-[#FFFFFF]
+          bg-[#141416] text-[#FFFFFF]
           transition-all duration-300 ease-in-out
-          ${isOpen ? "w-[295px] sm:w-[310px] translate-x-0" : "w-[295px] sm:w-[310px] -translate-x-full"}
-          lg:static lg:z-auto lg:flex-shrink-0
-          ${isOpen ? "lg:w-[295px] lg:translate-x-0" : "lg:w-0 lg:overflow-hidden"}
+          ${isOpen ? "w-[295px] sm:w-[310px] translate-x-0 border-r border-[#2C2C30]" : "w-[295px] sm:w-[310px] -translate-x-full invisible pointer-events-none"}
+          lg:static lg:z-auto lg:flex-shrink-0 lg:visible lg:pointer-events-auto
+          ${isOpen ? "lg:w-[295px] lg:translate-x-0 lg:border-r lg:border-[#2C2C30]" : "lg:w-0 lg:overflow-hidden lg:border-r-0"}
         `}
       >
         {/* ======================================================== */}

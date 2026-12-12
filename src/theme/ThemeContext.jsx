@@ -12,8 +12,9 @@ export const THEME_MODES = {
   DARK: "dark",
 };
 
-export const THEME_STORAGE_KEY = "rg-educore-theme";
+export const THEME_STORAGE_KEY = "rges-theme";
 export const DEFAULT_THEME = THEME_MODES.DARK;
+const LEGACY_THEME_STORAGE_KEY = "rg-educore-theme";
 
 const ThemeContext = createContext(null);
 const THEME_VALUES = Object.values(THEME_MODES);
@@ -25,7 +26,9 @@ const readStoredTheme = () => {
 
   try {
     const storedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
-    return isValidTheme(storedTheme) ? storedTheme : DEFAULT_THEME;
+    if (isValidTheme(storedTheme)) return storedTheme;
+    const legacyTheme = window.localStorage.getItem(LEGACY_THEME_STORAGE_KEY);
+    return isValidTheme(legacyTheme) ? legacyTheme : DEFAULT_THEME;
   } catch {
     return DEFAULT_THEME;
   }

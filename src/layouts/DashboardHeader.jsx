@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Bell, BellRing, CalendarCheck, CalendarDays, CheckCheck, ChevronDown, LogOut, Maximize2,
-  Megaphone, Menu, Minimize2, Palmtree, Settings, Sparkles, User,
+  Megaphone, Menu, Minimize2, Palmtree, Settings, ShieldCheck, Sparkles, User,
 } from 'lucide-react';
 import { useNotifications } from '../context/NotificationContext.jsx';
 import { AccessGuard } from '../config/access.jsx';
@@ -14,8 +14,11 @@ import { Skeleton, SpinnerLoader } from '../components/ui/Loader.jsx';
 import ThemeToggle from '../components/ui/ThemeToggle.jsx';
 import './dashboardHeader.css';
 
+const profilePage = { name: 'My Profile', icon: User };
+
 function getCurrentPage(pathname, navSections) {
   const currentPath = pathname.replace(/\/+$/, '').toLowerCase() || ROUTES.DASHBOARD;
+  if (isNavActive(currentPath, ROUTES.PROFILE)) return profilePage;
   const isReport = reportDefinitions.some(({ path }) => path === currentPath);
   const target = isReport ? ROUTES.REPORTS : currentPath;
   return navSections.flatMap(({ items }) => items)
@@ -51,7 +54,9 @@ function HeaderNotifications({ onClose }) {
             ? CalendarCheck
             : module === 'leave'
               ? Palmtree
-              : Bell,
+              : module === 'security'
+                ? ShieldCheck
+                : Bell,
       time: isValidDate(date) ? formatDateTime(date) : '',
     };
   });
@@ -133,7 +138,7 @@ function HeaderAccount({ account, onClose, onLogout }) {
       </div>
       <div className="dashboard-header-account-actions">
         <Link to={ROUTES.PROFILE} className="dashboard-header-menu-item" onClick={onClose}>
-          <User size={17} aria-hidden="true" /> Profile settings
+          <User size={17} aria-hidden="true" /> {profilePage.name}
         </Link>
         <Link to={ROUTES.SETTINGS} className="dashboard-header-menu-item" onClick={onClose}>
           <Settings size={17} aria-hidden="true" /> System settings
