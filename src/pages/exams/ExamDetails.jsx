@@ -6,6 +6,7 @@ import DetailPageLayout, { EditButton } from '../../components/ui/DetailPageLayo
 import ActivityTimeline from '../../components/ui/ActivityTimeline.jsx';
 import examService from '../../services/examService.js';
 import resultService from '../../services/resultService.js';
+import { formatClassLabel } from '../../constants/academicOptions.js';
 
 const InfoGrid = ({ items }) => (
   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -94,7 +95,7 @@ const ExamDetails = () => {
                   <tr key={i} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
                     <td className="py-3 font-bold text-indigo-500">{sub.subjectCode}</td>
                     <td className="py-3 font-extrabold text-slate-800 dark:text-white">{sub.subjectName}
-                      {sub.classId && <small className="block text-slate-500">{exam.classTargets?.find((row) => row.classId === sub.classId)?.className}</small>}
+                      {sub.className && <small className="block text-slate-500">{formatClassLabel(sub.className)}</small>}
                     </td>
                     <td className="py-3 text-slate-600 dark:text-slate-400 font-semibold">
                       {sub.examDate && format(new Date(sub.examDate), 'MMM d, yyyy')}

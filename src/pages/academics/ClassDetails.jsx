@@ -28,6 +28,7 @@ import { formatDate } from '../../utils';
 import { SelectInput } from '../../components/ui/FormControls.jsx';
 import { useAcademicSession } from '../../context/AcademicSessionContext.jsx';
 import { useConfirmation } from '../../hooks/useConfirmation.jsx';
+import { formatClassLabel, formatSectionLabel } from '../../constants/academicOptions.js';
 
 const ClassDetails = () => {
   const { classId } = useParams();
@@ -76,8 +77,8 @@ const ClassDetails = () => {
   // Modal: Promote Students
   const [isPromoteModalOpen, setIsPromoteModalOpen] = useState(false);
   const [targetSessionId, setTargetSessionId] = useState('');
-  const [targetClassId, setTargetClassId] = useState('');
-  const [targetSectionId, setTargetSectionId] = useState('A');
+  const [targetClassName, setTargetClassName] = useState('');
+  const [targetSectionName, setTargetSectionName] = useState('SECTION_A');
   const [promoteStudentIds, setPromoteStudentIds] = useState([]);
   const [isPromoteSubmitting, setPromoteSubmitting] = useState(false);
 
@@ -123,7 +124,7 @@ const ClassDetails = () => {
         setStudentsList(res.students);
       } else {
         // Fallback fetch
-        const fbRes = await api.get(`/students?classId=${classId}&limit=100`).catch(() => null);
+        const fbRes = await api.get(`/students?classRoomId=${classId}&limit=100`).catch(() => null);
         setStudentsList(fbRes?.data?.students || []);
       }
     } catch (err) {
@@ -295,8 +296,8 @@ const ClassDetails = () => {
     try {
       await promoteClassStudents(classId, {
         targetSessionId,
-        targetClassId: targetClassId || classData?.className || 'Class 11',
-        targetSectionId: targetSectionId || 'A',
+        targetClassName: targetClassName || classData?.className || 'CLASS_11',
+        targetSectionName: targetSectionName || 'SECTION_A',
         studentIds: promoteStudentIds,
       });
       setIsPromoteModalOpen(false);
@@ -382,10 +383,10 @@ const ClassDetails = () => {
             </div>
 
             <h1 className="text-lg sm:text-xl md:text-2xl font-bold tracking-tight">
-              {classData?.displayName || `${classData?.className || 'Class'} · ${classData?.sectionName || 'Section'}`}
+              {classData?.displayName || `${formatClassLabel(classData?.className) || 'Class'} · ${formatSectionLabel(classData?.sectionName) || 'Section'}`}
             </h1>
             <p className="text-xs text-indigo-200/80 font-mono">
-              Class Code: {classData?.classCode || 'CLS'}-{classData?.sectionCode || 'SEC'} · ID: {classId}
+              {formatClassLabel(classData?.className) || 'Class'} · {formatSectionLabel(classData?.sectionName) || 'Section'} · Room ID: {classId}
             </p>
           </div>
 
@@ -1141,9 +1142,9 @@ const ClassDetails = () => {
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Class 11"
-                    value={targetClassId}
-                    onChange={(e) => setTargetClassId(e.target.value)}
+                    placeholder="e.g. CLASS_11 or Class 11"
+                    value={targetClassName}
+                    onChange={(e) => setTargetClassName(e.target.value)}
                     className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
                   />
                 </div>
@@ -1151,8 +1152,9 @@ const ClassDetails = () => {
                   <label className="block text-slate-600 dark:text-slate-400 mb-1 font-bold">Target Section</label>
                   <input
                     type="text"
-                    value={targetSectionId}
-                    onChange={(e) => setTargetSectionId(e.target.value)}
+                    placeholder="e.g. SECTION_A or Section A"
+                    value={targetSectionName}
+                    onChange={(e) => setTargetSectionName(e.target.value)}
                     className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
                   />
                 </div>

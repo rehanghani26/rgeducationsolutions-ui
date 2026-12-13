@@ -41,6 +41,8 @@ import {
   ROLES,
   SECTION_OPTIONS,
   YEAR_OPTIONS_WITH_ALL as YEAR_OPTIONS,
+  formatClassLabel,
+  formatSectionLabel,
 } from "../../constants";
 import {
   getUserFromStorage,
@@ -251,8 +253,8 @@ const AttendanceManagement = () => {
       if (cs.className && !seen.has(cs.className)) {
         seen.add(cs.className);
         overviewClasses.push({
-          id: cs.classId || cs.className,
           name: cs.className,
+          label: formatClassLabel(cs.className) || cs.className,
         });
       }
     });
@@ -1408,7 +1410,7 @@ const AttendanceManagement = () => {
                         <option value="all">All Classes</option>
                         {availableClasses.map((cls) => (
                           <option key={cls} value={cls}>
-                            {cls}
+                            {formatClassLabel(cls) || cls}
                           </option>
                         ))}
                       </SelectInput>
@@ -1426,7 +1428,7 @@ const AttendanceManagement = () => {
                         <option value="all">All Sections</option>
                         {availableSections.map((sec) => (
                           <option key={sec} value={sec}>
-                            {sec}
+                            {formatSectionLabel(sec) || sec}
                           </option>
                         ))}
                       </SelectInput>
@@ -1449,7 +1451,7 @@ const AttendanceManagement = () => {
                     onClick={() => setSelectedClass("all")}
                     className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-bold cursor-pointer"
                   >
-                    Class: {selectedClass} <X size={11} />
+                    Class: {formatClassLabel(selectedClass) || selectedClass} <X size={11} />
                   </button>
                 ) : null}
                 {selectedSection !== "all" ? (
@@ -1458,7 +1460,7 @@ const AttendanceManagement = () => {
                     onClick={() => setSelectedSection("all")}
                     className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-bold cursor-pointer"
                   >
-                    Section: {selectedSection} <X size={11} />
+                    Section: {formatSectionLabel(selectedSection) || selectedSection} <X size={11} />
                   </button>
                 ) : null}
                 {selectedMonth !== "all" ? (

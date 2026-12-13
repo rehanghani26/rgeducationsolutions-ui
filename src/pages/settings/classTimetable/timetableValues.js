@@ -1,49 +1,59 @@
-import { SECTION_OPTIONS } from '../../../constants/academicOptions.js';
+import {
+  SECTION_OPTIONS,
+  formatClassLabel,
+  formatSectionLabel,
+  normalizeClassEnum,
+  normalizeSectionEnum,
+} from '../../../constants/academicOptions.js';
 import { DAYS_OF_WEEK, WEEKDAYS } from '../../../constants/dateTime.js';
 import { getSlotTypeMeta } from '../../timetable/timetableUtils.js';
 import { periodTypes } from '../masterPeriods/masterPeriodValues.js';
 
 export const scheduleType = 'regular';
 export const textKey = (value) => String(value ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
-const sectionKey = (value) => textKey(value).replace(/^(section\s+|sec-)/, '');
 
 export function timetableClass(row, classes) {
-  const [keyClass, keySection] = (row.classSectionKey || '').split(/\s+[-\u2013\u2014]\s+|_(?=sec-)/i, 2);
-  const matches = (values, name) => Boolean(name) && values.some((value) => textKey(value) === textKey(name));
-  const grade = classes.find((item) => matches([item.id], row.classId)) ||
-    classes.find((item) => [row.className, keyClass].some((name) => matches([item.name, item.code, ...(item.aliases || [])], name)));
-  const section = SECTION_OPTIONS.find((item) => matches([item.id], row.sectionId)) ||
-    SECTION_OPTIONS.find((item) => sectionKey(item.name) === sectionKey(row.sectionName || keySection || row.sectionId));
+  const [keyClass, keySection] = (row.classSectionKey || '').split(/\s+[-\u2013\u2014]\s+/i, 2);
+  const normalizedClass = normalizeClassEnum(row.className || keyClass);
+  const grade = classes.find((item) => item.name === normalizedClass);
+  const normalizedSection = normalizeSectionEnum(row.sectionName || keySection);
+  const section = SECTION_OPTIONS.find((item) => item.name === normalizedSection);
   return {
-    classId: grade?.id || row.classId || '',
-    className: grade?.name || (keySection ? keyClass : row.className || keyClass) || 'Class',
-    sectionId: section?.id || row.sectionId || '',
-    sectionName: section?.name || row.sectionName || keySection || '',
+    className: grade?.name || normalizedClass || (keySection ? keyClass : row.className || keyClass) || 'CLASS_1',
+    classLabel: grade?.label || formatClassLabel(grade?.name || normalizedClass || row.className || keyClass),
+    sectionName: section?.name || normalizedSection || row.sectionName || keySection || '',
+    sectionLabel: section?.label || formatSectionLabel(section?.name || normalizedSection || row.sectionName || keySection),
   };
 }
 
 export function classesWithAvailableSections(classes, timetables, rooms = []) {
   const savedSections = new Map();
   for (const timetable of timetables) {
-    const { classId, sectionId } = timetableClass(timetable, classes);
-    if (!classId || !sectionId) continue;
-    if (!savedSections.has(classId)) savedSections.set(classId, new Set());
-    savedSections.get(classId).add(sectionId);
+    const { className, sectionName } = timetableClass(timetable, classes);
+    if (!className || !sectionName) continue;
+    if (!savedSections.has(className)) savedSections.set(className, new Set());
+    savedSections.get(className).add(sectionName);
   }
   return classes.map((grade) => {
-    const configured = rooms.filter((room) => room.classId === grade.id && room.status !== 'archived')
-      .map((room) => ({ id: room.sectionId, name: room.sectionName }));
+    const configured = rooms.filter((room) => room.className === grade.name && room.status !== 'archived')
+      .map((room) => ({
+        name: room.sectionName,
+        label: formatSectionLabel(room.sectionName) || room.sectionName,
+      }));
     const sections = configured.length ? configured : SECTION_OPTIONS;
     return {
       ...grade,
-      hasSavedSections: Boolean(savedSections.get(grade.id)?.size),
-      sections: sections.filter(({ id }) => !savedSections.get(grade.id)?.has(id)),
+      hasSavedSections: Boolean(savedSections.get(grade.name)?.size),
+      sections: sections.filter(({ name }) => !savedSections.get(grade.name)?.has(name)),
     };
   }).filter((grade) => grade.sections.length > 0);
 }
 
-export const classLabel = ({ className, sectionName }) =>
-  sectionName ? className + ' - ' + sectionName : className;
+export const classLabel = ({ className, classLabel: labelOverride, sectionName, sectionLabel }) => {
+  const clsText = labelOverride || formatClassLabel(className) || className;
+  const secText = sectionLabel || formatSectionLabel(sectionName) || sectionName;
+  return secText ? clsText + ' - ' + secText : clsText;
+};
 
 export function timetableDays(schedule) {
   if (!schedule) return [];

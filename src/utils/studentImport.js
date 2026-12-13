@@ -1,4 +1,9 @@
-import { CLASS_OPTIONS, SECTION_OPTIONS } from '../constants/academicOptions.js';
+import {
+  CLASS_OPTIONS,
+  SECTION_OPTIONS,
+  normalizeClassEnum,
+  normalizeSectionEnum,
+} from '../constants/academicOptions.js';
 import { getImportPostalColumns, readImportAddress } from './importAddress.js';
 import { normalizeEmail, studentDocumentUrl } from './studentForm.js';
 import {
@@ -12,8 +17,8 @@ export { downloadStudentFile, toStudentCsv };
 const columns = {
   firstName: ['first'],
   lastName: ['last'],
-  classId: ['class', 'className', 'grade', 'standard'],
-  sectionId: ['section', 'sectionName', 'sec'],
+  class: ['className', 'grade', 'standard'],
+  section: ['sectionName', 'sec'],
   isLegacyStudent: ['legacyStudent', 'legacy'],
   admissionDate: [],
   joiningDate: ['joining', 'joined'],
@@ -63,7 +68,7 @@ const columns = {
 const studentImportHeaders = Object.keys(columns);
 const addressColumns = getImportPostalColumns();
 export const studentTemplateHeaders = [
-  'firstName', 'lastName', 'classId', 'sectionId', 'dob', 'gender', 'isLegacyStudent',
+  'firstName', 'lastName', 'class', 'section', 'dob', 'gender', 'isLegacyStudent',
   'admissionDate', 'joiningDate', 'contactNumber', 'email', 'password', 'parentName', 'parentContact',
   'parentEmail', 'fatherName', 'motherName', 'aadhaarNumber', 'address',
   ...Object.keys(addressColumns),
@@ -74,10 +79,10 @@ const headerMap = new Map(Object.entries({ ...columns, ...addressColumns, name: 
 const dateFields = ['dob', 'admissionDate', 'joiningDate', 'transferCertificateDate', 'accountExpiryDate'];
 const boolFields = ['isLegacyStudent', 'forcePasswordChange', 'twoFactorEnabled'];
 const identifierFields = ['contactNumber', 'alternatePhone', 'parentContact', 'motherContact', 'aadhaarNumber'];
-const ignoredNames = new Set(['first name', 'firstname', 'total', 'subtotal', 'classid', 'sectionid', 'students', 'summary', 'count']);
+const ignoredNames = new Set(['first name', 'firstname', 'total', 'subtotal', 'class', 'section', 'classname', 'sectionname', 'students', 'summary', 'count']);
 const invalidChars = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFD]/u;
 
-const defaultClass = (classes) => classes.find((item) => item.name === 'Class 1') || classes[0];
+const defaultClass = (classes) => classes.find((item) => item.name === 'CLASS_1') || classes[0];
 
 export async function studentTemplateWorkbook(classes = [], session) {
   const XLSX = await loadXlsx();
@@ -90,7 +95,7 @@ export async function studentTemplateWorkbook(classes = [], session) {
   const grade = defaultClass(classes);
   const admissionDate = session?.startDate?.slice(0, 10) || '2026-04-01';
   const example = {
-    firstName: 'Asha', lastName: 'Sharma', classId: grade?.name || 'Class 1', sectionId: 'Section A',
+    firstName: 'Asha', lastName: 'Sharma', class: grade?.name || 'CLASS_1', section: 'SECTION_A',
     isLegacyStudent: false, admissionDate, joiningDate: admissionDate, dob: '2019-08-12', gender: 'Female',
     contactNumber: '0987654321', email: 'asha@example.test', parentName: 'Maya Sharma',
     parentContact: '0987654320', parentEmail: 'maya.sharma@example.test', fatherName: 'Dev Sharma', motherName: 'Maya Sharma',
@@ -103,17 +108,17 @@ export async function studentTemplateWorkbook(classes = [], session) {
   addSheet('Students', [studentTemplateHeaders, blankRow], widths);
   addSheet('Example', [studentTemplateHeaders, studentTemplateHeaders.map((key) => example[key] ?? '')], widths);
   addSheet('Class and section options', [
-    ['Class name', 'Class code', 'Class ID', 'Section name', 'Section ID'],
+    ['Class name', 'Class enum', 'Section name', 'Section enum'],
     ...Array.from({ length: Math.max(classes.length, SECTION_OPTIONS.length) }, (_, index) => [
-      classes[index]?.name || '', classes[index]?.code || '', classes[index]?.id || '',
-      SECTION_OPTIONS[index]?.name || '', SECTION_OPTIONS[index]?.id || '',
+      classes[index]?.label || classes[index]?.name || '', classes[index]?.name || '',
+      SECTION_OPTIONS[index]?.label || '', SECTION_OPTIONS[index]?.name || '',
     ]),
-  ], [23, 16, 29, 18, 15]);
+  ], [20, 18, 18, 18]);
   addSheet('Instructions', [
     ['Field', 'How to fill it'],
     ['Students sheet', 'Enter one student per row under the existing headers. The Example sheet shows a completed row.'],
     ['firstName', 'Required. You can also use a single Name column in an existing file.'],
-    ['classId and sectionId', 'Use a name, code, or ID from your school. See Class and section options.'],
+    ['class and section', 'Use a class/section enum (e.g. CLASS_5, SECTION_A) or display name (Class 5, Section A). See Class and section options.'],
     ['Blank class and section', 'Uses Class 1 if offered, otherwise the first configured class. Blank section uses Section A.'],
     ['dob, admissionDate, joiningDate', 'Use YYYY-MM-DD or an Excel date. Admission and joining dates can differ.'],
     ['isLegacyStudent', 'Use TRUE or FALSE. A blank cell means FALSE.'],
@@ -140,11 +145,16 @@ export async function downloadStudentTemplate(format, classes, session) {
   }
 }
 
-function normalizePlacement(value, options, prefix, fallback) {
-  const name = asText(value) || fallback?.name || '';
-  const match = options.find((option) => [option.id, option.name, option.name.replace(prefix, ''), option.code, ...(option.aliases || [])]
-    .some((candidate) => String(candidate || '').toLowerCase() === name.toLowerCase()));
-  return match || { id: name, name };
+function resolveClassEnum(value, classes) {
+  const input = asText(value);
+  if (!input) return defaultClass(classes)?.name || '';
+  return normalizeClassEnum(input) || input;
+}
+
+function resolveSectionEnum(value) {
+  const input = asText(value);
+  if (!input) return SECTION_OPTIONS[0].name;
+  return normalizeSectionEnum(input) || '';
 }
 
 function normalizeList(input, key) {
@@ -169,7 +179,7 @@ function normalizeStudentRow(raw, date1904, classes) {
   if (!/[\p{L}\p{N}]/u.test(firstName) || invalidChars.test(firstName) || invalidChars.test(lastName)) {
     throw new Error('Enter a valid first name or student name.');
   }
-  if (ignoredNames.has(firstName.toLowerCase()) || (firstName.toLowerCase().startsWith('cls-') && !lastName)) {
+  if (ignoredNames.has(firstName.toLowerCase())) {
     throw new Error('Remove the repeated header or summary row.');
   }
   const values = Object.fromEntries(studentImportHeaders.filter((key) => asText(raw[key]) !== '')
@@ -204,20 +214,21 @@ function normalizeStudentRow(raw, date1904, classes) {
   if (values.loginRestriction && !['none', 'school-network', 'office-hours'].includes(values.loginRestriction)) {
     throw new Error('Login restriction must be none, school-network, or office-hours.');
   }
-  const cls = normalizePlacement(values.classId, classes, 'Class ', defaultClass(classes));
-  if (!classes.some((grade) => String(grade.id) === String(cls.id))) {
-    throw new Error('Class "' + cls.name + '" is outside the school class range.');
+  const studentClass = resolveClassEnum(values.class, classes);
+  if (!classes.some((grade) => grade.name === studentClass)) {
+    throw new Error('Class "' + (values.class || studentClass) + '" is outside the school class range.');
   }
-  const section = normalizePlacement(values.sectionId, SECTION_OPTIONS, 'Section ', SECTION_OPTIONS[0]);
+  const studentSection = resolveSectionEnum(values.section);
+  if (!SECTION_OPTIONS.some((item) => item.name === studentSection)) {
+    throw new Error('Section "' + (values.section || '') + '" must be SECTION_A through SECTION_Z.');
+  }
   return {
     ...values,
     ...readImportAddress(raw),
     firstName,
     lastName,
-    classId: cls.id,
-    class: cls.name,
-    sectionId: section.id,
-    section: section.name,
+    class: studentClass,
+    section: studentSection,
     parentName: values.parentName || values.fatherName || '',
     isLegacyStudent: values.isLegacyStudent ?? false,
     email: normalizeEmail(values.email),
@@ -225,7 +236,7 @@ function normalizeStudentRow(raw, date1904, classes) {
   };
 }
 
-export async function readStudentImport(file, classes = CLASS_OPTIONS.filter((item) => !item.isPassout)) {
+export async function readStudentImport(file, classes = CLASS_OPTIONS) {
   const { rows, date1904 } = await readSpreadsheet(file, 'Students');
   const [header, ...records] = rows.filter(({ cells }) => cells.some((cell) => asText(cell)));
   if (!header || !records.length) throw new Error('Add a header and at least one student row.');

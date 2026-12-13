@@ -4,6 +4,7 @@ import { Input, SelectInput, TextareaInput } from '../../../components/ui/FormCo
 import ConfirmationBox from '../../../components/ui/ConfirmationBox.jsx';
 import { useAcademicSession } from '../../../context/AcademicSessionContext.jsx';
 import { changeSyllabusStatus, copySyllabus, getSyllabusDraft, saveSyllabusDraft } from '../../../services/syllabusService.js';
+import { formatClassLabel } from '../../../constants/academicOptions.js';
 import { ActionFeedback, AcademicLoad, AcademicState, Status, formatDate, idOf, newAcademicId, useAcademicAction, useAcademicData } from './AcademicUI.jsx';
 import { BookList } from './AcademicBooks.jsx';
 
@@ -12,7 +13,7 @@ import './syllabus.css';
 const countLabel = (count, noun) => count + ' ' + noun + (count === 1 ? '' : 's');
 const chapterId = (chapter, index) => chapter.id || String(index);
 const blankBook = { title: '', edition: '', author: '', publisher: '', isbn: '', catalogBookId: '', required: true };
-const formatClass = (grade) => ({ value: grade.id, label: grade.name });
+const formatClass = (grade) => ({ value: grade.name, label: grade.label || formatClassLabel(grade.name) });
 const revise = (rows, index, values) => rows.map((row, i) => i === index ? { ...row, ...values } : row);
 const remove = (rows, index) => rows.filter((_, i) => i !== index);
 const move = (rows, index, direction) => {
@@ -22,10 +23,10 @@ const move = (rows, index, direction) => {
   return next;
 };
 
-export function SyllabusEditor({ classId, onClassChange, refreshWorkspace }) {
+export function SyllabusEditor({ className, onClassChange, refreshWorkspace }) {
   const { classOptions, sessionId, readOnly, sessionsLoading, sessionsError } = useAcademicSession();
   const [choice, choose] = useState('');
-  const current = classOptions.find(({ id }) => id === (classId || choice))?.id || classOptions[0]?.id;
+  const current = classOptions.find(({ name }) => name === (className || choice))?.name || classOptions[0]?.name;
   const data = useAcademicData(sessionId && sessionId !== 'legacy' && current ? sessionId + '/' + current : '',
     (signal) => getSyllabusDraft(current, signal));
   if (sessionsLoading || sessionsError || data.loading || data.error) {
@@ -106,19 +107,19 @@ function SyllabusDraft({ record, classPicker, readOnly, onSaved }) {
   }
   function save() {
     return action.run(async () => {
-      await saveSyllabusDraft(draft.classId, { revision, description, subjects });
+      await saveSyllabusDraft(draft.className, { revision, description, subjects });
       onSaved();
     }, 'Draft saved.');
   }
   function status(next) {
     return action.run(async () => {
-      await changeSyllabusStatus(draft.classId, { revision, action: next, note: reviewNote });
+      await changeSyllabusStatus(draft.className, { revision, action: next, note: reviewNote });
       onSaved();
     });
   }
   function copy() {
     action.run(async () => {
-      const previous = await copySyllabus(draft.classId, source);
+      const previous = await copySyllabus(draft.className, source);
       setSubjects(previous.subjects);
       setDescription(previous.description || '');
       pickSubject(0);
@@ -135,7 +136,7 @@ function SyllabusDraft({ record, classPicker, readOnly, onSaved }) {
     <header className="syllabus-mast academic-panel">
       <div className="syllabus-heading">
         <span className="academic-icon"><BookMarked size={25} aria-hidden="true" /></span>
-        <div><div className="syllabus-heading-line"><h2>{draft.className} syllabus</h2>
+        <div><div className="syllabus-heading-line"><h2>{formatClassLabel(draft.className) || draft.className} syllabus</h2>
           <Status value={isPreviewing ? 'published' : draft.status || (idOf(draft) ? 'legacy' : 'unplanned')} /></div>
           <p>{countLabel(rows.length, 'subject')} · {countLabel(rows.reduce((n, row) => n + (row.chapters?.length || 0), 0), 'chapter')}{isPreviewing && ' · Student view'}</p>
         </div>

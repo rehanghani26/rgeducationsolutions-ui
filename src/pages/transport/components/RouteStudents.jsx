@@ -7,6 +7,7 @@ import ReactSelect from '../../../components/ui/ReactSelect.jsx';
 import { idOf, pointName, runLabel, transportError, transportRequest } from '../../../services/transportService.js';
 import { border, text } from '../../../theme/color.js';
 import { TransportActions, useTransportSave } from './TransportEditors.jsx';
+import { formatClassLabel } from '../../../constants/academicOptions.js';
 
 const pending = '__pending__';
 
@@ -66,7 +67,7 @@ export default function AssignmentEditor({ run, workspace, initialStopId, legacy
   }, [existing, query, sessionId]);
 
   const options = search.rows.filter((row) => !booked.has(row.id)).map((row) => ({
-    value: row.id, label: row.name, className: row.className,
+    value: row.id, label: row.name, className: formatClassLabel(row.class || row.className),
     admissionNumber: row.admissionNumber, stopId: initialStopId || '',
   }));
 

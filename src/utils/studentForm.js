@@ -1,4 +1,5 @@
 import { addressValue, formatAddressLine, formatStoredAddress } from "./addressReference.js";
+import { normalizeClassEnum, normalizeSectionEnum } from "../constants/academicOptions.js";
 import { dateOnly } from './formatters.js';
 
 export const currentAcademicYear = (now = new Date()) => {
@@ -23,7 +24,7 @@ export function emptyStudentForm() {
     nationality: 'Indian', motherTongue: 'Hindi', studentCategory: 'General',
     contactNumber: '', alternatePhone: '', address: '',
     addressLine1: '', addressLine2: '', city: '', state: '', postalCode: '', addressDetails: null,
-    classId: '', class: '', className: '', sectionId: '', section: '', sectionName: '',
+    class: '', section: '',
     academicYear: currentAcademicYear(), sessionId: null, isLegacyStudent: false,
     admissionDate: today(), joiningDate: today(), admissionType: 'New Admission',
     enrollmentStatus: 'Enrolled', houseName: '', studentType: 'Day Scholar',
@@ -83,8 +84,10 @@ export function studentToForm(student) {
   const [firstName = '', ...lastNames] = (student.name || '').trim().split(/\s+/);
   const account = student.userDetails || student.user || {};
   const parent = student.parentDetails || student.parentId || {};
-  const className = student.className || student.class || student.classId?.name || '';
-  const sectionName = student.sectionName || student.section || student.sectionId?.name || '';
+  const rawClassName = student.class || student.className || '';
+  const rawSectionName = student.section || student.sectionName || '';
+  const resolvedClassName = rawClassName === 'N/A' ? '' : (normalizeClassEnum(rawClassName) || rawClassName);
+  const resolvedSectionName = rawSectionName === 'N/A' ? '' : (normalizeSectionEnum(rawSectionName) || rawSectionName);
   const photo = student.photo || student.imagesRef?.img || student.avatar || student.image || '';
   const aadhaarDocument = student.aadhaarDocument || student.AdharRef?.pdf || student.aadhaarPdf || student.adharPdf || '';
   const status = String(student.status || '').toLowerCase().replace(/\s/g, '');
@@ -99,10 +102,8 @@ export function studentToForm(student) {
     bloodGroup: String(student.bloodGroup || '').trim().toUpperCase(),
     ...studentAddressFields(student),
     guardianAddress: addressValue(student, 'guardianAddress'),
-    classId: recordId(student.classId) || (className === 'N/A' ? '' : className),
-    class: className === 'N/A' ? '' : className, className: className === 'N/A' ? '' : className,
-    sectionId: recordId(student.sectionId) || (sectionName === 'N/A' ? '' : sectionName),
-    section: sectionName === 'N/A' ? '' : sectionName, sectionName: sectionName === 'N/A' ? '' : sectionName,
+    class: resolvedClassName,
+    section: resolvedSectionName,
     sessionId: recordId(student.sessionId) || null,
     admissionDate: dateOnly(student.admissionDate || student.joiningDate),
     joiningDate: dateOnly(student.joiningDate || student.admissionDate),

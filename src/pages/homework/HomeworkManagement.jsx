@@ -486,7 +486,7 @@ const HomeworkManagement = () => {
               <SelectInput required value={form.className} onChange={(e) => setField('className', e.target.value)}
                   className="w-full rounded-lg border border-slate-200 bg-slate-50 p-2 text-xs dark:border-slate-700 dark:bg-slate-800">
                   <option value="">Choose a class</option>
-                  {classOptions.map((grade) => <option key={grade.id} value={grade.name}>{grade.name}</option>)}
+                  {classOptions.map((grade) => <option key={grade.name} value={grade.name}>{grade.label || grade.name}</option>)}
                 </SelectInput>
             </div>
             <div>

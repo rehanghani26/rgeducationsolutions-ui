@@ -9,6 +9,7 @@ import { useDebouncedSearch, useProcurementResource } from '../../../hooks/usePr
 import api from '../../../services/api.js';
 import { recordId } from '../../../utils/procurement.js';
 import { useConfirmation } from '../../../hooks/useConfirmation.jsx';
+import { formatClassLabel } from '../../../constants/academicOptions.js';
 export default function StudentProgression({ session, sessions, busy, setBusy }) {
   const { schoolClasses } = useAcademicSession();
   const configured = Boolean(schoolClasses.classRange);
@@ -99,7 +100,7 @@ export default function StudentProgression({ session, sessions, busy, setBusy })
       },
     },
     { key: 'name', label: 'Student', full: true, render: (student) => <><strong>{student.name}</strong><small>{student.admissionNumber || '—'}</small></> },
-    { key: 'className', label: 'Class', render: (student) => student.className || student.class || '—' },
+    { key: 'class', label: 'Class', render: (student) => formatClassLabel(student.class || student.className) || '—' },
     { key: 'status', label: 'Status', render: (student) => <span className="capitalize">{student.status || '—'}</span> },
     {
       key: 'actions',

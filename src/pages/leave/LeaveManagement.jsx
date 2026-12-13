@@ -49,7 +49,7 @@ import {
 } from '../../services/leaveService.js';
 import { getStudents } from '../../services/studentService.js';
 import { userService } from '../../services/userService.js';
-import { SECTION_OPTIONS, LEAVE_STATUS_OPTIONS, LEAVE_TYPE_OPTIONS } from '../../constants/index.js';
+import { SECTION_OPTIONS, LEAVE_STATUS_OPTIONS, LEAVE_TYPE_OPTIONS, formatClassLabel, formatSectionLabel } from '../../constants/index.js';
 import { formatDate } from '../../utils/index.js';
 import { getUserFromStorage, getUserRole, useRoleAccess } from '../../config/access.jsx';
 import { ROLES } from '../../constants/roles.js';
@@ -225,7 +225,9 @@ const LeaveManagement = () => {
               name: s.firstName ? `${s.firstName} ${s.lastName || ''}`.trim() : s.name,
               identifier: s.admissionNumber || s.rollNo || s.studentId || `STU-${String(s._id).slice(-4)}`,
               role: 'student',
-              classSection: s.class ? `${s.class} - ${s.section || 'A'}` : s.className || '',
+              classSection: (s.class || s.className)
+                ? [formatClassLabel(s.class || s.className), formatSectionLabel(s.section || s.sectionName)].filter(Boolean).join(' - ')
+                : '',
               avatar: s.avatar || s.photo || '',
             }))
           );
@@ -583,8 +585,8 @@ const LeaveManagement = () => {
                 >
                   <option value="">All Classes</option>
                   {classOptions.map((c) => (
-                    <option key={c.id} value={c.name}>
-                      {c.name}
+                    <option key={c.name} value={c.name}>
+                      {c.label || c.name}
                     </option>
                   ))}
                 </SelectInput>
@@ -596,8 +598,8 @@ const LeaveManagement = () => {
                 >
                   <option value="">All Sections</option>
                   {SECTION_OPTIONS.map((s) => (
-                    <option key={s.id} value={s.name}>
-                      {s.name}
+                    <option key={s.name} value={s.name}>
+                      {s.label || s.name}
                     </option>
                   ))}
                 </SelectInput>

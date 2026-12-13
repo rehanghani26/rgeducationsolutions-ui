@@ -25,8 +25,8 @@ import { SelectInput } from '../../components/ui/FormControls.jsx';
 import { useConfirmation } from '../../hooks/useConfirmation.jsx';
 
 const initialCreateForm = {
-  classId: '',
-  sectionId: SECTION_OPTIONS[0].id,
+  className: '',
+  sectionName: SECTION_OPTIONS[0].name,
   room: 'Room 101',
   capacity: 40,
   classTeacherId: '',
@@ -56,7 +56,7 @@ const AllClasses = () => {
   const [isCreateSubmitting, setCreateSubmitting] = useState(false);
   const [createError, setCreateError] = useState('');
   const [createForm, setCreateForm] = useState(initialCreateForm);
-  const createClassId = createForm.classId || classOptions[0]?.id || '';
+  const createClassName = createForm.className || classOptions[0]?.name || '';
 
   // Assign teacher modal
   const [isTeacherModalOpen, setTeacherModalOpen] = useState(false);
@@ -109,12 +109,17 @@ const AllClasses = () => {
   // Create classroom handler
   const handleCreateClassRoom = async (e) => {
     e.preventDefault();
-    if (!sessionId || !createClassId) return;
+    if (!sessionId || !createClassName) return;
     setCreateSubmitting(true);
     setCreateError('');
     try {
-      const section = SECTION_OPTIONS.find(({ id }) => id === createForm.sectionId);
-      await createClassRoom({ ...createForm, sessionId, classId: createClassId, sectionName: section?.name });
+      const section = SECTION_OPTIONS.find(({ name }) => name === createForm.sectionName);
+      await createClassRoom({
+        ...createForm,
+        sessionId,
+        className: createClassName,
+        sectionName: section?.name || createForm.sectionName,
+      });
       setIsCreateModalOpen(false);
       setCreateForm(initialCreateForm);
       fetchClassRooms();
@@ -714,13 +719,13 @@ const AllClasses = () => {
                     Class Level *
                   </label>
                   <SelectInput
-                    value={createClassId}
-                    onChange={(e) => setCreateForm({ ...createForm, classId: e.target.value })}
+                    value={createClassName}
+                    onChange={(e) => setCreateForm({ ...createForm, className: e.target.value })}
                     className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none"
                   >
                     {classOptions.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name} ({c.code})
+                      <option key={c.name} value={c.name}>
+                        {c.label || c.name}
                       </option>
                     ))}
                   </SelectInput>
@@ -731,13 +736,13 @@ const AllClasses = () => {
                     Section *
                   </label>
                   <SelectInput
-                    value={createForm.sectionId}
-                    onChange={(e) => setCreateForm({ ...createForm, sectionId: e.target.value })}
+                    value={createForm.sectionName}
+                    onChange={(e) => setCreateForm({ ...createForm, sectionName: e.target.value })}
                     className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none"
                   >
                     {SECTION_OPTIONS.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.name}
+                      <option key={s.name} value={s.name}>
+                        {s.label || s.name}
                       </option>
                     ))}
                   </SelectInput>
@@ -802,7 +807,7 @@ const AllClasses = () => {
                 </button>
                 <button
                   type="submit"
-                  disabled={isCreateSubmitting || !sessionId || !createClassId}
+                  disabled={isCreateSubmitting || !sessionId || !createClassName}
                   className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold flex items-center gap-2 shadow-md shadow-indigo-500/20"
                 >
                   {isCreateSubmitting && <SpinnerLoader size="xs" tone="white" />}

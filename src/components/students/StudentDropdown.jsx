@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from 'react';
 import ReactSelect from '../ui/ReactSelect.jsx';
 import { FieldLabel } from '../ui/FormControls.jsx';
 import { getStudents } from '../../services/studentService.js';
+import { formatClassLabel, formatSectionLabel } from '../../constants/academicOptions.js';
 
 const PAGE_SIZE = 20;
 const empty = [];
@@ -13,7 +14,12 @@ async function loadStudentList({ search, page, limit, sessionId, signal }) {
 function toOption(student) {
   return {
     value: String(student.studentId || student._id || student.id),
-    label: [student.studentName || student.name, student.admissionNumber, student.className, student.sectionName].filter(Boolean).join(' · '),
+    label: [
+      student.studentName || student.name,
+      student.admissionNumber,
+      formatClassLabel(student.class || student.className),
+      formatSectionLabel(student.section || student.sectionName),
+    ].filter(Boolean).join(' · '),
     studentId: String(student.studentId || student._id || student.id),
     studentName: student.studentName || student.name,
     admissionNumber: student.admissionNumber,

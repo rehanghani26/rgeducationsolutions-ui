@@ -15,6 +15,8 @@ import {
   ROLES,
   MONTH_OPTIONS as MONTH_NAMES,
   YEAR_OPTIONS,
+  formatClassLabel,
+  formatSectionLabel,
 } from "../../constants";
 import { formatCurrency, formatDate } from "../../utils";
 import { isLegacyStudent, studentDocumentUrl } from "../../utils/studentForm.js";
@@ -508,14 +510,12 @@ const StudentDetails = () => {
   };
 
   // Resolved class / section / photo info
-  const rawCls =
-    student?.className || student?.classDetails?.name || student?.class;
-  const rawSec =
-    student?.sectionName || student?.sectionDetails?.name || student?.section;
+  const rawCls = student?.class || student?.className;
+  const rawSec = student?.section || student?.sectionName;
   const className =
-    rawCls && rawCls !== "null" && rawCls !== "undefined" ? rawCls : null;
+    rawCls && rawCls !== "null" && rawCls !== "undefined" ? formatClassLabel(rawCls) : null;
   const sectionName =
-    rawSec && rawSec !== "null" && rawSec !== "undefined" ? rawSec : null;
+    rawSec && rawSec !== "null" && rawSec !== "undefined" ? formatSectionLabel(rawSec) : null;
   const classSection =
     [className, sectionName].filter(Boolean).join(" – ") || "Unassigned";
 

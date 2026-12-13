@@ -16,6 +16,7 @@ import { getClassRoomsBySession } from "../../services/classService.js";
 import { DotsLoader, SpinnerLoader, TableSkeleton } from "../../components/ui/Loader.jsx";
 import { CanButton } from "../../config/buttonAccess.jsx";
 import { SelectInput } from '../../components/ui/FormControls.jsx';
+import { formatClassLabel, formatSectionLabel } from '../../constants/academicOptions.js';
 
 const blankSubject = { subjectName: '', subjectCode: '', bookName: '', maxMarks: 100, passMarks: 35, examDate: '', room: '' };
 
@@ -59,12 +60,21 @@ const AllExams = () => {
   // ── Syllabus auto-fill state ──────────────────────────────────────────────
   const [isSyllabusLoading, setSyllabusLoading] = useState(false);
   const targetOptions = classOptions.flatMap((grade) => {
-    const classrooms = roomOptions.rooms.filter((room) => room.classId === grade.id && room.status !== 'archived');
-    if (!classrooms.length) return [{ key: grade.id, label: grade.name, value: grade.name, classId: grade.id, className: grade.name }];
-    return classrooms.map(({ sectionId, sectionName }) => ({
-      key: grade.id + '_' + sectionId, label: grade.name + ' - ' + sectionName, value: grade.name + ' - ' + sectionName,
-      classId: grade.id, className: grade.name, sectionId, sectionName,
-    }));
+    const classrooms = roomOptions.rooms.filter((room) => room.className === grade.name && room.status !== 'archived');
+    const gradeLabel = grade.label || formatClassLabel(grade.name);
+    if (!classrooms.length) {
+      return [{ key: grade.name, label: gradeLabel, value: gradeLabel, className: grade.name }];
+    }
+    return classrooms.map(({ sectionName }) => {
+      const secLabel = formatSectionLabel(sectionName);
+      return {
+        key: grade.name + '_' + sectionName,
+        label: gradeLabel + ' - ' + secLabel,
+        value: grade.name + '_' + sectionName,
+        className: grade.name,
+        sectionName,
+      };
+    });
   });
 
   useEffect(() => {
@@ -83,15 +93,15 @@ const AllExams = () => {
   }, [shouldShowCreate, sessionId]);
 
   const loadSyllabusForClasses = async () => {
-    const classIds = [...new Set(form.selectedClasses.map(({ classId }) => classId))];
-    if (!classIds.length || isSyllabusLoading) return;
+    const classNames = [...new Set(form.selectedClasses.map(({ className }) => className))];
+    if (!classNames.length || isSyllabusLoading) return;
     setSyllabusLoading(true);
     try {
-      const plans = await Promise.all(classIds.map((classId) => syllabusService.getSyllabusByClass(classId)));
-      const missing = classIds.filter((_, index) => !plans[index]?.subjects?.length);
+      const plans = await Promise.all(classNames.map((className) => syllabusService.getSyllabusByClass(className)));
+      const missing = classNames.filter((_, index) => !plans[index]?.subjects?.length);
       const mapped = plans.flatMap((plan) => (plan?.subjects || []).map((subject) => ({
         ...blankSubject,
-        classId: plan.classId,
+        className: plan.className,
         subjectId: subject.subjectId,
         subjectName: subject.subjectName,
         subjectCode: subject.subjectCode,
@@ -101,16 +111,16 @@ const AllExams = () => {
       })));
       if (mapped.length) {
         setForm((current) => {
-          const selected = new Set(current.selectedClasses.map(({ classId }) => classId));
-          const fresh = mapped.filter((row) => selected.has(row.classId));
-          const replaced = new Set(fresh.map((row) => row.classId));
-          const existing = current.subjectSchedule.filter((row) => row.subjectName && !replaced.has(row.classId));
+          const selected = new Set(current.selectedClasses.map(({ className }) => className));
+          const fresh = mapped.filter((row) => selected.has(row.className));
+          const replaced = new Set(fresh.map((row) => row.className));
+          const existing = current.subjectSchedule.filter((row) => row.subjectName && !replaced.has(row.className));
           return { ...current, subjectSchedule: [...existing, ...fresh] };
         });
         toast.info(`Loaded ${mapped.length} subject rows from the published syllabuses.`);
       }
       if (missing.length) {
-        const names = missing.map((id) => form.selectedClasses.find((row) => row.classId === id)?.className || id);
+        const names = missing.map((name) => formatClassLabel(name) || name);
         toast.info('Published syllabus pending for ' + names.join(', ') + '.');
       }
     } catch (err) {
@@ -249,19 +259,17 @@ const AllExams = () => {
   const handleCreate = (e) => {
     e.preventDefault();
     setSubmitting(true);
-    const classNames = form.selectedClasses.map((c) => c.value);
-    const classIds = [...new Set(form.selectedClasses.map((c) => c.classId))];
+    const classNames = [...new Set(form.selectedClasses.map((c) => c.className))];
     const payload = {
       ...form,
       classes:    classNames,
       classNames: classNames,
-      classIds:   classIds,
-      classTargets: form.selectedClasses.map(({ classId, className, sectionId, sectionName }) => ({
-        classId, className, sectionId, sectionName,
+      classTargets: form.selectedClasses.map(({ className, sectionName }) => ({
+        className, sectionName,
       })),
       supervisor: form.supervisorName || form.supervisor || '',
       supervisorId: form.supervisorId || '',
-      subjectSchedule: (form.subjectSchedule || []).filter((s) => s.subjectName && (!s.classId || classIds.includes(s.classId))),
+      subjectSchedule: (form.subjectSchedule || []).filter((s) => s.subjectName && (!s.className || classNames.includes(s.className))),
     };
     examService.create(payload)
       .then((res) => {
@@ -723,8 +731,8 @@ const AllExams = () => {
                   key={i}
                   className="grid grid-cols-12 gap-2 p-2 bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-200 dark:border-slate-700 items-center"
                 >
-                  {sub.classId && <span className="col-span-12 text-[11px] font-semibold text-[var(--brand-primary)]">
-                    {form.selectedClasses.find((row) => row.classId === sub.classId)?.className || 'Removed class'}
+                  {sub.className && <span className="col-span-12 text-[11px] font-semibold text-[var(--brand-primary)]">
+                    {formatClassLabel(sub.className) || 'Removed class'}
                   </span>}
                   <div className="col-span-3">
                     <input

@@ -12,6 +12,7 @@ import './studentRegistration.css';
 import { Input } from '../../../components/ui/FormControls.jsx';
 import { ErrorMessage } from '../../../components/ui/ProcurementUI.jsx';
 import { notifyApiError } from '../../../services/apiErrors.js';
+import { formatClassLabel, formatSectionLabel } from '../../../constants/academicOptions.js';
 import { useConfirmation } from '../../../hooks/useConfirmation.jsx';
 import { formatStoredAddress } from '../../../utils/addressReference.js';
 import { ProgressBarLoader, SpinnerLoader } from '../../../components/ui/Loader.jsx';
@@ -21,7 +22,7 @@ const muted = 'text-sm text-[var(--text-secondary)]';
 const secondary = 'student-button student-secondary';
 const fieldGuide = [
   ['Student name', 'Use firstName and lastName, or a single Name column.'],
-  ['Class and section', 'Use the names, codes, or IDs listed in the workbook. Blank class uses Class 1 if offered, otherwise the first configured class. Blank section uses Section A.'],
+  ['Class and section', 'Use the enum values or names listed in the workbook (e.g. CLASS_5 or Class 5, SECTION_A or Section A). Blank class uses Class 1 if offered, otherwise the first configured class. Blank section uses Section A.'],
   ['Legacy and dates', 'Use true or false for isLegacyStudent. Blank means false. Use YYYY-MM-DD or an Excel date. Admission and joining dates can differ.'],
   ['Student login password', 'Use the password column to enter at least 6 characters. Format it as Text in Excel. A blank cell gets a generated password.'],
   ['Addresses', 'Use address for full text, or fill in the separate address columns (addressLine1, addressLine2, city, state, postalCode). Format postalCode as Text in Excel.'],
@@ -82,7 +83,7 @@ function ImportPreview({ students, issues, importing, canImport, onSubmit }) {
                   <tr key={number}>
                     <td className="px-2.5 py-2 text-slate-600 sm:px-3.5 dark:text-slate-300">{number}</td>
                     <th scope="row" className="break-words px-2.5 py-2 font-semibold sm:px-3.5">{student.firstName} {student.lastName}</th>
-                    <td className="px-2.5 py-2 sm:px-3.5">{student.class} · {student.section}</td>
+                    <td className="px-2.5 py-2 sm:px-3.5">{formatClassLabel(student.class)} · {formatSectionLabel(student.section)}</td>
                     <td className="break-words px-2.5 py-2 sm:px-3.5">{student.parentEmail || '—'}</td>
                     <td className="hidden px-3.5 py-2 tabular-nums md:table-cell">{student.admissionDate || '—'}</td>
                     <td className="hidden px-3.5 py-2 tabular-nums md:table-cell">{student.joiningDate || '—'}</td>

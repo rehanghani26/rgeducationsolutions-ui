@@ -8,7 +8,7 @@ import { hostelReport, libraryReport, transportReport } from './reportWorkspaces
 
 const statusFilter = (...values) => ({ name: 'status', label: 'Status', values });
 const searchFilter = { name: 'search', label: 'Search', type: 'search' };
-const classFilter = { name: 'classId', label: 'Class', type: 'class' };
+const classFilter = { name: 'className', label: 'Class', type: 'class' };
 
 export const academicReport = {
   title: 'Class-wise Academic Reports', module: 'reports', action: 'VIEW_ACADEMIC_REPORTS',

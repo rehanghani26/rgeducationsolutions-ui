@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, BookOpen, CalendarDays, Layers, Plus, Save, Trash2 } from 'lucide-react';
 import { Input, SelectInput, TextareaInput } from '../../../components/ui/FormControls.jsx';
@@ -57,7 +57,7 @@ export default function ClassroomTeaching({ rooms, roomId, onRoomChange, teacher
         room={currentRoom} subject={subject} syllabusVersion={data.data.syllabusVersion} canAssign={data.data.canAssign}
         teachers={teachers} onSaved={data.reload} />}
     </> : <AcademicState title={data.data.syllabusVersion ? 'No subjects assigned to you' : 'Syllabus is awaiting publication'}
-      action={manage && <Link className="academic-btn academic-btn-primary" to={'/academics/syllabus?class=' + currentRoom.classId}>Open class syllabus</Link>} />)}
+      action={manage && <Link className="academic-btn academic-btn-primary" to={'/academics/syllabus?class=' + currentRoom.className}>Open class syllabus</Link>} />)}
   </div>;
 }
 

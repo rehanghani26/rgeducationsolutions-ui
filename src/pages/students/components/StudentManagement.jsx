@@ -14,6 +14,7 @@ import {
   resetStudentPassword,
   updateStudent,
 } from '../../../store/slices/erpSlice.js';
+import { formatClassLabel, formatSectionLabel } from '../../../constants/academicOptions.js';
 import { SECTION_OPTIONS } from '../../../constants/academicOptions.js';
 import Modal from '../../../components/ui/Modal.jsx';
 import { CheckboxInput, Input, SelectInput, TextareaInput } from '../../../components/ui/FormControls.jsx';
@@ -27,8 +28,6 @@ const blankForm = {
   dob: '',
   gender: 'Male',
   bloodGroup: '',
-  classId: '',
-  sectionId: '',
   class: '',
   section: '',
   contactNumber: '',
@@ -107,8 +106,8 @@ const StudentManagement = () => {
     dob: form.dob || undefined,
     gender: form.gender,
     bloodGroup: form.bloodGroup.trim(),
-    classId: form.classId.trim(),
-    sectionId: form.sectionId.trim(),
+    class: form.class.trim(),
+    section: form.section.trim(),
     contactNumber: form.contactNumber.trim(),
     alternatePhone: form.alternatePhone.trim(),
     address: form.address,
@@ -232,7 +231,7 @@ const StudentManagement = () => {
                         <p className="text-slate-400">{student.email || student.contactNumber}</p>
                       </td>
                       <td className="py-4 font-bold text-orange-600 dark:text-orange-400">{student.admissionNumber}</td>
-                      <td className="py-4">{student.classDetails?.name || student.classId || 'Unassigned'} - {student.sectionDetails?.name || student.sectionId || '-'}</td>
+                      <td className="py-4">{formatClassLabel(student.class || student.className) || 'Unassigned'} - {formatSectionLabel(student.section || student.sectionName) || '-'}</td>
                       <td className="py-4">{student.parentName} ({student.parentContact})</td>
                       <td className="py-4">
                         <span className={`rounded-full px-2 py-1 text-[10px] font-bold ${student.status === 'inactive' ? 'bg-rose-500/10 text-rose-500' : 'bg-emerald-500/10 text-emerald-500'}`}>
@@ -322,12 +321,12 @@ const StudentManagement = () => {
                     <label className={labelCls}>Class Assigned</label>
                     <SelectInput
                       className={inputCls}
-                      value={form.classId}
-                      onChange={(e) => updateField('classId', e.target.value)}
+                      value={form.class}
+                      onChange={(e) => updateField('class', e.target.value)}
                     >
                       <option value="">Select Class</option>
                       {classOptions.map((c) => (
-                        <option key={c.id} value={c.name}>{c.name}</option>
+                        <option key={c.name} value={c.name}>{c.label || c.name}</option>
                       ))}
                     </SelectInput>
                   </div>
@@ -335,12 +334,12 @@ const StudentManagement = () => {
                     <label className={labelCls}>Section Assigned</label>
                     <SelectInput
                       className={inputCls}
-                      value={form.sectionId}
-                      onChange={(e) => updateField('sectionId', e.target.value)}
+                      value={form.section}
+                      onChange={(e) => updateField('section', e.target.value)}
                     >
                       <option value="">Select Section</option>
                       {SECTION_OPTIONS.map((s) => (
-                        <option key={s.id} value={s.name}>{s.name}</option>
+                        <option key={s.name} value={s.name}>{s.label || s.name}</option>
                       ))}
                     </SelectInput>
                   </div>

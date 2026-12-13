@@ -1,59 +1,150 @@
 /**
  * @file academicOptions.js
- * @description Centralized constant options for Classes (Nursery to 12th & Passout) and Sections (Section A to G).
+ * @description Canonical class (NURSERY..CLASS_12) and section (SECTION_A..SECTION_Z) enums and helpers.
  */
 
-export const CLASS_OPTIONS = [
-  { id: "cls-nur", name: "Nursery", label: "Nursery", value: "Nursery" },
-  { id: "cls-lkg", name: "LKG", label: "LKG", value: "LKG" },
-  { id: "cls-ukg", name: "UKG", label: "UKG", value: "UKG" },
-  { id: "cls-1",   name: "Class 1", label: "Class 1", value: "Class 1" },
-  { id: "cls-2",   name: "Class 2", label: "Class 2", value: "Class 2" },
-  { id: "cls-3",   name: "Class 3", label: "Class 3", value: "Class 3" },
-  { id: "cls-4",   name: "Class 4", label: "Class 4", value: "Class 4" },
-  { id: "cls-5",   name: "Class 5", label: "Class 5", value: "Class 5" },
-  { id: "cls-6",   name: "Class 6", label: "Class 6", value: "Class 6" },
-  { id: "cls-7",   name: "Class 7", label: "Class 7", value: "Class 7" },
-  { id: "cls-8",   name: "Class 8", label: "Class 8", value: "Class 8" },
-  { id: "cls-9",   name: "Class 9", label: "Class 9", value: "Class 9" },
-  { id: "cls-10",  name: "Class 10", label: "Class 10", value: "Class 10" },
-  { id: "cls-11",  name: "Class 11", label: "Class 11", value: "Class 11" },
-  { id: "cls-12",  name: "Class 12", label: "Class 12", value: "Class 12" },
-  { id: "cls-passout", name: "Passout", label: "🎓 Passout", value: "Passout", isPassout: true },
+export const CLASS_ENUM = [
+  'NURSERY',
+  'LKG',
+  'UKG',
+  'CLASS_1',
+  'CLASS_2',
+  'CLASS_3',
+  'CLASS_4',
+  'CLASS_5',
+  'CLASS_6',
+  'CLASS_7',
+  'CLASS_8',
+  'CLASS_9',
+  'CLASS_10',
+  'CLASS_11',
+  'CLASS_12',
 ];
 
-export const SECTION_OPTIONS = [
-  { id: "sec-a", name: "Section A" },
-  { id: "sec-b", name: "Section B" },
-  { id: "sec-c", name: "Section C" },
-  { id: "sec-d", name: "Section D" },
-  { id: "sec-e", name: "Section E" },
-  { id: "sec-f", name: "Section F" },
-  { id: "sec-g", name: "Section G" },
-];
+export const CLASS_LABELS = {
+  NURSERY: 'Nursery',
+  LKG: 'LKG',
+  UKG: 'UKG',
+  CLASS_1: 'Class 1',
+  CLASS_2: 'Class 2',
+  CLASS_3: 'Class 3',
+  CLASS_4: 'Class 4',
+  CLASS_5: 'Class 5',
+  CLASS_6: 'Class 6',
+  CLASS_7: 'Class 7',
+  CLASS_8: 'Class 8',
+  CLASS_9: 'Class 9',
+  CLASS_10: 'Class 10',
+  CLASS_11: 'Class 11',
+  CLASS_12: 'Class 12',
+};
 
-export const STUDENT_STATUS_OPTIONS = [
-  { value: "active", label: "Active" },
-  { value: "inactive", label: "Inactive" },
-  { value: "Passout", label: "🎓 Passout / Graduated" },
-];
+export const SECTION_LETTERS = Array.from({ length: 26 }, (_, index) => String.fromCharCode(65 + index));
+
+export const SECTION_ENUM = SECTION_LETTERS.map((letter) => `SECTION_${letter}`);
+
+export const SECTION_LABELS = Object.fromEntries(
+  SECTION_LETTERS.map((letter) => [`SECTION_${letter}`, `Section ${letter}`])
+);
+
+export function normalizeClassEnum(value) {
+  if (!value && value !== 0) return '';
+  if (typeof value === 'object') {
+    return normalizeClassEnum(value.className || value.name || value.value || value.label || '');
+  }
+  const raw = String(value).trim();
+  if (!raw) return '';
+  const upper = raw.toUpperCase().replace(/[\s-]+/g, '_');
+  if (CLASS_ENUM.includes(upper)) return upper;
+
+  const key = raw.toLowerCase().trim();
+  if (key === 'nursery' || key === 'nursary' || key === 'nur') return 'NURSERY';
+  if (key === 'lkg') return 'LKG';
+  if (key === 'ukg') return 'UKG';
+  if (key === 'passout') return 'Passout';
+
+  const match = key.match(/^(?:class|grade|std|standard)?[\s._-]*(\d{1,2})$/i);
+  if (match) {
+    const num = Number(match[1]);
+    if (num >= 1 && num <= 12) return `CLASS_${num}`;
+  }
+  return '';
+}
+
+export function formatClassLabel(value) {
+  if (!value) return '';
+  if (typeof value === 'object') {
+    return value.label || formatClassLabel(value.className || value.name || value.value || '');
+  }
+  const normalized = normalizeClassEnum(value);
+  if (normalized && CLASS_LABELS[normalized]) return CLASS_LABELS[normalized];
+  if (String(value).trim().toLowerCase() === 'passout') return 'Passout';
+  return String(value).trim();
+}
+
+export function normalizeSectionEnum(value) {
+  if (!value) return '';
+  if (typeof value === 'object') {
+    return normalizeSectionEnum(value.sectionName || value.name || value.value || value.label || '');
+  }
+  const raw = String(value).trim();
+  if (!raw) return '';
+  const upper = raw.toUpperCase().replace(/[\s-]+/g, '_');
+  if (SECTION_ENUM.includes(upper)) return upper;
+  if (upper === 'ALL_SECTIONS' || raw.toLowerCase() === 'all sections') return 'ALL_SECTIONS';
+
+  const match = raw.match(/^(?:section|sec)?[\s._-]*([a-z])$/i);
+  if (match) return `SECTION_${match[1].toUpperCase()}`;
+  return '';
+}
+
+export function formatSectionLabel(value) {
+  if (!value) return '';
+  if (typeof value === 'object') {
+    return value.label || formatSectionLabel(value.sectionName || value.name || value.value || '');
+  }
+  const normalized = normalizeSectionEnum(value);
+  if (normalized === 'ALL_SECTIONS') return 'All Sections';
+  if (normalized && SECTION_LABELS[normalized]) return SECTION_LABELS[normalized];
+  return String(value).trim();
+}
+
+export const CLASS_OPTIONS = CLASS_ENUM.map((name, sortOrder) => ({
+  name,
+  value: name,
+  label: CLASS_LABELS[name],
+  sortOrder,
+}));
+
+export const SECTION_OPTIONS = SECTION_ENUM.map((name) => ({
+  name,
+  value: name,
+  label: SECTION_LABELS[name],
+  letter: name.slice(-1),
+}));
 
 export const CLASS_SECTION_COMBINED_OPTIONS = CLASS_OPTIONS.flatMap((cls) =>
   SECTION_OPTIONS.map((sec) => ({
-    label: `${cls.name} - ${sec.name}`,
-    value: `${cls.name} - ${sec.name}`,
-    classId: cls.id,
+    label: `${cls.label} - ${sec.label}`,
+    value: `${cls.name}_${sec.name}`,
     className: cls.name,
-    sectionId: sec.id,
+    classLabel: cls.label,
     sectionName: sec.name,
-    classSectionKey: `${cls.name} - ${sec.name}`,
-    key: `${cls.id}_${sec.id}`,
+    sectionLabel: sec.label,
+    key: `${cls.name}_${sec.name}`,
   }))
 );
 
 export default {
+  CLASS_ENUM,
+  CLASS_LABELS,
+  SECTION_ENUM,
+  SECTION_LABELS,
   CLASS_OPTIONS,
   SECTION_OPTIONS,
-  STUDENT_STATUS_OPTIONS,
   CLASS_SECTION_COMBINED_OPTIONS,
+  normalizeClassEnum,
+  formatClassLabel,
+  normalizeSectionEnum,
+  formatSectionLabel,
 };

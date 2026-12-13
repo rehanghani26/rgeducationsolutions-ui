@@ -3,7 +3,7 @@ import { Input, SelectInput } from '../../../components/ui/FormControls.jsx';
 
 function ReportFilters({ filters, classOptions, values, onChange, onApply, onClear, dateError }) {
   const fields = filters.map((field) => {
-    if (field.type === 'class') return { ...field, options: classOptions.map(({ id, name }) => ({ value: id, label: name })) };
+    if (field.type === 'class') return { ...field, options: classOptions.map(({ name, label }) => ({ value: name, label: label || name })) };
     return {
       ...field,
       options: field.values?.map((value) => ({ value, label: value[0].toUpperCase() + value.slice(1) })),

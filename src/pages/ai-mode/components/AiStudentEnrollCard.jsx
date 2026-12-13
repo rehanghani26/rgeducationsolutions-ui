@@ -15,15 +15,15 @@ import {
 import { bg, border, text, shadow } from "@/theme/color";
 import { useNavigate } from "react-router-dom";
 import { ROUTES } from "../../../routes/routes.js";
+import {
+  CLASS_OPTIONS,
+  SECTION_OPTIONS,
+  formatClassLabel,
+  formatSectionLabel,
+  normalizeClassEnum,
+  normalizeSectionEnum,
+} from "../../../constants/academicOptions.js";
 
-const CLASS_OPTIONS = [
-  "Nursery", "LKG", "UKG",
-  "Class 1", "Class 2", "Class 3", "Class 4", "Class 5",
-  "Class 6", "Class 7", "Class 8", "Class 9", "Class 10",
-  "Class 11", "Class 12",
-];
-
-const SECTION_OPTIONS = ["A", "B", "C", "D"];
 const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"];
 
 export default function AiStudentEnrollCard({
@@ -34,8 +34,8 @@ export default function AiStudentEnrollCard({
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     name: defaultValues.name || "",
-    class: defaultValues.class || "Class 10",
-    section: defaultValues.section || "A",
+    class: normalizeClassEnum(defaultValues.class || defaultValues.className) || "CLASS_10",
+    section: normalizeSectionEnum(defaultValues.section || defaultValues.sectionName) || "SECTION_A",
     rollNumber: defaultValues.rollNumber || "",
     gender: defaultValues.gender || "Male",
     dob: defaultValues.dob || "",
@@ -152,11 +152,15 @@ export default function AiStudentEnrollCard({
                 onChange={(e) => handleChange("class", e.target.value)}
                 className={`w-full rounded-xl border ${border.default} ${bg.input} pl-9 pr-3 py-2 text-xs ${text.primary} focus:border-orange-500 focus:outline-hidden`}
               >
-                {availableClasses.map((cls) => (
-                  <option key={cls} value={cls}>
-                    {cls}
-                  </option>
-                ))}
+                {availableClasses.map((cls) => {
+                  const val = typeof cls === "string" ? cls : cls.name;
+                  const lbl = typeof cls === "string" ? (formatClassLabel(cls) || cls) : (cls.label || cls.name);
+                  return (
+                    <option key={val} value={val}>
+                      {lbl}
+                    </option>
+                  );
+                })}
               </select>
             </div>
           </div>
@@ -171,11 +175,15 @@ export default function AiStudentEnrollCard({
               onChange={(e) => handleChange("section", e.target.value)}
               className={`w-full rounded-xl border ${border.default} ${bg.input} px-3 py-2 text-xs ${text.primary} focus:border-orange-500 focus:outline-hidden`}
             >
-              {availableSections.map((sec) => (
-                <option key={sec} value={sec}>
-                  Section {sec}
-                </option>
-              ))}
+              {availableSections.map((sec) => {
+                const val = typeof sec === "string" ? sec : sec.name;
+                const lbl = typeof sec === "string" ? (formatSectionLabel(sec) || sec) : (sec.label || sec.name);
+                return (
+                  <option key={val} value={val}>
+                    {lbl}
+                  </option>
+                );
+              })}
             </select>
           </div>
 

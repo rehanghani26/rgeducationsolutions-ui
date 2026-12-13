@@ -9,7 +9,7 @@ function ReportTable({ title, rows, columns, recordLink }) {
   const tableRows = rows.map((row, index) => {
     const id = reportId(row);
     return {
-      key: id || row.classId || index,
+      key: id || row.className || index,
       cells: columns.map((column) => displayValue(column.read(row))),
       link: id && recordLink ? recordLink(row) : null,
     };

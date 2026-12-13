@@ -1,7 +1,7 @@
 import { useAcademicSession } from '../../../context/AcademicSessionContext.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { Bookmark, ClipboardCheck, FileText, GraduationCap, KeyRound, UserRound, UsersRound } from 'lucide-react';
-import { SECTION_OPTIONS } from '../../../constants/academicOptions.js';
+import { SECTION_OPTIONS, formatClassLabel, formatSectionLabel } from '../../../constants/academicOptions.js';
 import { getClasses } from '../../../services/erpService.js';
 import { validateStudentStep } from '../../../utils/studentForm.js';
 import StudentFormFields from './StudentFormFields.jsx';
@@ -22,13 +22,14 @@ const retainSelection = (items, value, label) => (
     ? [...items, { value, label: label || value }]
     : items
 );
-const options = (records) => records.map(({ id, name }) => ({ value: String(id), label: name }));
+const options = (records) => records.map(({ name, label, value }) => ({ value: String(value || name), label: label || name }));
 const extendOptions = (records, rows) => {
-  const merged = new Map(records.map(({ id, name }) => [name.toLowerCase(), { id, name }]));
-  for (const { id, name } of rows) {
-    if (id && name && !merged.has(name.toLowerCase())) merged.set(name.toLowerCase(), { id, name });
+  const merged = new Map(records.map(({ name, label, value }) => [(value || name).toLowerCase(), { value: value || name, label: label || name }]));
+  for (const { name, label, value } of rows) {
+    const val = value || name;
+    if (val && !merged.has(val.toLowerCase())) merged.set(val.toLowerCase(), { value: val, label: label || val });
   }
-  return options([...merged.values()]);
+  return [...merged.values()];
 };
 
 function Review({ form, onEdit }) {
@@ -43,7 +44,7 @@ function Review({ form, onEdit }) {
       ['State', form.state],
       ['Postal code', form.postalCode],
     ],
-    [['Class and section', [form.className, form.sectionName].filter(Boolean).join(' · ')], ['Academic session', form.academicYear],
+    [['Class and section', [formatClassLabel(form.class), formatSectionLabel(form.section)].filter(Boolean).join(' · ')], ['Academic session', form.academicYear],
       ['Legacy student', form.isLegacyStudent ? 'Yes' : 'No'], ['Admission date', form.admissionDate], ['Joining date', form.joiningDate]],
     [['Primary guardian', form.parentName], ['Guardian phone', form.parentContact], ['Guardian email', form.parentEmail]],
     [['Student photo', form.photo ? 'Uploaded' : 'Missing'], ['Aadhaar PDF', form.aadhaarDocument ? 'Uploaded' : 'Missing'],
@@ -99,14 +100,14 @@ export default function StudentForm({
   }, [stepIndex, errors]);
 
   const classes = options(classOptions);
-  const matchingRooms = rooms.filter((room) => (
-    form.classId && (String(room.classId || room.id || room._id) === form.classId
-      || (form.className && room.className === form.className))
-  ));
-  const roomSections = matchingRooms.map((room) => ({ id: room.sectionId, name: room.sectionName })).filter(({ id, name }) => id && name);
-  const sections = roomSections.length ? extendOptions([], roomSections.map(({ id, name }) => ({
-    id: SECTION_OPTIONS.find((option) => option.name === name)?.id || id, name,
-  }))) : options(SECTION_OPTIONS);
+  const matchingRooms = rooms.filter((room) => form.class && room.className === form.class);
+  const roomSections = matchingRooms
+    .map((room) => ({
+      name: room.sectionName,
+      label: SECTION_OPTIONS.find((option) => option.name === room.sectionName)?.label || formatSectionLabel(room.sectionName),
+    }))
+    .filter(({ name }) => Boolean(name));
+  const sections = roomSections.length ? extendOptions([], roomSections) : options(SECTION_OPTIONS);
 
   function patch(changes) {
     setForm((current) => ({ ...current, ...changes }));
@@ -170,8 +171,8 @@ export default function StudentForm({
         <div className="student-card-body">
           {isReview ? <Review form={form} onEdit={goTo} /> : (
             <StudentFormFields key={step.id} step={step.id} form={form} patch={patch} errors={errors} editing={editing}
-              classes={editing ? retainSelection(classes, form.classId, form.className || form.class) : classes}
-              sections={retainSelection(sections, form.sectionId, form.sectionName || form.section)} onBusy={(key, value) => setBusy((current) => ({ ...current, [key]: value }))} />
+              classes={editing ? retainSelection(classes, form.class, formatClassLabel(form.class)) : classes}
+              sections={retainSelection(sections, form.section, formatSectionLabel(form.section))} onBusy={(key, value) => setBusy((current) => ({ ...current, [key]: value }))} />
           )}
         </div>
         {submitError && <p className="student-submit-error student-error" role="alert">{submitError}</p>}
