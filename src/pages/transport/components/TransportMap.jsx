@@ -5,6 +5,7 @@ import { SpinnerLoader } from '../../../components/ui/Loader.jsx';
 import VectorTransportMap from './VectorTransportMap.jsx';
 import './transportTheme.css';
 import { awsLocation } from '../../../services/awsLocation.js';
+import { fetchLocation, recordLocationUsage } from '../../../services/locationUsage.js';
 import { addressPrefix, readAddressPin } from '../../../utils/addressReference.js';
 import { mapboxDirections, mapboxToken } from '../../../utils/mapboxTransport.js';
 import { transportError, transportRequest } from '../../../services/transportService.js';
@@ -17,7 +18,7 @@ const vectorEnabled = useAws || Boolean(mapboxToken);
 async function osrmDirections(locations, signal) {
   if (locations.length < 2) return null;
   const coords = locations.map(({ lng, lat }) => `${lng},${lat}`).join(';');
-  const response = await fetch(
+  const response = await fetchLocation('OSRM', 'Directions',
     `https://router.project-osrm.org/route/v1/driving/${coords}?overview=full&geometries=geojson`,
     { signal }
   );
@@ -263,6 +264,8 @@ function OsmTileFallbackMap({ points = [], selectedId = '', onSelect, directions
                   key={tile.key}
                   src={tile.src}
                   alt=""
+                  onLoad={() => recordLocationUsage('OpenStreetMap', 'Tile image', 200)}
+                  onError={() => recordLocationUsage('OpenStreetMap', 'Tile image', 502)}
                   draggable={false}
                   style={{ left: `${tile.left}px`, top: `${tile.top}px`, width: `${tileSize}px`, height: `${tileSize}px` }}
                   className="pointer-events-none absolute max-w-none object-cover"
@@ -397,6 +400,7 @@ function GoogleTransportMap({ points, selectedId, onSelect, directions, loading,
           mapTypeControl: false,
           gestureHandling: 'cooperative',
         });
+        recordLocationUsage('Google', 'Map view');
 
         const path = directions.coordinates?.length
           ? directions.coordinates.map(([lng, lat]) => ({ lat, lng }))
@@ -511,7 +515,13 @@ function GoogleTransportMap({ points, selectedId, onSelect, directions, loading,
     let active = true;
     maps.importLibrary('places').then(async ({ Place }) => {
       const place = new Place({ id: pointPlaceId });
-      await place.fetchFields({ fields: ['formattedAddress'] });
+      try {
+        await place.fetchFields({ fields: ['formattedAddress'] });
+        recordLocationUsage('Google', 'Place details', 200);
+      } catch {
+        recordLocationUsage('Google', 'Place details', 502);
+        return;
+      }
       if (active && place.formattedAddress) address.textContent = place.formattedAddress;
     }).catch(() => {});
     return () => { active = false; };

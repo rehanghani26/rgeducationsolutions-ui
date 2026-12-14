@@ -8,7 +8,7 @@ import studentService from '../../../services/studentService.js';
 import { clearStudentDraft, emptyStudentForm, getStudentDraft, saveStudentDraft, studentAddressFields, studentFormPayload, studentToForm } from '../../../utils/studentForm.js';
 import StudentForm from './StudentForm.jsx';
 import { useAcademicSession } from '../../../context/AcademicSessionContext.jsx';
-import { SECTION_OPTIONS } from '../../../constants/academicOptions.js';
+import { SECTION_OPTIONS, normalizeClassEnum, normalizeSectionEnum } from '../../../constants/academicOptions.js';
 
 function formFromIntake(intake) {
   const [firstName, ...lastName] = intake.name.trim().split(/\s+/);
@@ -49,12 +49,15 @@ function StudentEditor({ studentId }) {
     const intake = state?.studentIntake;
     if (editing || !intake || !classOptions.length || intakePlacementLoaded.current) return;
     intakePlacementLoaded.current = true;
-    const grade = classOptions.find(({ id, name }) => id === intake.class || name === intake.class);
+    const intakeClass = normalizeClassEnum(intake.className || intake.class);
+    const grade = classOptions.find(({ name }) => name === intakeClass || name === intake.class);
     if (!grade) return;
-    const section = SECTION_OPTIONS.find(({ id, name }) => id === intake.section || name === intake.section || name === 'Section ' + intake.section);
-    setForm((current) => current.classId ? current : {
-      ...current, classId: grade.id, class: grade.name, className: grade.name,
-      sectionId: section?.id || '', section: section?.name || '', sectionName: section?.name || '',
+    const intakeSection = normalizeSectionEnum(intake.sectionName || intake.section);
+    const section = SECTION_OPTIONS.find(({ name }) => name === intakeSection || name === intake.section);
+    setForm((current) => current.class ? current : {
+      ...current,
+      class: grade.name,
+      section: section?.name || '',
     });
   }, [classOptions, editing, state]);
 

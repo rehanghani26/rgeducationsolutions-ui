@@ -1,5 +1,6 @@
 import { addressPrefix, readAddressPin, validLocation } from '../utils/addressReference.js';
 import { normalizeAddressOption } from '../utils/globalAddress.js';
+import { fetchLocation, recordMapResource } from './locationUsage.js';
 
 function mapAwsPlaceFields(item) {
   const address = item.Place?.Address || item.Address || {};
@@ -36,11 +37,11 @@ export function awsLocation(env) {
   const mapsOrigin = 'https://maps.geo.' + region + '.amazonaws.com';
   const configurationError = apiKey ? '' : 'Amazon Location needs VITE_AWS_LOCATION_API_KEY.';
 
-  async function request(service, path, signal, body) {
+  async function request(operation, service, path, signal, body) {
     if (configurationError) throw new Error(configurationError);
     const url = new URL(path, 'https://' + service + '.geo.' + region + '.amazonaws.com');
     url.searchParams.set('key', apiKey);
-    const response = await fetch(url, {
+    const response = await fetchLocation('Amazon Location', operation, url, {
       signal,
       method: body ? 'POST' : 'GET',
       headers: body ? { 'Content-Type': 'application/json' } : undefined,
@@ -53,7 +54,7 @@ export function awsLocation(env) {
   async function search(text, { signal, bias } = {}) {
     const query = { QueryText: text, Filter: { IncludeCountries: ['IND'] }, MaxResults: 6 };
     query.BiasPosition = validLocation(bias) ? [bias.lng, bias.lat] : [78.96, 20.59];
-    const data = await request('places', '/v2/suggest', signal, query);
+    const data = await request('Suggest', 'places', '/v2/suggest', signal, query);
     return (data.ResultItems || [])
       .filter((item) => item.Place?.PlaceId)
       .map(mapAwsPlaceFields)
@@ -62,7 +63,7 @@ export function awsLocation(env) {
 
   async function place(option, signal, intendedUse) {
     const path = '/v2/place/' + encodeURIComponent(option.value) + '?intended-use=' + intendedUse;
-    const result = await request('places', path, signal);
+    const result = await request('GetPlace', 'places', path, signal);
     const normalized = mapAwsPlaceFields({ ...result, PlaceId: option.value });
     if (!validLocation(normalized?.location)) throw new Error('Choose an address with a map location.');
     return normalized;
@@ -70,7 +71,7 @@ export function awsLocation(env) {
 
   async function reverseGeocode(location, { signal } = {}) {
     if (!validLocation(location)) throw new Error('Valid coordinates are required.');
-    const data = await request('places', '/v2/reverse-geocode', signal, {
+    const data = await request('ReverseGeocode', 'places', '/v2/reverse-geocode', signal, {
       QueryPosition: [location.lng, location.lat],
       MaxResults: 1,
     });
@@ -99,7 +100,7 @@ export function awsLocation(env) {
     // Share the boundary stop when a route exceeds 25 positions.
     for (let start = 0; start < positions.length - 1; start += 24) {
       const batch = positions.slice(start, start + 25);
-      const data = await request('routes', '/v2/routes', signal, {
+      const data = await request('CalculateRoutes', 'routes', '/v2/routes', signal, {
         Origin: batch[0],
         Destination: batch.at(-1),
         Waypoints: batch.slice(1, -1).map((Position) => ({ Position })),
@@ -134,6 +135,7 @@ export function awsLocation(env) {
       style: mapsOrigin + '/v2/styles/Standard/descriptor',
       transformRequest(resource) {
         const url = new URL(resource, mapsOrigin);
+        recordMapResource(url.href);
         if (url.origin === mapsOrigin) url.searchParams.set('key', apiKey);
         return { url: url.href };
       },

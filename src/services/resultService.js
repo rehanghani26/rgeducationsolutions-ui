@@ -48,10 +48,10 @@ export async function getStudentExamResult(examId, studentId) {
 }
 
 // Class result sheet (all students for one exam + class)
-export async function getClassResults(examId, classId, params = {}) {
+export async function getClassResults(examId, className, params = {}) {
   try {
     const qs = buildQuery(params);
-    const { data } = await api.get(`${RESULT_URLS.CLASS_RESULTS(examId, classId)}${qs ? `?${qs}` : ''}`);
+    const { data } = await api.get(`${RESULT_URLS.CLASS_RESULTS(examId, className)}${qs ? `?${qs}` : ''}`);
     return data;
   } catch (err) {
     throw err;
@@ -77,9 +77,9 @@ export async function bulkUpsertResults(payload) {
 }
 
 // Publish all results for a class exam
-export async function publishResults(examId, classId, params = {}) {
+export async function publishResults(examId, className, params = {}) {
   const qs = buildQuery(params);
-  const { data } = await api.put(`${RESULT_URLS.PUBLISH(examId, classId)}${qs ? `?${qs}` : ''}`);
+  const { data } = await api.put(`${RESULT_URLS.PUBLISH(examId, className)}${qs ? `?${qs}` : ''}`);
   toast.success(data.message || 'Results published!');
   return data;
 }

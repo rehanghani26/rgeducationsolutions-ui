@@ -1,3 +1,5 @@
+import { recordLocationUsage } from '../services/locationUsage.js';
+
 export const mapsKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 export const mapId = import.meta.env.VITE_GOOGLE_MAPS_MAP_ID || 'DEMO_MAP_ID';
 let sdk;
@@ -11,6 +13,7 @@ export function loadGoogleMaps() {
     url.search = new URLSearchParams({ key: mapsKey, v: 'weekly', loading: 'async', callback: 'rgesTransportMapsReady' });
     let timeout;
     function finish(error) {
+      recordLocationUsage('Google', 'Maps SDK', error ? 502 : 200);
       window.clearTimeout(timeout);
       delete window.rgesTransportMapsReady;
       if (error) {

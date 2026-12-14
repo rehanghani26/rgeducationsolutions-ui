@@ -119,7 +119,9 @@ function ReportContent({ report, reportCase, backPath }) {
   const filteredLabels = moduleFilters.flatMap(({ name, label }) => {
     const value = query[name];
     if (!value) return [];
-    const formatted = name === 'classId' ? classOptions.find(({ id }) => id === value)?.name || value : value;
+    const formatted = name === 'className'
+      ? classOptions.find(({ name: optName }) => optName === value)?.label || value
+      : value;
     return [label + ' ' + formatted];
   });
   const scope = [hasSessionOptions && session?.sessionName, ...filteredLabels, appliedSearch && 'Search ' + appliedSearch.slice(0, 100)]

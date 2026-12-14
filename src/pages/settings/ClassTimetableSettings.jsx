@@ -25,18 +25,18 @@ const masterSettingsPath = '/settings/master-period';
 
 function ChooseClass({ classes, onOpen, onClose }) {
   const firstField = useRef(null);
-  const [classId, setClassId] = useState('');
-  const [sectionId, setSectionId] = useState('');
+  const [className, setClassName] = useState('');
+  const [sectionName, setSectionName] = useState('');
   const [hasAllSections, setAllSections] = useState(false);
-  const grade = classes.find((item) => item.id === classId);
+  const grade = classes.find((item) => item.name === className);
   const available = grade?.sections || [];
-  const section = available.find((item) => item.id === sectionId) || available[0];
+  const section = available.find((item) => item.name === sectionName) || available[0];
   const count = available.length;
 
   let hint = 'Choose a class to see its available sections.';
   if (grade) {
     const availability = count === 1 ? '1 section available.' : count + ' sections available.';
-    hint = hasAllSections ? (count === 1 ? 'Saving will create a timetable for ' + section.name + '.'
+    hint = hasAllSections ? (count === 1 ? 'Saving will create a timetable for ' + (section.label || section.name) + '.'
       : 'Saving will create ' + count + ' separate timetables.')
       : availability + (grade.hasSavedSections ? ' Edit saved sections in the list below.' : '');
   }
@@ -44,8 +44,8 @@ function ChooseClass({ classes, onOpen, onClose }) {
   useEffect(() => { firstField.current?.focus(); }, []);
 
   function changeClass(event) {
-    setClassId(event.target.value);
-    setSectionId('');
+    setClassName(event.target.value);
+    setSectionName('');
     setAllSections(false);
   }
 
@@ -61,16 +61,16 @@ function ChooseClass({ classes, onOpen, onClose }) {
       <form onSubmit={open}>
         <div className="ct-create-fields">
           <Field label="Class">
-            <SelectInput ref={firstField} className="ct-control" value={grade?.id || ''} onChange={changeClass} required>
+            <SelectInput ref={firstField} className="ct-control" value={grade?.name || ''} onChange={changeClass} required>
               <option value="">Choose a class</option>
-              {classes.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+              {classes.map((item) => <option key={item.name} value={item.name}>{item.label || item.name}</option>)}
             </SelectInput>
           </Field>
           <Field label="Section">
-            <SelectInput className="ct-control" value={hasAllSections ? '' : section?.id || ''} disabled={!grade || hasAllSections}
-              onChange={(event) => setSectionId(event.target.value)} required={!hasAllSections}>
+            <SelectInput className="ct-control" value={hasAllSections ? '' : section?.name || ''} disabled={!grade || hasAllSections}
+              onChange={(event) => setSectionName(event.target.value)} required={!hasAllSections}>
               {!grade || hasAllSections ? <option value="">{hasAllSections ? 'All selected' : 'Select a class'}</option>
-                : available.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                : available.map((item) => <option key={item.name} value={item.name}>{item.label || item.name}</option>)}
             </SelectInput>
           </Field>
           <label className="ct-all-sections" data-checked={hasAllSections || undefined} data-disabled={!grade || undefined}>
@@ -157,9 +157,8 @@ function ClassTimetables({ session, sessionId, canEdit, classes, schoolClasses, 
   }
 
   function openNewTimetable(grade, sections) {
-    const identity = { classId: grade.id, className: grade.name };
+    const identity = { className: grade.name };
     if (sections.length === 1) {
-      identity.sectionId = sections[0].id;
       identity.sectionName = sections[0].name;
     }
     setChoosing(false);

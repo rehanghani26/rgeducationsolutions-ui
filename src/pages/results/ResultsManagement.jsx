@@ -45,7 +45,7 @@ import MarksheetPDF, { downloadMarksheetPDF, getPdfLibs, printElement } from '..
 import examService from '../../services/examService.js';
 import resultService from '../../services/resultService.js';
 import { getStudents } from '../../services/studentService.js';
-import { SECTION_OPTIONS } from '../../constants/academicOptions.js';
+import { SECTION_OPTIONS, formatClassLabel, formatSectionLabel } from '../../constants/academicOptions.js';
 import { notifyApiError } from '../../services/apiErrors.js';
 import { SelectInput } from '../../components/ui/FormControls.jsx';
 
@@ -97,18 +97,27 @@ const SelectField = ({ label, value, onChange, options, placeholder = 'Select...
 function examClassOptions(exam) {
   if (exam?.classTargets?.length) {
     return exam.classTargets.map((row) => ({
-      value: row.sectionId ? row.classId + '_' + row.sectionId : row.classId,
-      label: [row.className, row.sectionName].filter(Boolean).join(' - '),
+      value: row.sectionName ? `${row.className}__${row.sectionName}` : row.className,
+      className: row.className,
+      sectionName: row.sectionName || '',
+      label: [
+        formatClassLabel(row.className) || row.className,
+        row.sectionName ? formatSectionLabel(row.sectionName) || row.sectionName : '',
+      ].filter(Boolean).join(' - '),
     }));
   }
-  return exam?.classIds?.length
-    ? exam.classIds.map((id, index) => ({ value: id, label: exam.classNames?.[index] || id }))
-    : exam?.classes?.map((name) => ({ value: name, label: name })) || [];
+  const names = exam?.classNames?.length ? exam.classNames : (exam?.classes || []);
+  return names.map((name) => ({
+    value: name,
+    className: name,
+    sectionName: '',
+    label: formatClassLabel(name) || name,
+  }));
 }
 
 const EnterResultsView = ({ exams, loading }) => {
   const [selectedExamId, setSelectedExamId] = useState('');
-  const [selectedClassId, setSelectedClassId] = useState('');
+  const [selectedClassKey, setSelectedClassKey] = useState('');
   const [selectedClassName, setSelectedClassName] = useState('');
   const [selectedSection, setSelectedSection] = useState('All');
   const [classData, setClassData] = useState(null);
@@ -117,28 +126,26 @@ const EnterResultsView = ({ exams, loading }) => {
 
   const selectedExam = exams.find((e) => (e._id || e.id) === selectedExamId);
   const classOptions = examClassOptions(selectedExam);
+  const selectedClassOption = classOptions.find((c) => c.value === selectedClassKey);
+  const baseClassName = selectedClassOption?.className || selectedClassKey;
 
   const subjects = selectedExam?.subjectSchedule?.length
-    ? selectedExam.subjectSchedule.filter((row) => !row.classId
-      || row.classId === selectedClassId
-      || selectedExam.classTargets?.some((target) => target.classId === row.classId
-        && selectedClassId === target.classId + '_' + target.sectionId))
+    ? selectedExam.subjectSchedule.filter((row) => !row.className
+      || row.className === baseClassName)
     : (selectedExam?.subjects || []).map((s) => ({ subjectName: typeof s === 'string' ? s : s.name, maxMarks: 100, passMarks: 35 }));
 
   useEffect(() => {
-    if (!selectedExamId || !selectedClassId) { setClassData(null); return; }
+    if (!selectedExamId || !selectedClassKey) { setClassData(null); return; }
     setLoadingClass(true);
 
-    const parts = (selectedClassName || selectedClassId).split(/\s*[-–—|]\s*/);
-    const baseClass = parts[0]?.trim() || selectedClassId;
     const currentSection = selectedSection && selectedSection !== 'All' ? selectedSection : '';
 
     const studentQueryParams = {
-      className: baseClass,
+      class: baseClassName,
       limit: 200,
     };
     if (currentSection) {
-      studentQueryParams.sectionName = currentSection;
+      studentQueryParams.section = currentSection;
     }
 
     const resultQueryParams = {};
@@ -148,7 +155,7 @@ const EnterResultsView = ({ exams, loading }) => {
 
     Promise.allSettled([
       getStudents(studentQueryParams),
-      resultService.getClassResults(selectedExamId, selectedClassId, resultQueryParams),
+      resultService.getClassResults(selectedExamId, baseClassName, resultQueryParams),
     ]).then(([studentsRes, resultsRes]) => {
       const studentList = studentsRes.status === 'fulfilled'
         ? (studentsRes.value?.students || studentsRes.value?.data || [])
@@ -165,7 +172,7 @@ const EnterResultsView = ({ exams, loading }) => {
         rollNumber: s.rollNumber ?? '',
         admissionNumber: s.admissionNumber || s._id || s.id,
         email: s.email || '',
-        section: s.section || s.sectionName || currentSection || 'Section A',
+        section: s.section || s.sectionName || currentSection || 'SECTION_A',
       }));
 
       setClassData({
@@ -176,22 +183,21 @@ const EnterResultsView = ({ exams, loading }) => {
     }).finally(() => {
       setLoadingClass(false);
     });
-  }, [selectedExamId, selectedClassId, selectedClassName, selectedSection]);
+  }, [selectedExamId, selectedClassKey, baseClassName, selectedSection]);
 
   const handleSave = async (resultsData) => {
-    if (!selectedExamId || !selectedClassId) { toast.warning('Please select exam and class'); return; }
+    if (!selectedExamId || !selectedClassKey) { toast.warning('Please select exam and class'); return; }
     setSaving(true);
     try {
       await resultService.bulkUpsert({
         examId: selectedExamId,
-        classId: selectedClassId,
-        className: selectedClassName,
+        className: baseClassName,
         section: selectedSection !== 'All' ? selectedSection : '',
         resultsData,
       });
       const params = {};
       if (selectedSection && selectedSection !== 'All') params.section = selectedSection;
-      const refreshed = await resultService.getClassResults(selectedExamId, selectedClassId, params);
+      const refreshed = await resultService.getClassResults(selectedExamId, baseClassName, params);
       if (refreshed) {
         setClassData((prev) => ({
           ...prev,
@@ -204,18 +210,17 @@ const EnterResultsView = ({ exams, loading }) => {
   };
 
   const handleSelectedClassIdChange = (v) => {
-    setSelectedClassId(v);
-    const label = classOptions.find((c) => c.value === v)?.label || v;
-    setSelectedClassName(label);
-    if (label.includes('-')) {
-      const secPart = label.split(/\s*[-–—|]\s*/)[1]?.trim();
-      if (secPart && (selectedSection === 'All' || !selectedSection)) {
-        setSelectedSection(secPart);
-      }
+    setSelectedClassKey(v);
+    const matched = classOptions.find((c) => c.value === v);
+    setSelectedClassName(matched?.label || v);
+    if (matched?.sectionName) {
+      setSelectedSection(matched.sectionName);
+    } else if (selectedSection !== 'All') {
+      setSelectedSection('All');
     }
   };
 
-  const handleSelectedExamIdChange = (v) => { setSelectedExamId(v); setSelectedClassId(''); setSelectedSection('All'); setClassData(null); };
+  const handleSelectedExamIdChange = (v) => { setSelectedExamId(v); setSelectedClassKey(''); setSelectedSection('All'); setClassData(null); };
 
   return (
     <div className="space-y-4">
@@ -234,7 +239,7 @@ const EnterResultsView = ({ exams, loading }) => {
           />
           <SelectField
             label="Class"
-            value={selectedClassId}
+            value={selectedClassKey}
             onChange={handleSelectedClassIdChange}
             options={classOptions}
             placeholder="— Select Class —"
@@ -246,9 +251,9 @@ const EnterResultsView = ({ exams, loading }) => {
             onChange={(v) => setSelectedSection(v)}
             options={[
               { value: 'All', label: 'All Sections' },
-              ...SECTION_OPTIONS.map((s) => ({ value: s.name, label: s.name })),
+              ...SECTION_OPTIONS.map((s) => ({ value: s.name, label: s.label || s.name })),
             ]}
-            disabled={!selectedClassId}
+            disabled={!selectedClassKey}
           />
         </div>
 
@@ -314,7 +319,7 @@ const EnterResultsView = ({ exams, loading }) => {
 // ─── View: Class Result Sheet ─────────────────────────────────────────────────
 const ClassResultsView = ({ exams, role }) => {
   const [selectedExamId, setSelectedExamId] = useState('');
-  const [selectedClassId, setSelectedClassId] = useState('');
+  const [selectedClassKey, setSelectedClassKey] = useState('');
   const [selectedClassName, setSelectedClassName] = useState('');
   const [selectedSection, setSelectedSection] = useState('All');
   const [classData, setClassData] = useState(null);
@@ -328,19 +333,19 @@ const ClassResultsView = ({ exams, role }) => {
   const classOptions = examClassOptions(selectedExam);
 
   const fetchClassResults = useCallback(() => {
-    if (!selectedExamId || !selectedClassId) { setClassData(null); return; }
+    if (!selectedExamId || !selectedClassKey) { setClassData(null); return; }
     setLoading(true);
 
-    const parts = (selectedClassName || selectedClassId).split(/\s*[-–—|]\s*/);
-    const baseClass = parts[0]?.trim() || selectedClassId;
+    const selectedOption = classOptions.find((c) => c.value === selectedClassKey);
+    const baseClass = selectedOption?.className || selectedClassKey;
     const currentSection = selectedSection && selectedSection !== 'All' ? selectedSection : '';
 
     const studentQueryParams = {
-      className: baseClass,
+      class: baseClass,
       limit: 200,
     };
     if (currentSection) {
-      studentQueryParams.sectionName = currentSection;
+      studentQueryParams.section = currentSection;
     }
 
     const resultQueryParams = {};
@@ -350,7 +355,7 @@ const ClassResultsView = ({ exams, role }) => {
 
     Promise.allSettled([
       getStudents(studentQueryParams),
-      resultService.getClassResults(selectedExamId, selectedClassId, resultQueryParams),
+      resultService.getClassResults(selectedExamId, baseClass, resultQueryParams),
     ]).then(([studentsRes, resultsRes]) => {
       const studentList = studentsRes.status === 'fulfilled'
         ? (studentsRes.value?.students || studentsRes.value?.data || [])
@@ -366,7 +371,7 @@ const ClassResultsView = ({ exams, role }) => {
         rollNumber: s.rollNumber ?? '',
         admissionNumber: s.admissionNumber || s._id || s.id,
         email: s.email || '',
-        section: s.section || s.sectionName || currentSection || 'Section A',
+        section: s.section || s.sectionName || currentSection || 'SECTION_A',
       }));
 
       setClassData({
@@ -377,16 +382,18 @@ const ClassResultsView = ({ exams, role }) => {
     }).finally(() => {
       setLoading(false);
     });
-  }, [selectedExamId, selectedClassId, selectedClassName, selectedSection]);
+  }, [selectedExamId, selectedClassKey, selectedClassName, selectedSection]);
 
   useEffect(() => { fetchClassResults(); }, [fetchClassResults]);
 
   const handlePublish = async () => {
     setPublishing(true);
     try {
+      const selectedOption = classOptions.find((c) => c.value === selectedClassKey);
+      const baseClass = selectedOption?.className || selectedClassKey;
       const params = {};
       if (selectedSection && selectedSection !== 'All') params.section = selectedSection;
-      await resultService.publish(selectedExamId, selectedClassId, params);
+      await resultService.publish(selectedExamId, baseClass, params);
       fetchClassResults();
     } catch (_) {}
     finally { setPublishing(false); }
@@ -456,18 +463,17 @@ const ClassResultsView = ({ exams, role }) => {
   const canPublish = can('PUBLISH_RESULTS');
 
   const handleSelectedClassIdChange = (v) => {
-    setSelectedClassId(v);
-    const label = classOptions.find((c) => c.value === v)?.label || v;
-    setSelectedClassName(label);
-    if (label.includes('-')) {
-      const secPart = label.split(/\s*[-–—|]\s*/)[1]?.trim();
-      if (secPart && (selectedSection === 'All' || !selectedSection)) {
-        setSelectedSection(secPart);
-      }
+    setSelectedClassKey(v);
+    const matched = classOptions.find((c) => c.value === v);
+    setSelectedClassName(matched?.label || v);
+    if (matched?.sectionName) {
+      setSelectedSection(matched.sectionName);
+    } else if (selectedSection !== 'All') {
+      setSelectedSection('All');
     }
   };
 
-  const handleSelectedExamIdChange2 = (v) => { setSelectedExamId(v); setSelectedClassId(''); setSelectedSection('All'); };
+  const handleSelectedExamIdChange2 = (v) => { setSelectedExamId(v); setSelectedClassKey(''); setSelectedSection('All'); };
 
   return (
     <div className="space-y-4">
@@ -477,7 +483,7 @@ const ClassResultsView = ({ exams, role }) => {
           <SelectField label="Examination" value={selectedExamId} onChange={handleSelectedExamIdChange2} options={exams.map((e) => ({ value: e._id || e.id, label: `${e.name} (${e.term})` }))} placeholder="— Select Exam —" />
           <SelectField
             label="Class"
-            value={selectedClassId}
+            value={selectedClassKey}
             onChange={handleSelectedClassIdChange}
             options={classOptions}
             placeholder="— Select Class —"
@@ -489,9 +495,9 @@ const ClassResultsView = ({ exams, role }) => {
             onChange={(v) => setSelectedSection(v)}
             options={[
               { value: 'All', label: 'All Sections' },
-              ...SECTION_OPTIONS.map((s) => ({ value: s.name, label: s.name })),
+              ...SECTION_OPTIONS.map((s) => ({ value: s.name, label: s.label || s.name })),
             ]}
-            disabled={!selectedClassId}
+            disabled={!selectedClassKey}
           />
         </div>
       </div>
@@ -502,7 +508,7 @@ const ClassResultsView = ({ exams, role }) => {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <span className="text-[10px] font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-full">
-                {results.length} Students {selectedSection !== 'All' ? `(${selectedSection})` : ''}
+                {results.length} Students {selectedSection !== 'All' ? `(${formatSectionLabel(selectedSection) || selectedSection})` : ''}
               </span>
               {draftCount > 0 && <span className="text-[10px] font-bold text-amber-700 bg-amber-100 dark:bg-amber-950/40 px-3 py-1.5 rounded-full">{draftCount} Draft</span>}
               {publishedCount > 0 && <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 dark:bg-emerald-950/40 px-3 py-1.5 rounded-full">{publishedCount} Published</span>}

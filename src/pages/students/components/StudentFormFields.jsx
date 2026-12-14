@@ -286,13 +286,11 @@ export default function StudentFormFields({ step, form, patch, errors, editing, 
       <Group title="Admission details">
         <Toggle name="isLegacyStudent" label="Legacy student" description="Turn on for a student carried over from an earlier register."
           checked={form.isLegacyStudent} onChange={(value) => patch({ isLegacyStudent: value })} />
-        {field('classId', 'Class', { options: classes, onChange: (value) => {
-          const label = classes.find((option) => option.value === value)?.label || '';
-          patch({ classId: value, class: label, className: label, sectionId: '', section: '', sectionName: '' });
+        {field('class', 'Class', { options: classes, onChange: (value) => {
+          patch({ class: value, section: '' });
         } })}
-        {field('sectionId', 'Section', { options: sections, onChange: (value) => {
-          const label = sections.find((option) => option.value === value)?.label || '';
-          patch({ sectionId: value, section: label, sectionName: label });
+        {field('section', 'Section', { options: sections, onChange: (value) => {
+          patch({ section: value });
         } })}
         {field('admissionDate', 'Admission date', { type: 'date', required: !editing })}
         {field('joiningDate', 'Joining date', { type: 'date' })}

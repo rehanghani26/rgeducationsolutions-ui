@@ -170,15 +170,15 @@ const TimetableManagement = () => {
     const match = classOptions.find(
       (c) =>
         c.name.toLowerCase() === namePart.toLowerCase() ||
-        c.id.toLowerCase() === namePart.toLowerCase()
+        (c.label || '').toLowerCase() === namePart.toLowerCase()
     );
-    return match ? match.name : namePart || "Class 10";
-  }, [currentUser]);
+    return match ? match.name : namePart || "CLASS_10";
+  }, [currentUser, classOptions]);
 
   // Filters & State
   const { requestConfirmation, confirmationDialog } = useConfirmation();
   const [selectedClass, setSelectedClass] = useState(() =>
-    isStudent ? studentEnrolledClass : "Class 10"
+    isStudent ? studentEnrolledClass : "CLASS_10"
   );
   useEffect(() => {
     if (classOptions.length && !classOptions.some((grade) => grade.name === selectedClass)) {
@@ -412,11 +412,11 @@ const TimetableManagement = () => {
 
   const selectedClassOption = useMemo(() => {
     const found = classOptions.find(
-      (cls) => cls.name === selectedClass || cls.id === selectedClass
+      (cls) => cls.name === selectedClass || (cls.label || '') === selectedClass
     );
     return (
       found ||
-      classOptions.find((cls) => cls.name === "Class 10") ||
+      classOptions.find((cls) => cls.name === "CLASS_10") ||
       classOptions[0]
     );
   }, [selectedClass]);
@@ -617,8 +617,6 @@ const TimetableManagement = () => {
 
       const payload = {
         classSectionKey: selectedClassOption?.name || selectedClass,
-        classId: selectedClassOption?.id || "",
-        sectionId: "",
         className: selectedClassOption?.name || selectedClass,
         sectionName: "",
         scheduleType,
@@ -990,8 +988,8 @@ const TimetableManagement = () => {
             }`}
           >
             {classOptions.map((cls) => (
-              <option key={cls.id} value={cls.name}>
-                {cls.name}{" "}
+              <option key={cls.name} value={cls.name}>
+                {cls.label || cls.name}{" "}
                 {isStudent && cls.name === selectedClass
                   ? " (My Enrolled Class)"
                   : ""}

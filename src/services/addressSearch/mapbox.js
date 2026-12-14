@@ -1,5 +1,6 @@
 import { validLocation } from '../../utils/addressReference.js';
 import { normalizeAddressOption } from '../../utils/globalAddress.js';
+import { fetchLocation } from '../locationUsage.js';
 
 function mapboxFeatureToOption({ properties = {}, geometry = {} }) {
   const coords = geometry.coordinates || [];
@@ -35,7 +36,8 @@ export function mapboxProvider(accessToken) {
       permanent: String(permanent),
     });
     if (validLocation(bias)) params.set('proximity', [bias.lng, bias.lat].join(','));
-    const response = await fetch('https://api.mapbox.com/search/geocode/v6/forward?' + params, { signal });
+    const response = await fetchLocation('Mapbox', permanent ? 'PermanentGeocode' : 'ForwardGeocode',
+      'https://api.mapbox.com/search/geocode/v6/forward?' + params, { signal });
     if (!response.ok) {
       throw new Error(
         permanent
@@ -69,7 +71,7 @@ export function mapboxProvider(accessToken) {
         access_token: accessToken,
         limit: '1',
       });
-      const response = await fetch('https://api.mapbox.com/search/geocode/v6/reverse?' + params, { signal });
+      const response = await fetchLocation('Mapbox', 'ReverseGeocode', 'https://api.mapbox.com/search/geocode/v6/reverse?' + params, { signal });
       if (!response.ok) return null;
       const { features = [] } = await response.json();
       return features[0] ? mapboxFeatureToOption(features[0]) : null;

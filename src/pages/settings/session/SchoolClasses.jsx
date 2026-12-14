@@ -16,22 +16,22 @@ async function getClassMaster() {
 
 function RangeForm({ busy, setBusy, onClose, refresh }) {
   const master = useProcurementResource(getClassMaster);
-  const [startClassId, setStart] = useState('');
-  const [endClassId, setEnd] = useState('');
+  const [startClassName, setStart] = useState('');
+  const [endClassName, setEnd] = useState('');
   const [isConfirming, setConfirm] = useState(false);
   const [error, setError] = useState(null);
   const classes = master.data || [];
-  const first = classes.findIndex((grade) => grade.id === startClassId);
-  const last = classes.findIndex((grade) => grade.id === endClassId);
+  const first = classes.findIndex((grade) => grade.name === startClassName);
+  const last = classes.findIndex((grade) => grade.name === endClassName);
   const range = first >= 0 && last >= first ? classes.slice(first, last + 1) : [];
-  const options = classes.map((grade) => ({ value: grade.id, label: grade.name }));
+  const options = classes.map((grade) => ({ value: grade.name, label: grade.label || grade.name }));
 
   async function save() {
     if (busy || !range.length) return;
     setBusy(true);
     setError(null);
     try {
-      await api.put('/erp/school-class-range', { startClassId, endClassId });
+      await api.put('/erp/school-class-range', { startClassName, endClassName });
       await refresh();
       onClose();
       toast.success('School classes configured.');
@@ -50,16 +50,16 @@ function RangeForm({ busy, setBusy, onClose, refresh }) {
   return (
     <form className="proc-form border-t border-[var(--border-color)] pt-3" onSubmit={handleConfirmChange}>
       <fieldset disabled={busy} className="grid gap-3 sm:grid-cols-2">
-        <SelectInput required label="Starting Class" name="startClassId" value={startClassId} options={options}
+        <SelectInput required label="Starting Class" name="startClassName" value={startClassName} options={options}
           onChange={(event) => setStart(event.target.value)} disabled={!classes.length} />
-        <SelectInput required label="Ending Class" name="endClassId" value={endClassId} options={options}
+        <SelectInput required label="Ending Class" name="endClassName" value={endClassName} options={options}
           onChange={(event) => setEnd(event.target.value)} disabled={!classes.length} />
       </fieldset>
       {master.loading && <DotsLoader size="sm" text="Loading Class Master…" className="py-1" />}
       <ErrorMessage error={master.error} onRetry={master.refresh} />
-      {startClassId && endClassId && !range.length && <ErrorMessage error="Choose an Ending Class at or after the Starting Class." />}
+      {startClassName && endClassName && !range.length && <ErrorMessage error="Choose an Ending Class at or after the Starting Class." />}
       {range.length > 0 && <div className="flex flex-wrap gap-1.5" aria-label="Classes in the school range">
-        {range.map((grade) => <span key={grade.id} className="session-class-chip">{grade.name}</span>)}
+        {range.map((grade) => <span key={grade.name} className="session-class-chip">{grade.label || grade.name}</span>)}
       </div>}
       <div className="proc-actions justify-end">
         <button type="button" className="proc-btn" disabled={busy} onClick={onClose}>Cancel</button>
@@ -67,7 +67,7 @@ function RangeForm({ busy, setBusy, onClose, refresh }) {
       </div>
       {isConfirming && <ConfirmationBox
         heading="Set School Classes"
-        confirmationMessage={`Set ${range[0].name} through ${range.at(-1).name} as the one-time class range for all academic sessions?`}
+        confirmationMessage={`Set ${range[0].label || range[0].name} through ${range.at(-1).label || range.at(-1).name} as the one-time class range for all academic sessions?`}
         leftButtonName="Cancel"
         rightButtonName={busy ? 'Saving…' : 'Confirm School Classes'}
         leftButtonDisabled={busy}
@@ -86,7 +86,7 @@ export default function SchoolClasses({ canManage, open, busy, setBusy, onOpen, 
   const { classes, classRange, loading, error } = schoolClasses;
   const [shouldShowClasses, setShowClasses] = useState(false);
   const range = classRange && classes.length
-    ? classes[0].name + ' – ' + classes.at(-1).name
+    ? (classes[0].label || classes[0].name) + ' – ' + (classes.at(-1).label || classes.at(-1).name)
     : 'Set the range for all sessions';
 
   return (
@@ -115,7 +115,7 @@ export default function SchoolClasses({ canManage, open, busy, setBusy, onOpen, 
       )}
       {classRange && classes.length > 0 && (
         <ul id="session-school-class-list" className="session-school-class-list" hidden={!shouldShowClasses}>
-          {classes.map((grade) => <li key={grade.id} className="session-class-chip">{grade.name}</li>)}
+          {classes.map((grade) => <li key={grade.name} className="session-class-chip">{grade.label || grade.name}</li>)}
         </ul>
       )}
       <ErrorMessage error={error} onRetry={refreshSchoolClasses} />

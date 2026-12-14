@@ -19,17 +19,17 @@ export default function StudentStatusDialog({ student, onClose, onSaved }) {
   const { classOptions } = useAcademicSession();
   const [status, setStatus] = useState('');
   const [comment, setComment] = useState('');
-  const [classId, setClassId] = useState('');
-  const [sectionId, setSectionId] = useState('');
+  const [selectedClass, setSelectedClass] = useState('');
+  const [selectedSection, setSelectedSection] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState('');
   const current = student.status || 'active';
   const needsPlacement = status === 'active' && (student.needsPlacement ||
-    (classOptions.length > 0 && !classOptions.some(({ id }) => id === student.classId)));
+    (classOptions.length > 0 && !classOptions.some(({ name }) => name === (student.class || student.className))));
   const history = (student.statusHistory || []).slice().reverse();
   const isCommentRequired = status === 'transferred';
   const isSaveDisabled = isSaving || !status || (isCommentRequired && !comment.trim()) ||
-    (needsPlacement && (!classId || !sectionId));
+    (needsPlacement && (!selectedClass || !selectedSection));
 
   async function handleSave(event) {
     event.preventDefault();
@@ -39,7 +39,7 @@ export default function StudentStatusDialog({ student, onClose, onSaved }) {
     try {
       await updateStudentStatus(student._id || student.id, {
         status, comment: comment.trim(), expectedVersion: student.statusVersion || 0,
-        ...(needsPlacement && { classId, sectionId }),
+        ...(needsPlacement && { class: selectedClass, section: selectedSection }),
       });
       await onSaved(status);
     } catch (requestError) {
@@ -67,16 +67,16 @@ export default function StudentStatusDialog({ student, onClose, onSaved }) {
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="space-y-1 text-xs font-semibold">
               <span>Class</span>
-              <select className={inputStyle} value={classId} onChange={(event) => setClassId(event.target.value)} required>
+              <select className={inputStyle} value={selectedClass} onChange={(event) => setSelectedClass(event.target.value)} required>
                 <option value="">Choose a class</option>
-                {classOptions.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+                {classOptions.map(({ name, label }) => <option key={name} value={name}>{label || name}</option>)}
               </select>
             </label>
             <label className="space-y-1 text-xs font-semibold">
               <span>Section</span>
-              <select className={inputStyle} value={sectionId} onChange={(event) => setSectionId(event.target.value)} required>
+              <select className={inputStyle} value={selectedSection} onChange={(event) => setSelectedSection(event.target.value)} required>
                 <option value="">Choose a section</option>
-                {SECTION_OPTIONS.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+                {SECTION_OPTIONS.map(({ name, label }) => <option key={name} value={name}>{label || name}</option>)}
               </select>
             </label>
           </div>

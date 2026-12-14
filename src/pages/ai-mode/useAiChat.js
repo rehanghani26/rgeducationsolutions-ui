@@ -184,11 +184,12 @@ export function useAiChat({ onAiResponse, scope } = {}) {
       }
       return aiMessage;
     } catch (err) {
+      const apiMsg = err?.response?.data?.message || err?.response?.data?.reply;
       const errorMessageId = `msg-err-${Date.now()}`;
       const errorMessage = {
         id: errorMessageId,
         role: "model",
-        content: `I am currently experiencing a brief delay connecting to the records. Please try your request again in a moment.`,
+        content: apiMsg || `I am currently experiencing a brief delay connecting to the records. Please try your request again in a moment.`,
         userPrompt: prompt,
         isNew: true,
         timestamp: new Date().toLocaleTimeString([], {
@@ -299,11 +300,12 @@ export function useAiChat({ onAiResponse, scope } = {}) {
         }
         return aiMessage;
       } catch (err) {
+        const apiMsg = err?.response?.data?.message || err?.response?.data?.reply;
         const errorMessageId = `msg-err-${Date.now()}`;
         const errorMessage = {
           id: errorMessageId,
           role: "model",
-          content: `I am currently experiencing a brief delay connecting to the records. Please try your request again in a moment.`,
+          content: apiMsg || `I am currently experiencing a brief delay connecting to the records. Please try your request again in a moment.`,
           userPrompt: prompt,
           isNew: true,
           timestamp: new Date().toLocaleTimeString([], {

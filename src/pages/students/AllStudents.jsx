@@ -45,7 +45,7 @@ import {
   getStudentCredentials,
   exportStudentsCsv,
 } from "../../services";
-import { SECTION_OPTIONS } from "../../constants/academicOptions.js";
+import { SECTION_OPTIONS, formatClassLabel, formatSectionLabel } from "../../constants/academicOptions.js";
 import { studentStatusLabel } from "../../constants/studentOptions.js";
 import Loader from "../../components/ui/Loader.jsx";
 import { CanButton } from "../../config/buttonAccess.jsx";
@@ -458,9 +458,7 @@ const AllStudents = () => {
         search,
         status,
         class: selectedClass,
-        className: selectedClass,
         section: selectedSection,
-        sectionName: selectedSection,
       });
       if (res?.students) {
         setStudents(res.students);
@@ -552,23 +550,15 @@ const AllStudents = () => {
       showOnMobile: true,
       className: "text-right sm:text-left",
       render: (row) => {
-        const rawCls =
-          row.className ||
-          row.classDetails?.name ||
-          row.classId?.name ||
-          row.class;
-        const rawSec =
-          row.sectionName ||
-          row.sectionDetails?.name ||
-          row.sectionId?.name ||
-          row.section;
+        const rawCls = row.class || row.className;
+        const rawSec = row.section || row.sectionName;
         const cls =
           rawCls && rawCls !== "null" && rawCls !== "undefined"
-            ? rawCls
+            ? formatClassLabel(rawCls)
             : "N/A";
         const sec =
           rawSec && rawSec !== "null" && rawSec !== "undefined"
-            ? rawSec
+            ? formatSectionLabel(rawSec)
             : "N/A";
         const cleanSec =
           sec !== "N/A" ? sec.replace(/^sec(tion)?\s*[-_]?/i, "").trim() : "";
@@ -984,7 +974,7 @@ const AllStudents = () => {
               },
               options: [
                 { value: "", label: "All Classes" },
-                ...classOptions.map((c) => ({ value: c.name, label: c.name })),
+                ...classOptions.map((c) => ({ value: c.name, label: c.label || c.name })),
               ],
             },
             {
@@ -998,7 +988,7 @@ const AllStudents = () => {
                 { value: "", label: "All Sections" },
                 ...SECTION_OPTIONS.map((s) => ({
                   value: s.name,
-                  label: s.name,
+                  label: s.label || s.name,
                 })),
               ],
             },

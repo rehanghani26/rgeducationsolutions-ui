@@ -26,7 +26,7 @@ import {
   updateAttendance,
 } from "../../../services";
 import { getActiveLeavesOnDate } from "../../../services/leaveService.js";
-import { DEPARTMENT_OPTIONS, SECTION_OPTIONS } from "../../../constants";
+import { DEPARTMENT_OPTIONS, SECTION_OPTIONS, formatClassLabel, formatSectionLabel } from "../../../constants";
 import { SelectInput } from "../../../components/ui/FormControls.jsx";
 import { SpinnerLoader, TableSkeleton } from "../../../components/ui/Loader.jsx";
 import {
@@ -215,8 +215,8 @@ const TakeAttendanceForm = ({
     const byName = new Map();
     classMatch.forEach((cs) => {
       byName.set(cs.sectionName, {
-        id: cs.sectionId,
         name: cs.sectionName,
+        label: formatSectionLabel(cs.sectionName) || cs.sectionName,
         studentCount: cs.studentCount,
         taken: cs.taken,
         configured: true,
@@ -225,8 +225,8 @@ const TakeAttendanceForm = ({
     SECTION_OPTIONS.forEach((sec) => {
       if (!byName.has(sec.name)) {
         byName.set(sec.name, {
-          id: sec.id,
           name: sec.name,
+          label: sec.label || sec.name,
           studentCount: null,
           taken: false,
           configured: false,
@@ -557,12 +557,12 @@ const TakeAttendanceForm = ({
 
     const selectedClassObj =
       attendeeType === "student"
-        ? classOptions.find((cls) => cls.name === attClass || cls.id === attClass)
+        ? classOptions.find((cls) => cls.name === attClass)
         : null;
     const selectedSectionObj =
       attendeeType === "student"
-        ? sectionChoices.find((sec) => sec.name === attSection || sec.id === attSection) ||
-          SECTION_OPTIONS.find((sec) => sec.name === attSection || sec.id === attSection)
+        ? sectionChoices.find((sec) => sec.name === attSection) ||
+          SECTION_OPTIONS.find((sec) => sec.name === attSection)
         : null;
     const resolvedClassName =
       attendeeType === "student" ? selectedClassObj?.name || attClass : "Teaching Staff";
@@ -576,8 +576,6 @@ const TakeAttendanceForm = ({
       attendanceDate: attDate,
       attendanceTakenDate: new Date().toISOString(),
       type: attendeeType,
-      classId: attendeeType === "student" ? selectedClassObj?.id || attClass : undefined,
-      sectionId: attendeeType === "student" ? selectedSectionObj?.id || attSection : undefined,
       className: resolvedClassName,
       sectionName: resolvedSectionName,
       classSection:
@@ -786,8 +784,8 @@ const TakeAttendanceForm = ({
                 >
                   <option value="">-- Select Class --</option>
                   {classOptions.map((cls) => (
-                    <option key={cls.id || cls.name} value={cls.name}>
-                      {cls.name}
+                    <option key={cls.name} value={cls.name}>
+                      {cls.label || formatClassLabel(cls.name) || cls.name}
                     </option>
                   ))}
                 </SelectInput>
@@ -804,8 +802,8 @@ const TakeAttendanceForm = ({
                 >
                   <option value="">-- Select Section --</option>
                   {sectionChoices.map((sec) => (
-                    <option key={sec.id || sec.name} value={sec.name}>
-                      {sec.name}
+                    <option key={sec.name} value={sec.name}>
+                      {sec.label || formatSectionLabel(sec.name) || sec.name}
                       {sec.configured
                         ? ` (${sec.studentCount ?? 0} students · ${sec.taken ? "Taken" : "Pending"})`
                         : ""}

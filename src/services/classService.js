@@ -17,7 +17,7 @@ const buildQuery = (params = {}) => {
 };
 
 /**
- * Fetch all classrooms with optional query filter (e.g. sessionId, classId, sectionId, isActive)
+ * Fetch all classrooms with optional query filter (e.g. sessionId, className, sectionName, isActive)
  */
 export async function getClassRooms(params = {}) {
   try {

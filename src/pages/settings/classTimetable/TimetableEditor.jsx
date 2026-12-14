@@ -62,8 +62,8 @@ export default function TimetableEditor({
   const { total, assigned } = timetableProgress(days, assignments);
   const hasSchedule = days.some((item) => item.slots.length > 0);
   const bulk = sections.length > 1;
-  const name = bulk ? identity.className + ' - ' + sections.length + ' sections' : classLabel(identity);
-  const classIdentifier = identity.classId || identity.className;
+  const name = bulk ? (identity.classLabel || identity.className) + ' - ' + sections.length + ' sections' : classLabel(identity);
+  const classIdentifier = identity.className;
   const needOptions = editing || shouldShowSyllabus;
 
   useEffect(() => { heading.current?.focus(); }, []);
@@ -144,7 +144,7 @@ export default function TimetableEditor({
     setSaving(true);
     const timetableId = recordId(timetable);
     const targets = bulk
-      ? { ...identity, sectionIds: sections.map(({ id }) => id) }
+      ? { ...identity, sectionNames: sections.map(({ name: secName }) => secName) }
       : { ...identity, classSectionKey: name, createOnly: true };
     try {
       const { data } = await api.post(bulk ? '/periods/timetable/sections' : '/periods/timetable', {

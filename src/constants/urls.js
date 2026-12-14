@@ -157,7 +157,7 @@ export const HOMEWORK_URLS = {
 // ─── Class Syllabus / Curriculum ──────────────────────────────────────────────
 export const SYLLABUS_URLS = {
   BASE:     '/syllabus',
-  BY_CLASS: (classId) => `/syllabus/${encodeURIComponent(classId)}`,
+  BY_CLASS: (className) => `/syllabus/${encodeURIComponent(className)}`,
 };
 
 // ─── ClassRooms & Sessions ────────────────────────────────────────────────────
