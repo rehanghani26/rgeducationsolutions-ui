@@ -16,9 +16,11 @@ export default function SessionBootstrap({ children }) {
     const refresh = () => dispatch(fetchRolePermissions(token));
     refresh();
     window.addEventListener('focus', refresh);
+    window.addEventListener('school:access-changed', refresh);
     const timer = window.setInterval(refresh, 60_000);
     return () => {
       window.removeEventListener('focus', refresh);
+      window.removeEventListener('school:access-changed', refresh);
       window.clearInterval(timer);
     };
   }, [dispatch, token]);

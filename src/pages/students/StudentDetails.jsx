@@ -1078,7 +1078,7 @@ const StudentDetails = () => {
                     </div>
                   </div>
 
-                  {/* Photo Cloudinary Ref */}
+                  {/* Photo reference */}
                   <div className="p-2.5 sm:p-3.5 rounded-xl bg-white dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/80 space-y-1">
                     <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                       Photo Reference ID
@@ -1101,7 +1101,7 @@ const StudentDetails = () => {
                     </div>
                   </div>
 
-                  {/* Aadhaar PDF Cloudinary Ref */}
+                  {/* Aadhaar PDF reference */}
                   <div className="p-2.5 sm:p-3.5 rounded-xl bg-white dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/80 space-y-1">
                     <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                       Aadhaar PDF Ref ID
@@ -1982,7 +1982,7 @@ const StudentDetails = () => {
                       <div className="space-y-2 flex-1 text-xs">
                         <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-bold">
                           <CheckCircle2 size={14} />
-                          <span>Stored on Cloudinary CDN</span>
+                          <span>Photo attached</span>
                         </div>
                         <p className="text-slate-500 dark:text-slate-400 text-[11px]">
                           Used dynamically across Vertical ID cards, Modern
@@ -2060,7 +2060,7 @@ const StudentDetails = () => {
                           </p>
                           <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1 mt-0.5">
                             <CheckCircle2 size={12} />
-                            <span>Cloudinary PDF Asset</span>
+                            <span>Document attached</span>
                           </p>
                         </div>
                       </div>
@@ -2950,7 +2950,7 @@ const StudentDetails = () => {
           </div>
           {photoId && (
             <p className="text-[11px] font-mono text-slate-400 text-center">
-              Cloudinary Asset ID: {photoId}
+              Photo reference: {photoId}
             </p>
           )}
         </div>

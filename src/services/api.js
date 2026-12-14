@@ -7,7 +7,7 @@ import {
 
 // ─── API URL Configuration (Easily Switch Local / Dev) ──────────────────────
 const localUrl = "http://localhost:5000/api/v1";
-const devUrl = "https://inventorymanagementserver-9tyo.onrender.com/api/v1";
+const devUrl = "";
 
 // Choose localUrl or devUrl.
 const apiBaseUrl = localUrl;
@@ -119,6 +119,12 @@ api.interceptors.response.use(
 
     const originalRequest = error.config;
     const status = error.response?.status;
+    if (
+      typeof window !== "undefined" &&
+      error.response?.data?.code === "SCHOOL_MODULE_DISABLED"
+    ) {
+      window.dispatchEvent(new Event("school:access-changed"));
+    }
     await normalizeApiError(error);
 
     // AI endpoints (/ai/chat, /ai/health) are sub-services and must NEVER take down the ERP with maintenance page!

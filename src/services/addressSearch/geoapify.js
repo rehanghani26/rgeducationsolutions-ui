@@ -1,5 +1,6 @@
 import { validLocation } from '../../utils/addressReference.js';
 import { normalizeAddressOption } from '../../utils/globalAddress.js';
+import { fetchLocation } from '../locationUsage.js';
 
 export function geoapifyProvider(apiKey) {
   return {
@@ -11,7 +12,7 @@ export function geoapifyProvider(apiKey) {
     async search(text, { signal, bias } = {}) {
       const params = new URLSearchParams({ text, filter: 'countrycode:in', format: 'json', limit: '6', apiKey });
       if (validLocation(bias)) params.set('bias', 'proximity:' + [bias.lng, bias.lat].join(','));
-      const response = await fetch('https://api.geoapify.com/v1/geocode/autocomplete?' + params, { signal });
+      const response = await fetchLocation('Geoapify', 'Autocomplete', 'https://api.geoapify.com/v1/geocode/autocomplete?' + params, { signal });
       if (!response.ok) throw new Error('Geoapify address search failed (HTTP ' + response.status + ').');
       const { results = [] } = await response.json();
       return results
@@ -39,7 +40,7 @@ export function geoapifyProvider(apiKey) {
     async reverseGeocode(location, { signal } = {}) {
       if (!validLocation(location)) throw new Error('Valid coordinates are required.');
       const params = new URLSearchParams({ lat: String(location.lat), lon: String(location.lng), format: 'json', apiKey });
-      const response = await fetch('https://api.geoapify.com/v1/geocode/reverse?' + params, { signal });
+      const response = await fetchLocation('Geoapify', 'ReverseGeocode', 'https://api.geoapify.com/v1/geocode/reverse?' + params, { signal });
       if (!response.ok) return null;
       const { results = [] } = await response.json();
       const first = results[0];

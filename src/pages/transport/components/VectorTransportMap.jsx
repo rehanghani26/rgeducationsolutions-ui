@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Clock3, Compass, Flag, Loader2, MapPin, Navigation, Route } from 'lucide-react';
 import { raw } from '../../../theme/color.js';
 import { SpinnerLoader } from '../../../components/ui/Loader.jsx';
+import { recordMapResource } from '../../../services/locationUsage.js';
 import { mapboxToken } from '../../../utils/mapboxTransport.js';
 import './transportTheme.css';
 
@@ -174,7 +175,14 @@ export default function VectorTransportMap({
         glRef.current = gl;
         const positions = (directions?.locations || []).map(({ lng, lat }) => [lng, lat]);
         const center = positions[0] || (initialCenter ? [initialCenter.lng, initialCenter.lat] : [78.96, 20.59]);
-        const primaryOptions = aws?.mapOptions || { accessToken: mapboxToken, style: 'mapbox://styles/mapbox/streets-v12' };
+        const primaryOptions = aws?.mapOptions || {
+          accessToken: mapboxToken,
+          style: 'mapbox://styles/mapbox/streets-v12',
+          transformRequest(url) {
+            recordMapResource(url);
+            return { url };
+          },
+        };
         map = new gl.Map({
           ...primaryOptions,
           container: host.current,
