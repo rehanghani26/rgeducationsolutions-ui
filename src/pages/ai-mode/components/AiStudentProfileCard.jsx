@@ -5,7 +5,7 @@ import {
   GraduationCap,
   CalendarCheck,
   Palmtree,
-  DollarSign,
+  IndianRupee,
   Droplet,
   Phone,
   Mail,
@@ -139,7 +139,7 @@ export default function AiStudentProfileCard({
         {/* Fee Status */}
         <div className="p-3.5 text-center">
           <div className="flex items-center justify-center gap-1 text-[11px] font-semibold text-stone-500 mb-0.5">
-            <DollarSign className="h-3.5 w-3.5 text-amber-500" />
+            <IndianRupee className="h-3.5 w-3.5 text-amber-500" />
             Fee Status
           </div>
           <span className="text-sm font-bold text-amber-600 dark:text-amber-400 block mt-1">

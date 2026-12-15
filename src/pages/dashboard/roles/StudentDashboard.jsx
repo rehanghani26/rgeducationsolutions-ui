@@ -120,8 +120,9 @@ export default function StudentDashboard() {
           </div>
           <div className="student-dashboard-actions">
             <a className="overview-link" href="#student-insights">View charts</a>
+            <Link className="overview-link" to={ROUTES.FEES.LIST}>Pay fees online</Link>
             <Link className="overview-link" to={ROUTES.LIBRARY}>My library</Link>
-            <Link className="overview-link" to={ROUTES.STUDENTS.LIST}>My profile</Link>
+            <Link className="overview-link" to={`${ROUTES.SETTINGS}/my-profile`}>My profile</Link>
             <Link className="overview-link" to={ROUTES.CERTIFICATES + '?tab=id-cards'}>My ID card</Link>
             <Link className="overview-link" to={ROUTES.CERTIFICATES + '?tab=certificates'}>My certificates</Link>
           </div>

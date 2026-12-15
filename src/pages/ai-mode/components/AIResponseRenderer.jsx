@@ -1,4 +1,5 @@
 import React from "react";
+import { BookOpen, GraduationCap, IndianRupee, Users } from "lucide-react";
 import { motion } from "framer-motion";
 import AITextResponse from "./AITextResponse.jsx";
 import AiTypewriterResponse from "./AiTypewriterResponse.jsx";
@@ -699,7 +700,7 @@ export default function AIResponseRenderer({
             {
               label: "Pending Fees",
               value: s.totalPendingFees ?? "₹0",
-              icon: DollarSign,
+              icon: IndianRupee,
               iconColor: "text-rose-400",
             },
           ];

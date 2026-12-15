@@ -49,11 +49,55 @@ export const FEE_URLS = {
   BY_ID:     (id)  => `/finance/fees/${id}`,
   ACTIVITY:  (id)  => `/finance/fees/${id}/activity`,
   COLLECT:   '/finance/fees/collect',
-  EXPORT:    '/finance/fees/export',
+  EXPORT:    '/finance/fees/export/csv',
+};
+
+export const FINANCE_URLS = {
+  DASHBOARD:            '/finance/dashboard',
+  DIRECTORY:            '/finance/directory',
+  MY_FEES:              '/finance/my-fees',
+  STUDENT_LEDGER:       (studentId) => `/finance/students/${studentId}/ledger`,
+  STUDENT_SYNC:         (studentId) => `/finance/students/${studentId}/sync`,
+  BULK_SYNC:            '/finance/sync-bulk',
+  OPT_IN:               (studentId) => `/finance/students/${studentId}/opt-in`,
+  STUDENT_CONCESSIONS:  (studentId) => `/finance/students/${studentId}/concessions`,
+  REMOVE_CONCESSION:    (studentId, entryId) => `/finance/students/${studentId}/concessions/${entryId}`,
+  HOSTEL_REBATE:        (studentId) => `/finance/students/${studentId}/hostel-rebate`,
+  CUSTOM_CHARGE:        '/finance/charges/custom',
+  FROM_LIBRARY_FINE:    (loanId) => `/finance/charges/from-library/${loanId}`,
+  FROM_INVENTORY_ISSUE: (issuanceId) => `/finance/charges/from-inventory/${issuanceId}`,
+  WAIVE_INVOICE:        (id) => `/finance/invoices/${id}/waive`,
+  INVOICE_PDF:          (id) => `/finance/invoices/${id}/pdf`,
+  PAYMENTS:             '/finance/payments',
+  CHEQUE_ACTION:        (id) => `/finance/payments/${id}/cheque`,
+  VOID_PAYMENT:         (id) => `/finance/payments/${id}/void`,
+  RECEIPT_PDF:          (id) => `/finance/payments/${id}/receipt-pdf`,
+  GATEWAY_STATUS:       '/finance/gateway/status',
+  CASHFREE_ORDER:       '/finance/gateway/cashfree/create-order',
+  CASHFREE_VERIFY:      '/finance/gateway/cashfree/verify',
+  CONCESSIONS:          '/finance/concessions',
+  CONCESSION_BY_ID:     (id) => `/finance/concessions/${id}`,
+  REFUNDS:              '/finance/refunds',
+  MISC_INCOME:          '/finance/misc-income',
+  SEND_REMINDERS:       '/finance/reminders/send',
+  CLEARANCE:            (studentId) => `/finance/clearance/${studentId}`,
 };
 
 export const EXPENSE_URLS = {
   BASE:      '/finance/expenses',
+};
+
+export const PAYMENT_CONFIG_URLS = {
+  WORKSPACE:          '/finance/config',
+  GLOBAL:             '/finance/config/global',
+  SCHOOL_FEES:        '/finance/config/school-fees',
+  SCHOOL_FEES_BULK:   '/finance/config/school-fees/bulk',
+  TRANSPORT:          '/finance/config/transport',
+  TRANSPORT_SIMULATE: '/finance/config/transport/simulate',
+  HOSTEL:             '/finance/config/hostel',
+  FEE_HEADS:          '/finance/config/fee-heads',
+  FEE_HEAD_BY_ID:     (id) => `/finance/config/fee-heads/${id}`,
+  CLONE:              '/finance/config/clone',
 };
 
 // ─── Inventory ────────────────────────────────────────────────────────────────
@@ -243,6 +287,7 @@ export const API_URLS = {
   CLASSES:        CLASSROOM_URLS,
   FEES:           FEE_URLS,
   EXPENSES:       EXPENSE_URLS,
+  PAYMENT_CONFIG: PAYMENT_CONFIG_URLS,
   INVENTORY:      INVENTORY_URLS,
   VENDORS:        VENDOR_URLS,
   EXAMS:          EXAM_URLS,

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Coins, CheckCircle2, ArrowRight, Loader2, Sparkles, Receipt, ShieldCheck } from 'lucide-react';
+import { IndianRupee, ShieldCheck } from 'lucide-react';
 import { toast } from 'react-toastify';
 import setupService from '../../../services/setupService.js';
 import api from '../../../services/api.js';
@@ -27,10 +27,11 @@ export default function Step5FinancePolicies({ onComplete, onFinish }) {
         const s = res.data?.settings || {};
         setForm((prev) => ({
           ...prev,
-          currencySymbol: s.currencySymbol || '₹',
+          currencySymbol: '₹',
           lateFeePolicy: s.lateFeePolicy || 'Flat Fee',
           lateFeeAmount: s.lateFeeAmount !== undefined ? s.lateFeeAmount : 50,
-          invoiceGraceDays: s.invoiceGraceDays || 7,
+          invoiceGraceDays: s.invoiceGraceDays !== undefined ? s.invoiceGraceDays : 7,
+          feePaymentCycle: s.feePaymentCycle || 'Quarterly',
         }));
       })
       .catch((err) => console.warn('Could not load finance settings:', err))
@@ -42,14 +43,10 @@ export default function Step5FinancePolicies({ onComplete, onFinish }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.currencySymbol?.trim()) {
-      toast.error('Currency symbol is required');
-      return;
-    }
 
     try {
       setLoading(true);
-      await setupService.saveFinancePolicies(form);
+      await setupService.saveFinancePolicies({ ...form, currencySymbol: '₹' });
       toast.success('Finance & Fee policies configured successfully!');
       if (onComplete) await onComplete('financePolicies');
       if (onFinish) onFinish();
@@ -69,14 +66,14 @@ export default function Step5FinancePolicies({ onComplete, onFinish }) {
       <div className="bg-gradient-to-r from-emerald-50 to-cyan-50 dark:from-slate-800/80 dark:to-cyan-950/40 p-4 rounded-2xl border border-emerald-100 dark:border-cyan-900/50">
         <div className="flex items-start gap-3">
           <div className="p-2 bg-emerald-600 text-white rounded-xl shadow-md">
-            <Coins className="w-5 h-5" />
+            <IndianRupee className="w-5 h-5" />
           </div>
           <div>
             <h3 className="text-sm font-bold text-slate-800 dark:text-white">
               Step 5: Finance & Fee Billing Policies
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-              These settings dictate currency formatting on all fee challans, late fine calculations, and billing intervals.
+              All challans, receipts, late fine calculations, and online payments use Indian Rupee (INR · ₹).
             </p>
           </div>
         </div>
@@ -85,23 +82,12 @@ export default function Step5FinancePolicies({ onComplete, onFinish }) {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-            Active School Currency <span className="text-rose-500">*</span>
+            Active School Currency
           </label>
-          <SelectInput
-            value={form.currencySymbol}
-            onChange={(e) => setForm({ ...form, currencySymbol: e.target.value })}
-            className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none"
-            required
-          >
-            <option value="₹">₹ — Indian Rupee (INR)</option>
-            <option value="$">$ — US Dollar / CAD / AUD (USD)</option>
-            <option value="£">£ — British Pound (GBP)</option>
-            <option value="€">€ — Euro (EUR)</option>
-            <option value="AED">AED — United Arab Emirates Dirham</option>
-            <option value="SAR">SAR — Saudi Riyal</option>
-            <option value="৳">৳ — Bangladeshi Taka (BDT)</option>
-            <option value="₨">₨ — Pakistani / Nepalese Rupee</option>
-          </SelectInput>
+          <div className="w-full px-3 py-2 text-sm font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 text-slate-900 dark:text-white flex items-center gap-2">
+            <span className="text-emerald-600 dark:text-emerald-400">₹</span>
+            <span>Indian Rupee (INR)</span>
+          </div>
         </div>
 
         <div>
@@ -137,7 +123,7 @@ export default function Step5FinancePolicies({ onComplete, onFinish }) {
 
         <div>
           <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-            Late Payment Fine Amount ({form.currencySymbol})
+            Late Payment Fine Amount (₹)
           </label>
           <Input
             type="number"

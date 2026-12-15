@@ -27,7 +27,7 @@ import {
   FileText,
   BadgeCheck,
   Activity,
-  DollarSign,
+  IndianRupee,
   Lock,
   ShieldCheck,
   ExternalLink,
@@ -87,6 +87,8 @@ import { useAcademicSession } from "../../context/AcademicSessionContext.jsx";
 import StudentHostelPlacement from "../hostel/components/HostelPlacement.jsx";
 import StudentTransport from "../transport/components/StudentTransport.jsx";
 import StudentLibraryPanel from "../library/components/StudentLibraryPanel.jsx";
+import StudentFeeLedgerPanel from "../fees/components/StudentFeeLedgerPanel.jsx";
+import StudentFeesView from "../fees/components/StudentFeesView.jsx";
 import {
   getStudentById,
   getStudentActivity,
@@ -600,7 +602,7 @@ const StudentDetails = () => {
       shortLabel: "Leaves",
       icon: Calendar,
     },
-    { id: "fees", label: "Fee & Dues", shortLabel: "Fees", icon: DollarSign },
+    ...(hasModule("fees") ? [{ id: "fees", label: "Fee & Dues", shortLabel: "Fees", icon: IndianRupee }] : []),
     {
       id: "activity",
       label: "Audit Timeline",
@@ -2664,20 +2666,16 @@ const StudentDetails = () => {
           )}
 
           {/* ── 6. FEES TAB ──────────────────────────────────────────────── */}
-          {activeTab === "fees" && (
-            <div className="py-12 text-center text-xs text-slate-400 space-y-2">
-              <DollarSign
-                size={36}
-                className="mx-auto text-slate-300 dark:text-slate-600"
+          {activeTab === "fees" && hasModule("fees") && student?._id && (
+            ["student", "parent"].includes(String(userRole || "").toLowerCase()) ? (
+              <StudentFeesView embedded readOnly={Boolean(isSessionReadOnly)} />
+            ) : (
+              <StudentFeeLedgerPanel
+                studentId={String(student._id)}
+                readOnly={Boolean(isSessionReadOnly)}
+                compact
               />
-              <p className="font-bold text-slate-700 dark:text-slate-200 text-sm">
-                Fee &amp; Payment Ledger
-              </p>
-              <p>
-                Invoices, receipts, and fee status will appear here once
-                connected to fees.
-              </p>
-            </div>
+            )
           )}
 
           {/* ── 8. ACTIVITY TIMELINE TAB ─────────────────────────────────── */}

@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft,
   Calendar,
-  DollarSign,
+  IndianRupee,
   CreditCard,
   Clock,
   FileText,
@@ -683,7 +683,7 @@ const StaffPayrollDetails = () => {
                                 className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-sm hover:shadow-md transition cursor-pointer"
                                 title={`Disburse salary for ${chainItem.monthKey}`}
                               >
-                                <DollarSign size={14} />
+                                <IndianRupee size={14} />
                                 <span>Pay Now</span>
                               </button>
                             ) : (
@@ -1018,7 +1018,7 @@ const StaffPayrollDetails = () => {
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xs space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
-                <DollarSign size={18} className="text-orange-500" />
+                <IndianRupee size={18} className="text-orange-500" />
                 Monthly Earnings Breakdown
               </h3>
               {canManagePayroll && (

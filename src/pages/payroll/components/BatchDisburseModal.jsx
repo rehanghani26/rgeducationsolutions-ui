@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   Users,
-  DollarSign,
+  IndianRupee,
   AlertTriangle,
   CheckCircle2,
   Trash2,
@@ -361,7 +361,7 @@ const BatchDisburseModal = ({
       title={
         <div className="flex items-center gap-2.5">
           <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center font-black">
-            <DollarSign size={20} />
+            <IndianRupee size={20} />
           </div>
           <div>
             <h3 className="font-black text-base text-slate-900 dark:text-white leading-tight">

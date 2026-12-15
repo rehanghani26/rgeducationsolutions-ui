@@ -39,6 +39,7 @@ const Table = ({
   noScrollBar = true,
   currentPage = 0,
   totalPages = 0,
+  pageSize = 10,
   onButtonClick,
   onDecrease,
   onIncrease,
@@ -278,7 +279,7 @@ const Table = ({
                                 exit={{ opacity: 0, height: 0 }}
                                 transition={{ duration: 0.28, ease: "easeOut" }}
                               >
-                                <div className="p-5 bg-[#F8FAFF] border-t border-[#E5E9F0]">
+                                <div className="p-5 bg-[#F8FAFF] dark:bg-slate-900/70 border-t border-[#E5E9F0] dark:border-slate-800">
                                   {Collapse(dataItem)}
                                 </div>
                               </motion.div>
@@ -322,6 +323,7 @@ const Table = ({
           <TablePagination
             currentPage={currentPage}
             totalPages={totalPages}
+            pageSize={pageSize}
             totalItems={totalDataValue}
             onButtonClick={onButtonClick}
             onIncrease={onIncrease}
@@ -357,6 +359,7 @@ Table.propTypes = {
   children: PropTypes.node,
   currentPage: PropTypes.number,
   totalPages: PropTypes.number,
+  pageSize: PropTypes.number,
   onButtonClick: PropTypes.func,
   onDecrease: PropTypes.func,
   onIncrease: PropTypes.func,

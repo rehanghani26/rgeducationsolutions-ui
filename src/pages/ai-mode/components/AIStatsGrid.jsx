@@ -5,7 +5,7 @@ import {
   UserX,
   GraduationCap,
   TrendingUp,
-  DollarSign,
+  IndianRupee,
   Calendar,
   Building,
 } from "lucide-react";

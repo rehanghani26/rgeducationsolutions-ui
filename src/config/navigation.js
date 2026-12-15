@@ -174,7 +174,7 @@ export const NAV_SECTIONS = [
         name:       'Fees & Finance',
         path:       ROUTES.FEES.LIST,
         icon:       ClipboardList,
-        roles:      FINANCE_ROLES,
+        roles:      [...FINANCE_ROLES, ROLES.STUDENT],
         permission: 'fees',
       },
       {

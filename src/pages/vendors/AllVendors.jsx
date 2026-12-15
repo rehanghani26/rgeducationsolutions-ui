@@ -1,7 +1,7 @@
 import { useRoleAccess } from '../../config/access.jsx';
 import { useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Building2, CheckCircle2, CircleDollarSign, Package, Plus, ShoppingCart, Wallet } from 'lucide-react';
+import { Building2, CheckCircle2, IndianRupee, Package, Plus, ShoppingCart, Wallet } from 'lucide-react';
 import PageHeader from '../../components/ui/PageHeader.jsx';
 import { Skeleton } from '../../components/ui/Loader.jsx';
 import { DataTable, Empty, ErrorMessage, Metric, Pagination, Pending, SearchField, Status } from '../../components/ui/ProcurementUI.jsx';
@@ -84,7 +84,7 @@ export default function AllVendors() {
     {summary && <div className="proc-metrics">
       <Metric icon={Building2} label="Vendors" value={summary.total} />
       <Metric icon={CheckCircle2} label="Active suppliers" value={summary.active} />
-      <Metric icon={CircleDollarSign} label="Total invoiced" value={formattedBilled} />
+      <Metric icon={IndianRupee} label="Total invoiced" value={formattedBilled} />
       <Metric icon={Wallet} label="Outstanding" value={formattedOutstanding} tone={summary.outstanding > 0 ? 'warn' : undefined} />
     </div>}
     <ErrorMessage error={stats.error} onRetry={stats.refresh} />

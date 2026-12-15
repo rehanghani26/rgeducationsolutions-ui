@@ -1,6 +1,6 @@
 import React from "react";
 import {
-  DollarSign,
+  IndianRupee,
   TrendingUp,
   AlertCircle,
   CheckCircle2,
@@ -33,7 +33,7 @@ export default function AIFeeSummary({
       {/* Header */}
       <div className="flex items-center justify-between border-b border-[#303030] bg-[#191919] px-4 py-2.5">
         <div className="flex items-center gap-2">
-          <DollarSign className="h-4 w-4 text-[#FFA000]" />
+          <IndianRupee className="h-4 w-4 text-[#FFA000]" />
           <span className="text-[12.5px] font-bold text-[#FFFFFF]">
             Fee Collection Summary
           </span>
@@ -49,7 +49,7 @@ export default function AIFeeSummary({
         <div className="rounded-xl border border-[#303030] bg-[#141414] p-2.5">
           <div className="flex items-center justify-between mb-1">
             <span className="text-[10.5px] text-[#A1A1AA]">Total Fees</span>
-            <DollarSign className="h-3.5 w-3.5 text-[#FFA000]" />
+            <IndianRupee className="h-3.5 w-3.5 text-[#FFA000]" />
           </div>
           <span className="text-lg font-bold text-[#FFFFFF] tracking-tight">
             {formatCurrencyLocal(totalAmount)}

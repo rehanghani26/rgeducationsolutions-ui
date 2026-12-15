@@ -9,7 +9,7 @@ import {
   Database,
   Users,
   CreditCard,
-  DollarSign,
+  IndianRupee,
   Calendar,
   Award,
   BookOpen,
@@ -78,7 +78,7 @@ const TOOL_FRIENDLY_META = {
   getStudentFeeLedger: {
     loadingText: "Compiling student fee ledger & dues...",
     successText: "Fee statement & receipts retrieved",
-    icon: DollarSign,
+    icon: IndianRupee,
   },
   getStudentAcademicReport: {
     loadingText: "Generating official exam marksheet...",
@@ -196,24 +196,24 @@ const TOOL_FRIENDLY_META = {
   getFeeSummary: {
     loadingText: "Calculating fee collection status...",
     successText: "Fee summary compiled successfully",
-    icon: DollarSign,
+    icon: IndianRupee,
   },
   getPendingFees: {
     loadingText: "Querying pending fee dues & defaulters...",
     successText: "Pending fee records retrieved",
-    icon: DollarSign,
+    icon: IndianRupee,
     getCount: (data) => data?.fees?.length ?? data?.count,
     unit: "defaulters",
   },
   getStudentFee: {
     loadingText: "Fetching student fee statement...",
     successText: "Student fee statement retrieved",
-    icon: DollarSign,
+    icon: IndianRupee,
   },
   collectFee: {
     loadingText: "Recording fee transaction...",
     successText: "Payment recorded successfully",
-    icon: DollarSign,
+    icon: IndianRupee,
   },
   getClassResults: {
     loadingText: "Analyzing examination results...",
@@ -328,8 +328,8 @@ const TOOL_FRIENDLY_META = {
   },
   runSetupStep5_FinancePolicies: {
     loadingText: "Configuring Finance & Fee Policies...",
-    successText: "Fee policies & currency configured",
-    icon: DollarSign,
+    successText: "INR fee policies configured",
+    icon: IndianRupee,
   },
   getAcademicSetupProgress: {
     loadingText: "Checking academic setup progress...",
@@ -386,7 +386,7 @@ const TOOL_FRIENDLY_META = {
   getCurrentBudgetAllocation: {
     loadingText: "Fetching session budget allocation...",
     successText: "Session budget allocation retrieved",
-    icon: DollarSign,
+    icon: IndianRupee,
   },
   getRoleAccess: {
     loadingText: "Checking role permissions...",

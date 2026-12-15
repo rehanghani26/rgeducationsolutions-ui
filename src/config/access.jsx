@@ -14,6 +14,7 @@ export function normalizeRole(value) {
   const role = String(value || '').trim().toLowerCase().replaceAll('_', '-');
   if (role === 'superadmin') return 'super-admin';
   if (role === 'admin') return 'school-admin';
+  if (['finance', 'finance-admin', 'finance-officer'].includes(role)) return 'accountant';
   return role;
 }
 

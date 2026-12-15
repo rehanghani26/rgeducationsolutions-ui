@@ -124,11 +124,11 @@ export const SETTINGS_ITEMS = [
     path: "finance",
     priority: 6,
     category: "operations",
-    label: "Finance & Fee Policies",
+    label: "Payment Configuration",
     icon: () => financeSVG,
-    badge: "Fee Engine",
+    badge: "4-Tab Fee Engine",
     description:
-      "Active currency symbol, tuition installment options, late payment fines, and automated invoice reminders.",
+      "Configure class-wise school fees, zone/distance/vehicle transport fares, hostel room tariffs, custom fee heads, and billing policies.",
   },
   {
     path: "budget-allocation",
@@ -471,6 +471,9 @@ const SettingsOverview = () => {
       'role-access': 'role-access', 'audit-logs': 'audit-logs',
     }[item.path] || 'settings';
     if (!hasModule(module) || (isStudent && !studentAllowedPaths.includes(item.path))) {
+      return false;
+    }
+    if (item.path === "finance" && !hasModule("fees")) {
       return false;
     }
     if (item.path === "audit-logs" && !can("VIEW_AUDIT_LOGS")) {

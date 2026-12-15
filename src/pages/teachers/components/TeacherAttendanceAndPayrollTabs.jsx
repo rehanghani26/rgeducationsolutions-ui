@@ -5,7 +5,7 @@ import {
   Calendar,
   CalendarCheck,
   Clock,
-  DollarSign,
+  IndianRupee,
   Filter,
   GraduationCap,
   RefreshCw,
@@ -714,7 +714,7 @@ export function TeacherPayrollTab({ teacher, teacherId, canViewPayroll }) {
         <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl overflow-hidden shadow-xs">
           <div className="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
             <span className="font-extrabold text-slate-800 dark:text-white flex items-center gap-2">
-              <DollarSign size={14} className="text-orange-500" />
+              <IndianRupee size={14} className="text-orange-500" />
               Recent Monthly Disbursements
             </span>
           </div>
