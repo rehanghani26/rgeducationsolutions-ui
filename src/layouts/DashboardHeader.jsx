@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   Bell, BellRing, CalendarCheck, CalendarDays, CheckCheck, ChevronDown, LogOut, Maximize2,
   Megaphone, Menu, Minimize2, Palmtree, Settings, ShieldCheck, Sparkles, User,
@@ -26,19 +27,39 @@ function getCurrentPage(pathname, navSections) {
     .reduce((longest, item) => !longest || item.path.length > longest.path.length ? item : longest, null);
 }
 
-function HeaderAvatar({ account }) {
+function getPopoverMotion(shouldReduceMotion) {
+  if (shouldReduceMotion) {
+    return {
+      initial: { opacity: 0 },
+      animate: { opacity: 1 },
+      exit: { opacity: 0 },
+      transition: { duration: 0.08 },
+    };
+  }
+  return {
+    initial: { opacity: 0, y: -8, scale: 0.97 },
+    animate: { opacity: 1, y: 0, scale: 1 },
+    exit: { opacity: 0, y: -6, scale: 0.97 },
+    transition: { duration: 0.18, ease: [0.22, 1, 0.36, 1] },
+  };
+}
+
+function HeaderAvatar({ account, showStatus = false }) {
   const { initials, image, hasImageError, onImageError } = account;
 
   return (
-    <span className="dashboard-header-avatar" aria-hidden="true">
-      {image && !hasImageError
-        ? <img src={image} alt="" onError={onImageError} />
-        : initials}
+    <span className="dashboard-header-avatar-wrap" aria-hidden="true">
+      <span className="dashboard-header-avatar">
+        {image && !hasImageError
+          ? <img src={image} alt="" onError={onImageError} />
+          : initials}
+      </span>
+      {showStatus && <span className="dashboard-header-avatar-status" />}
     </span>
   );
 }
 
-function HeaderNotifications({ onClose }) {
+function HeaderNotifications({ onClose, motionProps }) {
   const navigate = useNavigate();
   const { notifications, unreadCount, browserPushState, pushBusy, markRead, markAllRead, enableBrowserPush } = useNotifications();
   const items = notifications.slice(0, 8).map((item) => {
@@ -69,7 +90,12 @@ function HeaderNotifications({ onClose }) {
   }
 
   return (
-    <section id="header-notifications" className="dashboard-header-popover dashboard-header-notifications" aria-label="Notifications">
+    <motion.section
+      id="header-notifications"
+      className="dashboard-header-popover dashboard-header-notifications"
+      aria-label="Notifications"
+      {...motionProps}
+    >
       <div className="dashboard-header-popover-bar">
         <div className="dashboard-header-notification-title">
           <h2 className="text-base font-semibold">Notifications</h2>
@@ -114,11 +140,11 @@ function HeaderNotifications({ onClose }) {
         <Link to="/settings/notifications" className="dashboard-header-inline-action" onClick={onClose}>Channel settings</Link>
         <Link to={ROUTES.NOTIFICATIONS} className="dashboard-header-inline-action" onClick={onClose}>View all</Link>
       </div>
-    </section>
+    </motion.section>
   );
 }
 
-function HeaderAccount({ account, onClose, onLogout }) {
+function HeaderAccount({ account, onClose, onLogout, motionProps }) {
   const { name, email, role } = account;
 
   function handleLogout() {
@@ -127,7 +153,12 @@ function HeaderAccount({ account, onClose, onLogout }) {
   }
 
   return (
-    <section id="header-account" className="dashboard-header-popover dashboard-header-account" aria-label="Account">
+    <motion.section
+      id="header-account"
+      className="dashboard-header-popover dashboard-header-account"
+      aria-label="Account"
+      {...motionProps}
+    >
       <div className="dashboard-header-account-intro">
         <HeaderAvatar account={account} />
         <div className="min-w-0">
@@ -147,7 +178,7 @@ function HeaderAccount({ account, onClose, onLogout }) {
           <LogOut size={17} aria-hidden="true" /> Sign out
         </button>
       </div>
-    </section>
+    </motion.section>
   );
 }
 
@@ -156,6 +187,7 @@ function DashboardHeader({
   isSidebarOpen, isMobileDrawerOpen, onOpenSidebar, onLogout,
 }) {
   const { pathname } = useLocation();
+  const shouldReduceMotion = useReducedMotion();
   const { unreadCount, refreshNotifications } = useNotifications();
   const [openPanel, setOpenPanel] = useState(null);
   const [isFullscreen, setIsFullscreen] = useState(() => Boolean(document.fullscreenElement));
@@ -226,27 +258,38 @@ function DashboardHeader({
   const showAccount = openPanel === 'account';
   const notificationLabel = unreadCount > 0 ? 'Notifications, ' + unreadCount + ' unread' : 'Notifications';
   const fullscreenLabel = isFullscreen ? 'Exit fullscreen' : 'Fullscreen';
+  const popoverMotion = getPopoverMotion(shouldReduceMotion);
 
   return (
     <header className="dashboard-header" data-sidebar-open={isSidebarOpen}>
       <div className="dashboard-header-context">
         <button type="button" onClick={onOpenSidebar} className="dashboard-header-tool dashboard-header-menu-toggle"
           aria-label="Open sidebar" aria-controls="dashboard-mobile-navigation" aria-expanded={isMobileDrawerOpen}>
-          <Menu size={20} aria-hidden="true" />
+          <Menu size={19} aria-hidden="true" />
         </button>
-        {PageIcon && <span className="dashboard-header-page-icon dashboard-header-context-icon"><PageIcon size={19} aria-hidden="true" /></span>}
-        <div className="dashboard-header-context-labels">
-          <span className="dashboard-header-page-title" title={title}>{title}</span>
-          {showSchoolName && <span className="dashboard-header-school" title={schoolName}>{schoolName}</span>}
-          <span className="dashboard-header-context-year" aria-live="polite">
-            <span className="sr-only">Academic year </span>{academicYear}
-          </span>
-        </div>
+        <motion.div
+          key={title}
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          className="dashboard-header-context-body"
+        >
+          {PageIcon && <span className="dashboard-header-page-icon dashboard-header-context-icon"><PageIcon size={19} aria-hidden="true" /></span>}
+          <div className="dashboard-header-context-labels">
+            <span className="dashboard-header-page-title" title={title}>{title}</span>
+            {showSchoolName && <span className="dashboard-header-school" title={schoolName}>{schoolName}</span>}
+            <span className="dashboard-header-context-year" aria-live="polite">
+              <span className="sr-only">Academic year </span>{academicYear}
+            </span>
+          </div>
+        </motion.div>
       </div>
       <div className="dashboard-header-actions">
         <div className="dashboard-header-year" aria-live="polite" title={'Academic year · ' + academicYear}>
-          <CalendarDays size={17} aria-hidden="true" />
-          <span className="min-w-0">
+          <span className="dashboard-header-year-icon" aria-hidden="true">
+            <CalendarDays size={15} />
+          </span>
+          <span className="dashboard-header-year-meta">
             <span className="dashboard-header-year-label">Academic year</span>
             {isAcademicYearLoading
               ? <Skeleton className="h-3 w-12" rounded="md" accent />
@@ -255,35 +298,43 @@ function DashboardHeader({
         </div>
         <AccessGuard module="ai-mode" fallback={null}>
           <Link to={ROUTES.AI_MODE} className="dashboard-header-ai" title="AI Mode" aria-label="AI Mode">
-            <Sparkles size={18} aria-hidden="true" /><span>AI Mode</span>
+            <span className="dashboard-header-ai-icon" aria-hidden="true">
+              <Sparkles size={16} />
+            </span>
+            <span className="dashboard-header-ai-label">AI Mode</span>
           </Link>
         </AccessGuard>
         <div className="dashboard-header-utilities">
           <div ref={notificationRef} className="dashboard-header-trigger">
-            <button type="button" className="dashboard-header-tool" onClick={handleNotifications} title="Notifications"
+            <button type="button" className="dashboard-header-tool dashboard-header-bell" onClick={handleNotifications}
+              title="Notifications" data-has-unread={unreadCount > 0}
               aria-expanded={showNotifications} aria-controls={showNotifications ? 'header-notifications' : undefined} aria-label={notificationLabel}>
-              <Bell size={19} aria-hidden="true" />
+              <Bell size={17} aria-hidden="true" />
               {unreadCount > 0 && <span className="dashboard-header-notification-count" aria-hidden="true">{unreadCount > 99 ? '99+' : unreadCount}</span>}
             </button>
-            {showNotifications && <HeaderNotifications onClose={closePanel} />}
+            <AnimatePresence>
+              {showNotifications && <HeaderNotifications onClose={closePanel} motionProps={popoverMotion} />}
+            </AnimatePresence>
           </div>
-          <ThemeToggle className="dashboard-header-tool" />
+          <ThemeToggle className="dashboard-header-tool dashboard-header-theme" variant="header" />
           <button type="button" className="dashboard-header-tool dashboard-header-fullscreen" onClick={handleFullscreen}
             title={fullscreenLabel} aria-label={fullscreenLabel} aria-pressed={isFullscreen}>
-            {isFullscreen ? <Minimize2 size={18} aria-hidden="true" /> : <Maximize2 size={18} aria-hidden="true" />}
+            {isFullscreen ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />}
           </button>
         </div>
         <div ref={accountRef} className="dashboard-header-trigger dashboard-header-identity">
           <button type="button" className="dashboard-header-profile" onClick={handleAccount} aria-expanded={showAccount}
             aria-controls={showAccount ? 'header-account' : undefined} aria-label="User profile menu">
-            <HeaderAvatar account={account} />
+            <HeaderAvatar account={account} showStatus />
             <span className="dashboard-header-profile-info">
               <span className="dashboard-header-profile-name" title={account.name}>{account.name}</span>
               {account.role && <span className="dashboard-header-profile-role">{account.role}</span>}
             </span>
-            <ChevronDown size={15} className="dashboard-header-profile-chevron" aria-hidden="true" />
+            <ChevronDown size={14} className="dashboard-header-profile-chevron" aria-hidden="true" />
           </button>
-          {showAccount && <HeaderAccount account={account} onClose={closePanel} onLogout={onLogout} />}
+          <AnimatePresence>
+            {showAccount && <HeaderAccount account={account} onClose={closePanel} onLogout={onLogout} motionProps={popoverMotion} />}
+          </AnimatePresence>
         </div>
       </div>
     </header>

@@ -196,11 +196,11 @@ const DashboardLayout = () => {
       >
         {/* Drawer Brand / Logo Header */}
         <div
-          className={`flex h-16 items-center justify-between border-b ${border.default} px-4`}
+          className={`dashboard-sidebar-brand flex h-16 items-center justify-between px-4`}
         >
           <div className="flex items-center gap-3 overflow-hidden min-w-0">
             <div
-              className={`flex-shrink-0 flex items-center justify-center rounded-xl overflow-hidden h-10 w-10 ${bg.active} p-1 border ${border.brand}`}
+              className={`flex-shrink-0 flex items-center justify-center rounded-xl overflow-hidden h-[38px] w-[38px] ${bg.active} p-1 border ${border.brand} shadow-sm`}
             >
               <img
                 src={schoolLogo || rgLogo}
@@ -210,7 +210,7 @@ const DashboardLayout = () => {
                     ? { mixBlendMode: "screen" }
                     : undefined
                 }
-                className="h-full w-full object-contain"
+                className="h-full w-full rounded-lg object-contain"
                 onError={(e) => {
                   if (e.currentTarget.src !== rgLogo)
                     e.currentTarget.src = rgLogo;
@@ -219,7 +219,7 @@ const DashboardLayout = () => {
             </div>
             <div className="flex flex-col min-w-0">
               <span
-                className="truncate text-sm font-extrabold tracking-tight text-stone-900 dark:text-stone-100"
+                className="truncate text-[15px] font-extrabold tracking-tight text-stone-900 dark:text-stone-100"
                 title={schoolName || "RGES "}
               >
                 {schoolName || "RGES"}
@@ -229,7 +229,7 @@ const DashboardLayout = () => {
           <button
             type="button"
             onClick={() => setMobileDrawerOpen(false)}
-            className="rounded-lg p-1.5 text-stone-400 transition-colors hover:bg-stone-100 hover:text-stone-900 dark:hover:bg-stone-800 dark:hover:text-stone-100"
+            className="flex h-8 w-8 items-center justify-center rounded-xl border border-transparent text-stone-400 transition-all duration-200 hover:border-orange-500/25 hover:bg-orange-500/10 hover:text-orange-600 dark:hover:text-orange-400 active:scale-95"
             aria-label="Close sidebar"
           >
             <X size={18} />
@@ -326,19 +326,19 @@ const DashboardLayout = () => {
       {/* ── Desktop Left Sidebar (always in DOM, CSS hides on mobile) ────────── */}
       <aside
         aria-label="Desktop navigation"
-        className={`hidden md:flex flex-col shrink-0 h-full border-r ${border.default} ${bg.sidebar} ${text.secondary} transition-all duration-300 ${
+        className={`hidden md:flex flex-col shrink-0 h-full border-r ${border.default} ${bg.sidebar} ${text.secondary} transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           isSidebarOpen ? "w-64" : "w-20"
         }`}
       >
         {/* Brand / Logo Header */}
         <div
-          className={`dashboard-sidebar-brand flex h-16 shrink-0 items-center ${isSidebarOpen ? "justify-between px-4" : "justify-center px-2"}`}
+          className={`dashboard-sidebar-brand flex h-16 shrink-0 items-center ${isSidebarOpen ? "justify-between gap-2 px-4" : "justify-center px-2"}`}
         >
           {isSidebarOpen ? (
             <>
-              <div className="flex items-center gap-3 overflow-hidden min-w-0">
+              <div className="group flex items-center gap-3 overflow-hidden min-w-0">
                 <div
-                  className={`flex-shrink-0 flex items-center justify-center rounded-xl overflow-hidden transition-all duration-300 h-10 w-10 ${bg.active} p-1 border ${border.brand}`}
+                  className={`flex-shrink-0 flex items-center justify-center rounded-xl overflow-hidden transition-all duration-200 h-[38px] w-[38px] ${bg.active} p-1 border ${border.brand} shadow-sm group-hover:border-orange-500/50 group-hover:scale-105`}
                 >
                   <img
                     src={schoolLogo || rgLogo}
@@ -348,7 +348,7 @@ const DashboardLayout = () => {
                         ? { mixBlendMode: "screen" }
                         : undefined
                     }
-                    className="h-full w-full object-contain"
+                    className="h-full w-full rounded-lg object-contain"
                     onError={(e) => {
                       if (e.currentTarget.src !== rgLogo)
                         e.currentTarget.src = rgLogo;
@@ -357,7 +357,7 @@ const DashboardLayout = () => {
                 </div>
                 <div className="flex flex-col min-w-0">
                   <span
-                    className="truncate text-sm font-extrabold tracking-tight text-stone-900 dark:text-stone-100"
+                    className="truncate text-[15px] font-extrabold tracking-tight text-stone-900 dark:text-stone-100"
                     title={schoolName || "RGES School"}
                   >
                     {schoolName || "RGES School"}
@@ -367,21 +367,23 @@ const DashboardLayout = () => {
               <button
                 type="button"
                 onClick={() => setSidebarOpen(false)}
-                className="rounded-lg p-1.5 text-stone-400 transition-colors hover:bg-stone-100 hover:text-stone-900 dark:hover:bg-stone-800 dark:hover:text-stone-100 flex-shrink-0"
+                className="group flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl border border-transparent text-stone-400 transition-all duration-200 hover:border-orange-500/25 hover:bg-orange-500/10 hover:text-orange-600 dark:hover:text-orange-400 active:scale-95"
                 aria-label="Collapse sidebar"
+                title="Collapse sidebar"
               >
-                <ChevronLeft size={18} />
+                <ChevronLeft size={17} className="transition-transform duration-200 group-hover:-translate-x-0.5" />
               </button>
             </>
           ) : (
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="flex items-center justify-center rounded-xl p-1 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
+              className="group flex items-center justify-center rounded-xl p-1 transition-all duration-200 hover:bg-orange-500/10 active:scale-95"
+              aria-label="Expand sidebar"
               title="Expand sidebar"
             >
               <div
-                className={`flex h-10 w-10 items-center justify-center rounded-xl overflow-hidden ${bg.active} p-1 border ${border.brand}`}
+                className={`flex h-[38px] w-[38px] items-center justify-center rounded-xl overflow-hidden ${bg.active} p-1 border ${border.brand} shadow-sm transition-all duration-200 group-hover:border-orange-500/50 group-hover:scale-105`}
               >
                 <img
                   src={schoolLogo || rgLogo}
@@ -391,7 +393,7 @@ const DashboardLayout = () => {
                       ? { mixBlendMode: "screen" }
                       : undefined
                   }
-                  className="h-full w-full object-contain"
+                  className="h-full w-full rounded-lg object-contain"
                   onError={(e) => {
                     if (e.currentTarget.src !== rgLogo)
                       e.currentTarget.src = rgLogo;
