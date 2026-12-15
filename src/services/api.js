@@ -10,8 +10,23 @@ const localUrl = "http://localhost:5000/api/v1";
 // const devUrl = "https://inventorymanagementserver-9tyo.onrender.com/api/v1";
 const devUrl = "https://api.rgeducationsolutions.in/api/v1";
 
-// Choose localUrl or devUrl.
-const apiBaseUrl = devUrl;
+const configuredApiUrl = import.meta.env.VITE_API_BASE_URL?.trim();
+const isLocalhostBrowser =
+  typeof window !== "undefined" &&
+  ["localhost", "127.0.0.1"].includes(window.location.hostname);
+const isConfiguredLocal =
+  Boolean(configuredApiUrl) &&
+  /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(configuredApiUrl);
+
+// Prefer VITE_API_BASE_URL when set (without baking localhost into non-localhost prod builds),
+// otherwise fall back to localUrl in Vite dev or devUrl in production builds.
+const apiBaseUrl = (
+  import.meta.env.DEV
+    ? configuredApiUrl || localUrl
+    : configuredApiUrl && (!isConfiguredLocal || isLocalhostBrowser)
+      ? configuredApiUrl
+      : devUrl
+).replace(/\/+$/, "");
 
 export const API_BASE_URL = apiBaseUrl;
 export const API_HEALTH_URL =

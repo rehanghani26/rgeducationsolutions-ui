@@ -11,7 +11,7 @@ import {
   CheckCircle2,
   AlertCircle,
   FileText,
-  DollarSign,
+  IndianRupee,
   ChevronRight,
   Sparkles,
   Library,
@@ -157,7 +157,7 @@ const StaffDashboard = () => {
               Monthly Salary
             </span>
             <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-              <DollarSign size={15} />
+              <IndianRupee size={15} />
             </div>
           </div>
           <h3 className="text-base sm:text-lg md:text-xl font-black text-slate-900 dark:text-white mt-1 truncate leading-tight">

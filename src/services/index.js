@@ -60,4 +60,7 @@ export { default as notificationService } from './notificationService.js';
 export * from './libraryService.js';
 export { default as libraryService } from './libraryService.js';
 
+export * from './paymentConfigService.js';
+export { default as paymentConfigService } from './paymentConfigService.js';
+
 

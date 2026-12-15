@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Save, Loader2, DollarSign, Building2, CreditCard } from 'lucide-react';
+import { Save, Loader2, Building2, CreditCard } from 'lucide-react';
 import { toast } from 'react-toastify';
 import api from '../../../services/api.js';
 import Modal from '../../../components/ui/Modal.jsx';

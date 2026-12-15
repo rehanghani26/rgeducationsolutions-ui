@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { motion } from "framer-motion";
 import {
-  DollarSign,
+  IndianRupee,
   FileText,
   Download,
   CheckCircle2,
@@ -430,7 +430,7 @@ const AllPayroll = () => {
             Disbursed This Month
           </p>
           <h3 className="text-xl font-black text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 mt-1">
-            {isLoading && !staffList.length ? <Skeleton className="h-6 w-24" accent /> : <><DollarSign size={18} /> {formattedMonthlyDisbursed}</>}
+            {isLoading && !staffList.length ? <Skeleton className="h-6 w-24" accent /> : <><IndianRupee size={18} /> {formattedMonthlyDisbursed}</>}
           </h3>
           <p className="text-[11px] text-slate-500 mt-1">
             Transferred & documented

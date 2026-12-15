@@ -120,9 +120,10 @@ export const setupService = {
     try {
       const response = await api.put('/erp/settings', {
         currencySymbol: financeData.currencySymbol || '₹',
+        feePaymentCycle: financeData.feePaymentCycle || 'Quarterly',
         lateFeePolicy: financeData.lateFeePolicy || 'Flat Fee',
-        lateFeeAmount: financeData.lateFeeAmount || 50,
-        invoiceGraceDays: financeData.invoiceGraceDays || 7,
+        lateFeeAmount: financeData.lateFeeAmount ?? 50,
+        invoiceGraceDays: financeData.invoiceGraceDays ?? 7,
       });
       // Mark step completed explicitly in setupWizard
       await this.completeStep('financePolicies', true);

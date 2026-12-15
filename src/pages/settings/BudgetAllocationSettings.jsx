@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { CalendarDays, CircleDollarSign, ClipboardList, History, LineChart, Pencil, Plus, Wallet } from 'lucide-react';
+import { CalendarDays, ClipboardList, History, IndianRupee, LineChart, Pencil, Plus, Wallet } from 'lucide-react';
 import { toast } from 'react-toastify';
 import PageHeader from '../../components/ui/PageHeader.jsx';
 import { DataTable, Empty, ErrorMessage, Field, Metric, Pending, Status } from '../../components/ui/ProcurementUI.jsx';
@@ -128,7 +128,7 @@ function BudgetOverview({ budget }) {
   return <>
     <div className="proc-metrics">
       <Metric icon={Wallet} label="Approved total" value={formattedTotalBudget} />
-      <Metric icon={CircleDollarSign} label="Committed" value={formattedTotalSpent} />
+      <Metric icon={IndianRupee} label="Committed" value={formattedTotalSpent} />
       <Metric icon={LineChart} label="Remaining" value={formattedRemaining} tone={budget.remaining < 0 ? 'danger' : 'good'} />
       <Metric icon={ClipboardList} label="Unallocated reserve" value={formattedUnallocated2} tone={budget.unallocated < 0 ? 'danger' : undefined} />
     </div>

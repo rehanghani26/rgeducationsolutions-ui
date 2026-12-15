@@ -53,10 +53,15 @@ export function TransportActions({ error, saving, onClose, label, disabled }) {
   );
 }
 
+const VEHICLE_TYPE_OPTIONS = ['AC Bus', 'Non-AC Bus', 'Mini-Bus', 'AC Van', 'Non-AC Van', 'Cab / Auto', 'Other'].map(
+  (value) => ({ value, label: value })
+);
+
 export function VehicleEditor({ vehicle, onClose, onSaved, sessionId }) {
   const [values, setValues] = useState(() => ({
     name: vehicle?.name || '',
     plate: vehicle?.plate || '',
+    vehicleType: vehicle?.vehicleType || 'Non-AC Bus',
     capacity: vehicle?.capacity ?? '',
     driverName: vehicle?.driverName || '',
     driverPhone: vehicle?.driverPhone || '',
@@ -76,10 +81,11 @@ export function VehicleEditor({ vehicle, onClose, onSaved, sessionId }) {
         <div className="grid gap-4 sm:grid-cols-2">
           <FormInput label="Vehicle name" {...field(values, setValues, 'name')} required />
           <FormInput label="Registration number" {...field(values, setValues, 'plate')} required />
+          <FormSelect label="Vehicle type" options={VEHICLE_TYPE_OPTIONS} {...field(values, setValues, 'vehicleType')} />
           <FormInput label="Student seating capacity" type="number" min="1" max="250" {...field(values, setValues, 'capacity')} required />
-          <FormSelect label="Status" options={statusOptions} {...field(values, setValues, 'status')} />
           <FormInput label="Driver name" {...field(values, setValues, 'driverName')} required />
           <FormInput label="Driver phone" type="tel" {...field(values, setValues, 'driverPhone')} required />
+          <FormSelect label="Status" options={statusOptions} {...field(values, setValues, 'status')} />
         </div>
         <TransportActions {...actions} {...{ onClose }} label={id ? 'Save vehicle' : 'Save and open vehicle'} />
       </form>
@@ -241,6 +247,14 @@ export function RouteEditor({ route, oldRoute, vehicle, sessionId, searchArea, o
                     <TransportPlaceInput point={point} label={heading} bias={bias} onSelect={handleUpdate} />
                     <FormInput label="Street address (manual)" value={point.streetAddress || ''} maxLength={500}
                       onChange={(event) => update(point.id, { streetAddress: event.target.value })} />
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <FormInput label="Area / Zone tag (optional)" value={point.zoneName || ''} maxLength={80}
+                        placeholder="e.g. Zone 1 / Civil Lines"
+                        onChange={(event) => update(point.id, { zoneName: event.target.value })} />
+                      <FormInput label="Distance from campus (km)" type="number" min="0" step="0.1"
+                        value={point.distanceKm ?? ''} placeholder="e.g. 6.5"
+                        onChange={(event) => update(point.id, { distanceKm: event.target.value === '' ? null : Number(event.target.value) })} />
+                    </div>
                     <Button size="xs" variant="outline" icon={MapPin} disabled={!canPin}
                       onClick={handleSelectedIdChange}>
                       Place pin on map

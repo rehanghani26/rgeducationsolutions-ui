@@ -1,7 +1,7 @@
 import { useRoleAccess } from '../../config/access.jsx';
 import { useCallback, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { AlertTriangle, ArrowDownUp, Boxes, Building2, CircleDollarSign, Package, PackageX, Plus, ReceiptText, ShoppingCart, Wallet } from 'lucide-react';
+import { AlertTriangle, ArrowDownUp, Boxes, Building2, IndianRupee, Package, PackageX, Plus, ReceiptText, ShoppingCart, Wallet } from 'lucide-react';
 import PageHeader from '../../components/ui/PageHeader.jsx';
 import { DashboardSkeleton } from '../../components/ui/Loader.jsx';
 import { DataTable, Empty, ErrorMessage, Metric, Pagination, Pending, SearchField, Status } from '../../components/ui/ProcurementUI.jsx';
@@ -136,7 +136,7 @@ export default function AllInventory() {
     {data && <>
       <div className="proc-metrics">
         <Metric icon={Boxes} label="Stock items" value={data.totalItems} note={data.discontinuedCount ? data.discontinuedCount + ' discontinued' : undefined} />
-        <Metric icon={CircleDollarSign} label="Stock value" value={formattedTotalStockValue} />
+        <Metric icon={IndianRupee} label="Stock value" value={formattedTotalStockValue} />
         <Metric icon={AlertTriangle} label="Low stock" value={data.lowStockCount} tone={data.lowStockCount ? 'warn' : undefined} />
         <Metric icon={PackageX} label="Out of stock" value={data.outOfStockCount} tone={data.outOfStockCount ? 'danger' : undefined} />
       </div>

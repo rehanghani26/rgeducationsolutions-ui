@@ -317,10 +317,19 @@ export const settingPageRoutes = [
     path: "finance",
     module: 'settings',
     Component: withSettingsWrapper(FinanceSettings, {
-      selfManaged: false,
-      title: "Finance & Fee Policies",
+      selfManaged: true,
+      title: "Payment Configuration",
     }),
-    title: "Finance & Fee Policies",
+    title: "Payment Configuration",
+  },
+  {
+    path: "payment-configuration",
+    module: 'settings',
+    Component: withSettingsWrapper(FinanceSettings, {
+      selfManaged: true,
+      title: "Payment Configuration",
+    }),
+    title: "Payment Configuration",
   },
   {
     path: "budget-allocation",

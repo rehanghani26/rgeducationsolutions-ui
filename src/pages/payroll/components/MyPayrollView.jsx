@@ -20,7 +20,6 @@ import {
   ExternalLink,
   Layers,
   ArrowUpRight,
-  DollarSign,
   Briefcase,
   User,
   Info,
