@@ -38,9 +38,8 @@ import {
   getFeeErrorMessage,
   getMyFees,
   toggleOptIn,
-  verifyCashfreeOrder,
 } from '../../../services/feeService.js';
-import CashfreePayModal from './CashfreePayModal.jsx';
+import { ReportPaymentModal, PaymentRequests } from './ManualFeePayments.jsx';
 import PaginatedFeeTable from './PaginatedFeeTable.jsx';
 
 const formatCurrency = (amount, symbol = '₹') => {
@@ -68,11 +67,6 @@ const INVOICE_BADGE = {
   voided: 'rejected',
 };
 
-/**
- * Student-facing Self-Service Fees & Online Payment View.
- * Strictly exposes student-safe actions: Online Cashfree Payment, Challan/Receipt PDF,
- * Re-Verify online orders, Optional Fee Opt-In/Opt-Out, and Clearance read-only summary.
- */
 export default function StudentFeesView({
   initialLedger = null,
   embedded = false,
@@ -86,7 +80,6 @@ export default function StudentFeesView({
   const [selectedStudentId, setSelectedStudentId] = useState(
     initialLedger?.student?._id ? String(initialLedger.student._id) : ''
   );
-  const [gatewayStatus, setGatewayStatus] = useState(initialLedger?.gatewayStatus || null);
   const [isLoading, setLoading] = useState(!initialLedger);
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -97,7 +90,7 @@ export default function StudentFeesView({
   const [expandedInvoiceIds, setExpandedInvoiceIds] = useState({});
   const [actionBusyKey, setActionBusyKey] = useState('');
 
-  const [payOnlineOpen, setPayOnlineOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   const [presetInvoiceIds, setPresetInvoiceIds] = useState([]);
   const [pdfViewer, setPdfViewer] = useState({
     open: false,
@@ -117,7 +110,6 @@ export default function StudentFeesView({
       setLedgerData(initialLedger);
       setChildrenList([initialLedger]);
       setSelectedStudentId(String(initialLedger.student?._id || ''));
-      setGatewayStatus(initialLedger.gatewayStatus || null);
       setLoading(false);
     }
   }, [initialLedger]);
@@ -130,7 +122,6 @@ export default function StudentFeesView({
       if (signal?.aborted) return;
       const list = res?.children || [];
       setChildrenList(list);
-      setGatewayStatus(res?.gatewayStatus || null);
       if (hasInitialLedger) {
         const matched =
           list.find((c) => String(c.student?._id) === initialStudentId) ||
@@ -161,37 +152,6 @@ export default function StudentFeesView({
     return () => controller.abort();
   }, [loadMyFees, hasInitialLedger]);
 
-  // Handle redirect-back URL query ?cf_order_id=...
-  useEffect(() => {
-    if (typeof window === 'undefined') return undefined;
-    const params = new URLSearchParams(window.location.search);
-    const cfOrderId = params.get('cf_order_id');
-    if (!cfOrderId) return undefined;
-
-    let cancelled = false;
-    (async () => {
-      try {
-        const res = await verifyCashfreeOrder(cfOrderId);
-        if (cancelled) return;
-        if (res?.verified) {
-          toast.success(`Online payment verified (${res.payment?.receiptNumber || cfOrderId}).`);
-        } else {
-          toast('Payment verification checked. Click Re-Verify if still pending.');
-        }
-        params.delete('cf_order_id');
-        const nextUrl = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}${window.location.hash}`;
-        window.history.replaceState({}, '', nextUrl);
-        await loadMyFees();
-      } catch {
-        // Ignore unrelated query string errors
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [loadMyFees]);
-
   useEffect(
     () => () => {
       if (activePdfRevokeRef.current) {
@@ -217,20 +177,22 @@ export default function StudentFeesView({
   const totals = ledger?.totals || {};
   const invoices = useMemo(() => ledger?.invoices || [], [ledger?.invoices]);
   const payments = useMemo(() => ledger?.payments || [], [ledger?.payments]);
-  const gatewayOrders = useMemo(() => ledger?.gatewayOrders || [], [ledger?.gatewayOrders]);
   const refunds = useMemo(() => ledger?.refunds || [], [ledger?.refunds]);
   const isSessionReadOnly = readOnly || Boolean(ledger?.session?.readOnly);
 
-  const gatewayInfo = ledger?.gatewayStatus || gatewayStatus;
   const canPayPermission = hasModule('fees') && can('PAY_ONLINE_FEE');
-  const canPayOnline =
+  const allowPartial = ledger?.globalPolicies?.allowPartialPayment !== false;
+  const payableBalance = invoices.reduce((amount, invoice) => invoice.status !== 'voided' && !invoice.pendingClearanceAmount
+    ? amount + Number(invoice.balanceDue || 0) : amount, 0);
+  const canReportPayment =
     canPayPermission &&
-    Boolean(gatewayInfo?.enabled) &&
+    (allowPartial || !totals.pendingClearanceAmount) &&
+    !ledger?.paymentRequests?.some((report) => report.status === 'pending') &&
     !isSessionReadOnly &&
-    Number(totals.balanceDue || 0) > 0;
+    payableBalance > 0;
 
   const overdueInvoices = useMemo(
-    () => invoices.filter((inv) => inv.status === 'overdue' && Number(inv.balanceDue || 0) > 0),
+    () => invoices.filter((inv) => inv.status === 'overdue' && !inv.pendingClearanceAmount && Number(inv.balanceDue || 0) > 0),
     [invoices]
   );
 
@@ -258,17 +220,12 @@ export default function StudentFeesView({
       .filter(
         (pay) =>
           !q ||
-          [pay.receiptNumber, pay.clearanceStatus, pay.gatewayProvider].some((v) =>
+          [pay.receiptNumber, pay.clearanceStatus, ...(pay.tenders || []).flatMap(row => [row.method, row.reference])].some((v) =>
             String(v || '').toLowerCase().includes(q)
           )
       )
       .map((pay, idx) => ({ ...pay, id: String(pay._id || pay.id || idx) }));
   }, [payments, paymentSearch]);
-
-  const gatewayOrderRows = useMemo(
-    () => gatewayOrders.map((ord, idx) => ({ ...ord, id: String(ord.orderId || ord._id || idx) })),
-    [gatewayOrders]
-  );
 
   const optionalHeadRows = useMemo(
     () =>
@@ -340,23 +297,6 @@ export default function StudentFeesView({
     }
   };
 
-  const handleVerifyGatewayOrder = async (orderId) => {
-    setActionBusyKey(`cf:${orderId}`);
-    try {
-      const res = await verifyCashfreeOrder(orderId);
-      if (res?.verified) {
-        toast.success(`Verified payment & issued receipt ${res.payment?.receiptNumber}.`);
-      } else {
-        toast(`Gateway status: ${res?.orderStatus || 'Pending'}`);
-      }
-      await loadMyFees();
-    } catch (err) {
-      toast.error(getFeeErrorMessage(err, 'Verification check failed.'));
-    } finally {
-      setActionBusyKey('');
-    }
-  };
-
   const studentTabs = [
     {
       id: 'invoices',
@@ -366,7 +306,7 @@ export default function StudentFeesView({
     },
     {
       id: 'payments',
-      label: 'Receipts & Online Attempts',
+      label: 'Payment History',
       icon: CreditCard,
       count: payments.length,
     },
@@ -388,39 +328,25 @@ export default function StudentFeesView({
     <div className="space-y-4">
       {!embedded && (
         <PageHeader
-          title="My Fees & Online Payment"
-          subtitle="View your itemized school, hostel, transport, and custom dues — pay securely online via Cashfree."
+          title="My Fees & Payments"
+          subtitle="Review dues, report payments to your school, and download receipts."
           breadcrumbs={[
             { label: 'Dashboard', to: ROUTES.DASHBOARD },
             { label: 'My Fees' },
           ]}
           actions={
             <div className="flex flex-wrap items-center gap-2">
-              {gatewayInfo && (
-                <span
-                  className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold ${
-                    gatewayInfo.configured
-                      ? 'border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300'
-                      : 'border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300'
-                  }`}
-                >
-                  <CreditCard size={13} />
-                  {gatewayInfo.configured
-                    ? `Cashfree Online Active (${gatewayInfo.mode === 'production' ? 'Live' : 'Sandbox'})`
-                    : 'Pay at School Counter'}
-                </span>
-              )}
-              {canPayOnline && (
+              {canReportPayment && (
                 <Button
                   variant="primary"
                   size="sm"
                   icon={CreditCard}
                   onClick={() => {
                     setPresetInvoiceIds([]);
-                    setPayOnlineOpen(true);
+                    setReportOpen(true);
                   }}
                 >
-                  Pay Online ({formatCurrency(totals.balanceDue || 0, currency)})
+                  Report Payment ({formatCurrency(Number(payableBalance.toFixed(2)), currency)})
                 </Button>
               )}
               <Button
@@ -489,7 +415,7 @@ export default function StudentFeesView({
             <div className="rounded-xl border border-amber-300 dark:border-amber-800/60 bg-amber-50 dark:bg-amber-950/25 px-3.5 py-2.5 text-xs text-amber-800 dark:text-amber-200 flex items-center gap-2">
               <Lock size={14} className="shrink-0" />
               <span>
-                Viewing archived academic session ({ledger.session?.sessionName}). Online payments and opt-ins are locked.
+                Viewing archived academic session ({ledger.session?.sessionName}). Payment submissions and opt-ins are locked.
               </span>
             </div>
           )}
@@ -535,14 +461,14 @@ export default function StudentFeesView({
           )}
 
           {/* Embedded primary Pay CTA when inside Student Profile tab */}
-          {embedded && canPayOnline && (
+          {embedded && canReportPayment && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-orange-200 dark:border-orange-900/50 bg-orange-50/70 dark:bg-orange-950/20 px-4 py-3">
               <div>
                 <p className="text-xs font-bold text-slate-900 dark:text-white">
                   Pending Fee Balance: {formatCurrency(totals.balanceDue || 0, currency)}
                 </p>
                 <p className="text-[11px] text-slate-500">
-                  Pay securely via UPI, Cards, or NetBanking with Cashfree.
+                  Pay the school directly and submit your payment for confirmation.
                 </p>
               </div>
               <Button
@@ -551,10 +477,10 @@ export default function StudentFeesView({
                 icon={CreditCard}
                 onClick={() => {
                   setPresetInvoiceIds([]);
-                  setPayOnlineOpen(true);
+                  setReportOpen(true);
                 }}
               >
-                Pay Online Now
+                Report Payment
               </Button>
             </div>
           )}
@@ -699,7 +625,7 @@ export default function StudentFeesView({
           </div>
 
           {/* Overdue Banner for Student */}
-          {overdueInvoices.length > 0 && canPayOnline && (
+          {overdueInvoices.length > 0 && canReportPayment && allowPartial && (
             <div className="rounded-2xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/70 dark:bg-rose-950/20 p-3.5 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-xs font-bold text-rose-700 dark:text-rose-300">
                 <AlertTriangle size={15} className="shrink-0" />
@@ -717,10 +643,10 @@ export default function StudentFeesView({
                 icon={CreditCard}
                 onClick={() => {
                   setPresetInvoiceIds(overdueInvoices.map((i) => String(i._id)));
-                  setPayOnlineOpen(true);
+                  setReportOpen(true);
                 }}
               >
-                Pay Overdue Now
+                Report Overdue Payment
               </Button>
             </div>
           )}
@@ -766,6 +692,7 @@ export default function StudentFeesView({
           )}
 
           {/* Tabs */}
+          <PaymentRequests reports={ledger.paymentRequests} />
           <Tabs tabs={studentTabs} activeTab={activeSubTab} onChange={setActiveSubTab} />
 
           {/* 1. Invoices & Breakdown */}
@@ -889,17 +816,17 @@ export default function StudentFeesView({
                     const isOpen = Boolean(expandedInvoiceIds[inv.id]);
                     return (
                       <div className="flex flex-wrap items-center justify-center gap-1.5">
-                        {canPayOnline && Number(inv.balanceDue || 0) > 0 && (
+                        {canReportPayment && allowPartial && !inv.pendingClearanceAmount && Number(inv.balanceDue || 0) > 0 && (
                           <Button
                             variant="primary"
                             size="xs"
                             icon={CreditCard}
                             onClick={() => {
                               setPresetInvoiceIds([String(inv._id)]);
-                              setPayOnlineOpen(true);
+                              setReportOpen(true);
                             }}
                           >
-                            Pay
+                            Report Payment
                           </Button>
                         )}
                         {inv.status !== 'voided' && (
@@ -968,7 +895,6 @@ export default function StudentFeesView({
             />
           )}
 
-          {/* 2. Receipts & Cashfree Online Attempts */}
           {activeSubTab === 'payments' && (
             <div className="space-y-4">
               <PaginatedFeeTable
@@ -1015,8 +941,8 @@ export default function StudentFeesView({
                     showOnMobile: false,
                     bodyData: (pay) => (
                       <span className="text-[11px]">
-                        {(pay.tenders || []).map((t) => t.method).join(' + ') || 'Cashfree'}
-                        {pay.gatewayOrderId ? ` · ${pay.gatewayOrderId}` : ''}
+                        {(pay.tenders || []).map((t) => t.method).join(' + ') || 'Payment'}
+                        {(pay.tenders || []).map((row) => row.reference).filter(Boolean).map((ref) => ' · ' + ref).join('')}
                       </span>
                     ),
                   },
@@ -1071,73 +997,6 @@ export default function StudentFeesView({
                 ]}
               />
 
-              {gatewayOrderRows.length > 0 && (
-                <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-2.5">
-                  <p className="text-xs font-bold text-slate-700 dark:text-slate-200">
-                    Online Payment Attempts ({gatewayOrderRows.length})
-                  </p>
-                  <PaginatedFeeTable
-                    rows={gatewayOrderRows}
-                    pageSize={5}
-                    tableLabel="Cashfree online attempts"
-                    mobileColumnsCount={3}
-                    columns={[
-                      {
-                        headData: 'Order ID',
-                        showOnMobile: true,
-                        bodyData: (ord) => (
-                          <span className="font-mono font-semibold text-slate-800 dark:text-slate-100">
-                            {ord.orderId}
-                          </span>
-                        ),
-                      },
-                      {
-                        headData: 'Date',
-                        showOnMobile: false,
-                        bodyData: (ord) => formatDate(ord.createdAt),
-                      },
-                      {
-                        headData: 'Amount',
-                        showOnMobile: true,
-                        bodyData: (ord) => formatCurrency(ord.amount, currency),
-                      },
-                      {
-                        headData: 'Status',
-                        showOnMobile: false,
-                        bodyData: (ord) => (
-                          <StatusBadge
-                            status={
-                              ord.status === 'PAID'
-                                ? 'paid'
-                                : ord.status === 'FAILED'
-                                  ? 'rejected'
-                                  : 'pending'
-                            }
-                            label={ord.status}
-                          />
-                        ),
-                      },
-                      {
-                        headData: 'Action',
-                        showOnMobile: true,
-                        bodyData: (ord) =>
-                          ord.status !== 'PAID' ? (
-                            <Button
-                              variant="outline"
-                              size="xs"
-                              loading={actionBusyKey === `cf:${ord.orderId}`}
-                              onClick={() => handleVerifyGatewayOrder(ord.orderId)}
-                            >
-                              Re-Verify
-                            </Button>
-                          ) : (
-                            <span className="text-xs font-semibold text-emerald-600">Settled</span>
-                          ),
-                      },
-                    ]}
-                  />
-                </div>
-              )}
             </div>
           )}
 
@@ -1286,21 +1145,10 @@ export default function StudentFeesView({
             </div>
           )}
 
-          {/* Student Online Payment Modal */}
-          <CashfreePayModal
-            open={payOnlineOpen}
-            onClose={() => setPayOnlineOpen(false)}
-            ledger={ledger}
-            defaultSelectedInvoiceIds={presetInvoiceIds}
-            onPaymentSettled={() => loadMyFees()}
-            onPreviewReceiptPdf={(payment) =>
-              openBlobPdf(
-                () => fetchReceiptPdfBlobUrl(payment._id || payment.id, payment.receiptNumber),
-                `Fee Receipt · ${payment.receiptNumber}`,
-                `Student: ${ledger.student?.name || ''}`
-              )
-            }
-          />
+          {reportOpen && canReportPayment && (
+            <ReportPaymentModal ledger={ledger} selectedIds={presetInvoiceIds} onClose={() => setReportOpen(false)}
+              onSubmitted={() => loadMyFees()} />
+          )}
 
           <PdfViewerModal
             open={pdfViewer.open}

@@ -13,7 +13,7 @@ export default function SessionBootstrap({ children }) {
 
   useEffect(() => {
     if (!token) return undefined;
-    const refresh = () => dispatch(fetchRolePermissions(token));
+    const refresh = () => dispatch(fetchRolePermissions({ token }));
     refresh();
     window.addEventListener('focus', refresh);
     window.addEventListener('school:access-changed', refresh);

@@ -12,6 +12,7 @@ import appRoutes from './appRoutes.js';
 import { fetchRolePermissions } from '../store/slices/roleAccessSlice.js';
 import { useRoleAccess } from '../config/access.jsx';
 import DashboardLayout from '../layouts/DashboardLayout.jsx';
+import SubscriptionGate from '../components/SubscriptionGate.jsx';
 import { AccessDeniedPage, AppGateLoader } from '../components/index.js';
 
 /** Redirects unauthenticated users to /login */
@@ -20,11 +21,14 @@ const AuthGuard = ({ children }) => {
   const access = useSelector((state) => state.roleAccess);
   const dispatch = useDispatch();
   if (!isAuthenticated) return <Navigate to={ROUTES.LOGIN} replace />;
+  if (token && access.blockedToken === token && access.subscription) {
+    return <SubscriptionGate subscription={access.subscription} />;
+  }
   if (!user || access.token !== token) {
     if (access.error) return (
       <div className="p-8 text-center">
         <p>Role permissions could not be loaded.</p>
-        <button type="button" className="proc-btn mt-4" onClick={() => dispatch(fetchRolePermissions(token))}>Retry</button>
+        <button type="button" className="proc-btn mt-4" onClick={() => dispatch(fetchRolePermissions({ token }))}>Retry</button>
       </div>
     );
     return (
@@ -34,7 +38,8 @@ const AuthGuard = ({ children }) => {
       />
     );
   }
-  return children;
+  if (!access.subscription?.required) return children;
+  return <>{children}<SubscriptionGate subscription={access.subscription} /></>;
 };
 
 const RoleGuard = ({ children, module, action }) => {

@@ -18,11 +18,9 @@ export { default as PortalManagementSettings }   from "./PortalManagementSetting
 export { default as NoticeSettings }            from "./NoticeSettings";
 export { default as PolicySettings }            from "./PolicySettings";
 export { default as InventorySettings }         from "./InventorySettings";
-export { default as SecuritySettings }          from "./SecuritySettings";
 export { default as NotificationSettings }      from "./NotificationSettings";
 export { default as BackupSettings }            from "./BackupSettings";
-export { default as AccessSettings }            from "./AccessSettings";
-export { default as RoleAndAccessSettings }     from "./RoleAndAccessSettings";
+export { default as RoleAndAccessSettings }     from "./RoleAndAccessSettings.jsx";
 export { default as TimesheetSettings }         from "./TimesheetSettings";
 export { default as SettingsOverview }          from "./SettingsOverview";
 export { default as ProfileSettings }           from "./ProfileSettings";

@@ -1,12 +1,4 @@
-import { canAccessButton, useRoleAccess } from './access.jsx';
+import { ActionButtonAccess, CanButton, canAccessButton } from './access.jsx';
 
-export { canAccessButton };
-
-export function CanButton({ id, buttonId, children, fallback = null }) {
-  const { can } = useRoleAccess();
-  return can(id || buttonId) ? children : fallback;
-}
-
-export const ActionButtonAccess = CanButton;
-
+export { ActionButtonAccess, CanButton, canAccessButton };
 export default { canAccessButton, CanButton, ActionButtonAccess };

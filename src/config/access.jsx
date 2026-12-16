@@ -50,8 +50,12 @@ export function canAccessButton(userOrRole, id) {
     (access.buttons.includes('*') || access.buttons.includes(id)));
 }
 
+export function selectSessionRolePolicy({ auth, roleAccess }) {
+  return auth.token && auth.token === roleAccess.token ? roleAccess.permissions : null;
+}
+
 export function useRoleAccess() {
-  const policy = useSelector((state) => state.roleAccess.permissions);
+  const policy = useSelector(selectSessionRolePolicy);
   return {
     policy,
     can: (id) => Boolean(policy && canAccessButton(policy.role, id)),
@@ -64,6 +68,11 @@ export function AccessGuard({ children, module, fallback = <Navigate to="/dashbo
   return hasModule(module) ? children : fallback;
 }
 
-export { CanButton, ActionButtonAccess } from './buttonAccess.jsx';
+export function CanButton({ id, buttonId, children, fallback = null }) {
+  const { can } = useRoleAccess();
+  return can(id || buttonId) ? children : fallback;
+}
+
+export const ActionButtonAccess = CanButton;
 
 export default { getUserFromStorage, getUserRole, hasModuleAccess, canAccessButton, AccessGuard };

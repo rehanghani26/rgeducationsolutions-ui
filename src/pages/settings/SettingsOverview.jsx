@@ -197,15 +197,6 @@ export const SETTINGS_ITEMS = [
       "Publish official school notices, news announcements, urgent circulars, and institutional bulletins.",
   },
   {
-    path: "security",
-    priority: 13,
-    category: "system",
-    label: "Security & Access",
-    icon: () => securitySVG,
-    description:
-      "Data encryption at rest, audit trails, two-factor authentication (2FA), session timeout, and password expiry.",
-  },
-  {
     path: "role-access",
     priority: 13.5,
     category: "system",

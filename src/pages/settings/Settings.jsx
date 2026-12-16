@@ -1,6 +1,7 @@
 import { memo, useState, useEffect, useCallback } from "react";
 import { useSelector } from "react-redux";
 import {
+  Navigate,
   Outlet,
   useLocation,
   useNavigate,
@@ -28,10 +29,8 @@ import {
   NoticeSettings,
   PolicySettings,
   InventorySettings,
-  SecuritySettings,
   NotificationSettings,
   BackupSettings,
-  AccessSettings,
   RoleAndAccessSettings,
   TimesheetSettings,
   SettingsOverview,
@@ -48,6 +47,14 @@ import { setGlobalCampusAddress } from "../../utils/globalAddress.js";
 
 // Re-export all SVG icons following requested pattern
 export * from "./settingIcons.jsx";
+
+const legacySettingsPaths = {
+  access: "role-access",
+  security: "role-access",
+  "class-syllabus": "syllabus",
+};
+
+const RoleGovernanceRedirect = () => <Navigate to="/settings/role-access" replace />;
 
 export const MyProfileSettingRoute = (props) => {
   const authUser = useSelector((state) => state.auth?.user);
@@ -395,15 +402,6 @@ export const settingPageRoutes = [
     title: "Inventory Control",
   },
   {
-    path: "security",
-    module: 'settings',
-    Component: withSettingsWrapper(SecuritySettings, {
-      selfManaged: false,
-      title: "Security & Access",
-    }),
-    title: "Security & Access",
-  },
-  {
     path: "notifications",
     module: 'settings',
     Component: withSettingsWrapper(NotificationSettings, {
@@ -440,15 +438,8 @@ export const settingPageRoutes = [
     }),
     title: "Security Audit Logs",
   },
-  {
-    path: "access",
-    module: 'role-access',
-    Component: withSettingsWrapper(RoleAndAccessSettings, {
-      selfManaged: true,
-      title: "Role & Permission Governance",
-    }),
-    title: "Role & Permission Governance",
-  },
+  { path: "access", Component: RoleGovernanceRedirect },
+  { path: "security", Component: RoleGovernanceRedirect },
   {
     path: "timesheet",
     module: 'settings',
@@ -482,8 +473,9 @@ const Settings = () => {
   useEffect(() => {
     const tabFromUrl = searchParams.get("tab");
     if (tabFromUrl) {
-      const targetPath =
-        tabFromUrl === "class-syllabus" ? "syllabus" : tabFromUrl;
+      const targetPath = Object.hasOwn(legacySettingsPaths, tabFromUrl)
+        ? legacySettingsPaths[tabFromUrl]
+        : tabFromUrl;
       navigate(`/settings/${targetPath}`, { replace: true });
     }
   }, [searchParams, navigate]);

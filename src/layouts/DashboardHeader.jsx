@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   Bell, BellRing, CalendarCheck, CalendarDays, CheckCheck, ChevronDown, LogOut, Maximize2,
@@ -146,6 +147,12 @@ function HeaderNotifications({ onClose, motionProps }) {
 
 function HeaderAccount({ account, onClose, onLogout, motionProps }) {
   const { name, email, role } = account;
+  const hasSubscription = useSelector(state => state.roleAccess.subscription?.required);
+
+  function showSubscription() {
+    onClose();
+    window.dispatchEvent(new Event('account:subscription'));
+  }
 
   function handleLogout() {
     onClose();
@@ -174,6 +181,11 @@ function HeaderAccount({ account, onClose, onLogout, motionProps }) {
         <Link to={ROUTES.SETTINGS} className="dashboard-header-menu-item" onClick={onClose}>
           <Settings size={17} aria-hidden="true" /> System settings
         </Link>
+        {hasSubscription && (
+          <button type="button" className="dashboard-header-menu-item" onClick={showSubscription}>
+            <ShieldCheck size={17} aria-hidden="true" /> My subscription
+          </button>
+        )}
         <button type="button" className="dashboard-header-menu-item dashboard-header-sign-out" onClick={handleLogout}>
           <LogOut size={17} aria-hidden="true" /> Sign out
         </button>

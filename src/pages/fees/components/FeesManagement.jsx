@@ -24,7 +24,7 @@ const FeesManagement = () => {
 
   const [shouldShowCollectModal, setShowCollectModal] = useState(false);
   const [shouldShowExpenseModal, setShowExpenseModal] = useState(false);
-  const [collectForm, setCollectForm] = useState({ studentId: '', amount: '', method: 'Online', reference: '' });
+  const [collectForm, setCollectForm] = useState({ studentId: '', amount: '', method: 'Cash', reference: '' });
   const [expenseForm, setExpenseForm] = useState({ title: '', amount: '', category: 'Utilities', date: '', refInvoice: '' });
 
   // Confirmation state for submit actions
@@ -53,7 +53,7 @@ const FeesManagement = () => {
       toast.success('Fee receipt issued.');
       setShowCollectModal(false);
       setConfirmCollect(false);
-      setCollectForm({ studentId: '', amount: '', method: 'Online', reference: '' });
+      setCollectForm({ studentId: '', amount: '', method: 'Cash', reference: '' });
       dispatch(fetchFees());
     } else {
       notifyApiError(res.payload, 'Failed to collect fee.');
@@ -289,7 +289,7 @@ const FeesManagement = () => {
           <div>
             <label className={labelCls}>Payment Method Mode</label>
             <SelectInput className={inputCls} value={collectForm.method} onChange={(e) => setCollectForm({ ...collectForm, method: e.target.value })}>
-              <option value="Online">Online Gateway</option>
+              <option value="UPI">UPI</option>
               <option value="Cash">Cash Receipt</option>
               <option value="Bank Transfer">Bank Wire Transfer</option>
             </SelectInput>

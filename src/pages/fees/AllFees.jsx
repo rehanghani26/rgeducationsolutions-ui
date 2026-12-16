@@ -26,6 +26,7 @@ import {
   Wallet,
   XCircle,
 } from "lucide-react";
+import { PaymentRequests } from "./components/ManualFeePayments.jsx";
 import { normalizeRole, useRoleAccess } from "../../config/access.jsx";
 import { useAcademicSession } from "../../context/AcademicSessionContext.jsx";
 import {
@@ -71,11 +72,11 @@ export default function AllFees() {
   }
 
   return (
-    <AdminFinanceCommandCenter userRole={normalizedRole} navigate={navigate} />
+    <AdminFinanceCommandCenter navigate={navigate} />
   );
 }
 
-function AdminFinanceCommandCenter({ userRole, navigate }) {
+function AdminFinanceCommandCenter({ navigate }) {
   const { activeSession, isReadOnly: isSessionReadOnly } =
     useAcademicSession() || {};
   const { can, hasModule } = useRoleAccess();
@@ -84,9 +85,8 @@ function AdminFinanceCommandCenter({ userRole, navigate }) {
   const canEditFinance = hasModule("fees") && can("EDIT_FEE_RECORD");
   const canAddExpense = hasModule("fees") && can("ADD_EXPENSE");
   const canExportFinance = hasModule("fees") && can("EXPORT_FINANCE");
-  const canConfigFinance =
-    ["super-admin", "school-admin"].includes(userRole) ||
-    (hasModule("settings") && can("UPDATE_SETTINGS"));
+  const canReadSettings = hasModule("settings");
+  const canConfigFinance = canReadSettings && can("UPDATE_SETTINGS");
 
   const [activeTab, setActiveTab] = useState("ledgers");
   const [dashboard, setDashboard] = useState(null);
@@ -148,9 +148,7 @@ function AdminFinanceCommandCenter({ userRole, navigate }) {
           getFinanceDashboard(params, { signal, localErrorUi: true }),
           getStudentFeeDirectory(params, { signal, localErrorUi: true }),
           getConcessions(params, { signal }).catch(() => ({ concessions: [] })),
-          getPaymentConfigWorkspace(sessionId, { signal }).catch(() => ({
-            feeHeads: [],
-          })),
+          canReadSettings ? getPaymentConfigWorkspace(sessionId, { signal }).catch(() => ({ feeHeads: [] })) : { feeHeads: [] },
         ]);
         if (!signal?.aborted) {
           setDashboard(dashRes);
@@ -168,7 +166,7 @@ function AdminFinanceCommandCenter({ userRole, navigate }) {
         if (!signal?.aborted) setLoading(false);
       }
     },
-    [sessionId]
+    [sessionId, canReadSettings]
   );
 
   useEffect(() => {
@@ -403,6 +401,8 @@ function AdminFinanceCommandCenter({ userRole, navigate }) {
       icon: Users,
       count: directory.length,
     },
+    { id: "requests", label: "Payment Requests", icon: CreditCard,
+      count: dashboard?.paymentRequests?.filter((report) => report.status === 'pending').length || 0 },
     {
       id: "receipts",
       label: "Receipts, Cheques & Refunds",
@@ -429,22 +429,6 @@ function AdminFinanceCommandCenter({ userRole, navigate }) {
         ]}
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            {dashboard?.gatewayStatus && (
-              <span
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border ${
-                  dashboard.gatewayStatus.configured
-                    ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
-                    : "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20"
-                }`}
-              >
-                <CreditCard size={12} />
-                Cashfree{" "}
-                {dashboard.gatewayStatus.mode === "production"
-                  ? "Live"
-                  : "Sandbox"}{" "}
-                {dashboard.gatewayStatus.configured ? "Active" : "Keys Missing"}
-              </span>
-            )}
             {canConfigFinance && (
               <Link to="/settings/payment-configuration">
                 <Button variant="secondary" size="sm" icon={Settings}>
@@ -498,7 +482,10 @@ function AdminFinanceCommandCenter({ userRole, navigate }) {
       ) : (
         <>
           <Tabs tabs={hubTabs} activeTab={activeTab} onChange={setActiveTab} />
-
+          {activeTab === "requests" && (
+            <PaymentRequests reports={dashboard?.paymentRequests} showStudent canReview={canCollectFinance && !readOnly}
+              onReviewed={() => loadFinanceHub()} />
+          )}
           {/* ── TAB 1: STUDENT LEDGERS DIRECTORY ──────────────────────────────────── */}
           {activeTab === "ledgers" && (
             <PaginatedFeeTable
@@ -1375,6 +1362,5 @@ function AdminFinanceCommandCenter({ userRole, navigate }) {
 }
 
 AdminFinanceCommandCenter.propTypes = {
-  userRole: PropTypes.string.isRequired,
   navigate: PropTypes.func.isRequired,
 };

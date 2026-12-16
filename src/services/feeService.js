@@ -1,7 +1,7 @@
 /**
  * @file feeService.js
  * @description Centralized API calls for dynamic Fees & Finance, Payment Configuration sync,
- *              Cashfree online payments, PDF receipts/challans, concessions, refunds, and cashbook.
+ *              Manual payments, PDF receipts/challans, concessions, refunds, and cashbook.
  */
 import api from './api.js';
 import { EXPENSE_URLS, FEE_URLS, FINANCE_URLS } from '../constants/urls.js';
@@ -170,7 +170,7 @@ export const issueRefund = async (payload) => {
   return unwrap(response);
 };
 
-// ─── Collections, Cheques, Voids & Cashfree Gateway ───────────────────────────
+// ─── Collections, Cheques, Voids ───────────────────────────
 export const collectPayment = async (payload, legacyBody = null) => {
   if (legacyBody && typeof payload === 'string') {
     const response = await api.post(FEE_URLS.COLLECT, { feeId: payload, ...legacyBody });
@@ -190,20 +190,13 @@ export const voidReceipt = async (paymentId, payload) => {
   return unwrap(response);
 };
 
-export const getGatewayStatus = async (options = {}) => {
-  const response = await api.get(FINANCE_URLS.GATEWAY_STATUS, { signal: options.signal });
-  return unwrap(response);
-};
+export async function reportFeePayment(payload) {
+  return unwrap(await api.post(FINANCE_URLS.PAYMENT_REQUESTS, payload));
+}
 
-export const createCashfreeOrder = async (payload) => {
-  const response = await api.post(FINANCE_URLS.CASHFREE_ORDER, payload);
-  return unwrap(response);
-};
-
-export const verifyCashfreeOrder = async (orderId) => {
-  const response = await api.post(FINANCE_URLS.CASHFREE_VERIFY, { orderId });
-  return unwrap(response);
-};
+export async function reviewFeePayment(id, decision, reason) {
+  return unwrap(await api.post(`${FINANCE_URLS.PAYMENT_REQUESTS}/${id}/review`, { decision, reason }));
+}
 
 // ─── Misc Income, Reminders, Clearance & Authenticated PDF Blobs ──────────────
 export const getMiscIncome = async (params = {}, options = {}) => {
@@ -292,9 +285,6 @@ const feeService = {
   issueRefund,
   updateChequeStatus,
   voidReceipt,
-  getGatewayStatus,
-  createCashfreeOrder,
-  verifyCashfreeOrder,
   getMiscIncome,
   createMiscIncome,
   sendReminders,

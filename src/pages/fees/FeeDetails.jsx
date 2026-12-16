@@ -24,7 +24,7 @@ export default function FeeDetails() {
   const studentName = ledgerMeta?.student?.name || 'Student Fee Account';
   const studentMeta = ledgerMeta?.student
     ? `${ledgerMeta.student.className || ''}${ledgerMeta.student.sectionName ? ` (${ledgerMeta.student.sectionName})` : ''} · Adm #${ledgerMeta.student.admissionNumber || '—'}`
-    : 'Itemized invoices, Payment Configuration sync, Cashfree online checkout & receipts';
+    : 'Itemized invoices, Payment Configuration sync, manual payments & receipts';
 
   return (
     <div className="space-y-4">

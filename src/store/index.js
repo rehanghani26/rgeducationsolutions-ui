@@ -1,5 +1,5 @@
-import { setCurrentRoleAccess } from '../config/access.jsx';
 import { configureStore } from '@reduxjs/toolkit';
+import { selectSessionRolePolicy, setCurrentRoleAccess } from '../config/access.jsx';
 import authReducer from './slices/authSlice.js';
 import roleAccessReducer from './slices/roleAccessSlice.js';
 
@@ -15,7 +15,6 @@ export const store = configureStore({
 });
 
 store.subscribe(() => {
-  const { auth, roleAccess } = store.getState();
-  const policy = auth.token && auth.token === roleAccess.token ? roleAccess.permissions : null;
-  setCurrentRoleAccess(policy, roleAccess.allButtons);
+  const state = store.getState();
+  setCurrentRoleAccess(selectSessionRolePolicy(state), state.roleAccess.allButtons);
 });

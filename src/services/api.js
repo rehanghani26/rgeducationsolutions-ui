@@ -5,29 +5,52 @@ import {
   notifyApiError,
 } from "./apiErrors.js";
 
-// ─── API URL Configuration (Easily Switch Local / Dev) ──────────────────────
+// ─── API URL Configuration (Local / Dev / Staging / Production) ──────────────
 const localUrl = "http://localhost:5000/api/v1";
-// const devUrl = "https://inventorymanagementserver-9tyo.onrender.com/api/v1";
-const devUrl = "https://api.rgeducationsolutions.in/api/v1";
+const devUrl =
+  import.meta.env.VITE_DEV_API_BASE_URL?.trim() ||
+  "https://api.rgeducationsolutions.in/api/v1";
+const stagingUrl =
+  import.meta.env.VITE_STAGING_API_BASE_URL?.trim() || devUrl;
+const prodUrl =
+  import.meta.env.VITE_PROD_API_BASE_URL?.trim() || devUrl;
+
+const configuredEnv = String(
+  import.meta.env.VITE_API_ENV || import.meta.env.VITE_APP_ENV || ""
+)
+  .trim()
+  .toLowerCase();
+
+const envUrlMap = {
+  local: localUrl,
+  dev: devUrl,
+  development: devUrl,
+  staging: stagingUrl,
+  prod: prodUrl,
+  production: prodUrl,
+};
 
 const configuredApiUrl = import.meta.env.VITE_API_BASE_URL?.trim();
+const selectedEnvUrl = configuredApiUrl || envUrlMap[configuredEnv] || "";
 const isLocalhostBrowser =
   typeof window !== "undefined" &&
   ["localhost", "127.0.0.1"].includes(window.location.hostname);
 const isConfiguredLocal =
-  Boolean(configuredApiUrl) &&
-  /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(configuredApiUrl);
+  Boolean(selectedEnvUrl) &&
+  /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(selectedEnvUrl);
 
-// Prefer VITE_API_BASE_URL when set (without baking localhost into non-localhost prod builds),
-// otherwise fall back to localUrl in Vite dev or devUrl in production builds.
+// Prefer VITE_API_BASE_URL / VITE_API_ENV when set (without baking localhost into non-localhost prod builds),
+// otherwise fall back to localUrl in Vite dev or prodUrl in production builds.
 const apiBaseUrl = (
   import.meta.env.DEV
-    ? configuredApiUrl || localUrl
-    : configuredApiUrl && (!isConfiguredLocal || isLocalhostBrowser)
-      ? configuredApiUrl
-      : devUrl
+    ? selectedEnvUrl || localUrl
+    : selectedEnvUrl && (!isConfiguredLocal || isLocalhostBrowser)
+      ? selectedEnvUrl
+      : prodUrl
 ).replace(/\/+$/, "");
 
+export const ACTIVE_API_ENV =
+  configuredEnv || (import.meta.env.DEV ? "local" : "production");
 export const API_BASE_URL = apiBaseUrl;
 export const API_HEALTH_URL =
   API_BASE_URL.replace(/\/api(?:\/v\d+)?$/, "") + "/api/health";
@@ -135,6 +158,10 @@ api.interceptors.response.use(
 
     const originalRequest = error.config;
     const status = error.response?.status;
+    if (status === 402 && error.response?.data?.code === "SUBSCRIPTION_REQUIRED") {
+      if (originalRequest?.url !== "/role-access/my") window.dispatchEvent(new Event("school:access-changed"));
+      throw error;
+    }
     if (
       typeof window !== "undefined" &&
       error.response?.data?.code === "SCHOOL_MODULE_DISABLED"

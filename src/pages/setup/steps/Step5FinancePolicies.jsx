@@ -73,7 +73,7 @@ export default function Step5FinancePolicies({ onComplete, onFinish }) {
               Step 5: Finance & Fee Billing Policies
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-              All challans, receipts, late fine calculations, and online payments use Indian Rupee (INR · ₹).
+              All challans, receipts, late fine calculations, and payments use Indian Rupee (INR · ₹).
             </p>
           </div>
         </div>

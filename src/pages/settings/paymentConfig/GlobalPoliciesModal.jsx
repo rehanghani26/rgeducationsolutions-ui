@@ -182,6 +182,11 @@ const GlobalPoliciesModal = ({ open, onClose, policies, onSave, isSaving }) => {
               />
             </div>
           </div>
+          <label className="block text-xs font-semibold">
+            School payment instructions
+            <textarea maxLength={500} rows={3} className={inputCls} placeholder="School UPI ID, bank details or counter hours"
+              value={form.feePaymentInstructions || ''} onChange={(event) => updateField('feePaymentInstructions', event.target.value)} />
+          </label>
         </section>
 
         {/* Late Fine Engine & Safety Caps */}

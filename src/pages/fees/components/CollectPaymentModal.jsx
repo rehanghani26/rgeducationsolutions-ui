@@ -18,7 +18,7 @@ import { Modal } from '../../../components/ui/Modal.jsx';
 import StatusBadge from '../../../components/ui/StatusBadge.jsx';
 import PaginatedFeeTable from './PaginatedFeeTable.jsx';
 
-const METHODS = ['Cash', 'UPI', 'Bank Transfer', 'Card', 'Cheque', 'DD'];
+const METHODS = ['Cash', 'UPI', 'Bank Transfer', 'Card', 'Cheque'];
 
 const createTenderRow = (method = 'Cash', amount = '') => ({
   id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
@@ -50,13 +50,13 @@ export default function CollectPaymentModal({
 }) {
   const invoices = ledger?.invoices || EMPTY_LIST;
   const unpaidInvoices = useMemo(
-    () => invoices.filter((i) => i.status !== 'voided' && Number(i.balanceDue || 0) > 0.01),
+    () => invoices.filter((i) => i.status !== 'voided' && !i.pendingClearanceAmount && Number(i.balanceDue || 0) > 0),
     [invoices]
   );
 
   const currency = ledger?.globalPolicies?.currencySymbol || '₹';
   const allowPartial = ledger?.globalPolicies?.allowPartialPayment !== false;
-  const totalBalanceDue = Number(ledger?.totals?.balanceDue || 0);
+  const totalBalanceDue = Number(unpaidInvoices.reduce((total, row) => total + row.balanceDue, 0).toFixed(2));
   const creditBalance = Number(ledger?.totals?.creditBalance || 0);
 
   const [allocationMode, setAllocationMode] = useState('auto'); // 'auto' | 'selected'

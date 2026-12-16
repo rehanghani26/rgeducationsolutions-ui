@@ -41,7 +41,6 @@ import {
   syncStudentLedger,
   toggleOptIn,
   updateChequeStatus,
-  verifyCashfreeOrder,
   voidReceipt,
 } from '../../../services/feeService.js';
 import { formatCurrency, formatDate } from '../../../utils/index.js';
@@ -53,7 +52,7 @@ import { Modal } from '../../../components/ui/Modal.jsx';
 import PdfViewerModal from '../../../components/ui/PdfViewerModal.jsx';
 import StatusBadge from '../../../components/ui/StatusBadge.jsx';
 import Tabs from '../../../components/ui/Tabs.jsx';
-import CashfreePayModal from './CashfreePayModal.jsx';
+import { PaymentRequests } from './ManualFeePayments.jsx';
 import CollectPaymentModal from './CollectPaymentModal.jsx';
 import {
   ApplyConcessionModal,
@@ -79,10 +78,6 @@ export default function StudentFeeLedgerPanel({
   const normalizedRole = normalizeRole(userRole);
   const isPortalRole = ['student', 'parent'].includes(normalizedRole);
   const isStudentMode = Boolean(selfService || isPortalRole);
-  const canCollect =
-    !isStudentMode && !readOnly && hasModule('fees') && can('COLLECT_FEE');
-  const canEdit =
-    !isStudentMode && !readOnly && hasModule('fees') && can('EDIT_FEE_RECORD');
 
   const [ledger, setLedger] = useState(initialLedger);
   const [isLoading, setLoading] = useState(!initialLedger);
@@ -95,7 +90,6 @@ export default function StudentFeeLedgerPanel({
   const [paymentSearch, setPaymentSearch] = useState('');
 
   // Modals state
-  const [payOnlineOpen, setPayOnlineOpen] = useState(false);
   const [collectOpen, setCollectOpen] = useState(false);
   const [presetInvoiceIds, setPresetInvoiceIds] = useState([]);
   const [customFeeOpen, setCustomFeeOpen] = useState(false);
@@ -163,37 +157,6 @@ export default function StudentFeeLedgerPanel({
     loadLedger(controller.signal);
     return () => controller.abort();
   }, [loadLedger, hasInitialLedger, isStudentMode]);
-
-  // Handle redirect-back URL query ?cf_order_id=...
-  useEffect(() => {
-    if (typeof window === 'undefined' || !studentId) return;
-    const params = new URLSearchParams(window.location.search);
-    const cfOrderId = params.get('cf_order_id');
-    if (!cfOrderId) return;
-
-    let cancelled = false;
-    (async () => {
-      try {
-        const res = await verifyCashfreeOrder(cfOrderId);
-        if (cancelled) return;
-        if (res?.verified) {
-          toast.success(`Online payment verified (${res.payment?.receiptNumber || cfOrderId}).`);
-        } else {
-          toast('Payment verification checked. Click Verify Order if still pending.');
-        }
-        params.delete('cf_order_id');
-        const nextUrl = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}${window.location.hash}`;
-        window.history.replaceState({}, '', nextUrl);
-        await loadLedger();
-      } catch {
-        // Ignore transient verification error on unrelated query strings
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [studentId, loadLedger]);
 
   useEffect(
     () => () => {
@@ -285,23 +248,6 @@ export default function StudentFeeLedgerPanel({
     }
   };
 
-  const handleVerifyGatewayOrder = async (orderId) => {
-    setActionBusyKey(`cf:${orderId}`);
-    try {
-      const res = await verifyCashfreeOrder(orderId);
-      if (res?.verified) {
-        toast.success(`Verified payment & issued receipt ${res.payment?.receiptNumber}.`);
-      } else {
-        toast(`Gateway status: ${res?.orderStatus || 'Pending'}`);
-      }
-      await loadLedger();
-    } catch (err) {
-      toast.error(getFeeErrorMessage(err, 'Verification check failed.'));
-    } finally {
-      setActionBusyKey('');
-    }
-  };
-
   const executeConfirmedAction = async () => {
     const { type, target } = confirmState;
     if (!type || !target) return;
@@ -351,7 +297,6 @@ export default function StudentFeeLedgerPanel({
   const totals = ledger?.totals || {};
   const invoices = useMemo(() => ledger?.invoices || [], [ledger?.invoices]);
   const payments = useMemo(() => ledger?.payments || [], [ledger?.payments]);
-  const gatewayOrders = useMemo(() => ledger?.gatewayOrders || [], [ledger?.gatewayOrders]);
   const refunds = useMemo(() => ledger?.refunds || [], [ledger?.refunds]);
   const optInCodes = useMemo(
     () => new Set((ledger?.plan?.optionalOptIns || []).map((o) => o.feeHeadCode)),
@@ -386,17 +331,12 @@ export default function StudentFeeLedgerPanel({
     return payments
       .filter((pay) =>
         !q ||
-        [pay.receiptNumber, pay.clearanceStatus, pay.gatewayProvider].some((v) =>
+        [pay.receiptNumber, pay.clearanceStatus, ...(pay.tenders || []).flatMap(row => [row.method, row.reference])].some((v) =>
           String(v || '').toLowerCase().includes(q)
         )
       )
       .map((pay, idx) => ({ ...pay, id: String(pay._id || pay.id || idx) }));
   }, [payments, paymentSearch]);
-
-  const gatewayOrderRows = useMemo(
-    () => gatewayOrders.map((ord, idx) => ({ ...ord, id: String(ord.orderId || ord._id || idx) })),
-    [gatewayOrders]
-  );
 
   const optionalHeadRows = useMemo(
     () =>
@@ -421,12 +361,12 @@ export default function StudentFeeLedgerPanel({
   );
 
   const isSessionReadOnly = readOnly || Boolean(ledger?.session?.readOnly);
-  const canPayOnline =
-    Boolean(ledger?.gatewayStatus?.enabled) &&
-    !isSessionReadOnly &&
-    hasModule('fees') &&
-    can('PAY_ONLINE_FEE') &&
-    Number(totals.balanceDue || 0) > 0;
+  const canCollect = !isStudentMode && !isSessionReadOnly && hasModule('fees') && can('COLLECT_FEE');
+  const canEdit = !isStudentMode && !isSessionReadOnly && hasModule('fees') && can('EDIT_FEE_RECORD');
+  const hasPendingPayment = ledger?.paymentRequests?.some((report) => report.status === 'pending');
+  const hasPayableCharges = invoices.some(row => row.status !== 'voided' && row.balanceDue > 0 && !row.pendingClearanceAmount);
+  const canReceivePayment = canCollect && !hasPendingPayment && hasPayableCharges &&
+    (!totals.pendingClearanceAmount || ledger?.globalPolicies?.allowPartialPayment !== false);
 
   if (isStudentMode) {
     return (
@@ -465,7 +405,7 @@ export default function StudentFeeLedgerPanel({
 
   const subTabs = [
     { id: 'invoices', label: 'Invoices & Breakdown', icon: Receipt, count: invoices.filter((i) => i.status !== 'voided').length },
-    { id: 'payments', label: 'Receipts & Cashfree', icon: CreditCard, count: payments.length },
+    { id: 'payments', label: 'Payment History', icon: CreditCard, count: payments.length },
     { id: 'optin', label: 'Optional Fees', icon: Sparkles, count: ledger.optionalHeads?.length || 0 },
     { id: 'clearance', label: 'No-Dues & Refunds', icon: ShieldCheck, count: refunds.length },
   ];
@@ -566,7 +506,7 @@ export default function StudentFeeLedgerPanel({
             <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shrink-0">
               Configured
             </span>
-          ) : can('UPDATE_SETTINGS') ? (
+          ) : hasModule('settings') && can('UPDATE_SETTINGS') ? (
             <Link
               to="/settings/payment-configuration"
               className="text-[11px] font-bold text-orange-600 hover:underline shrink-0"
@@ -725,23 +665,9 @@ export default function StudentFeeLedgerPanel({
 
       {/* Action Bar */}
       <div className="flex flex-wrap items-center gap-2">
-        {canPayOnline && (
+        {canReceivePayment && (
           <Button
             variant="primary"
-            size="sm"
-            icon={CreditCard}
-            onClick={() => {
-              setPresetInvoiceIds([]);
-              setPayOnlineOpen(true);
-            }}
-          >
-            Pay Online ({formatCurrency(totals.balanceDue || 0, currency)})
-          </Button>
-        )}
-
-        {canCollect && Number(totals.balanceDue || 0) > 0 && (
-          <Button
-            variant={canPayOnline ? 'outline' : 'primary'}
             size="sm"
             icon={Receipt}
             onClick={() => {
@@ -749,7 +675,7 @@ export default function StudentFeeLedgerPanel({
               setCollectOpen(true);
             }}
           >
-            Collect Counter Fee
+            Record Payment
           </Button>
         )}
 
@@ -811,7 +737,7 @@ export default function StudentFeeLedgerPanel({
         )}
       </div>
 
-      {/* Inner Ledger Tabs */}
+      <PaymentRequests reports={ledger.paymentRequests} canReview={canCollect} onReviewed={() => loadLedger()} />
       <Tabs tabs={subTabs} activeTab={activeSubTab} onChange={setActiveSubTab} />
 
       {/* 1. Invoices & Breakdown */}
@@ -1026,20 +952,7 @@ export default function StudentFeeLedgerPanel({
                       Challan
                     </Button>
 
-                    {canPayOnline && Number(inv.balanceDue || 0) > 0 && (
-                      <Button
-                        variant="primary"
-                        size="xs"
-                        onClick={() => {
-                          setPresetInvoiceIds([inv.id]);
-                          setPayOnlineOpen(true);
-                        }}
-                      >
-                        Pay
-                      </Button>
-                    )}
-
-                    {canCollect && Number(inv.balanceDue || 0) > 0 && (
+                    {canReceivePayment && !inv.pendingClearanceAmount && Number(inv.balanceDue || 0) > 0 && (
                       <Button
                         variant="outline"
                         size="xs"
@@ -1080,7 +993,7 @@ export default function StudentFeeLedgerPanel({
         />
       )}
 
-      {/* 2. Receipts & Cashfree Orders */}
+      {/* 2. Payment History */}
       {activeSubTab === 'payments' && (
         <div className="space-y-4">
           <PaginatedFeeTable
@@ -1113,11 +1026,6 @@ export default function StudentFeeLedgerPanel({
                     <span className="font-mono font-extrabold text-slate-900 dark:text-white">
                       {pay.receiptNumber}
                     </span>
-                    {pay.gatewayProvider && (
-                      <span className="ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600">
-                        Cashfree Online
-                      </span>
-                    )}
                     {(pay.bounceReason || pay.voidReason) && (
                       <p className="text-[11px] text-rose-500 mt-0.5">
                         {pay.bounceReason || pay.voidReason}
@@ -1246,68 +1154,6 @@ export default function StudentFeeLedgerPanel({
             ]}
           />
 
-          {/* Gateway Orders History */}
-          {gatewayOrderRows.length > 0 && (
-            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-2.5">
-              <p className="text-xs font-bold text-slate-700 dark:text-slate-200">
-                Cashfree Online Gateway Attempts ({gatewayOrderRows.length})
-              </p>
-              <PaginatedFeeTable
-                rows={gatewayOrderRows}
-                pageSize={5}
-                tableLabel="Cashfree gateway order history"
-                mobileColumnsCount={3}
-                columns={[
-                  {
-                    headData: 'Order ID',
-                    showOnMobile: true,
-                    bodyData: (ord) => (
-                      <span className="font-mono font-semibold text-slate-800 dark:text-slate-100">
-                        {ord.orderId}
-                      </span>
-                    ),
-                  },
-                  {
-                    headData: 'Date',
-                    showOnMobile: false,
-                    bodyData: (ord) => formatDate(ord.createdAt),
-                  },
-                  {
-                    headData: 'Amount',
-                    showOnMobile: true,
-                    bodyData: (ord) => formatCurrency(ord.amount, currency),
-                  },
-                  {
-                    headData: 'Status',
-                    showOnMobile: false,
-                    bodyData: (ord) => (
-                      <StatusBadge
-                        status={ord.status === 'PAID' ? 'paid' : ord.status === 'FAILED' ? 'rejected' : 'pending'}
-                        label={ord.status}
-                      />
-                    ),
-                  },
-                  {
-                    headData: 'Action',
-                    showOnMobile: true,
-                    bodyData: (ord) =>
-                      ord.status !== 'PAID' ? (
-                        <Button
-                          variant="outline"
-                          size="xs"
-                          loading={actionBusyKey === `cf:${ord.orderId}`}
-                          onClick={() => handleVerifyGatewayOrder(ord.orderId)}
-                        >
-                          Re-Verify
-                        </Button>
-                      ) : (
-                        'Settled'
-                      ),
-                  },
-                ]}
-              />
-            </div>
-          )}
         </div>
       )}
 
@@ -1455,21 +1301,6 @@ export default function StudentFeeLedgerPanel({
       )}
 
       {/* Interactive Modals */}
-      <CashfreePayModal
-        open={payOnlineOpen}
-        onClose={() => setPayOnlineOpen(false)}
-        ledger={ledger}
-        defaultSelectedInvoiceIds={presetInvoiceIds}
-        onPaymentSettled={() => loadLedger()}
-        onPreviewReceiptPdf={(payment) =>
-          openBlobPdf(
-            () => fetchReceiptPdfBlobUrl(payment._id || payment.id, payment.receiptNumber),
-            `Fee Receipt · ${payment.receiptNumber}`,
-            `Student: ${ledger.student?.name}`
-          )
-        }
-      />
-
       <CollectPaymentModal
         open={collectOpen}
         onClose={() => setCollectOpen(false)}
