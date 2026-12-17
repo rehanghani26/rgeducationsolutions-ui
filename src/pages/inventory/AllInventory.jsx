@@ -1,3 +1,4 @@
+import FileImage from '../../components/ui/FileImage.jsx';
 import { useRoleAccess } from '../../config/access.jsx';
 import { useCallback, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
@@ -92,7 +93,7 @@ export default function AllInventory() {
     { key: 'item', label: 'Item', full: true, render: (item) => {
       const image = inventoryAttachmentUrl(item.imageUrl);
       return <div className="proc-heading">
-        {image ? <img className="proc-item-thumb" src={image} alt="" loading="lazy" /> : <span className="proc-icon"><Package size={16} /></span>}
+        {image ? <FileImage className="proc-item-thumb" src={image} alt="" loading="lazy" /> : <span className="proc-icon"><Package size={16} /></span>}
         <div className="min-w-0">
           <Link className="proc-link" to={ROUTES.INVENTORY.detail(recordId(item))}>{item.name}</Link>
           <small>{item.sku} · {item.category}{item.legacyBundle ? ' · Historical bundle' : ''}</small>

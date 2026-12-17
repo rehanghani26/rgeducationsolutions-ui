@@ -1,3 +1,5 @@
+import { uploadFiles } from '../../../services/fileService.js';
+import FileImage from '../../../components/ui/FileImage.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, BusFront, Clock3, MapPin, Plus, Route, Trash2 } from 'lucide-react';
 import Button from '../../../components/ui/Button.jsx';
@@ -60,6 +62,8 @@ const VEHICLE_TYPE_OPTIONS = ['AC Bus', 'Non-AC Bus', 'Mini-Bus', 'AC Van', 'Non
 export function VehicleEditor({ vehicle, onClose, onSaved, sessionId }) {
   const [values, setValues] = useState(() => ({
     name: vehicle?.name || '',
+    photo: vehicle?.photo || '',
+    photoName: vehicle?.photoName || '',
     plate: vehicle?.plate || '',
     vehicleType: vehicle?.vehicleType || 'Non-AC Bus',
     capacity: vehicle?.capacity ?? '',
@@ -68,10 +72,28 @@ export function VehicleEditor({ vehicle, onClose, onSaved, sessionId }) {
     status: vehicle?.status || 'active',
   }));
   const actions = useTransportSave(onSaved, sessionId);
+  const [isUploading, setUploading] = useState(false);
   const id = idOf(vehicle);
+
+  async function uploadPhoto(event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setUploading(true);
+    actions.setError('');
+    try {
+      const data = await uploadFiles('/erp/transport/upload-photo', file, { field: 'image' });
+      setValues((current) => ({ ...current, photo: data.id, photoName: data.originalName }));
+    } catch (error) {
+      actions.setError(transportError(error));
+    } finally {
+      setUploading(false);
+    }
+  }
 
   const handleFormSubmit = (event) => {
     event.preventDefault();
+    if (isUploading) return;
     actions.save('/vehicles' + (id ? '/' + id : ''), values, id ? 'put' : 'post');
   };
 
@@ -87,7 +109,13 @@ export function VehicleEditor({ vehicle, onClose, onSaved, sessionId }) {
           <FormInput label="Driver phone" type="tel" {...field(values, setValues, 'driverPhone')} required />
           <FormSelect label="Status" options={statusOptions} {...field(values, setValues, 'status')} />
         </div>
-        <TransportActions {...actions} {...{ onClose }} label={id ? 'Save vehicle' : 'Save and open vehicle'} />
+        <div className="space-y-2">
+          <label className="block text-sm font-medium">Vehicle photo
+            <input className="block w-full text-sm" type="file" accept="image/jpeg,image/png,image/webp" disabled={isUploading || actions.saving} onChange={uploadPhoto} />
+          </label>
+          {values.photo && <div className="flex items-center gap-3"><FileImage src={values.photo} alt="Vehicle" className="size-12 rounded-lg object-cover" /><span className="text-xs">{values.photoName}</span><button type="button" onClick={() => setValues((current) => ({ ...current, photo: '', photoName: '' }))}>Remove</button></div>}
+        </div>
+        <TransportActions {...actions} disabled={isUploading} {...{ onClose }} label={id ? 'Save vehicle' : 'Save and open vehicle'} />
       </form>
     </Modal>
   );

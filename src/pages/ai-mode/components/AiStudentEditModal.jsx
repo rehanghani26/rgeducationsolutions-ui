@@ -1,3 +1,6 @@
+import { uploadStudentFile } from '../../../services/studentService.js';
+import { getFileId } from '../../../services/fileService.js';
+import FileImage from '../../../components/ui/FileImage.jsx';
 import { addressValue } from "../../../utils/addressReference.js";
 import AddressPicker from "../../../components/ui/AddressPicker.jsx";
 import { notifyApiError } from "../../../services/apiErrors.js";
@@ -44,11 +47,28 @@ export default function AiStudentEditModal({
     email: student.email && student.email !== "—" ? student.email : "",
     address: student.address && student.address !== "—" ? addressValue(student) : "",
     status: student.status || "active",
-    photo: student.photo || "",
+    photo: getFileId(student.imagesRef) || getFileId(student.photo) || student.photo || "",
   });
 
   const [isSaving, setSaving] = useState(false);
+  const [isUploading, setUploading] = useState(false);
   const [hasSucceeded, setSuccess] = useState(false);
+
+  async function uploadPhoto(event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setUploading(true);
+    try {
+      const result = await uploadStudentFile(file, 'photo');
+      if (!result.id) throw new Error('The upload did not return a file ID.');
+      setFormData((current) => ({ ...current, photo: result.id, imagesRef: { id: result.id, originalName: result.originalName } }));
+    } catch (error) {
+      notifyApiError(error, 'Could not upload the photo.');
+    } finally {
+      setUploading(false);
+    }
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -284,18 +304,13 @@ export default function AiStudentEditModal({
               />
             </div>
 
-            {/* Photo URL */}
             <div className="sm:col-span-2">
-              <label className={`block text-[11px] font-bold uppercase ${text.muted} mb-1`}>
-                Photo URL
-              </label>
-              <input
-                type="url"
-                value={formData.photo}
-                placeholder="https://... or /uploads/..."
-                onChange={(e) => setFormData({ ...formData, photo: e.target.value })}
-                className={`w-full rounded-xl border ${border.default} ${bg.input} px-3 py-1.5 text-xs ${text.primary} focus:ring-1 focus:ring-orange-500`}
-              />
+              <label className={`block text-[10px] font-bold uppercase ${text.muted} mb-1`}>Student photo</label>
+              <div className="flex items-center gap-3">
+                {formData.photo && <FileImage src={formData.photo} alt="Student photo" className="size-12 rounded-lg object-cover" />}
+                <input type="file" accept="image/jpeg,image/png,image/webp" disabled={isSaving || isUploading}
+                  className="w-full text-xs" onChange={uploadPhoto} />
+              </div>
             </div>
           </div>
 
@@ -319,7 +334,7 @@ export default function AiStudentEditModal({
               </button>
               <button
                 type="submit"
-                disabled={isSaving}
+                disabled={isSaving || isUploading}
                 className={`flex items-center gap-1.5 rounded-xl ${bg.brandGradient} px-5 py-2 text-xs font-bold text-white shadow-sm disabled:opacity-50`}
               >
                 {isSaving ? (

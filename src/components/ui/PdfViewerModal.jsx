@@ -1,3 +1,5 @@
+import useFileUrl from '../../hooks/useFileUrl.js';
+import { fileReference, getFileId } from '../../services/fileService.js';
 import { useState, useMemo, useEffect } from 'react';
 import {
   X,
@@ -22,41 +24,14 @@ import { OverlayLoader } from './Loader.jsx';
  * 4. If relative `/uploads/...`: prefixes backend origin (http://localhost:5000).
  */
 export function resolvePdfUrl(url) {
-  if (!url) return '';
-  if (typeof url === 'object') {
-    url = url.pdf || url.url || url.secure_url || '';
-  }
-  let str = String(url).trim();
-  if (!str) return '';
-
-  // Upgrade insecure http to https for Cloudinary
-  if (str.startsWith('http://res.cloudinary.com')) {
-    str = str.replace('http://res.cloudinary.com', 'https://res.cloudinary.com');
-  }
-
-  // Relative backend upload path
-  if (str.startsWith('/uploads/')) {
-    const backendOrigin =
-      typeof window !== 'undefined' && window.location.hostname === 'localhost'
-        ? 'http://localhost:5000'
-        : '';
-    str = `${backendOrigin}${str}`;
-  }
-
-  // Cloudinary URL: inject `fl_inline` if not already present
-  if (str.includes('res.cloudinary.com') && str.includes('/upload/')) {
-    if (!str.includes('fl_inline') && !str.includes('fl_attachment')) {
-      str = str.replace('/upload/', '/upload/fl_inline/');
-    }
-  }
-
-  return str;
+  return fileReference(url);
 }
 
 /**
  * Returns Google Docs Viewer URL as an infallible fallback for embedded iframes.
  */
 export function getGoogleDocsViewerUrl(url) {
+  if (getFileId(url)) return '';
   const resolved = resolvePdfUrl(url);
   if (!resolved) return '';
   // Google Docs viewer requires a publicly accessible http(s) URL
@@ -72,24 +47,29 @@ export function getGoogleDocsViewerUrl(url) {
  * - Direct download
  */
 export default function PdfViewerModal({
-  open = false,
+  open: openProp = false,
+  isOpen = false,
   onClose = () => {},
-  url = '',
+  url: urlProp = '',
+  pdfUrl = '',
   title = 'Document PDF Viewer',
   subtitle = '',
   refId = '',
 }) {
+  const open = openProp || isOpen;
+  const url = urlProp || pdfUrl;
   const [viewerMode, setViewerMode] = useState('native'); // 'native' | 'gdocs'
   const [hasLoadError, setLoadError] = useState(false);
   const [isIframeLoading, setIframeLoading] = useState(true);
 
-  const safeUrl = useMemo(() => resolvePdfUrl(url), [url]);
-  const gdocsUrl = useMemo(() => getGoogleDocsViewerUrl(url), [url]);
+  const { url: safeUrl, isLoading: isFileLoading, error: fileError } = useFileUrl(open ? url : '');
+  const gdocsUrl = useMemo(() => getGoogleDocsViewerUrl(safeUrl), [safeUrl]);
 
   const currentIframeSrc = useMemo(() => {
-    if (viewerMode === 'gdocs') {
+    if (viewerMode === 'gdocs' && gdocsUrl.startsWith('https://docs.google.com/')) {
       return gdocsUrl;
     }
+    if (!safeUrl) return '';
     return safeUrl.includes('#') ? safeUrl : `${safeUrl}#toolbar=1&navpanes=1`;
   }, [viewerMode, gdocsUrl, safeUrl]);
 
@@ -181,6 +161,7 @@ export default function PdfViewerModal({
               </button>
               <button
                 type="button"
+                disabled={!gdocsUrl.startsWith('https://docs.google.com/')}
                 onClick={handleGoogleDocsEmbeddedViewerFallback}
                 className={`px-2.5 py-1 rounded-md font-bold transition ${
                   viewerMode === 'gdocs'
@@ -239,8 +220,8 @@ export default function PdfViewerModal({
 
         {/* ── Main Iframe Container ─────────────────────────────────────── */}
         <div className="flex-1 w-full h-full bg-slate-950 relative overflow-hidden">
-          {!hasLoadError && <OverlayLoader show={isIframeLoading} text="Loading document preview..." />}
-          {hasLoadError ? (
+          {!hasLoadError && !fileError && <OverlayLoader show={isFileLoading || isIframeLoading} text="Loading document preview..." />}
+          {fileError ? <div className="p-6 text-center">Unable to load this document. Reopen the viewer to retry.</div> : hasLoadError ? (
             <div className="flex flex-col items-center justify-center h-full text-center p-6 space-y-3">
               <div className="p-3 rounded-2xl bg-amber-500/10 text-amber-400 border border-amber-500/20">
                 <AlertCircle size={32} />
@@ -254,6 +235,7 @@ export default function PdfViewerModal({
               <div className="flex items-center gap-2 pt-2">
                 <button
                   type="button"
+                  disabled={!gdocsUrl.startsWith('https://docs.google.com/')}
                   onClick={handleViewerModeChange2}
                   className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition flex items-center gap-1.5"
                 >
@@ -271,7 +253,7 @@ export default function PdfViewerModal({
                 </a>
               </div>
             </div>
-          ) : (
+          ) : safeUrl ? (
             <iframe
               key={currentIframeSrc}
               src={currentIframeSrc}
@@ -280,7 +262,7 @@ export default function PdfViewerModal({
               onLoad={() => setIframeLoading(false)}
               onError={() => { setIframeLoading(false); setLoadError(true); }}
             />
-          )}
+          ) : null}
         </div>
 
         {/* ── Bottom Status Bar ─────────────────────────────────────────── */}
@@ -295,6 +277,7 @@ export default function PdfViewerModal({
           <div className="flex items-center gap-3">
             <button
               type="button"
+              disabled={!gdocsUrl.startsWith('https://docs.google.com/')}
               onClick={handleViewerModeChange3}
               className="text-indigo-400 hover:underline font-bold"
             >

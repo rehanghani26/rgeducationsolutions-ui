@@ -170,7 +170,7 @@ export default function StudentForm({
         </header>
         <div className="student-card-body">
           {isReview ? <Review form={form} onEdit={goTo} /> : (
-            <StudentFormFields key={step.id} step={step.id} form={form} patch={patch} errors={errors} editing={editing}
+            <StudentFormFields key={step.id} step={step.id} form={form} patch={patch} errors={errors} editing={editing} locked={locked}
               classes={editing ? retainSelection(classes, form.class, formatClassLabel(form.class)) : classes}
               sections={retainSelection(sections, form.section, formatSectionLabel(form.section))} onBusy={(key, value) => setBusy((current) => ({ ...current, [key]: value }))} />
           )}

@@ -1,3 +1,4 @@
+import FileImage from '../../components/ui/FileImage.jsx';
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -266,7 +267,7 @@ const StaffPayrollDetails = () => {
           {/* Avatar and Info */}
           <div className="flex items-start sm:items-center gap-3.5 sm:gap-4">
             {staff.avatar ? (
-              <img
+              <FileImage
                 src={staff.avatar}
                 alt={staff.name}
                 className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl object-cover border border-slate-200 dark:border-slate-700 shadow-xs"

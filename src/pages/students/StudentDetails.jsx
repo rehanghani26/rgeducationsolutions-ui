@@ -1,3 +1,5 @@
+import { getFileId } from '../../services/fileService.js';
+import FileImage, { FileLink } from '../../components/ui/FileImage.jsx';
 import { formatStoredAddress } from "../../utils/addressReference.js";
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useSelector } from "react-redux";
@@ -521,10 +523,10 @@ const StudentDetails = () => {
   const classSection =
     [className, sectionName].filter(Boolean).join(" – ") || "Unassigned";
 
-  const photoUrl = student?.photo || student?.imagesRef?.img || "";
+  const photoUrl = getFileId(student?.imagesRef) || student?.photo || student?.imagesRef?.img || "";
   const photoId = student?.imagesRef?.id || student?.photoId || "";
   const aadhaarPdfUrl =
-    student?.aadhaarDocument ||
+    getFileId(student?.AdharRef) || student?.aadhaarDocument ||
     student?.AdharRef?.pdf ||
     student?.aadhaarPdf ||
     "";
@@ -812,7 +814,7 @@ const StudentDetails = () => {
             >
               {photoUrl ? (
                 <>
-                  <img
+                  <FileImage
                     src={photoUrl}
                     alt={student.name}
                     className="w-full h-full object-cover group-hover:scale-105 transition duration-200"
@@ -1039,7 +1041,7 @@ const StudentDetails = () => {
                         <Eye size={13} />
                         <span>Preview PDF</span>
                       </button>
-                      <a
+                      <FileLink
                         href={aadhaarPdfUrl}
                         target="_blank"
                         rel="noopener noreferrer"
@@ -1047,7 +1049,7 @@ const StudentDetails = () => {
                       >
                         <ExternalLink size={12} />
                         <span>Browser View</span>
-                      </a>
+                      </FileLink>
                     </div>
                   )}
                 </div>
@@ -1972,7 +1974,7 @@ const StudentDetails = () => {
                         onClick={() => setPhotoModalOpen(true)}
                         className="w-32 h-32 rounded-xl overflow-hidden border-2 border-orange-500/30 shadow-md cursor-pointer group relative flex-shrink-0"
                       >
-                        <img
+                        <FileImage
                           src={photoUrl}
                           alt={student.name}
                           className="w-full h-full object-cover group-hover:scale-105 transition"
@@ -1997,7 +1999,7 @@ const StudentDetails = () => {
                           >
                             Enlarge View
                           </button>
-                          <a
+                          <FileLink
                             href={photoUrl}
                             download
                             target="_blank"
@@ -2006,7 +2008,7 @@ const StudentDetails = () => {
                           >
                             <Download size={12} />
                             <span>Download</span>
-                          </a>
+                          </FileLink>
                         </div>
                       </div>
                     </div>
@@ -2077,7 +2079,7 @@ const StudentDetails = () => {
                             <Eye size={13} />
                             <span>Preview</span>
                           </button>
-                          <a
+                          <FileLink
                             href={aadhaarPdfUrl}
                             target="_blank"
                             rel="noopener noreferrer"
@@ -2085,7 +2087,7 @@ const StudentDetails = () => {
                           >
                             <ExternalLink size={13} />
                             <span>Browser Tab</span>
-                          </a>
+                          </FileLink>
                         </div>
                         <span className="text-[11px] font-mono text-slate-400">
                           Aadhaar: {formatAadhaar(student.aadhaarNumber)}
@@ -2110,17 +2112,17 @@ const StudentDetails = () => {
                 </div>
               </div>
 
-              {student.documents?.some((document) => studentDocumentUrl(document.url)) && (
+              {student.documents?.some((document) => studentDocumentUrl(document.id || document.url)) && (
                 <section className="space-y-2 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
                   <h4 className="text-sm font-bold">Additional documents</h4>
                   <ul className="space-y-2 text-sm">
                     {student.documents.map((document, index) => {
-                      const url = studentDocumentUrl(document.url);
+                      const url = studentDocumentUrl(document.id || document.url);
                       return url && (
                         <li key={document._id || index}>
-                          <a href={url} target="_blank" rel="noreferrer" className="break-words font-semibold text-orange-700 underline dark:text-orange-300">
-                            {document.name || "Open document"}
-                          </a>
+                          <FileLink href={url} target="_blank" rel="noreferrer" className="break-words font-semibold text-orange-700 underline dark:text-orange-300">
+                            {document.name || document.originalName || "Open document"}
+                          </FileLink>
                         </li>
                       );
                     })}
@@ -2940,7 +2942,7 @@ const StudentDetails = () => {
       >
         <div className="space-y-3">
           <div className="w-full max-h-[70vh] rounded-xl overflow-hidden bg-black flex items-center justify-center">
-            <img
+            <FileImage
               src={photoUrl}
               alt={student.name}
               className="max-w-full max-h-[65vh] object-contain"

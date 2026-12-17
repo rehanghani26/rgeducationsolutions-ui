@@ -33,7 +33,7 @@ import { getTemplateById } from '../templates/registry.js';
 import { formatDate } from '../../../utils';
 import { CERTIFICATE_TYPES } from '../constants/documentConstants.js';
 import { getVerificationUrl } from '../utils/qrUtils.js';
-import { renderTemplate, prepareTemplateData } from '../utils/templateRenderer.js';
+import { renderTemplate, prepareTemplateData, loadTemplateFiles } from '../utils/templateRenderer.js';
 import { openDocumentInNewTab } from '../utils/printUtils.js';
 import { SelectInput } from '../../../components/ui/FormControls.jsx';
 import { bg, border, shadow, text, input } from '@/theme/color';
@@ -102,10 +102,10 @@ export default function CertificatesModule({ schoolSettings = {}, userRole = '',
     }
   };
 
-  const handleOpenCertInNewTab = (cert) => {
+  const handleOpenCertInNewTab = async (cert) => {
     const tmpl = getTemplateById(cert.templateId || 'certificate-classic');
     const data = prepareTemplateData(cert, cert.recipientType || 'student', schoolSettings, cert);
-    const html = renderTemplate(tmpl, data);
+    const html = renderTemplate(tmpl, await loadTemplateFiles(data));
     openDocumentInNewTab(html, {
       orientation: tmpl.orientation || 'landscape',
       title: `${data.name || 'Recipient'}_${data.certificateType || 'Certificate'}_${cert.certificateNumber || ''}`,

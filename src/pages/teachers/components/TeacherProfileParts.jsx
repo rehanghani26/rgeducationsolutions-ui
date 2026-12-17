@@ -1,3 +1,4 @@
+import FileImage from '../../../components/ui/FileImage.jsx';
 import { useEffect, useMemo, useState } from 'react';
 import { Check, Copy, Eye, EyeOff, KeyRound, ShieldCheck } from 'lucide-react';
 import { toast } from 'react-toastify';
@@ -80,14 +81,14 @@ export function TeacherAvatar({
   const photoName = teacher?.photoName;
   const shouldFetch = !src;
   const { url: fetchedUrl } = useTeacherFileUrl(
-    shouldFetch ? id : '',
+    shouldFetch && !file?.id ? id : '',
     'photo',
     shouldFetch ? photoName : '',
-    shouldFetch ? file : null
+    shouldFetch && file instanceof Blob ? file : null
   );
   const [hasImageError, setImgError] = useState(false);
 
-  const imageUrl = src || fetchedUrl;
+  const imageUrl = src || file?.id || fetchedUrl;
   useEffect(() => {
     setImgError(false);
   }, [imageUrl]);
@@ -105,7 +106,7 @@ export function TeacherAvatar({
       } ${className}`}
     >
       {showImage ? (
-        <img
+        <FileImage
           src={imageUrl}
           alt={fullName ? `${fullName} profile photo` : 'Teacher photo'}
           className={`w-full h-full object-cover ${

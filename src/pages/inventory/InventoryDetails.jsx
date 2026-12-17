@@ -1,3 +1,4 @@
+import FileImage, { FileLink } from '../../components/ui/FileImage.jsx';
 import { useRoleAccess } from '../../config/access.jsx';
 import { useCallback, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -27,7 +28,7 @@ const componentColumns = [
 
 function ItemOverview({ item }) {
   const vendor = typeof item.vendorId === 'object' ? item.vendorId : null;
-  const attachments = [item.invoiceAttachment, ...(item.additionalAttachments || [])].filter((entry) => entry?.url);
+  const attachments = [item.invoiceAttachment, ...(item.additionalAttachments || [])].filter((entry) => entry?.id || entry?.key || entry?.url);
   const fields = [
     ['SKU', item.sku], ['Category', [item.category, item.subcategory].filter(Boolean).join(' · ')],
     ['Brand', item.brand], ['Barcode', item.barcode], ['Unit', item.unit], ['Default GST', (item.gstRate ?? 0) + '%'],
@@ -39,7 +40,7 @@ function ItemOverview({ item }) {
   return <div className="proc-split">
     <section className="proc-panel proc-pad proc-stack">
       <div className="proc-heading">
-        {image ? <img src={image} className="proc-item-thumb" alt="" /> : <span className="proc-icon"><Package size={18} /></span>}
+        {image ? <FileImage src={image} className="proc-item-thumb" alt="" /> : <span className="proc-icon"><Package size={18} /></span>}
         <div><h2>Item details</h2><Status value={item.status} label={STOCK_LABELS[item.status]} /></div>
       </div>
       <dl className="proc-details">{fields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value || '—'}</dd></div>)}</dl>
@@ -62,8 +63,8 @@ function ItemOverview({ item }) {
       </section>
       {attachments.length > 0 && <section className="proc-panel proc-pad proc-stack">
         <h2 className="proc-title">Documents</h2>
-        {attachments.map((attachment, index) => <a key={attachment.url + index} href={inventoryAttachmentUrl(attachment.url)} target="_blank"
-          rel="noopener noreferrer" className="proc-btn justify-start"><FileText size={15} /> {attachment.originalName || attachment.filename || 'Open document'}</a>)}
+        {attachments.map((attachment, index) => <FileLink key={(attachment.id || attachment.key || attachment.url) + index} href={inventoryAttachmentUrl(attachment.id || attachment.key || attachment.url)} target="_blank"
+          rel="noopener noreferrer" className="proc-btn justify-start"><FileText size={15} /> {attachment.originalName || attachment.filename || 'Open document'}</FileLink>)}
       </section>}
     </div>
   </div>;

@@ -1,3 +1,4 @@
+import FileImage from '../../../components/ui/FileImage.jsx';
 import React, { useRef } from 'react';
 import { Printer, Download, CheckCircle, ShieldCheck, Calendar } from 'lucide-react';
 import Modal from '../../../components/ui/Modal.jsx';
@@ -61,7 +62,7 @@ const PayslipModal = ({ isOpen, onClose, staff, month, year }) => {
           <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
             <div className="flex items-center gap-3">
               {schoolLogo ? (
-                <img src={schoolLogo} alt="Logo" className="w-12 h-12 object-contain rounded-lg" />
+                <FileImage src={schoolLogo} alt="Logo" className="w-12 h-12 object-contain rounded-lg" />
               ) : (
                 <div className="w-12 h-12 rounded-lg bg-orange-500 text-white font-black flex items-center justify-center text-lg">
                   {schoolName ? schoolName.charAt(0) : 'R'}

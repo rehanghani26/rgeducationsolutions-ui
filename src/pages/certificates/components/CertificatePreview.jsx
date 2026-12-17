@@ -6,7 +6,7 @@
 
 import React, { useState } from 'react';
 import { Printer, ZoomIn, ZoomOut, RotateCcw, ShieldCheck, ExternalLink } from 'lucide-react';
-import { renderTemplate, prepareTemplateData } from '../utils/templateRenderer.js';
+import { renderTemplate, prepareTemplateData, useTemplateFiles } from '../utils/templateRenderer.js';
 import { printDocument, openDocumentInNewTab } from '../utils/printUtils.js';
 import { bg, border, shadow, text, button, badge } from '@/theme/color';
 
@@ -20,13 +20,7 @@ export default function CertificatePreview({
   // Default scale is 0.55 to fit a 280mm A4 landscape into normal viewport
   const [zoom, setZoom] = useState(0.55);
 
-  if (!template) {
-    return (
-      <div className={`p-8 text-center ${text.muted} ${bg.surface} rounded-xl border ${border.default}`}>
-        No certificate template selected
-      </div>
-    );
-  }
+
 
   const data = prepareTemplateData(
     certificateData,
@@ -35,7 +29,15 @@ export default function CertificatePreview({
     certificateData
   );
 
-  const html = renderTemplate(template, data, customConfig);
+  const resolvedData = useTemplateFiles(data);
+  if (!template) {
+    return (
+      <div className={`p-8 text-center ${text.muted} ${bg.surface} rounded-xl border ${border.default}`}>
+        No certificate template selected
+      </div>
+    );
+  }
+  const html = renderTemplate(template, resolvedData, customConfig);
 
   const handlePrint = () => {
     printDocument(html, {

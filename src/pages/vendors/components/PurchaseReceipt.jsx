@@ -1,3 +1,4 @@
+import { FileLink } from '../../../components/ui/FileImage.jsx';
 import { FileText } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Modal from '../../../components/ui/Modal.jsx';
@@ -78,7 +79,7 @@ export default function PurchaseReceipt({ bill, onClose }) {
         </dl>
       </section>}
       {bill.notes && <p className="proc-hint">{bill.notes}</p>}
-      {attachment && <div className="proc-actions"><a className="proc-btn" href={attachment} target="_blank" rel="noopener noreferrer"><FileText size={15} /> Open invoice document</a></div>}
+      {attachment && <div className="proc-actions"><FileLink className="proc-btn" href={attachment} target="_blank" rel="noopener noreferrer"><FileText size={15} /> Open invoice document</FileLink></div>}
     </div>
   </Modal>;
 }

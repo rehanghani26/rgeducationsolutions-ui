@@ -1,3 +1,4 @@
+import FileImage from '../../../components/ui/FileImage.jsx';
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -253,7 +254,7 @@ const MyPayrollView = ({ currentUser }) => {
               {/* Staff Info */}
               <div className="flex items-center gap-4">
                 {staff?.avatar ? (
-                  <img
+                  <FileImage
                     src={staff.avatar}
                     alt={staff.name}
                     className="w-16 h-16 rounded-2xl object-cover ring-2 ring-orange-500/50 shadow-md"

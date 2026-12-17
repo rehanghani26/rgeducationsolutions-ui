@@ -1,3 +1,4 @@
+import { getFileId } from '../services/fileService.js';
 import { addressValue, formatAddressLine, formatStoredAddress } from "./addressReference.js";
 import { normalizeClassEnum, normalizeSectionEnum } from "../constants/academicOptions.js";
 import { dateOnly } from './formatters.js';
@@ -88,8 +89,8 @@ export function studentToForm(student) {
   const rawSectionName = student.section || student.sectionName || '';
   const resolvedClassName = rawClassName === 'N/A' ? '' : (normalizeClassEnum(rawClassName) || rawClassName);
   const resolvedSectionName = rawSectionName === 'N/A' ? '' : (normalizeSectionEnum(rawSectionName) || rawSectionName);
-  const photo = student.photo || student.imagesRef?.img || student.avatar || student.image || '';
-  const aadhaarDocument = student.aadhaarDocument || student.AdharRef?.pdf || student.aadhaarPdf || student.adharPdf || '';
+  const photo = getFileId(student.imagesRef) || getFileId(student.photo) || student.photo || student.imagesRef?.img || student.avatar || student.image || '';
+  const aadhaarDocument = getFileId(student.AdharRef) || getFileId(student.aadhaarDocument) || student.aadhaarDocument || student.AdharRef?.pdf || student.aadhaarPdf || student.adharPdf || '';
   const status = String(student.status || '').toLowerCase().replace(/\s/g, '');
   const gender = String(student.gender || '').toLowerCase();
 
@@ -118,9 +119,9 @@ export function studentToForm(student) {
     alternatePhone: student.alternatePhone || student.altPhone || '',
     aadhaarNumber: String(student.aadhaarNumber || student.aadharNumber || student.aadhaarNo || student.aadharNo || ''),
     photo,
-    imagesRef: { id: student.imagesRef?.id || student.photoId || '', img: photo },
+    imagesRef: { id: getFileId(photo) || student.imagesRef?.id || student.photoId || '', originalName: student.imagesRef?.originalName || '', ...(getFileId(photo) ? {} : { img: photo }) },
     aadhaarDocument,
-    AdharRef: { id: student.AdharRef?.id || student.aadhaarDocId || '', pdf: aadhaarDocument },
+    AdharRef: { id: getFileId(aadhaarDocument) || student.AdharRef?.id || student.aadhaarDocId || '', originalName: student.AdharRef?.originalName || '', ...(getFileId(aadhaarDocument) ? {} : { pdf: aadhaarDocument }) },
     email: student.email || account.email || '',
     isEmailVerified: Boolean(student.isEmailVerified ?? account.isEmailVerified),
     forcePasswordChange: Boolean(student.forcePasswordChange ?? account.forcePasswordChange),
@@ -175,7 +176,7 @@ export function studentFormPayload(form, editing = false) {
   for (const key of ['dob', 'admissionDate', 'joiningDate', 'transferCertificateDate', 'accountExpiryDate']) {
     payload[key] = payload[key] || null;
   }
-  payload.documents = form.documents.filter(({ name, url }) => name?.trim() || url?.trim());
+  payload.documents = form.documents.filter(({ name, id, url }) => name?.trim() || id || url?.trim());
   payload.academicHistory = form.academicHistory.filter((row) => ['school', 'class', 'year', 'percentage'].some((field) => row[field]?.trim()));
   if (editing) {
     delete payload.password;
@@ -210,9 +211,9 @@ export function validateStudentStep(step, form, editing) {
       require('photo', 'Student photo');
       require('aadhaarDocument', 'Aadhaar PDF');
     }
-    form.documents.forEach(({ name, url }, index) => {
-      if ((name?.trim() || url?.trim()) && !studentDocumentUrl(url)) {
-        errors['documents-' + index + '-url'] = 'Enter a valid HTTP or HTTPS link.';
+    form.documents.forEach(({ name, id, url }, index) => {
+      if ((name?.trim() || id || url?.trim()) && !studentDocumentUrl(id || url)) {
+        errors['documents-' + index + '-url'] = 'Upload a document.';
       }
     });
     if (!editing && !missing('aadhaarNumber') && !/^\d{12}$/.test(form.aadhaarNumber.replace(/[\s-]/g, ''))) {
@@ -233,6 +234,7 @@ export function validateStudentStep(step, form, editing) {
 }
 
 export function studentDocumentUrl(value) {
+  if (getFileId(value)) return getFileId(value);
   try {
     const url = new URL(value);
     return ['https:', 'http:'].includes(url.protocol) ? url.href : '';

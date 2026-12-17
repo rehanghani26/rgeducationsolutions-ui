@@ -1,3 +1,5 @@
+import { fileReference } from '../../services/fileService.js';
+import FileImage from '../../components/ui/FileImage.jsx';
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
@@ -43,28 +45,7 @@ import { Input } from '../../components/ui/FormControls.jsx';
 import { Skeleton } from '../../components/ui/Loader.jsx';
 
 // Helper to resolve absolute or relative image URLs
-const resolveImageUrl = (url) => {
-  if (!url || typeof url !== "string") return "";
-  const clean = url.trim().replace(/\\/g, "/");
-  if (!clean) return "";
-
-  if (
-    clean.startsWith("http://") ||
-    clean.startsWith("https://") ||
-    clean.startsWith("data:") ||
-    clean.startsWith("blob:")
-  ) {
-    return clean;
-  }
-
-  if (clean.startsWith("/uploads/") || clean.startsWith("uploads/")) {
-    const norm = clean.startsWith("/") ? clean : `/${clean}`;
-    return `http://localhost:5000${norm}`;
-  }
-
-  // S3 key or file ID redirect through backend stream/presign endpoint
-  return `http://localhost:5000/api/v1/students/file/${clean}?redirect=true`;
-};
+const resolveImageUrl = fileReference;
 
 export const SETTINGS_ITEMS = [
   {
@@ -582,7 +563,7 @@ const SettingsOverview = () => {
         <div className="relative z-10 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             {userPhoto && !hasPhotoError ? (
-              <img
+              <FileImage
                 key={userPhoto}
                 src={resolveImageUrl(userPhoto)}
                 alt={authUser?.name || "User"}

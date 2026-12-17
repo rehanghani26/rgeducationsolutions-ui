@@ -34,7 +34,7 @@ export const MOVEMENT_LABELS = {
 export const DEFAULT_ITEM = {
   name: '', sku: '', category: 'General', subcategory: '', brand: '', barcode: '',
   unit: 'pcs', unitCost: 0, gstRate: 0, quantity: 0, location: 'Main Store', storageBin: '',
-  minStockLevel: 5, maxStockLevel: 1000, reorderQuantity: 20, description: '', imageUrl: '',
+  minStockLevel: 5, maxStockLevel: 1000, reorderQuantity: 20, description: '', imageUrl: '', imageOriginalName: '',
   discontinued: false,
 };
 

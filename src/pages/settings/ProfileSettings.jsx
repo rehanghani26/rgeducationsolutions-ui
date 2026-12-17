@@ -1,3 +1,5 @@
+import { fileReference, getFileId, uploadFiles } from '../../services/fileService.js';
+import FileImage from '../../components/ui/FileImage.jsx';
 import { addressValue, formatStoredAddress } from '../../utils/addressReference.js';
 import AddressPicker from "../../components/ui/AddressPicker.jsx";
 import React, { useState, useEffect, useRef } from "react";
@@ -37,7 +39,6 @@ import {
   Upload,
   Image as ImageIcon,
   Trash2,
-  Link as LinkIcon,
   Edit3,
   X,
   Save,
@@ -47,18 +48,7 @@ import { Input } from '../../components/ui/FormControls.jsx';
 import { notifyApiError } from "../../services/apiErrors.js";
 
 // Helper to resolve absolute or relative image URLs
-const resolveImageUrl = (url) => {
-  if (!url) return "";
-  if (
-    url.startsWith("http://") ||
-    url.startsWith("https://") ||
-    url.startsWith("data:") ||
-    url.startsWith("blob:")
-  ) {
-    return url;
-  }
-  return `http://localhost:5000${url.startsWith("/") ? "" : "/"}${url}`;
-};
+const resolveImageUrl = fileReference;
 
 // Role configuration matching UserManagement.jsx
 const ROLE_CONFIG = {
@@ -219,7 +209,6 @@ const ProfileSettings = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [isSavingChanges, setSavingChanges] = useState(false);
   const [isUploadingS3, setUploadingS3] = useState(false);
-  const [shouldShowUrlField, setShowUrlField] = useState(false);
   const [isResetting, setResetting] = useState(false);
 
   // Editable Form Data state (holding S3 imagesRef & password)
@@ -242,10 +231,10 @@ const ProfileSettings = () => {
       const res = await api.get(`/profile/${userId}`);
       if (res.data?.profile) {
         const prof = res.data.profile;
-        const rawImg = prof.imagesRef?.img || prof.avatar || prof.photo || "";
+        const rawImg = getFileId(prof.imagesRef) || prof.imagesRef?.img || prof.avatar || prof.photo || "";
         const rawId = prof.imagesRef?.id || "";
         const resolvedAvatar = resolveImageUrl(rawImg);
-        const imagesRefObj = { id: rawId, img: resolvedAvatar };
+        const imagesRefObj = { id: getFileId(resolvedAvatar) || rawId, originalName: prof.imagesRef?.originalName || "", img: resolvedAvatar };
 
         setProfile({
           ...prof,
@@ -267,10 +256,10 @@ const ProfileSettings = () => {
       }
     } catch {
       if (authUser) {
-        const rawImg = authUser.imagesRef?.img || authUser.avatar || authUser.photo || "";
+        const rawImg = getFileId(authUser.imagesRef) || authUser.imagesRef?.img || authUser.avatar || authUser.photo || "";
         const rawId = authUser.imagesRef?.id || "";
         const resolvedAvatar = resolveImageUrl(rawImg);
-        const imagesRefObj = { id: rawId, img: resolvedAvatar };
+        const imagesRefObj = { id: getFileId(resolvedAvatar) || rawId, originalName: authUser.imagesRef?.originalName || "", img: resolvedAvatar };
 
         setProfile({
           ...authUser,
@@ -303,7 +292,7 @@ const ProfileSettings = () => {
     setFormData({
       address: addressValue(profile),
       avatar: currentImg,
-      imagesRef: { id: currentId, img: currentImg },
+      imagesRef: { id: currentId, originalName: profile?.imagesRef?.originalName || "", img: currentImg },
       currentPassword: "",
       newPassword: "",
       confirmPassword: "",
@@ -318,7 +307,7 @@ const ProfileSettings = () => {
     setFormData({
       address: addressValue(profile),
       avatar: currentImg,
-      imagesRef: { id: currentId, img: currentImg },
+      imagesRef: { id: currentId, originalName: profile?.imagesRef?.originalName || "", img: currentImg },
       currentPassword: "",
       newPassword: "",
       confirmPassword: "",
@@ -326,7 +315,7 @@ const ProfileSettings = () => {
     setIsEditing(false);
   };
 
-  // Select and immediately upload photo to S3, then set response URL into formData
+  // Upload the photo before saving its reference in the profile.
   const handlePhotoSelect = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -348,34 +337,16 @@ const ProfileSettings = () => {
 
     try {
       setUploadingS3(true);
-      const data = new FormData();
-      data.append("file", file);
+      const { id, originalName } = await uploadFiles("/profile/upload-avatar", file);
+      if (!id) throw new Error("The upload did not return a file ID.");
+      setFormData((prev) => ({
+        ...prev,
+        avatar: id,
+        imagesRef: { id, originalName },
+      }));
+      setAvatarError(false);
+      toast.success("Photo uploaded. Click Save Profile to finalize.");
 
-      // Upload to server/S3
-      const res = await api.post("/profile/upload-avatar", data, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      });
-
-      const s3Url = res.data?.avatarUrl || res.data?.url || res.data?.imagesRef?.img;
-      const fileId = res.data?.id || res.data?.imagesRef?.id || `img_${Date.now()}`;
-
-      if (s3Url) {
-        // Set the uploaded S3 URL and file ID into local formData.imagesRef
-        const resolved = resolveImageUrl(s3Url);
-        const refObj = { id: fileId, img: resolved };
-
-        setFormData((prev) => ({
-          ...prev,
-          avatar: resolved,
-          imagesRef: refObj,
-        }));
-        setAvatarError(false);
-        toast.success("Photo uploaded to AWS S3 & stored in imagesRef! Click 'Save Profile' to finalize.");
-      } else {
-        notifyApiError(res.data, "Failed to upload photo to S3");
-      }
     } catch (err) {
       console.error("S3 photo upload error:", err);
       notifyApiError(err, "Failed to upload photo to S3");
@@ -436,7 +407,7 @@ const ProfileSettings = () => {
         const saveRes = await api.patch("/profile/avatar", payload);
         const finalUrl = resolveImageUrl(saveRes.data?.avatarUrl || saveRes.data?.imagesRef?.img || formData.avatar);
         const finalId = saveRes.data?.imagesRef?.id || formData.imagesRef?.id || "";
-        const finalRef = { id: finalId, img: finalUrl };
+        const finalRef = { id: finalId, originalName: saveRes.data?.imagesRef?.originalName || formData.imagesRef?.originalName || "", img: finalUrl };
 
         setProfile((prev) => ({
           ...prev,
@@ -542,14 +513,7 @@ const ProfileSettings = () => {
     setTimeout(() => fileInputRef.current?.click(), 50);
   };
 
-  const handleFormDataChange = (e) => {
-    const val = e.target.value;
-    setFormData((prev) => ({
-      ...prev,
-      avatar: val,
-      imagesRef: { id: val ? `url_${Date.now()}` : "", img: val },
-    }));
-  };
+
 
   return (
     <div className="space-y-4">
@@ -575,7 +539,7 @@ const ProfileSettings = () => {
               {/* Avatar with Camera Trigger in edit mode */}
               <div className="relative group shrink-0">
                 {activeAvatar && !hasAvatarError ? (
-                  <img
+                  <FileImage
                     src={resolveImageUrl(activeAvatar)}
                     alt={p.name}
                     className="size-14 sm:size-16 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl object-cover shrink-0 ring-2 ring-indigo-400/40 shadow-md transition-transform duration-200"
@@ -746,7 +710,7 @@ const ProfileSettings = () => {
               {formData.avatar ? (
                 <div className="flex flex-col sm:flex-row items-center gap-4 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-700/80">
                   <div className="relative size-22 rounded-xl overflow-hidden border-2 border-indigo-500/40 shadow-md shrink-0 bg-slate-100 dark:bg-slate-900 flex items-center justify-center">
-                    <img
+                    <FileImage
                       src={resolveImageUrl(formData.avatar)}
                       alt="Selected Profile"
                       className="w-full h-full object-cover"
@@ -761,7 +725,7 @@ const ProfileSettings = () => {
                       <span>Ready in FormData (Saved on S3 & imagesRef)</span>
                     </div>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-xs font-mono">
-                      {formData.imagesRef?.id ? `ID: ${formData.imagesRef.id}` : formData.avatar.split("/").pop()}
+                      {formData.imagesRef?.originalName || formData.avatar.split("/").pop()}
                     </p>
                     <div className="flex items-center justify-center sm:justify-start gap-2 pt-1">
                       <button
@@ -807,29 +771,7 @@ const ProfileSettings = () => {
                 </div>
               )}
 
-              {/* Direct image URL option */}
-              <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
-                <button
-                  type="button"
-                  onClick={() => setShowUrlField(!shouldShowUrlField)}
-                  className="flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
-                >
-                  <LinkIcon size={12} />
-                  <span>{shouldShowUrlField ? "Hide direct URL input" : "Or paste a direct image URL"}</span>
-                </button>
 
-                {shouldShowUrlField && (
-                  <div className="mt-2 space-y-1.5">
-                    <Input
-                      type="url"
-                      value={formData.avatar}
-                      onChange={handleFormDataChange}
-                      placeholder="https://images.unsplash.com/... or web URL"
-                      className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/60 px-3 py-2 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
-                    />
-                  </div>
-                )}
-              </div>
             </div>
 
             {/* 2. Change Password Studio */}

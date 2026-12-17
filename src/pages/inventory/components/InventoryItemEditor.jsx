@@ -1,3 +1,4 @@
+import { uploadInventoryFiles } from '../../../services/inventoryService.js';
 import { ChevronDown } from 'lucide-react';
 import { Field } from '../../../components/ui/ProcurementUI.jsx';
 import ProcurementPicker from '../../../components/ui/ProcurementPicker.jsx';
@@ -16,7 +17,7 @@ const productFields = [
 const loadVendors = async (search) =>
   (await getVendors({ search, sort: 'name', status: 'active', limit: 15 })).data.vendors;
 
-export default function InventoryItemEditor({ row, editing, issue, onChange }) {
+export default function InventoryItemEditor({ row, editing, issue, onChange, onUploadState, onUploadError }) {
   const values = row.values;
   const update = (key) => (event) => onChange(row.key, { [key]: event.target.value });
   const input = (key) => ({
@@ -25,6 +26,22 @@ export default function InventoryItemEditor({ row, editing, issue, onChange }) {
     'data-inventory-field': key,
     'aria-invalid': issue?.field === key || undefined,
   });
+
+  async function uploadImage(event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    onUploadState(true);
+    try {
+      const [reference] = await uploadInventoryFiles([file]);
+      if (!reference?.id) throw new Error('The upload did not return a file ID.');
+      onChange(row.key, { imageUrl: reference.id, imageOriginalName: reference.originalName });
+    } catch (error) {
+      onUploadError(error);
+    } finally {
+      onUploadState(false);
+    }
+  }
 
   return <section className="proc-panel inventory-item-editor" aria-labelledby="inventory-item-heading">
     <div className="inventory-item-editor__head">
@@ -55,7 +72,11 @@ export default function InventoryItemEditor({ row, editing, issue, onChange }) {
           <Input {...input(key)} placeholder={placeholder} />
         </Field>)}
         <Field label="Description" wide><TextareaInput {...input('description')} rows={2} /></Field>
-        <Field label="Product image URL" wide><Input {...input('imageUrl')} /></Field>
+        <Field label="Product image" wide>
+          <Input type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadImage} />
+          {values.imageOriginalName && <span className="proc-hint">{values.imageOriginalName}</span>}
+          {values.imageUrl && <button type="button" className="proc-link" onClick={() => onChange(row.key, { imageUrl: '', imageOriginalName: '' })}>Remove image</button>}
+        </Field>
       </div>
     </details>
     <details className="inventory-item-editor__section">

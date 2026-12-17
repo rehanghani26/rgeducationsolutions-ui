@@ -519,9 +519,7 @@ const Settings = () => {
     refreshSettings();
   }, [refreshSettings]);
 
-  const syncSavedSettings = useCallback((fields) => {
-    setSavedSettings((prev) => ({ ...prev, ...fields }));
-  }, []);
+
 
   const handleResetChanges = useCallback(() => {
     setSettings(savedSettings);
@@ -622,7 +620,6 @@ const Settings = () => {
     handleChange,
     handleSubmit,
     handleResetChanges,
-    syncSavedSettings,
     saving: isSaving,
     loadingInitial: isLoadingInitial,
     refreshSettings,

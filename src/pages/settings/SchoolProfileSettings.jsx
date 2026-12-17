@@ -1,3 +1,5 @@
+import { uploadFiles } from '../../services/fileService.js';
+import FileImage from '../../components/ui/FileImage.jsx';
 import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import {
@@ -23,7 +25,6 @@ import {
   UserCheck,
 } from "lucide-react";
 import { toast } from "react-toastify";
-import api from "../../services/api.js";
 import { useSchoolBranding } from "../../context/SchoolBrandingContext.jsx";
 import { CanButton, getUserFromStorage } from "../../config/access.jsx";
 import { Input, SelectInput } from "../../components/ui/FormControls.jsx";
@@ -184,7 +185,7 @@ function MediaAssetCard({
                 : "flex h-36 items-center justify-center bg-slate-50 p-3 dark:bg-stone-900/90"
             }`}
           >
-            <img
+            <FileImage
               src={previewUrl}
               alt={`${title} preview`}
               onError={onImageError}
@@ -257,7 +258,6 @@ const SchoolProfileSettings = ({
   isEditing = false,
   canEdit = false,
   onStartEdit,
-  syncSavedSettings,
 }) => {
   const { updateBranding } = useSchoolBranding();
   const authUser = useSelector((state) => state.auth?.user);
@@ -313,10 +313,6 @@ const SchoolProfileSettings = ({
   const uploadProfileImage = async (file, type) => {
     if (!file || !validateImageFile(file)) return;
 
-    const formData = new FormData();
-    formData.append("image", file);
-    formData.append("type", type);
-
     const setUploading = type === "logo" ? setLogoUploading : setBannerUploading;
     const setProgress = type === "logo" ? setLogoProgress : setBannerProgress;
 
@@ -324,42 +320,40 @@ const SchoolProfileSettings = ({
       setUploading(true);
       setProgress(0);
 
-      const res = await api.post("/erp/uploads/profile-image", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
+      const response = await uploadFiles("/erp/uploads/profile-image", file, {
+        field: "image", fields: { type },
         onUploadProgress: (e) => {
           if (!e.total) return;
           setProgress(Math.round((e.loaded / e.total) * 100));
         },
       });
 
-      const image = res.data?.image || {};
-      const imageUrl = image.url || "";
-      const fileName = image.name || file.name;
+      const image = response?.image || {};
+      const imageUrl = image.id;
+      if (!imageUrl) throw new Error("The upload did not return a file ID.");
+      const fileName = image.originalName || file.name;
 
       if (type === "logo") {
         const logoFields = {
           schoolLogo: imageUrl,
           companyLogo: imageUrl,
-          schoolLogoPublicId: image.publicId || "",
+          schoolLogoPublicId: image.id,
           schoolLogoAssetId: image.assetId || "",
           schoolLogoName: fileName,
         };
         applyFields(logoFields);
-        syncSavedSettings?.(logoFields);
         setLogoLoadError(false);
-        updateBranding({ schoolLogo: imageUrl });
-        toast.success("School logo uploaded successfully!");
+        toast.success("School logo uploaded. Save Configuration to apply.");
       } else {
         const bannerFields = {
           schoolBanner: imageUrl,
-          schoolBannerPublicId: image.publicId || "",
+          schoolBannerPublicId: image.id,
           schoolBannerAssetId: image.assetId || "",
           schoolBannerName: fileName,
         };
         applyFields(bannerFields);
-        syncSavedSettings?.(bannerFields);
         setBannerLoadError(false);
-        toast.success("School banner uploaded successfully!");
+        toast.success("School banner uploaded. Save Configuration to apply.");
       }
     } catch (error) {
       console.error(error);
@@ -431,7 +425,7 @@ const SchoolProfileSettings = ({
       <div className="relative h-32 w-full overflow-hidden sm:h-44">
         {bannerPreview && !bannerLoadError ? (
           <>
-            <img
+            <FileImage
               src={bannerPreview}
               alt="School banner preview"
               onError={() => setBannerLoadError(true)}
@@ -478,7 +472,7 @@ const SchoolProfileSettings = ({
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
           <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-4 border-[var(--surface-1)] bg-white p-2 shadow-lg dark:bg-[#242220] sm:size-24">
             {logoPreview && !logoLoadError ? (
-              <img
+              <FileImage
                 src={logoPreview}
                 alt="School logo preview"
                 onError={() => setLogoLoadError(true)}
@@ -667,7 +661,7 @@ const SchoolProfileSettings = ({
                   </div>
                   {logoPreview && !logoLoadError ? (
                     <div className="flex h-24 items-center justify-center rounded-lg border border-[var(--border-color)] bg-slate-50 p-2 dark:bg-stone-900/90">
-                      <img
+                      <FileImage
                         src={logoPreview}
                         alt="School logo"
                         onError={() => setLogoLoadError(true)}
@@ -692,7 +686,7 @@ const SchoolProfileSettings = ({
                   </div>
                   {bannerPreview && !bannerLoadError ? (
                     <div className="h-24 overflow-hidden rounded-lg border border-[var(--border-color)] bg-[var(--surface-2)]">
-                      <img
+                      <FileImage
                         src={bannerPreview}
                         alt="Campus banner"
                         onError={() => setBannerLoadError(true)}
