@@ -217,6 +217,14 @@ export const SETTINGS_ITEMS = [
       "Inspect security logs, user actions, record mutations, and system-wide administrative activity.",
   },
   {
+    path: "email-configuration",
+    priority: 14,
+    category: "system",
+    label: "Email Configuration",
+    icon: () => notificationSVG,
+    description: "Edit school email templates, choose sending events, and send a test email.",
+  },
+  {
     path: "notifications",
     priority: 14,
     category: "system",
@@ -467,6 +475,7 @@ const SettingsOverview = () => {
     if (item.path === "finance" && !hasModule("fees")) {
       return false;
     }
+    if (item.path === "email-configuration" && !can("UPDATE_SETTINGS")) return false;
     if (item.path === "audit-logs" && !can("VIEW_AUDIT_LOGS")) {
       return false;
     }

@@ -42,6 +42,7 @@ import { StudentProfileView } from "../students/index.js";
 import AuditLogList from "../audit-logs/AuditLogList.jsx";
 import { getUserFromStorage, useRoleAccess } from "../../config/access.jsx";
 import { SetupWizardPage } from "../setup/index.js";
+import EmailConfiguration from "./EmailConfiguration.jsx";
 import { notifyApiError } from "../../services/apiErrors.js";
 import { setGlobalCampusAddress } from "../../utils/globalAddress.js";
 
@@ -400,6 +401,13 @@ export const settingPageRoutes = [
       title: "Inventory Control",
     }),
     title: "Inventory Control",
+  },
+  {
+    path: "email-configuration",
+    module: "settings",
+    action: "UPDATE_SETTINGS",
+    Component: withSettingsWrapper(EmailConfiguration, { selfManaged: true, title: "Email Configuration" }),
+    title: "Email Configuration",
   },
   {
     path: "notifications",

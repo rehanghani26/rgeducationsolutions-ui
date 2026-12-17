@@ -235,8 +235,19 @@ export default function NotificationSettings({
         testPhone,
         module: "attendance",
       });
-      setTestResult(res?.delivery || { inApp: true });
-      toast.success("Test notification dispatched!");
+      const delivery = res?.delivery;
+      if (!delivery) {
+        toast.error("The server could not confirm the test result.");
+        return;
+      }
+      setTestResult({ ...delivery, inApp: Boolean(res.notification) });
+      if (selected.includes("email") && delivery.email?.failed > 0) {
+        toast.error("The test email failed to send. Check the server email log.");
+      } else if (selected.includes("email") && !delivery.email?.sent) {
+        toast.warning("The server skipped the email. Check the recipient and the server email settings.");
+      } else {
+        toast.success(selected.includes("email") ? "Amazon SES accepted the test email." : "Notification test completed.");
+      }
     } catch (err) {
       toast.error(
         err?.response?.data?.message ||
@@ -913,7 +924,7 @@ export default function NotificationSettings({
 
           {testResult && (
             <span className="text-xs text-slate-500">
-              Result: In-App sent • Email ({testResult.email?.sent || 0} sent /{" "}
+              {testResult.inApp && "In-App sent • "}Email ({testResult.email?.sent || 0} sent /{" "}
               {testResult.email?.failed || 0} failed) • Push (
               {testResult.push?.sent || 0} sent / {testResult.push?.failed || 0}{" "}
               failed) • SMS ({testResult.sms?.sent || 0} sent /{" "}
