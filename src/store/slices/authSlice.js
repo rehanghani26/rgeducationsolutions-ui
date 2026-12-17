@@ -8,6 +8,7 @@
 
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import authService from '../../services/authService.js';
+import { clearStoredAuth, storeSchoolContext } from '../../services/api.js';
 
 // ─── Async Thunks ─────────────────────────────────────────────────────────────
 
@@ -23,13 +24,8 @@ export const loginUser = createAsyncThunk(
       if (data?.user) {
         localStorage.setItem('user', JSON.stringify(data.user));
       }
-      if (data?.school) {
-        const sId = data.school.schoolId || data.school.collectionName || data.school._id;
-        if (sId) {
-          localStorage.setItem('rges_school_id', sId);
-          localStorage.setItem('rges_school_collection', sId);
-        }
-        localStorage.setItem('rges_school_info', JSON.stringify(data.school));
+      if (data?.school || data?.schoolId) {
+        storeSchoolContext(data.school, data.schoolId);
       }
       return data;
     } catch (error) {
@@ -51,13 +47,8 @@ export const signupUser = createAsyncThunk(
       if (data?.user) {
         localStorage.setItem('user', JSON.stringify(data.user));
       }
-      if (data?.school) {
-        const sId = data.school.schoolId || data.school.collectionName || data.school._id;
-        if (sId) {
-          localStorage.setItem('rges_school_id', sId);
-          localStorage.setItem('rges_school_collection', sId);
-        }
-        localStorage.setItem('rges_school_info', JSON.stringify(data.school));
+      if (data?.school || data?.schoolId) {
+        storeSchoolContext(data.school, data.schoolId);
       }
       return data;
     } catch (error) {
@@ -75,11 +66,7 @@ export const logoutUser = createAsyncThunk(
     } catch {
       // Ignore server errors on logout — we clear local state regardless
     }
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    localStorage.removeItem('rges_school_id');
-    localStorage.removeItem('rges_school_collection');
-    localStorage.removeItem('rges_school_info');
+    clearStoredAuth();
     return true;
   }
 );
@@ -94,12 +81,7 @@ export const fetchMe = createAsyncThunk(
       const school = data?.school || data?.data?.school;
 
       if (school) {
-        localStorage.setItem('rges_school_info', JSON.stringify(school));
-        const sId = school.schoolId || school.collectionName || school._id;
-        if (sId) {
-          localStorage.setItem('rges_school_id', sId);
-          localStorage.setItem('rges_school_collection', sId);
-        }
+        storeSchoolContext(school);
       }
 
       if (user && user.id) {
@@ -113,8 +95,7 @@ export const fetchMe = createAsyncThunk(
       // Do NOT clear token/user on network errors – keep user logged in
       // Only clear if it's a 401 (token truly invalid)
       if (error?.response?.status === 401) {
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
+        clearStoredAuth();
         return rejectWithValue('Session expired. Please login again.');
       }
       // For any other error (network down, server error), keep existing session

@@ -7,22 +7,19 @@
  */
 
 import { toast } from 'react-toastify';
-import api from './api.js';
+import api, { clearStoredAuth, storeSchoolContext } from './api.js';
 import { AUTH_URLS } from '../constants/urls.js';
 
 export async function loginUser(credentials) {
   const response = await api.post(AUTH_URLS.LOGIN, credentials);
   const school = response.data?.school || response.data?.data?.school;
-  if (school) {
-    const sId = school.schoolId || school.collectionName || school._id;
-    if (sId) {
-      localStorage.setItem('rges_school_id', sId);
-      localStorage.setItem('rges_school_collection', sId);
-    }
-    localStorage.setItem('rges_school_info', JSON.stringify(school));
-  } else if (credentials?.collectionName) {
-    localStorage.setItem('rges_school_id', credentials.collectionName.toLowerCase().trim());
-    localStorage.setItem('rges_school_collection', credentials.collectionName.toLowerCase().trim());
+  const fallbackId =
+    response.data?.schoolId ||
+    response.data?.data?.schoolId ||
+    credentials?.collectionName?.toLowerCase().trim() ||
+    '';
+  if (school || fallbackId) {
+    storeSchoolContext(school, fallbackId);
   }
   toast.success('Login successful!');
   return response.data;
@@ -37,14 +34,11 @@ export async function signupUser(signupData) {
 export async function logoutUser() {
   try {
     const response = await api.post(AUTH_URLS.LOGOUT);
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    localStorage.removeItem('rges_school_id');
-    localStorage.removeItem('rges_school_collection');
-    localStorage.removeItem('rges_school_info');
     return response.data;
   } catch (error) {
     console.error('Logout error:', error);
+  } finally {
+    clearStoredAuth();
   }
 }
 

@@ -242,11 +242,19 @@ export default function NotificationSettings({
       }
       setTestResult({ ...delivery, inApp: Boolean(res.notification) });
       if (selected.includes("email") && delivery.email?.failed > 0) {
-        toast.error("The test email failed to send. Check the server email log.");
+        toast.error(
+          "The test email failed to send. Check the server email log."
+        );
       } else if (selected.includes("email") && !delivery.email?.sent) {
-        toast.warning("The server skipped the email. Check the recipient and the server email settings.");
+        toast.warning(
+          "The server skipped the email. Check the recipient and the server email settings."
+        );
       } else {
-        toast.success(selected.includes("email") ? "Amazon SES accepted the test email." : "Notification test completed.");
+        toast.success(
+          selected.includes("email")
+            ? "Successfully sent email"
+            : "Notification test completed."
+        );
       }
     } catch (err) {
       toast.error(
@@ -553,7 +561,8 @@ export default function NotificationSettings({
           <div className="space-y-2.5 rounded-xl border border-[var(--border-color)] bg-[var(--surface-1)] p-4 md:col-span-2">
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-2 text-sm font-bold">
-                <Megaphone size={16} className="text-orange-500" /> Notice Board &amp; Circular Alerts
+                <Megaphone size={16} className="text-orange-500" /> Notice Board
+                &amp; Circular Alerts
               </span>
               <StatusPill
                 ready={noticeCfg.enabled !== false}
@@ -924,7 +933,8 @@ export default function NotificationSettings({
 
           {testResult && (
             <span className="text-xs text-slate-500">
-              {testResult.inApp && "In-App sent • "}Email ({testResult.email?.sent || 0} sent /{" "}
+              {testResult.inApp && "In-App sent • "}Email (
+              {testResult.email?.sent || 0} sent /{" "}
               {testResult.email?.failed || 0} failed) • Push (
               {testResult.push?.sent || 0} sent / {testResult.push?.failed || 0}{" "}
               failed) • SMS ({testResult.sms?.sent || 0} sent /{" "}

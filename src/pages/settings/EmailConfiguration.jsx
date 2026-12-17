@@ -113,7 +113,27 @@ function EmailEditor({ initial, reload, initialRecipient, storageKey }) {
           {previewError ? <p role="alert">{previewError}</p> : preview ? <div className="mail-canvas"><div className={"mail-envelope " + device}>
             <div className="mail-subject"><span>Subject</span>{preview.subject}</div><iframe sandbox="" title="Email preview" className="mail-preview" srcDoc={preview.html}/></div></div> : <p role="status">Updating preview…</p>}
           <div className="mail-test"><Input type="email" label="Test recipient" value={recipient} onChange={e => setRecipient(e.target.value)} />
-            <button className={button} disabled={!recipient.trim() || !initial.ready || !preview || !!busy} onClick={() => submit("test")}><Send size={15}/>Send test email</button></div>
+            <button
+              className={button}
+              disabled={!recipient.trim() || !initial.ready || !preview || !!busy}
+              title={!initial.ready
+                ? `Server email SMTP is not configured${initial.missingEnv?.length ? `: ${initial.missingEnv.join(", ")}` : "."}`
+                : !recipient.trim()
+                  ? "Enter a test recipient email address"
+                  : !preview
+                    ? "Wait for email preview to finish rendering"
+                    : "Send test email"}
+              onClick={() => submit("test")}
+            >
+              <Send size={15}/>Send test email
+            </button>
+          </div>
+          {!initial.ready && (
+            <p className="mail-muted mt-2" role="status">
+              Test sending is disabled because the backend server is missing or has placeholder SMTP configuration
+              {initial.missingEnv?.length ? ` (${initial.missingEnv.join(", ")})` : " (SES_SMTP_HOST, SES_SMTP_USER, SES_SMTP_PASS, EMAIL_FROM)"}.
+            </p>
+          )}
         </section>
       </div>
     </fieldset>}

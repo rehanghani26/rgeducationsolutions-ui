@@ -35,7 +35,9 @@ const publicApiPaths = [
   "/auth/verify-otp",
   "/auth/forgot",
   "/auth/reset",
+  "/auth/refresh",
   "/certificates/verify",
+  "/documents/verify",
 ];
 
 function isPublicRoute(path = "") {
@@ -47,29 +49,86 @@ function getToken() {
   return token && token !== "undefined" && token !== "null" ? token : null;
 }
 
-// ─── 4. Request interceptor ─────────────────────────────────────────────────
-api.interceptors.request.use((config) => {
-  // Multi-tenant school id
-  const schoolId =
+export function getStoredSchoolId() {
+  return (
     localStorage.getItem("rges_school_id") ||
     localStorage.getItem("rges_school_collection") ||
     sessionStorage.getItem("rges_school_id") ||
-    sessionStorage.getItem("rges_school_collection");
+    sessionStorage.getItem("rges_school_collection") ||
+    ""
+  );
+}
 
-  if (schoolId) {
-    config.headers["x-school-id"] = schoolId;
-    config.headers["x-collection-name"] = schoolId;
+export function storeSchoolContext(school = null, fallbackSchoolId = "") {
+  const sId =
+    school?.schoolId ||
+    school?.collectionName ||
+    school?._id ||
+    fallbackSchoolId ||
+    "";
+  if (sId) {
+    localStorage.setItem("rges_school_id", sId);
+    localStorage.setItem("rges_school_collection", sId);
+  }
+  if (school) {
+    localStorage.setItem("rges_school_info", JSON.stringify(school));
+  }
+}
+
+export function clearStoredAuth() {
+  localStorage.removeItem("token");
+  localStorage.removeItem("user");
+  localStorage.removeItem("rges_school_id");
+  localStorage.removeItem("rges_school_collection");
+  localStorage.removeItem("rges_school_info");
+  sessionStorage.removeItem("rges_school_id");
+  sessionStorage.removeItem("rges_school_collection");
+}
+
+function getTokenSchoolId(token) {
+  try {
+    const part = String(token || "").split(".")[1];
+    if (!part) return "";
+    const base64 = part.replace(/-/g, "+").replace(/_/g, "/");
+    const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
+    const payload = JSON.parse(atob(padded));
+    return payload?.schoolId ? String(payload.schoolId).trim() : "";
+  } catch {
+    return "";
+  }
+}
+
+function isTenantMismatchError(status, data) {
+  return (
+    status === 403 &&
+    typeof data?.message === "string" &&
+    data.message.toLowerCase().includes("does not belong to this school")
+  );
+}
+
+// ─── 4. Request interceptor ─────────────────────────────────────────────────
+api.interceptors.request.use((config) => {
+  const publicRoute = isPublicRoute(config.url);
+  if (publicRoute) {
+    return config;
   }
 
   // Auth token
   const token = getToken();
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
-  } else if (!isPublicRoute(config.url)) {
+  } else {
     // Not logged in and route is protected -> cancel request
     return Promise.reject(
       new axios.Cancel("User is not logged in. Request cancelled.")
     );
+  }
+
+  // Multi-tenant school id (auto-heal missing storage from active JWT claim)
+  const schoolId = getStoredSchoolId() || getTokenSchoolId(token);
+  if (schoolId) {
+    config.headers["x-school-id"] = schoolId;
+    config.headers["x-collection-name"] = schoolId;
   }
 
   return config;
@@ -80,22 +139,47 @@ let refreshPromise = null;
 
 function refreshAccessToken() {
   if (!refreshPromise) {
+    const previousSchoolId = getStoredSchoolId();
     refreshPromise = axios
       .post(`${API_BASE_URL}/auth/refresh`, {}, { withCredentials: true })
       .then(({ data }) => {
         const token = data.accessToken || data.data?.accessToken;
+        const school = data.school || data.data?.school || null;
+        const refreshedSchoolId =
+          data.schoolId ||
+          data.data?.schoolId ||
+          school?.schoolId ||
+          getTokenSchoolId(token);
         if (!token) {
           throw new Error(
             "Unable to renew your session. Please sign in again."
           );
         }
+        const candidates = [
+          refreshedSchoolId,
+          school?.schoolId,
+          school?.schoolCode,
+          school?.collectionName,
+          getTokenSchoolId(token),
+        ]
+          .filter(Boolean)
+          .map((value) => String(value).trim().toUpperCase());
+        if (
+          previousSchoolId &&
+          candidates.length > 0 &&
+          !candidates.includes(String(previousSchoolId).trim().toUpperCase())
+        ) {
+          throw new Error(
+            "Your active school session changed. Please sign in again."
+          );
+        }
         localStorage.setItem("token", token);
+        storeSchoolContext(school, refreshedSchoolId);
         return token;
       })
       .catch(async (error) => {
         await normalizeApiError(error);
-        localStorage.removeItem("token");
-        localStorage.removeItem("user");
+        clearStoredAuth();
 
         if (window.location.pathname.includes("/login")) {
           notifyApiError(error);
@@ -186,6 +270,17 @@ api.interceptors.response.use(
 
       if (!window.location.pathname.includes("/suspended")) {
         notifyAfterRedirect(error, "/suspended");
+      } else {
+        notifyApiError(error);
+      }
+      throw error;
+    }
+
+    // ── Tenant / school mismatch (403) -> clear stale session & re-authenticate ──
+    if (isTenantMismatchError(status, data)) {
+      clearStoredAuth();
+      if (!window.location.pathname.includes("/login")) {
+        notifyAfterRedirect(error, "/login");
       } else {
         notifyApiError(error);
       }

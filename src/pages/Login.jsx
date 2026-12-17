@@ -87,14 +87,7 @@ const Login = () => {
         return;
       }
 
-      if (schoolCheck.data?.school) {
-        const sc = schoolCheck.data.school;
-        localStorage.setItem("rges_school_info", JSON.stringify(sc));
-        if (sc.schoolId) {
-          localStorage.setItem("rges_school_id", sc.schoolId);
-          localStorage.setItem("rges_school_collection", sc.schoolId);
-        }
-      }
+      // Pre-check verified school is active before submitting credentials
     } catch (err) {
       if (
         err.response?.data?.status === "suspended" ||
