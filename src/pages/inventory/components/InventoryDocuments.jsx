@@ -1,3 +1,4 @@
+import { FileLink } from '../../../components/ui/FileImage.jsx';
 import { ChevronDown, FileText, X } from 'lucide-react';
 import { Field } from '../../../components/ui/ProcurementUI.jsx';
 import { ADDITIONAL_ATTACHMENT_ACCEPT } from '../../../constants/inventoryOptions.js';
@@ -23,8 +24,8 @@ export default function InventoryDocuments({ attachments, files, onFilesChange, 
       {!!total && <ul>
         {attachments.map((attachment, index) => {
           const filename = attachment.originalName || attachment.filename || 'Attachment';
-          return <li key={attachment.url + index}>
-            <a className="proc-link" href={inventoryAttachmentUrl(attachment.url)} target="_blank" rel="noopener noreferrer">{filename}</a>
+          return <li key={(attachment.id || attachment.key || attachment.url) + index}>
+            <FileLink className="proc-link" href={inventoryAttachmentUrl(attachment.id || attachment.key || attachment.url)} target="_blank" rel="noopener noreferrer">{filename}</FileLink>
             <button className="proc-btn proc-btn-sm" type="button" aria-label={'Remove ' + filename} onClick={() => onRemoveAttachment(index)}>
               <X size={14} aria-hidden="true" />
             </button>

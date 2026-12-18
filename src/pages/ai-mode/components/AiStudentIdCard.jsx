@@ -1,3 +1,6 @@
+import { uploadStudentFile } from '../../../services/studentService.js';
+import { getFileId } from '../../../services/fileService.js';
+import FileImage from '../../../components/ui/FileImage.jsx';
 import AddressPicker from '../../../components/ui/AddressPicker.jsx';
 import { notifyApiError } from '../../../services/apiErrors.js';
 import { addressValue, formatStoredAddress } from "../../../utils/addressReference.js";
@@ -21,7 +24,7 @@ import {
 } from "lucide-react";
 import { bg, border, text, badge, button, shadow } from "@/theme/color";
 import { ALL_TEMPLATES, getTemplateById } from "../../certificates/templates/registry.js";
-import { renderTemplate, prepareTemplateData } from "../../certificates/utils/templateRenderer.js";
+import { renderTemplate, prepareTemplateData, useTemplateFiles } from "../../certificates/utils/templateRenderer.js";
 import { printDocument } from "../../certificates/utils/printUtils.js";
 import api from "../../../services/api.js";
 import { SelectInput } from '../../../components/ui/FormControls.jsx';
@@ -48,6 +51,7 @@ export default function AiStudentIdCard({
   const [schoolInfo, setSchoolInfo] = useState(initialSchoolInfo);
   const [shouldShowEditForm, setShowEditForm] = useState(false);
   const [isSaving, setSaving] = useState(false);
+  const [isUploading, setUploading] = useState(false);
   const [hasSavedSuccessfully, setSavedSuccess] = useState(false);
   const [zoom, setZoom] = useState(1);
 
@@ -63,7 +67,7 @@ export default function AiStudentIdCard({
     parentContact: student.parentContact || initialCardData.parentContact || "",
     address: addressValue(student) || addressValue(initialCardData),
     dob: student.dob ? String(student.dob).split("T")[0] : "",
-    photo: student.photo || initialCardData.photo || "",
+    photo: getFileId(student.imagesRef) || getFileId(student.photo) || student.photo || initialCardData.photo || "",
   });
 
   // Active template lookup
@@ -91,11 +95,13 @@ export default function AiStudentIdCard({
     return prepareTemplateData(rawRecipient, "student", schoolInfo);
   }, [student, formData, schoolInfo, initialCardData]);
 
+  const resolvedCardData = useTemplateFiles(fullCardData);
+
   // Render HTML using the app's real template renderer
   const renderedHtml = useMemo(() => {
     if (!activeTemplate) return "";
-    return renderTemplate(activeTemplate, fullCardData);
-  }, [activeTemplate, fullCardData]);
+    return renderTemplate(activeTemplate, resolvedCardData);
+  }, [activeTemplate, resolvedCardData]);
 
   // Print handler
   const handlePrint = () => {
@@ -105,6 +111,22 @@ export default function AiStudentIdCard({
       pageSize: "card",
     });
   };
+
+  async function uploadPhoto(event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setUploading(true);
+    try {
+      const result = await uploadStudentFile(file, 'photo');
+      if (!result.id) throw new Error('The upload did not return a file ID.');
+      setFormData((current) => ({ ...current, photo: result.id, imagesRef: { id: result.id, originalName: result.originalName } }));
+    } catch (error) {
+      notifyApiError(error, 'Could not upload the photo.');
+    } finally {
+      setUploading(false);
+    }
+  }
 
   // Save changes via backend API
   const handleSaveChanges = async (e) => {
@@ -126,6 +148,7 @@ export default function AiStudentIdCard({
         address: formData.address,
         dob: formData.dob,
         photo: formData.photo,
+        ...(formData.imagesRef ? { imagesRef: formData.imagesRef } : {}),
       };
 
       if (!studentId) throw new Error("Student record is missing.");
@@ -340,18 +363,13 @@ export default function AiStudentIdCard({
             <AddressPicker label="Residential Address" name="address" value={formData.address} className="sm:col-span-2"
               onAddressChange={(address) => setFormData((current) => ({ ...current, address }))} />
 
-            {/* Photo URL */}
             <div className="sm:col-span-2">
-              <label className={`block text-[10px] font-bold uppercase ${text.muted} mb-1`}>
-                Photo URL
-              </label>
-              <input
-                type="url"
-                value={formData.photo}
-                placeholder="https://images.unsplash.com/... or /uploads/..."
-                onChange={(e) => setFormData({ ...formData, photo: e.target.value })}
-                className={`w-full rounded-lg border ${border.default} ${bg.input} px-2.5 py-1 text-xs ${text.primary} focus:ring-1 focus:ring-orange-500`}
-              />
+              <label className={`block text-[10px] font-bold uppercase ${text.muted} mb-1`}>Student photo</label>
+              <div className="flex items-center gap-3">
+                {formData.photo && <FileImage src={formData.photo} alt="Student photo" className="size-12 rounded-lg object-cover" />}
+                <input type="file" accept="image/jpeg,image/png,image/webp" disabled={isSaving || isUploading}
+                  className="w-full text-xs" onChange={uploadPhoto} />
+              </div>
             </div>
           </div>
 
@@ -374,7 +392,7 @@ export default function AiStudentIdCard({
               </button>
               <button
                 type="submit"
-                disabled={isSaving}
+                disabled={isSaving || isUploading}
                 className={`flex items-center gap-1.5 rounded-lg ${bg.brandGradient} px-4 py-1 text-xs font-bold text-white shadow-sm disabled:opacity-50`}
               >
                 {isSaving ? (

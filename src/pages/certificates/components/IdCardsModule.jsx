@@ -33,7 +33,7 @@ import {
 } from 'lucide-react';
 import IdCardPreview from './IdCardPreview.jsx';
 import { getTemplatesByCategory, applyTemplateOverrides } from '../templates/registry.js';
-import { renderTemplate, prepareTemplateData } from '../utils/templateRenderer.js';
+import { renderTemplate, prepareTemplateData, loadTemplateFiles } from '../utils/templateRenderer.js';
 import { printBatchDocuments } from '../utils/printUtils.js';
 import { getStudents, getStudentById } from '../../../services/studentService.js';
 import { getTeachers } from '../../../services/teacherService.js';
@@ -323,7 +323,7 @@ export default function IdCardsModule({ schoolSettings = {}, userRole = '', auth
   };
 
   // Batch Print Handler
-  const handleBatchPrint = () => {
+  const handleBatchPrint = async () => {
     const selectedItems = recipients.filter((r) =>
       checkedIds.includes(r._id || r.admissionNumber)
     );
@@ -332,10 +332,10 @@ export default function IdCardsModule({ schoolSettings = {}, userRole = '', auth
       return;
     }
 
-    const htmlList = selectedItems.map((item) => {
+    const htmlList = await Promise.all(selectedItems.map(async (item) => {
       const data = prepareTemplateData(item, effectiveRecipientType, schoolSettings);
-      return renderTemplate(activeTemplate, data);
-    });
+      return renderTemplate(activeTemplate, await loadTemplateFiles(data));
+    }));
 
     printBatchDocuments(htmlList, {
       type: 'id-card',

@@ -1,3 +1,5 @@
+import { fileReference, getFileId } from '../../../services/fileService.js';
+import FileImage from '../../../components/ui/FileImage.jsx';
 import { addressValue, formatStoredAddress } from "../../../utils/addressReference.js";
 import { ProfileSkeleton } from "../../../components/ui/Loader.jsx";
 /**
@@ -59,24 +61,7 @@ import { notifyApiError } from '../../../services/apiErrors.js';
 import StudentHostelPlacement from '../../hostel/components/HostelPlacement.jsx';
 import StudentLibraryPanel from '../../library/components/StudentLibraryPanel.jsx';
 
-const resolveImageUrl = (url) => {
-  if (!url || typeof url !== 'string') return '';
-  const clean = url.trim().replace(/\\/g, '/');
-  if (!clean) return '';
-  if (
-    clean.startsWith('http://') ||
-    clean.startsWith('https://') ||
-    clean.startsWith('data:') ||
-    clean.startsWith('blob:')
-  ) {
-    return clean;
-  }
-  if (clean.startsWith('/uploads/') || clean.startsWith('uploads/')) {
-    const norm = clean.startsWith('/') ? clean : `/${clean}`;
-    return `http://localhost:5000${norm}`;
-  }
-  return `http://localhost:5000/api/v1/students/file/${clean}?redirect=true`;
-};
+const resolveImageUrl = fileReference;
 
 export default function StudentProfileView({ authUser: propAuthUser = null }) {
   const navigate = useNavigate();
@@ -131,13 +116,13 @@ export default function StudentProfileView({ authUser: propAuthUser = null }) {
 
       // 3. Fallback to authUser object merged with sensible defaults
       const resolvedPhoto =
-        data?.photo ||
+        getFileId(data?.imagesRef) || data?.photo ||
         data?.imagesRef?.img ||
         data?.avatar ||
         data?.photoUrl ||
         data?.image ||
         user?.photo ||
-        user?.avatar ||
+        getFileId(user?.imagesRef) || user?.avatar ||
         user?.imagesRef?.img ||
         '';
 
@@ -325,7 +310,7 @@ export default function StudentProfileView({ authUser: propAuthUser = null }) {
           <div className="flex items-center gap-3.5 sm:gap-5 flex-wrap sm:flex-nowrap">
             <div className="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-gradient-to-tr from-orange-500 to-amber-600 flex items-center justify-center text-white text-xl sm:text-2xl font-black shadow-md shadow-orange-500/20 flex-shrink-0 border-2 border-orange-400/40">
               {studentPhoto ? (
-                <img
+                <FileImage
                   src={resolveImageUrl(studentPhoto)}
                   alt={student?.name}
                   className="w-full h-full object-cover"
@@ -812,7 +797,7 @@ export default function StudentProfileView({ authUser: propAuthUser = null }) {
                 <div className="flex items-center gap-2 min-w-0">
                   <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg overflow-hidden bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center shrink-0">
                     {studentPhoto ? (
-                      <img src={studentPhoto} alt="Photo" className="w-full h-full object-cover" />
+                      <FileImage src={studentPhoto} alt="Photo" className="w-full h-full object-cover" />
                     ) : (
                       <User size={15} className="text-slate-500 dark:text-slate-400" />
                     )}

@@ -1,3 +1,5 @@
+import { uploadFiles } from '../../services/fileService.js';
+import FileImage from '../../components/ui/FileImage.jsx';
 import React, { useEffect, useMemo, useState } from "react";
 import { ImagePlus, Trash2, UploadCloud, X } from "lucide-react";
 import { toast } from "react-toastify";
@@ -83,27 +85,26 @@ const CompanyLogoUpload = ({ companyLogo, onLogoChange }) => {
       return;
     }
 
-    const formData = new FormData();
-    formData.append("logo", selectedFile);
-
     try {
       setUploading(true);
       setProgress(0);
 
-      const res = await api.post("/company/upload-logo", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
+      const response = await uploadFiles("/company/upload-logo", selectedFile, {
+        field: "logo",
         onUploadProgress: (event) => {
           if (!event.total) return;
           setProgress(Math.round((event.loaded / event.total) * 100));
         },
       });
 
-      const uploadedLogo = res.data.companyLogo || "";
+      const uploadedLogo = response.id;
+      if (!uploadedLogo) throw new Error("The upload did not return a file ID.");
+      await api.patch("/company/logo", { id: uploadedLogo, originalName: response.originalName });
       onLogoChange(uploadedLogo);
       updateBranding({ schoolLogo: uploadedLogo });
       setSelectedFile(null);
       setPreviewUrl(uploadedLogo);
-      toast.success(res.data.message || "Company logo uploaded successfully.");
+      toast.success(response.message || "Company logo uploaded successfully.");
     } catch (err) {
       notifyApiError(err, "Failed to upload company logo.");
     } finally {
@@ -170,7 +171,7 @@ const CompanyLogoUpload = ({ companyLogo, onLogoChange }) => {
       >
         {previewUrl ? (
           <div className="flex flex-col items-center gap-3">
-            <img
+            <FileImage
               src={previewUrl}
               alt="Company logo preview"
               className="h-20 max-w-[220px] object-contain rounded-lg bg-white dark:bg-stone-900 border border-[var(--border-color)] p-2"

@@ -1,3 +1,4 @@
+import FileImage from '../../../components/ui/FileImage.jsx';
 import { CanButton } from '../../../config/access.jsx';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
@@ -43,7 +44,7 @@ function VehicleCard({ vehicle, runs, href }) {
       <div className="flex items-start justify-between gap-3 p-4">
         <div className="flex min-w-0 items-center gap-3">
           {vehicle.photo
-            ? <img src={vehicle.photo} alt="" className="size-11 shrink-0 rounded-lg object-cover" />
+            ? <FileImage src={vehicle.photo} alt="" className="size-11 shrink-0 rounded-lg object-cover" />
             : <span className={'grid size-11 shrink-0 place-items-center rounded-lg text-white ' + bg.brandGradient}><Bus size={20} aria-hidden="true" /></span>}
           <h2 className={'min-w-0 break-words text-sm font-semibold ' + text.heading}>{title}</h2>
         </div>

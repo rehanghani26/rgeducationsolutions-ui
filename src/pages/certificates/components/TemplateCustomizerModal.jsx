@@ -8,7 +8,7 @@ import React, { useState, useMemo } from 'react';
 import { X, Palette, Save, Check, Sliders, Eye } from 'lucide-react';
 import { ALL_TEMPLATES, getTemplateById } from '../templates/registry.js';
 import { createCustomTemplate, updateCustomTemplate } from '../services/documentService.js';
-import { renderTemplate, prepareTemplateData } from '../utils/templateRenderer.js';
+import { renderTemplate, prepareTemplateData, useTemplateFiles } from '../utils/templateRenderer.js';
 import { MOCK_STUDENT_DATA, MOCK_CERTIFICATE_DATA } from '../constants/documentConstants.js';
 import Modal from '../../../components/ui/Modal.jsx';
 import { SelectInput } from '../../../components/ui/FormControls.jsx';
@@ -46,12 +46,12 @@ export default function TemplateCustomizerModal({
     return getTemplateById(baseTemplateId);
   }, [baseTemplateId]);
 
+  const sampleData = selectedBaseTemplate?.category === 'certificate' ? MOCK_CERTIFICATE_DATA : MOCK_STUDENT_DATA;
+  const prepared = useTemplateFiles(prepareTemplateData(sampleData, 'student', schoolSettings));
+
   // Real-time live preview HTML
   const previewHtml = useMemo(() => {
     if (!selectedBaseTemplate) return '';
-    const isCert = selectedBaseTemplate.category === 'certificate';
-    const sampleData = isCert ? MOCK_CERTIFICATE_DATA : MOCK_STUDENT_DATA;
-    const prepared = prepareTemplateData(sampleData, 'student', schoolSettings);
     return renderTemplate(selectedBaseTemplate, prepared, {
       primaryColor,
       secondaryColor,
@@ -60,7 +60,7 @@ export default function TemplateCustomizerModal({
       showPhoto,
       showSignature,
     });
-  }, [selectedBaseTemplate, primaryColor, secondaryColor, fontFamily, showQRCode, showPhoto, showSignature, schoolSettings]);
+  }, [selectedBaseTemplate, primaryColor, secondaryColor, fontFamily, showQRCode, showPhoto, showSignature, prepared]);
 
   if (!isOpen) return null;
 

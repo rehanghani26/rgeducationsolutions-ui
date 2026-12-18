@@ -1,3 +1,4 @@
+import FileImage from '../../../components/ui/FileImage.jsx';
 import { formatStoredAddress } from "../../../utils/addressReference.js";
 import React from "react";
 import {
@@ -45,7 +46,7 @@ export default function AiStudentProfileCard({
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
             {student.photo ? (
-              <img
+              <FileImage
                 src={student.photo}
                 alt={student.name}
                 className="h-14 w-14 rounded-2xl object-cover border-2 border-white/80 shadow-md"

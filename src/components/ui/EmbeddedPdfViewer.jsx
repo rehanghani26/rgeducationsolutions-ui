@@ -1,3 +1,5 @@
+import useFileUrl from '../../hooks/useFileUrl.js';
+import { fileReference, getFileId } from '../../services/fileService.js';
 import { useState, useMemo, useEffect } from 'react';
 import {
   FileText,
@@ -28,13 +30,14 @@ export default function EmbeddedPdfViewer({
   const [hasLoadError, setLoadError] = useState(false);
   const [isIframeLoading, setIframeLoading] = useState(true);
 
-  const safeUrl = useMemo(() => resolvePdfUrl(url), [url]);
-  const gdocsUrl = useMemo(() => getGoogleDocsViewerUrl(url), [url]);
+  const { url: safeUrl, isLoading: isFileLoading, error: fileError } = useFileUrl(url);
+  const gdocsUrl = useMemo(() => getGoogleDocsViewerUrl(safeUrl), [safeUrl]);
 
   const currentSrc = useMemo(() => {
-    if (viewerMode === 'gdocs') {
+    if (viewerMode === 'gdocs' && gdocsUrl.startsWith('https://docs.google.com/')) {
       return gdocsUrl;
     }
+    if (!safeUrl) return '';
     return safeUrl.includes('#') ? safeUrl : `${safeUrl}#toolbar=1&navpanes=1`;
   }, [viewerMode, gdocsUrl, safeUrl]);
 
@@ -111,6 +114,7 @@ export default function EmbeddedPdfViewer({
               </button>
               <button
                 type="button"
+                disabled={!gdocsUrl.startsWith('https://docs.google.com/')}
                 onClick={handleGoogleDocsViewerFallback}
                 className={`px-2 py-0.5 rounded-md font-bold transition ${
                   viewerMode === 'gdocs'
@@ -160,8 +164,8 @@ export default function EmbeddedPdfViewer({
 
         {/* ── Embedded Viewer Frame ──────────────────────────────────────── */}
         <div style={{ height }} className="w-full relative bg-slate-100 dark:bg-slate-950 overflow-hidden">
-          {!hasLoadError && <OverlayLoader show={isIframeLoading} text="Loading document preview..." />}
-          {hasLoadError ? (
+          {!hasLoadError && !fileError && <OverlayLoader show={isFileLoading || isIframeLoading} text="Loading document preview..." />}
+          {fileError ? <div className="p-6 text-center">Unable to load this document. Reopen the viewer to retry.</div> : hasLoadError ? (
             <div className="flex flex-col items-center justify-center h-full p-6 text-center space-y-3">
               <AlertCircle size={28} className="text-amber-500" />
               <div>
@@ -175,6 +179,7 @@ export default function EmbeddedPdfViewer({
               <div className="flex items-center gap-2">
                 <button
                   type="button"
+                  disabled={!gdocsUrl.startsWith('https://docs.google.com/')}
                   onClick={handleViewerModeChange2}
                   className="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold"
                 >
@@ -189,7 +194,7 @@ export default function EmbeddedPdfViewer({
                 </button>
               </div>
             </div>
-          ) : (
+          ) : safeUrl ? (
             <iframe
               key={currentSrc}
               src={currentSrc}
@@ -198,7 +203,7 @@ export default function EmbeddedPdfViewer({
               onLoad={() => setIframeLoading(false)}
               onError={() => { setIframeLoading(false); setLoadError(true); }}
             />
-          )}
+          ) : null}
         </div>
 
         {/* ── Card Footer ──────────────────────────────────────────────── */}

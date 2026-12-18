@@ -1,3 +1,4 @@
+import { uploadFiles } from './fileService.js';
 /**
  * @file studentService.js
  * @description Student module API service following the EODSrc/services pattern.
@@ -145,16 +146,7 @@ export async function exportStudentsCsv() {
  * @param {'photo' | 'aadhaar'} type
  */
 export async function uploadStudentFile(file, type = "photo") {
-  const formData = new FormData();
-  formData.append("file", file);
-  formData.append("type", type);
-
-  const response = await api.post(STUDENT_URLS.UPLOAD_FILE, formData, {
-    headers: {
-      "Content-Type": "multipart/form-data",
-    },
-  });
-  return response.data;
+  return uploadFiles(STUDENT_URLS.UPLOAD_FILE, file, { fields: { type } });
 }
 
 /**

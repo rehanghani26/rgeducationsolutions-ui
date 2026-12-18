@@ -33,6 +33,8 @@ function CatalogWorkspace({ item }) {
   const [attachments, setAttachments] = useState(item?.additionalAttachments || []);
   const [files, setFiles] = useState([]);
   const [isSaving, setSaving] = useState(false);
+  const [isUploading, setUploading] = useState(false);
+  const isBusy = isSaving || isUploading;
   const [issue, setIssue] = useState(null);
   const [error, setError] = useState(null);
   const form = useRef(null);
@@ -111,7 +113,7 @@ function CatalogWorkspace({ item }) {
 
   async function save(event) {
     event.preventDefault();
-    if (!reviewing || isSaving || !rows.length) return;
+    if (!reviewing || isBusy || !rows.length) return;
     setError(null);
     const problem = validateInventoryDrafts(rows, editing);
     setIssue(problem);
@@ -150,8 +152,8 @@ function CatalogWorkspace({ item }) {
   return <div className={'proc-page inventory-workspace' + (rows.length > 0 ? ' inventory-workspace--selected' : '')}>
     <InventoryPageHeader editing={editing} item={item} actions={editing ?
       <Link className="proc-btn" to={back}><ArrowLeft size={15} /> Cancel</Link> : <>
-      {reviewing && <button className="proc-btn" type="button" onClick={browse} disabled={isSaving}><ArrowLeft size={15} /> Back to catalog</button>}
-      <button className={'proc-btn' + (reviewing ? '' : ' proc-primary')} type="button" disabled={full || isSaving} onClick={addCustom}>
+      {reviewing && <button className="proc-btn" type="button" onClick={browse} disabled={isBusy}><ArrowLeft size={15} /> Back to catalog</button>}
+      <button className={'proc-btn' + (reviewing ? '' : ' proc-primary')} type="button" disabled={full || isBusy} onClick={addCustom}>
         <Plus size={16} /> Add custom item
       </button>
     </>} />
@@ -163,7 +165,7 @@ function CatalogWorkspace({ item }) {
           {!editing && <div hidden={reviewing}>
             <InventoryPresetCatalog selections={selections} full={full} onAdd={addPreset} onEdit={openItem} />
           </div>}
-          {reviewing && active && <fieldset className="inventory-workspace__fields" disabled={isSaving}><div className="inventory-workspace__review">
+          {reviewing && active && <fieldset className="inventory-workspace__fields" disabled={isBusy}><div className="inventory-workspace__review">
             {!editing && rows.length > 1 && <div className="proc-panel inventory-workspace__switch">
               <Field label="Editing item">
                 <SelectInput value={active.key} options={rows.map((row) => ({ value: row.key, label: row.values.name || 'Custom item' }))}
@@ -172,16 +174,16 @@ function CatalogWorkspace({ item }) {
             </div>}
             {item?.legacyBundle && <p className="proc-message proc-warn">The original bundle contents are available in the item history.</p>}
             <ErrorMessage error={issue?.message || error} />
-            <InventoryItemEditor key={active.key} row={active} editing={editing} issue={issue?.key === active.key ? issue : null} onChange={changeItem} />
+            <InventoryItemEditor key={active.key} row={active} editing={editing} issue={issue?.key === active.key ? issue : null} onChange={changeItem} onUploadState={setUploading} onUploadError={setError} />
             <InventoryDocuments attachments={attachments} files={files} onFilesChange={setFiles}
               onRemoveAttachment={(index) => setAttachments((current) => current.filter((_, position) => position !== index))} />
           </div></fieldset>}
         </div>
-        <InventorySelection rows={rows} activeKey={active?.key} reviewing={reviewing} editing={editing} saving={isSaving}
+        <InventorySelection rows={rows} activeKey={active?.key} reviewing={reviewing} editing={editing} saving={isBusy}
           value={stockValue} onReview={() => openItem(active?.key)} onSelect={openItem} onRemove={removeItem}
           onQuantity={(key, quantity) => changeItem(key, { quantity })} />
       </div>
-      <InventoryMobileSelection count={rows.length} reviewing={reviewing} editing={editing} saving={isSaving} value={stockValue}
+      <InventoryMobileSelection count={rows.length} reviewing={reviewing} editing={editing} saving={isBusy} value={stockValue}
         onReview={() => openItem(active?.key)} />
     </form>
   </div>;

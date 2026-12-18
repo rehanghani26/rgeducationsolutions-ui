@@ -1,3 +1,5 @@
+import { getFileId } from '../../../services/fileService.js';
+import FileImage from '../../../components/ui/FileImage.jsx';
 /**
  * @file StudentPageCertification.jsx
  * @description Dedicated Student Credential Portal.
@@ -40,7 +42,7 @@ import IdCardPreview from './IdCardPreview.jsx';
 import CertificatePreview from './CertificatePreview.jsx';
 
 import { getTemplatesByCategory, applyTemplateOverrides, getTemplateById } from '../templates/registry.js';
-import { renderTemplate, prepareTemplateData } from '../utils/templateRenderer.js';
+import { renderTemplate, prepareTemplateData, loadTemplateFiles } from '../utils/templateRenderer.js';
 import { openDocumentInNewTab } from '../utils/printUtils.js';
 import { getStudents, getStudentById } from '../../../services/studentService.js';
 import { getIssuedCertificates, getCustomTemplates, getDefaultTemplate } from '../services/documentService.js';
@@ -107,7 +109,7 @@ export default function StudentPageCertification({ authUser: propAuthUser = null
 
       // Resolve student photo from all possible backend & auth sources
       const resolvedPhoto =
-        data?.photo ||
+        getFileId(data?.imagesRef) || data?.photo ||
         data?.imagesRef?.img ||
         data?.avatar ||
         data?.photoUrl ||
@@ -220,10 +222,10 @@ export default function StudentPageCertification({ authUser: propAuthUser = null
     });
   }, [certificates, searchCertQuery]);
 
-  const handlePrintCertificate = (cert) => {
+  const handlePrintCertificate = async (cert) => {
     const tmpl = getTemplateById(cert.templateId || 'certificate-classic');
     const data = prepareTemplateData(cert, 'student', schoolSettings, cert);
-    const html = renderTemplate(tmpl, data);
+    const html = renderTemplate(tmpl, await loadTemplateFiles(data));
     openDocumentInNewTab(html, {
       orientation: tmpl.orientation || 'landscape',
       title: `${data.name || 'Student'}_${data.certificateType || 'Certificate'}_${cert.certificateNumber || ''}`,
@@ -262,7 +264,7 @@ export default function StudentPageCertification({ authUser: propAuthUser = null
           <div className="flex items-center gap-3.5 sm:gap-4">
             <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl overflow-hidden bg-gradient-to-tr from-orange-500 to-amber-600 flex items-center justify-center text-white text-xl sm:text-2xl font-black shadow-lg shadow-orange-500/25 flex-shrink-0 border-2 border-orange-400/30">
               {studentPhoto ? (
-                <img
+                <FileImage
                   src={studentPhoto}
                   alt={studentName}
                   className="w-full h-full object-cover"
@@ -401,7 +403,7 @@ export default function StudentPageCertification({ authUser: propAuthUser = null
                   <div className="flex items-center gap-3">
                     <div className="w-14 h-14 rounded-2xl overflow-hidden bg-gradient-to-tr from-orange-500 to-amber-600 flex items-center justify-center text-white font-bold text-lg shadow-md border-2 border-orange-400/30 flex-shrink-0">
                       {studentPhoto ? (
-                        <img
+                        <FileImage
                           src={studentPhoto}
                           alt={studentName}
                           className="w-full h-full object-cover"

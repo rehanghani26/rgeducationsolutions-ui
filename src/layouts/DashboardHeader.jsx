@@ -1,3 +1,4 @@
+import FileImage from '../components/ui/FileImage.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
@@ -52,7 +53,7 @@ function HeaderAvatar({ account, showStatus = false }) {
     <span className="dashboard-header-avatar-wrap" aria-hidden="true">
       <span className="dashboard-header-avatar">
         {image && !hasImageError
-          ? <img src={image} alt="" onError={onImageError} />
+          ? <FileImage src={image} alt="" onError={onImageError} />
           : initials}
       </span>
       {showStatus && <span className="dashboard-header-avatar-status" />}

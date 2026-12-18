@@ -1,3 +1,5 @@
+import { getFileId } from '../../services/fileService.js';
+import FileImage, { FileLink } from '../../components/ui/FileImage.jsx';
 import { AccessGuard } from '../../config/access.jsx';
 import { useAcademicSession } from '../../context/AcademicSessionContext.jsx';
 import { useState, useEffect, useRef, useMemo } from "react";
@@ -60,7 +62,7 @@ const StudentAvatar = ({ row }) => {
   const [hasImageError, setImgError] = useState(false);
 
   const rawPhoto =
-    row?.photo ||
+    getFileId(row?.imagesRef) || row?.photo ||
     row?.avatar ||
     row?.imagesRef?.img ||
     row?.user?.photo ||
@@ -102,7 +104,7 @@ const StudentAvatar = ({ row }) => {
   return (
     <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl overflow-hidden bg-gradient-to-br from-orange-500 to-amber-600 text-white flex-shrink-0 flex items-center justify-center font-bold text-xs shadow-2xs sm:shadow-sm border border-orange-200/50 dark:border-orange-800/40 select-none">
       {showImage ? (
-        <img
+        <FileImage
           src={photo}
           alt={fullName}
           className="w-full h-full object-cover"
@@ -146,7 +148,7 @@ const StudentRowActions = ({
   }, [isOpen]);
 
   const targetId = row._id || row.id || row.admissionNumber;
-  const pdfDoc = row.aadhaarDocument || row.AdharRef?.pdf || row.aadhaarPdf;
+  const pdfDoc = getFileId(row.AdharRef) || row.aadhaarDocument || row.AdharRef?.pdf || row.aadhaarPdf;
 
   const handleToggleRowMenu = (e) => {
     e.stopPropagation();
@@ -615,7 +617,7 @@ const AllStudents = () => {
       label: "Govt / Aadhaar",
       render: (row) => {
         const aadhaar = row.aadhaarNumber;
-        const pdf = row.aadhaarDocument || row.AdharRef?.pdf;
+        const pdf = getFileId(row.AdharRef) || row.aadhaarDocument || row.AdharRef?.pdf;
 
         if (!aadhaar && !pdf) {
           return <span className="text-[11px] text-slate-400 italic">—</span>;
@@ -634,7 +636,7 @@ const AllStudents = () => {
             ) : null}
 
             {pdf ? (
-              <a
+              <FileLink
                 href={pdf}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -643,7 +645,7 @@ const AllStudents = () => {
               >
                 <span>Aadhaar PDF</span>
                 <ExternalLink size={9} />
-              </a>
+              </FileLink>
             ) : (
               <span className="text-[10px] text-amber-500 font-semibold">
                 No PDF

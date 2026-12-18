@@ -1,3 +1,5 @@
+import { fileReference, getFileBlob, getFileId } from '../../../services/fileService.js';
+import useFileUrl from '../../../hooks/useFileUrl.js';
 import { formatStoredAddress } from '../../../utils/addressReference.js';
 /**
  * @file templateRenderer.js
@@ -107,7 +109,7 @@ export function prepareTemplateData(recipient = {}, recipientType = 'student', s
     joiningDate: formatDisplayDate(recipient.joiningDate),
     academicYear: recipient.academicYear || '2025-2026',
     photo:
-      recipient.photo ||
+      getFileId(recipient.imagesRef) || recipient.photo ||
       recipient.imagesRef?.img ||
       recipient.avatar ||
       recipient.photoUrl ||
@@ -143,4 +145,31 @@ export function renderTemplate(template, data, customConfig = null) {
 
   const mergedData = customConfig ? { ...data, ...customConfig } : data;
   return template.render(mergedData);
+}
+
+// HTML printed in a separate window needs self-contained image data.
+async function embeddedFile(reference) {
+  const id = getFileId(reference);
+  if (!id) return fileReference(reference);
+  const blob = await getFileBlob(id);
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
+export async function loadTemplateFiles(data) {
+  const [photo, schoolLogo] = await Promise.all([
+    embeddedFile(data.photo).catch(() => ''),
+    embeddedFile(data.schoolLogo).catch(() => ''),
+  ]);
+  return { ...data, photo, schoolLogo };
+}
+
+export function useTemplateFiles(data) {
+  const { url: photo } = useFileUrl(data.photo);
+  const { url: schoolLogo } = useFileUrl(data.schoolLogo);
+  return { ...data, photo, schoolLogo };
 }

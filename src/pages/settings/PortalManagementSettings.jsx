@@ -1,3 +1,5 @@
+import { uploadFiles } from '../../services/fileService.js';
+import FileImage from '../../components/ui/FileImage.jsx';
 import { CanButton } from '../../config/access.jsx';
 import AddressPicker from '../../components/ui/AddressPicker.jsx';
 import { addressValue } from '../../utils/addressReference.js';
@@ -359,6 +361,7 @@ const PortalManagementSettings = ({ settings, handleChange }) => {
   const [inquiries, setInquiries] = useState([]);
   const [isLoadingInquiries, setLoadingInquiries] = useState(false);
   const [isSaving, setSaving] = useState(false);
+  const [isUploading, setUploading] = useState(false);
   const [portal, setPortal] = useState(DEFAULT_PORTAL_CONFIG);
 
   // Sync settings when loaded or fetch live from /portal/public
@@ -570,8 +573,30 @@ const PortalManagementSettings = ({ settings, handleChange }) => {
     });
   };
 
+  async function uploadPortalImage(event, field, index) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setUploading(true);
+    try {
+      const { data: reference } = await uploadFiles('/portal/upload-image', file, { field: 'image' });
+      if (!reference?.id) throw new Error('The upload did not return a file ID.');
+      if (field === 'gallery') {
+        setPortal((current) => ({ ...current, galleryItems: current.galleryItems.map((item, position) =>
+          position === index ? { ...item, img: reference.id, originalName: reference.originalName } : item) }));
+      } else {
+        setPortal((current) => ({ ...current, [field]: reference.id, [field + 'OriginalName']: reference.originalName }));
+      }
+    } catch (error) {
+      notifyApiError(error, 'Could not upload the portal image.');
+    } finally {
+      setUploading(false);
+    }
+  }
+
   // Save Settings to Backend
   const handleSavePortal = async () => {
+    if (isUploading) return;
     setSaving(true);
     try {
       // Save directly to portal endpoint
@@ -657,7 +682,7 @@ const PortalManagementSettings = ({ settings, handleChange }) => {
           <CanButton id="UPDATE_PORTAL"><button
             type="button"
             onClick={handleSavePortal}
-            disabled={isSaving}
+            disabled={isSaving || isUploading}
             className="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold text-xs px-6 py-2.5 rounded-xl shadow-md transition-all hover:scale-105 disabled:opacity-60"
           >
             <Save size={15} /> {isSaving ? "Saving..." : "Save All Settings"}
@@ -808,18 +833,13 @@ const PortalManagementSettings = ({ settings, handleChange }) => {
 
               <div>
                 <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase mb-1">
-                  Big Hero Background Image URL *
+                  Hero background image
                 </label>
-                <Input
-                  type="text"
-                  value={portal.heroImage}
-                  onChange={(e) =>
-                    handleFieldChange("heroImage", e.target.value)
-                  }
-                  className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500"
-                />
+                <Input type="file" accept="image/jpeg,image/png,image/webp" disabled={isUploading || isSaving}
+                  onChange={(event) => uploadPortalImage(event, "heroImage")} />
+                {portal.heroImageOriginalName && <p className="text-xs text-slate-500">{portal.heroImageOriginalName}</p>}
                 <div className="mt-2 h-36 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-900 relative">
-                  <img
+                  <FileImage
                     src={portal.heroImage}
                     alt="Hero Preview"
                     className="w-full h-full object-cover opacity-80"
@@ -1077,16 +1097,12 @@ const PortalManagementSettings = ({ settings, handleChange }) => {
 
               <div>
                 <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase mb-1">
-                  Principal Photo URL
+                  Principal photo
                 </label>
-                <Input
-                  type="text"
-                  value={portal.principalImage || ""}
-                  onChange={(e) =>
-                    handleFieldChange("principalImage", e.target.value)
-                  }
-                  className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-900 dark:text-white"
-                />
+                <Input type="file" accept="image/jpeg,image/png,image/webp" disabled={isUploading || isSaving}
+                  onChange={(event) => uploadPortalImage(event, "principalImage")} />
+                {portal.principalImageOriginalName && <p className="text-xs text-slate-500">{portal.principalImageOriginalName}</p>}
+                {portal.principalImage && <FileImage src={portal.principalImage} alt="Principal photo" className="mt-2 h-24 w-24 rounded-xl object-cover" />}
               </div>
 
               <div>
@@ -1373,6 +1389,7 @@ const PortalManagementSettings = ({ settings, handleChange }) => {
             </div>
             <button
               type="button"
+              disabled={isUploading || isSaving}
               onClick={handleAddGalleryItem}
               className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-4 py-2 rounded-xl transition-all shadow-xs"
             >
@@ -1387,7 +1404,7 @@ const PortalManagementSettings = ({ settings, handleChange }) => {
                 className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden shadow-xs space-y-2 p-3"
               >
                 <div className="h-32 rounded-xl overflow-hidden bg-slate-100 relative">
-                  <img
+                  <FileImage
                     src={item.img}
                     alt={item.title}
                     className="w-full h-full object-cover"
@@ -1411,15 +1428,9 @@ const PortalManagementSettings = ({ settings, handleChange }) => {
                   className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1 text-xs font-bold text-slate-900 dark:text-white"
                 />
 
-                <Input
-                  type="text"
-                  value={item.img}
-                  onChange={(e) =>
-                    handleGalleryChange(idx, "img", e.target.value)
-                  }
-                  placeholder="Image URL"
-                  className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1 text-[11px] text-slate-500 font-mono"
-                />
+                <Input type="file" accept="image/jpeg,image/png,image/webp" disabled={isUploading || isSaving}
+                  onChange={(event) => uploadPortalImage(event, "gallery", idx)} />
+                {item.originalName && <p className="text-xs text-slate-500">{item.originalName}</p>}
 
                 <div className="flex items-center justify-between pt-1">
                   <SelectInput
@@ -1437,6 +1448,7 @@ const PortalManagementSettings = ({ settings, handleChange }) => {
 
                   <button
                     type="button"
+                    disabled={isUploading || isSaving}
                     onClick={() => handleRemoveGalleryItem(idx)}
                     className="text-rose-500 hover:text-rose-700 text-xs p-1"
                   >

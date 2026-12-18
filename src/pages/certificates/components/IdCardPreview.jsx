@@ -6,7 +6,7 @@
 
 import React, { useState } from 'react';
 import { Printer, ZoomIn, ZoomOut, RotateCcw } from 'lucide-react';
-import { renderTemplate, prepareTemplateData } from '../utils/templateRenderer.js';
+import { renderTemplate, prepareTemplateData, useTemplateFiles } from '../utils/templateRenderer.js';
 import { printDocument } from '../utils/printUtils.js';
 import { COLOR, bg, border, shadow, text, button, badge } from '@/theme/color';
 
@@ -20,6 +20,11 @@ export default function IdCardPreview({
 }) {
   const [zoom, setZoom] = useState(1);
 
+
+
+  // Build full merged data
+  const data = prepareTemplateData(recipient, recipientType, schoolSettings);
+  const resolvedData = useTemplateFiles(data);
   if (!template) {
     return (
       <div className={`p-8 text-center ${text.muted} ${bg.surface} rounded-xl border ${border.default}`}>
@@ -27,10 +32,7 @@ export default function IdCardPreview({
       </div>
     );
   }
-
-  // Build full merged data
-  const data = prepareTemplateData(recipient, recipientType, schoolSettings);
-  const html = renderTemplate(template, data, customConfig);
+  const html = renderTemplate(template, resolvedData, customConfig);
 
   const handlePrint = () => {
     printDocument(html, {

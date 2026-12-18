@@ -1,3 +1,4 @@
+import FileImage from '../../../components/ui/FileImage.jsx';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -38,7 +39,7 @@ export function TransportStatus({ active }) {
 function VehicleMark({ photo }) {
   const [failedPhoto, setFailedPhoto] = useState(null);
   if (photo && photo !== failedPhoto) {
-    return <img src={photo} alt="" onError={() => setFailedPhoto(photo)} className={'size-14 shrink-0 rounded-2xl border object-cover sm:size-16 ' + border.brand} />;
+    return <FileImage src={photo} alt="" onError={() => setFailedPhoto(photo)} className={'size-14 shrink-0 rounded-2xl border object-cover sm:size-16 ' + border.brand} />;
   }
   return (
     <span className={'grid size-14 shrink-0 place-items-center rounded-2xl text-white shadow-lg shadow-orange-500/20 sm:size-16 ' + bg.brandGradient}>

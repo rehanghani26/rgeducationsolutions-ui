@@ -1,3 +1,4 @@
+import FileImage from '../../components/ui/FileImage.jsx';
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
@@ -679,7 +680,7 @@ const AllPayroll = () => {
                           title="Click to view full salary chain and records"
                         >
                           {staff.avatar ? (
-                            <img
+                            <FileImage
                               src={staff.avatar}
                               alt={staff.name}
                               className="w-7 h-7 rounded-full object-cover group-hover:ring-2 group-hover:ring-orange-500 transition"
@@ -985,7 +986,7 @@ const AllPayroll = () => {
                         )}
 
                         {staff.avatar ? (
-                          <img
+                          <FileImage
                             src={staff.avatar}
                             alt={staff.name}
                             className="w-9 h-9 rounded-full object-cover shrink-0"

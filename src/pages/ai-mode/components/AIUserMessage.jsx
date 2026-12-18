@@ -1,3 +1,5 @@
+import { getFileId } from '../../../services/fileService.js';
+import FileImage from '../../../components/ui/FileImage.jsx';
 import React, { useState } from "react";
 import { useSelector } from "react-redux";
 import { motion } from "framer-motion";
@@ -33,7 +35,7 @@ export default function AIUserMessage({ message, user: propUser }) {
   };
 
   const photo =
-    user?.avatar ||
+    getFileId(user?.imagesRef) || user?.avatar ||
     user?.photo ||
     user?.imagesRef?.img ||
     user?.profileImage ||
@@ -86,7 +88,7 @@ export default function AIUserMessage({ message, user: propUser }) {
       {/* User Avatar: Profile Photo if available, otherwise stylish Initials */}
       <div className="relative flex h-8 w-8 sm:h-9 sm:w-9 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#FF7900] to-[#FFA000] p-0.5 shadow-md shadow-[#FF7900]/25 overflow-hidden">
         {photo && !hasImageError ? (
-          <img
+          <FileImage
             src={photo}
             alt={user?.name || "User"}
             className="h-full w-full rounded-[10px] object-cover block"

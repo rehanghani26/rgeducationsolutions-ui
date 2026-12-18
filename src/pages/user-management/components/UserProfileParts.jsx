@@ -1,3 +1,5 @@
+import { getFileId } from '../../../services/fileService.js';
+import FileImage from '../../../components/ui/FileImage.jsx';
 import { useEffect, useState } from 'react';
 import {
   Check,
@@ -41,7 +43,7 @@ export function UserAvatar({
   children,
 }) {
   const [hasImageError, setImageError] = useState(false);
-  const avatarSrc = user?.avatar || user?.photo || user?.imagesRef?.img || '';
+  const avatarSrc = getFileId(user?.imagesRef) || user?.avatar || user?.photo || user?.imagesRef?.img || '';
   const initials = getUserInitials(user?.name, user?.username);
   const sizeClass = AVATAR_SIZE_CLASSES[size] || AVATAR_SIZE_CLASSES.sm;
   const isActive = user?.isActive !== false;
@@ -56,7 +58,7 @@ export function UserAvatar({
         className={`relative overflow-hidden bg-gradient-to-br from-orange-500 to-amber-600 text-white flex items-center justify-center font-extrabold shadow-sm border border-orange-200/50 dark:border-orange-800/40 ${sizeClass}`}
       >
         {avatarSrc && !hasImageError ? (
-          <img
+          <FileImage
             src={avatarSrc}
             alt={user?.name || 'Staff user'}
             className="w-full h-full object-cover"

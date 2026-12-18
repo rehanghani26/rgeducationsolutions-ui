@@ -1,3 +1,4 @@
+import FileImage from '../ui/FileImage.jsx';
 import PropTypes from "prop-types";
 import { memo, useEffect, useState, Fragment } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -299,7 +300,7 @@ const Table = ({
           <div className="flex flex-col items-center justify-center py-20 px-4 bg-white dark:bg-slate-900">
             <div className="w-16 h-16 rounded-2xl bg-[#F0F5FF] dark:bg-slate-800 flex items-center justify-center mb-4">
               {noRecordImage ? (
-                <img
+                <FileImage
                   src={noRecordImage}
                   className={noRecordImageClassName || "w-8 h-auto opacity-50"}
                   alt="No records"

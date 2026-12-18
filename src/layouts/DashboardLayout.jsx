@@ -1,3 +1,5 @@
+import { fileReference } from '../services/fileService.js';
+import FileImage from '../components/ui/FileImage.jsx';
 import React, { useState, useEffect, useLayoutEffect } from "react";
 import { Outlet, Link, useLocation, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
@@ -28,25 +30,9 @@ import { AcademicSessionProvider, useAcademicSession } from "../context/Academic
 import { NotificationProvider } from "../context/NotificationContext.jsx";
 import useHostelData from "../hooks/useHostelData.js";
 
-const resolveUserImageUrl = (userObj) => {
-  const raw =
-    userObj?.avatar ||
-    userObj?.photo ||
-    userObj?.profileImage ||
-    userObj?.imagesRef?.img ||
-    userObj?.image ||
-    "";
-  if (!raw || typeof raw !== "string") return "";
-  const trimmed = raw.trim();
-  if (
-    trimmed.startsWith("http://") ||
-    trimmed.startsWith("https://") ||
-    trimmed.startsWith("data:") ||
-    trimmed.startsWith("blob:")
-  ) {
-    return trimmed;
-  }
-};
+const resolveUserImageUrl = (userObj) => fileReference(userObj?.imagesRef) ||
+  fileReference(userObj?.avatar || userObj?.photo || userObj?.profileImage || userObj?.image);
+
 
 function AcademicYearBadge({ year, loading }) {
   return (
@@ -202,7 +188,7 @@ const DashboardLayout = () => {
             <div
               className={`flex-shrink-0 flex items-center justify-center rounded-xl overflow-hidden h-[38px] w-[38px] ${bg.active} p-1 border ${border.brand} shadow-sm`}
             >
-              <img
+              <FileImage
                 src={schoolLogo || rgLogo}
                 alt={schoolName || "RGES School"}
                 style={
@@ -287,7 +273,7 @@ const DashboardLayout = () => {
           <div className="flex items-center gap-2.5 rounded-xl bg-stone-100/80 dark:bg-stone-800/60 p-2 border border-stone-200/60 dark:border-stone-700/60">
             <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full overflow-hidden">
               {userAvatarUrl && !hasAvatarImageError ? (
-                <img
+                <FileImage
                   src={userAvatarUrl}
                   alt={user?.name || "User"}
                   onError={() => setAvatarImgError(true)}
@@ -340,7 +326,7 @@ const DashboardLayout = () => {
                 <div
                   className={`flex-shrink-0 flex items-center justify-center rounded-xl overflow-hidden transition-all duration-200 h-[38px] w-[38px] ${bg.active} p-1 border ${border.brand} shadow-sm group-hover:border-orange-500/50 group-hover:scale-105`}
                 >
-                  <img
+                  <FileImage
                     src={schoolLogo || rgLogo}
                     alt={schoolName || "RGES School"}
                     style={
@@ -385,7 +371,7 @@ const DashboardLayout = () => {
               <div
                 className={`flex h-[38px] w-[38px] items-center justify-center rounded-xl overflow-hidden ${bg.active} p-1 border ${border.brand} shadow-sm transition-all duration-200 group-hover:border-orange-500/50 group-hover:scale-105`}
               >
-                <img
+                <FileImage
                   src={schoolLogo || rgLogo}
                   alt={schoolName || "RGES School"}
                   style={

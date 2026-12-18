@@ -1,3 +1,4 @@
+import FileImage from '../../../components/ui/FileImage.jsx';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -467,7 +468,7 @@ export function TeacherDocumentsTab({
                 onClick={onOpenPhotoModal}
                 className="w-28 h-28 rounded-xl overflow-hidden border-2 border-orange-500/30 shadow-md cursor-pointer group relative shrink-0"
               >
-                <img
+                <FileImage
                   src={photoUrl}
                   alt={fullName}
                   className="w-full h-full object-cover group-hover:scale-105 transition"

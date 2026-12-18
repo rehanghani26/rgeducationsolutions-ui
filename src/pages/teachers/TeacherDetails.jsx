@@ -1,3 +1,4 @@
+import FileImage from '../../components/ui/FileImage.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
@@ -802,7 +803,7 @@ function TeacherProfilePage({ id }) {
       >
         <div className="space-y-3">
           <div className="w-full max-h-[70vh] rounded-xl overflow-hidden bg-black flex items-center justify-center">
-            <img
+            <FileImage
               src={photoUrl}
               alt={fullName}
               className="max-w-full max-h-[65vh] object-contain"

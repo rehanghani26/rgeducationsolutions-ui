@@ -1,3 +1,4 @@
+import { uploadFiles } from './fileService.js';
 /**
  * @file teacherService.js
  * @description Teacher module API service following the EODSrc/services pattern.
@@ -58,13 +59,17 @@ export async function getTeacherCredentials(id) {
   return response.data;
 }
 
+export async function uploadTeacherFile(kind, file) {
+  const data = await uploadFiles('/teachers/upload-file', file, { fields: { kind } });
+  if (!data.data?.id) throw new Error('The upload did not return a file ID.');
+  return { ...data.data, name: data.data.originalName };
+}
+
 function profileRequest(profile, files) {
-  const selected = Object.entries(files || {}).filter(([, file]) => file);
-  if (!selected.length) return [profile];
-  const form = new FormData();
-  form.append('profile', JSON.stringify(profile));
-  for (const [kind, file] of selected) form.append(kind, file);
-  return [form, { headers: { 'Content-Type': 'multipart/form-data' } }];
+  const payload = { ...profile };
+  if (files?.photo) payload.photoFile = files.photo;
+  if (files?.aadhaar) payload.aadhaarFile = files.aadhaar;
+  return payload;
 }
 
 /**
@@ -72,7 +77,7 @@ function profileRequest(profile, files) {
  * @param {object} data
  */
 export async function createTeacher(data, files) {
-  const response = await api.post(TEACHER_URLS.BASE, ...profileRequest(data, files));
+  const response = await api.post(TEACHER_URLS.BASE, profileRequest(data, files));
   toast.success('Teacher account created successfully');
   return { status: response.status, data: response.data };
 }
@@ -83,7 +88,7 @@ export async function createTeacher(data, files) {
  * @param {object} data
  */
 export async function updateTeacher(id, data, files) {
-  const response = await api.put(TEACHER_URLS.BY_ID(id), ...profileRequest(data, files));
+  const response = await api.put(TEACHER_URLS.BY_ID(id), profileRequest(data, files));
   toast.success('Teacher updated successfully');
   return { status: response.status, data: response.data };
 }

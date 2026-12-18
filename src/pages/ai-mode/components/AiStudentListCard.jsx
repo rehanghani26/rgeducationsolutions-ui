@@ -1,3 +1,4 @@
+import FileImage from '../../../components/ui/FileImage.jsx';
 import React, { useState, useMemo } from "react";
 import {
   Users,
@@ -363,7 +364,7 @@ export default function AiStudentListCard({
                 {/* Left: Avatar & Info */}
                 <div className="flex items-center gap-3 min-w-0">
                   {student.photo ? (
-                    <img
+                    <FileImage
                       src={student.photo}
                       alt={student.name}
                       className="h-10 w-10 flex-shrink-0 rounded-xl object-cover border border-orange-500/20"

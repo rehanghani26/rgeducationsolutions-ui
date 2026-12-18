@@ -1,3 +1,5 @@
+import { getFileId } from '../../services/fileService.js';
+import FileImage from './FileImage.jsx';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Edit3 } from 'lucide-react';
@@ -40,11 +42,11 @@ const DetailPageLayout = ({
             {avatar && (
               <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 text-white flex items-center justify-center font-bold text-base sm:text-xl shadow-md shadow-orange-500/20 overflow-hidden flex-shrink-0">
                 {typeof avatar === 'string' &&
-                (avatar.startsWith('http://') ||
+                (getFileId(avatar) || avatar.startsWith('blob:') || avatar.startsWith('http://') ||
                   avatar.startsWith('https://') ||
                   avatar.startsWith('/') ||
                   avatar.startsWith('data:image')) ? (
-                  <img src={avatar} alt={title || 'Avatar'} className="w-full h-full object-cover" />
+                  <FileImage src={avatar} alt={title || 'Avatar'} className="w-full h-full object-cover" />
                 ) : (
                   avatar
                 )}

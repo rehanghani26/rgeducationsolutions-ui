@@ -1,3 +1,4 @@
+import { fileReference, getFileId, uploadFiles } from './fileService.js';
 import { toast } from 'react-toastify';
 import api from './api.js';
 import { INVENTORY_URLS } from '../constants/urls.js';
@@ -28,6 +29,7 @@ export const createPurchaseBill = (data) => save(api.post(INVENTORY_URLS.PURCHAS
 
 export function inventoryAttachmentUrl(value) {
   if (!value) return undefined;
+  if (getFileId(value)) return fileReference(value);
   try {
     const base = new URL(api.defaults.baseURL, window.location.origin);
     const photo = typeof value === 'string' && value.startsWith('/inventory-catalog/');
@@ -41,11 +43,7 @@ export function inventoryAttachmentUrl(value) {
 export async function uploadInventoryFiles(files = []) {
   const fileList = Array.isArray(files) ? files : [files];
   if (!fileList.length) return [];
-  const formData = new FormData();
-  fileList.forEach((file) => formData.append('files', file));
-  const { data } = await api.post(INVENTORY_URLS.UPLOAD_ATTACHMENT, formData, {
-    headers: { 'Content-Type': 'multipart/form-data' },
-  });
+  const data = await uploadFiles(INVENTORY_URLS.UPLOAD_ATTACHMENT, fileList, { field: 'files' });
   return data.data?.files || [];
 }
 

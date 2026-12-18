@@ -1,3 +1,4 @@
+import FileImage, { FileLink } from '../../../components/ui/FileImage.jsx';
 import AddressPicker from '../../../components/ui/AddressPicker.jsx';
 import { postalSelection } from '../../../utils/addressReference.js';
 import { useState } from 'react';
@@ -7,7 +8,6 @@ import {
   GUARDIAN_RELATION_OPTIONS, HOUSE_OPTIONS, LOGIN_RESTRICTION_OPTIONS, MEDIUM_OF_INSTRUCTION_OPTIONS,
   PREVIOUS_BOARD_OPTIONS, SPECIAL_EDUCATION_NEEDS_OPTIONS, STUDENT_CATEGORY_OPTIONS, STUDENT_TYPE_OPTIONS,
 } from '../../../constants/index.js';
-import api from '../../../services/api.js';
 import { sendStudentEmailOtp, uploadStudentFile, verifyStudentEmailOtp } from '../../../services/studentService.js';
 import { generateStudentPassword, normalizeEmail } from '../../../utils/studentForm.js';
 import { Input, SelectInput, SwitchInput, TextareaInput } from '../../../components/ui/FormControls.jsx';
@@ -74,7 +74,6 @@ const familyFields = [
 ];
 
 const historyFields = [['school', 'School'], ['class', 'Class'], ['year', 'Academic year'], ['percentage', 'Percentage or grade']];
-const documentFields = [['name', 'Document name'], ['url', 'Document link', { type: 'url', placeholder: 'https://' }]];
 const statuses = [
   { value: 'active', label: 'Active' }, { value: 'inactive', label: 'Inactive' },
   { value: 'Passout', label: 'Passout' }, { value: 'graduated', label: 'Graduated' },
@@ -114,16 +113,16 @@ function RecordList({ title, singular, name, rows, fields, onChange, errors = {}
 
 const uploadSettings = {
   photo: { label: 'Student photo', icon: Image, accept: 'image/jpeg,image/png,image/webp', hint: 'JPG, PNG or WEBP · up to 1 MB' },
+  document: { label: 'Document', icon: FileText, accept: '.pdf,application/pdf,image/jpeg,image/png,image/webp', hint: 'PDF, JPG, PNG or WEBP ? up to 1 MB' },
   aadhaar: { label: 'Aadhaar PDF', icon: FileText, accept: '.pdf,application/pdf', hint: 'PDF · up to 1 MB' },
 };
 
-function UploadField({ type, name, value, error, required, onUpload, onRemove, onBusy }) {
+function UploadField({ type, name, value, originalName, error, required, onUpload, onRemove, onBusy, locked }) {
   const [isUploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
   const { label, icon: Icon, accept, hint } = uploadSettings[type];
-  const inputId = `student-upload-${type}`;
-  const fileUrl = value?.startsWith('/uploads/') ? new URL(value, api.defaults.baseURL).href : value;
-  const preview = /^https?:\/\//i.test(fileUrl || '') ? fileUrl : '';
+  const inputId = `student-upload-${name}`;
+  const preview = value || '';
 
   async function upload(event) {
     const file = event.target.files?.[0];
@@ -134,17 +133,18 @@ function UploadField({ type, name, value, error, required, onUpload, onRemove, o
       setUploadError('Choose a file up to 1 MB.');
       return;
     }
-    const valid = type === 'photo' ? /^image\/(jpeg|jpg|png|webp)$/.test(file.type)
-      : file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+    const isImage = /^image\/(jpeg|jpg|png|webp)$/.test(file.type);
+    const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+    const valid = type === 'photo' ? isImage : type === 'aadhaar' ? isPdf : isImage || isPdf;
     if (!valid) {
-      setUploadError(type === 'photo' ? 'Choose a JPG, PNG or WEBP image.' : 'Choose a PDF file.');
+      setUploadError(type === 'photo' ? 'Choose a JPG, PNG or WEBP image.' : type === 'aadhaar' ? 'Choose a PDF file.' : 'Choose an image or PDF file.');
       return;
     }
     setUploading(true);
     onBusy(true);
     try {
       const result = await uploadStudentFile(file, type);
-      if (!result?.url) throw new Error('The upload did not return a file.');
+      if (!result?.id) throw new Error('The upload did not return a file.');
       onUpload(result);
     } catch (err) {
       setUploadError(err.message || 'Upload failed. Choose the file again to retry.');
@@ -157,18 +157,18 @@ function UploadField({ type, name, value, error, required, onUpload, onRemove, o
   return (
     <div className="student-upload" aria-busy={isUploading}>
       <div className="student-upload-copy">
-        {type === 'photo' && preview ? <img src={preview} alt="" /> : <span className="student-upload-icon"><Icon size={20} /></span>}
-        <div><strong>{label}{required && <span className="student-error"> *</span>}</strong><small>{value ? 'Uploaded' : hint}</small></div>
+        {type === 'photo' && preview ? <FileImage src={preview} alt="" /> : <span className="student-upload-icon"><Icon size={20} /></span>}
+        <div><strong>{label}{required && <span className="student-error"> *</span>}</strong><small>{value ? originalName || 'Uploaded' : hint}</small></div>
       </div>
       <div className="student-upload-actions">
         <Input className="sr-only student-file-input" id={inputId} name={name} type="file" accept={accept}
-          onChange={upload} disabled={isUploading} aria-invalid={Boolean(error || uploadError)}
+          onChange={upload} disabled={isUploading || locked} aria-invalid={Boolean(error || uploadError)}
           aria-describedby={error || uploadError ? `${inputId}-error` : undefined} />
         <label htmlFor={inputId} className="student-button student-secondary">
           {isUploading ? <SpinnerLoader size="xs" /> : <Upload size={15} />} {isUploading ? 'Uploading…' : value ? 'Replace' : 'Upload'}
         </label>
-        {preview && <a href={preview} target="_blank" rel="noreferrer" className="student-link">Open</a>}
-        {value && <button type="button" className="student-link student-remove" disabled={isUploading} onClick={onRemove}>Remove</button>}
+        {preview && <FileLink href={preview} target="_blank" rel="noreferrer" className="student-link">Open</FileLink>}
+        {value && <button type="button" className="student-link student-remove" disabled={isUploading || locked} onClick={onRemove}>Remove</button>}
       </div>
       {(uploadError || error) && <p className="student-error" id={`${inputId}-error`} role="alert">{uploadError || error}</p>}
     </div>
@@ -240,7 +240,7 @@ function PortalEmail({ form, patch, error, onBusy }) {
   );
 }
 
-export default function StudentFormFields({ step, form, patch, errors, editing, classes, sections, onBusy }) {
+export default function StudentFormFields({ step, form, patch, errors, editing, classes, sections, onBusy, locked }) {
   const [shouldShowPassword, setShowPassword] = useState(false);
   const field = (name, label, props = {}) => (
     <Field key={name} name={name} label={label} value={form[name]} error={errors[name]}
@@ -320,17 +320,33 @@ export default function StudentFormFields({ step, form, patch, errors, editing, 
     <>
       <Group title="Identity verification">
         {field('aadhaarNumber', 'Aadhaar number', { inputMode: 'numeric', maxLength: 16, required: !editing, wide: true })}
-        <UploadField type="photo" name="photo" value={form.photo} error={errors.photo} required={!editing}
+        <UploadField type="photo" locked={locked} name="photo" originalName={form.imagesRef?.originalName} value={form.photo} error={errors.photo} required={!editing}
           onBusy={(busy) => onBusy('photo', busy)}
           onRemove={() => patch({ photo: '', imagesRef: { id: '', img: '' } })}
-          onUpload={({ id, url }) => patch({ photo: url, imagesRef: { id, img: url } })} />
-        <UploadField type="aadhaar" name="aadhaarDocument" value={form.aadhaarDocument} error={errors.aadhaarDocument} required={!editing}
+          onUpload={({ id, originalName }) => patch({ photo: id, imagesRef: { id, originalName } })} />
+        <UploadField type="aadhaar" locked={locked} name="aadhaarDocument" originalName={form.AdharRef?.originalName} value={form.aadhaarDocument} error={errors.aadhaarDocument} required={!editing}
           onBusy={(busy) => onBusy('aadhaar', busy)}
           onRemove={() => patch({ aadhaarDocument: '', AdharRef: { id: '', pdf: '' } })}
-          onUpload={({ id, url }) => patch({ aadhaarDocument: url, AdharRef: { id, pdf: url } })} />
+          onUpload={({ id, originalName }) => patch({ aadhaarDocument: id, AdharRef: { id, originalName } })} />
       </Group>
-      <RecordList title="Additional documents" singular="Document" name="documents" rows={form.documents}
-        fields={documentFields} errors={errors} onChange={(documents) => patch({ documents })} />
+      <Group title="Additional documents">
+        {form.documents.map((document, index) => (
+          <fieldset key={document._id || index} className="student-record student-wide">
+            <Field name={`document-name-${index}`} label="Document name" value={document.name} disabled={locked}
+              onChange={(name) => patch({ documents: form.documents.map((item, position) => position === index ? { ...item, name } : item) })} />
+            <UploadField type="document" locked={locked} name={`document-${index}`} value={document.id || document.url} originalName={document.originalName}
+              error={errors[`documents-${index}-url`]} onBusy={(busy) => onBusy(`document-${index}`, busy)}
+              onUpload={({ id, originalName }) => patch({ documents: form.documents.map((item, position) => position === index ? { ...item, id, originalName, url: '', name: item.name || originalName } : item) })}
+              onRemove={() => patch({ documents: form.documents.filter((_, position) => position !== index) })} />
+            {!document.id && !document.url && <button type="button" disabled={locked} className="student-link student-remove"
+              onClick={() => patch({ documents: form.documents.filter((_, position) => position !== index) })}>Remove document</button>}
+          </fieldset>
+        ))}
+        <button type="button" disabled={locked} className="student-button student-secondary student-wide student-fit"
+          onClick={() => patch({ documents: [...form.documents, { name: '', id: '', originalName: '', url: '' }] })}>
+          <Plus size={16} /> Add document
+        </button>
+      </Group>
     </>
   );
   const handleButtonClick = () => {

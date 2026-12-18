@@ -1,3 +1,4 @@
+import { uploadTeacherFile } from '../../../services/teacherService.js';
 import AddressPicker from '../../../components/ui/AddressPicker.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { Briefcase, FileCheck, FileText, LockKeyhole, UserRound, Wand2 } from 'lucide-react';
@@ -18,7 +19,7 @@ const steps = [
   { id: 'review', name: 'Review', title: 'Review teacher profile', icon: FileCheck },
 ];
 
-function TeacherFileField({ kind, file, record, error, onChoose }) {
+function TeacherFileField({ kind, file, record, error, onChoose, uploading }) {
   const photo = kind === 'photo';
   const label = photo ? 'Profile photo' : 'Aadhaar PDF';
   const existing = photo ? record?.photoName : record?.aadhaarFileName;
@@ -31,10 +32,11 @@ function TeacherFileField({ kind, file, record, error, onChoose }) {
     <label htmlFor={'teacher-' + kind}><strong>{label}</strong></label>
     {photo && <TeacherAvatar teacher={record} file={file} />}
     <input id={'teacher-' + kind} type="file" accept={photo ? 'image/jpeg,image/png,image/webp' : 'application/pdf,.pdf'}
-      onChange={handleInputChange} />
+      onChange={handleInputChange} disabled={uploading} />
     <p className="teacher-note">{photo ? 'JPG, PNG, or WebP. Up to 1 MB.' : 'PDF. Up to 1 MB.'}</p>
+    {uploading && <p className="teacher-note">Uploading?</p>}
     {(file || existing) && <p className="teacher-note">{file?.name || existing}</p>}
-    {(file || error) && <button type="button" className="proc-link justify-self-start text-xs" onClick={() => onChoose(kind, null)}>
+    {(file || error) && <button type="button" className="proc-link justify-self-start text-xs" disabled={uploading} onClick={() => onChoose(kind, null)}>
       {file ? 'Remove selected file' : 'Clear selection'}
     </button>}
     {error && <p className="text-xs text-[var(--proc-danger)]" role="alert">{error}</p>}
@@ -45,6 +47,8 @@ export default function TeacherForm({ form, onChange, files, onFilesChange, reco
   const [index, setIndex] = useState(() => Math.max(0, steps.findIndex(({ id }) => id === initialStep)));
   const [errors, setErrors] = useState({});
   const [fileErrors, setFileErrors] = useState({});
+  const [uploading, setUploading] = useState({});
+  const isUploading = Object.values(uploading).some(Boolean);
   const [isConfirming, setConfirm] = useState(false);
   const heading = useRef(null);
   const step = steps[index];
@@ -63,16 +67,29 @@ export default function TeacherForm({ form, onChange, files, onFilesChange, reco
   });
   const check = (name) => ({ name, checked: Boolean(form[name]), onChange: (event) => patch({ [name]: event.target.checked }) });
 
-  function chooseFile(kind, file) {
+  async function chooseFile(kind, file) {
     const issue = file ? teacherUploadError(kind, file) : '';
     setFileErrors((current) => ({ ...current, [kind]: issue }));
-    if (!issue) onFilesChange((current) => ({ ...current, [kind]: file }));
+    if (issue) return;
+    if (!file) {
+      onFilesChange((current) => ({ ...current, [kind]: null }));
+      return;
+    }
+    setUploading((current) => ({ ...current, [kind]: true }));
+    try {
+      const reference = await uploadTeacherFile(kind, file);
+      onFilesChange((current) => ({ ...current, [kind]: reference }));
+    } catch (error) {
+      setFileErrors((current) => ({ ...current, [kind]: error.message || 'Upload failed. Please try again.' }));
+    } finally {
+      setUploading((current) => ({ ...current, [kind]: false }));
+    }
     if (error) onClearError();
   }
 
   function next(event) {
     event.preventDefault();
-    if (saving) return;
+    if (saving || isUploading) return;
     const targets = reviewing ? steps.slice(0, -1) : [step];
     for (const target of targets) {
       if (target.id === 'documents' && Object.values(fileErrors).some(Boolean)) {
@@ -100,7 +117,7 @@ export default function TeacherForm({ form, onChange, files, onFilesChange, reco
   return <div className="teacher-form">
     <nav className="teacher-nav teacher-steps" aria-label="Teacher registration steps">
       {steps.map(({ id, name, icon: Icon }, position) => <button key={id} type="button"
-        aria-current={position === index ? 'step' : undefined} disabled={position > index || saving}
+        aria-current={position === index ? 'step' : undefined} disabled={position > index || saving || isUploading}
         onClick={() => setIndex(position)}><Icon size={15} aria-hidden="true" /> {name}</button>)}
     </nav>
     <form className="teacher-panel !p-0" onSubmit={next} noValidate aria-busy={saving}>
@@ -142,8 +159,8 @@ export default function TeacherForm({ form, onChange, files, onFilesChange, reco
         </>}
         {step.id === 'documents' && <>
           <div className="teacher-fields teacher-documents">
-            <TeacherFileField kind="photo" file={files.photo} record={record} error={fileErrors.photo} onChoose={chooseFile} />
-            <TeacherFileField kind="aadhaar" file={files.aadhaar} record={record} error={fileErrors.aadhaar} onChoose={chooseFile} />
+            <TeacherFileField kind="photo" file={files.photo} record={record} error={fileErrors.photo} onChoose={chooseFile} uploading={uploading.photo} />
+            <TeacherFileField kind="aadhaar" file={files.aadhaar} record={record} error={fileErrors.aadhaar} onChoose={chooseFile} uploading={uploading.aadhaar} />
           </div>
           <div className="teacher-fields">
             <Input label="Aadhaar number" inputMode="numeric" hint="Optional, 12 digits." {...field('aadhaarNumber')} />
@@ -177,10 +194,10 @@ export default function TeacherForm({ form, onChange, files, onFilesChange, reco
         ]} />}
       </div>
       <div className="teacher-form-footer">
-        <button type="button" className="proc-btn" disabled={saving} onClick={onCancel}>Cancel</button>
+        <button type="button" className="proc-btn" disabled={saving || isUploading} onClick={onCancel}>Cancel</button>
         <div className="proc-actions">
-          {index > 0 && <button type="button" className="proc-btn" disabled={saving} onClick={() => setIndex(index - 1)}>Back</button>}
-          <button type="submit" className="proc-btn proc-primary" disabled={saving}>
+          {index > 0 && <button type="button" className="proc-btn" disabled={saving || isUploading} onClick={() => setIndex(index - 1)}>Back</button>}
+          <button type="submit" className="proc-btn proc-primary" disabled={saving || isUploading}>
             {saving ? <><SpinnerLoader size="xs" tone="white" /> Saving…</> : reviewing ? (editing ? 'Save changes' : 'Register teacher') : 'Continue'}
           </button>
         </div>
