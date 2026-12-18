@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Archive,
@@ -52,11 +53,11 @@ const MANAGEMENT_TABS = [
 ];
 
 export default function NoticeSettings() {
-  const { can } = useRoleAccess();
+  const { can, hasModule } = useRoleAccess();
   const { requestConfirmation, confirmationDialog } = useConfirmation();
 
   const canCreate = can('CREATE_NOTIFICATION');
-  const canSchedule = can('SCHEDULE_NOTICE');
+  const canManageScheduler = hasModule('settings') && can('UPDATE_SETTINGS');
   const canManageAll = can('MANAGE_ALL_NOTICES');
 
   const [activeTab, setActiveTab] = useState('published');
@@ -209,11 +210,11 @@ export default function NoticeSettings() {
                 <Shield size={11} className="text-orange-500" />
                 {canManageAll ? 'School-Wide Scope' : canCreate ? 'Creator Scope' : 'View-Only'}
               </span>
-              {canSchedule && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-indigo-500/30 bg-indigo-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-600 dark:text-indigo-300">
+              {canManageScheduler && (
+                <Link to="/settings/scheduler" className="inline-flex items-center gap-1 rounded-full border border-indigo-500/30 bg-indigo-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-600 dark:text-indigo-300">
                   <CalendarClock size={11} />
-                  Scheduler On
-                </span>
+                  Scheduler settings
+                </Link>
               )}
             </div>
             <p className="text-xs text-[var(--text-secondary)]">

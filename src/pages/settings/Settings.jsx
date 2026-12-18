@@ -42,7 +42,8 @@ import { StudentProfileView } from "../students/index.js";
 import AuditLogList from "../audit-logs/AuditLogList.jsx";
 import { getUserFromStorage, useRoleAccess } from "../../config/access.jsx";
 import { SetupWizardPage } from "../setup/index.js";
-import EmailConfiguration from "./EmailConfiguration.jsx";
+import { EmailHome, EmailModuleWorkspace } from "./email/index.js";
+import SchedulerSettings from "./SchedulerSettings.jsx";
 import { notifyApiError } from "../../services/apiErrors.js";
 import { setGlobalCampusAddress } from "../../utils/globalAddress.js";
 
@@ -403,11 +404,32 @@ export const settingPageRoutes = [
     title: "Inventory Control",
   },
   {
+    path: "email",
+    module: "settings",
+    action: "UPDATE_SETTINGS",
+    Component: withSettingsWrapper(EmailHome, { selfManaged: true, title: "Email Studio" }),
+    title: "Email Studio",
+  },
+  {
+    path: "email/:moduleSlug",
+    module: "settings",
+    action: "UPDATE_SETTINGS",
+    Component: withSettingsWrapper(EmailModuleWorkspace, { selfManaged: true, title: "Email Module Configuration" }),
+    title: "Email Module Configuration",
+  },
+  {
     path: "email-configuration",
     module: "settings",
     action: "UPDATE_SETTINGS",
-    Component: withSettingsWrapper(EmailConfiguration, { selfManaged: true, title: "Email Configuration" }),
-    title: "Email Configuration",
+    Component: withSettingsWrapper(EmailHome, { selfManaged: true, title: "Email Studio" }),
+    title: "Email Studio",
+  },
+  {
+    path: "email-configuration/:moduleSlug",
+    module: "settings",
+    action: "UPDATE_SETTINGS",
+    Component: withSettingsWrapper(EmailModuleWorkspace, { selfManaged: true, title: "Email Module Configuration" }),
+    title: "Email Module Configuration",
   },
   {
     path: "notifications",
@@ -417,6 +439,16 @@ export const settingPageRoutes = [
       title: "Notifications & Alerts",
     }),
     title: "Notifications & Alerts",
+  },
+  {
+    path: "scheduler",
+    module: 'settings',
+    action: 'UPDATE_SETTINGS',
+    Component: withSettingsWrapper(SchedulerSettings, {
+      selfManaged: true,
+      title: "Scheduler Settings",
+    }),
+    title: "Scheduler Settings",
   },
   {
     path: "backup",

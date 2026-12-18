@@ -198,12 +198,14 @@ export const SETTINGS_ITEMS = [
       "Inspect security logs, user actions, record mutations, and system-wide administrative activity.",
   },
   {
-    path: "email-configuration",
+    path: "email",
     priority: 14,
     category: "system",
-    label: "Email Configuration",
+    label: "Email Studio & Monitoring",
+    badge: "10 Layouts · HTML",
     icon: () => notificationSVG,
-    description: "Edit school email templates, choose sending events, and send a test email.",
+    description:
+      "Email Home hub with module workspaces, 10 layouts, school logo branding, HTML editor, sending rules, and delivery timeline.",
   },
   {
     path: "notifications",
@@ -213,6 +215,14 @@ export const SETTINGS_ITEMS = [
     icon: () => notificationSVG,
     description:
       "Multi-channel institutional messaging: SMTP email alerts, SMS gateway integration, and browser push notices.",
+  },
+  {
+    path: "scheduler",
+    priority: 14.5,
+    category: "system",
+    label: "Scheduler Settings",
+    icon: () => periodSVG,
+    description: "Start, pause and configure automatic notice, fee and academic rollover jobs.",
   },
   {
     path: "backup",
@@ -456,7 +466,7 @@ const SettingsOverview = () => {
     if (item.path === "finance" && !hasModule("fees")) {
       return false;
     }
-    if (item.path === "email-configuration" && !can("UPDATE_SETTINGS")) return false;
+    if (["email", "email-configuration", "scheduler"].includes(item.path) && !can("UPDATE_SETTINGS")) return false;
     if (item.path === "audit-logs" && !can("VIEW_AUDIT_LOGS")) {
       return false;
     }
