@@ -11,7 +11,7 @@ const devUrl = "https://api.rgeducationsolutions.in/api/v1";
 const prodUrl = "https://api.rgeducationsolutions.in/api/v1"; // put your prod URL here
 
 // 👇 Current URL: change this to localUrl / devUrl / prodUrl
-const url = localUrl;
+const url = devUrl;
 
 export const API_BASE_URL = url;
 export const API_HEALTH_URL =
