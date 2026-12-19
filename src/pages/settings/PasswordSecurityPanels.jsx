@@ -1214,17 +1214,19 @@ export function AccountSecurityPanel({
   onSubmitSelfChange,
   showPwd,
   onTogglePwd,
+  twoFactorEnabled = false,
+  onOpenTwoFactor,
 }) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
       {/* Main Interactive Card */}
-      <div className="lg:col-span-7 rounded-2xl border border-[var(--border-color)] bg-[var(--surface-1)] p-5 space-y-5 shadow-xs">
+      <div className="lg:col-span-7 rounded-2xl border border-[var(--border-color)] bg-[var(--surface-1)] p-4 sm:p-5 space-y-5 shadow-xs">
         {!isSuperAdmin && canChangeOwn && canRequestReset && (
           <div className="inline-flex w-full items-center gap-1 p-1 rounded-lg bg-[var(--surface-2)] border border-[var(--border-color)]">
             <button
               type="button"
               onClick={() => onPersonalModeChange('request')}
-              className={`flex-1 h-8 px-3 rounded-md text-xs font-semibold transition cursor-pointer inline-flex items-center justify-center gap-1.5 ${
+              className={`flex-1 min-h-[34px] py-1 px-2.5 sm:px-3 rounded-md text-xs font-semibold transition cursor-pointer inline-flex items-center justify-center gap-1.5 ${
                 personalMode === 'request'
                   ? 'bg-orange-500 text-white shadow-xs'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -1492,7 +1494,7 @@ export function AccountSecurityPanel({
       </div>
 
       {/* Right Context & Guidelines Card */}
-      <div className="lg:col-span-5 rounded-2xl border border-[var(--border-color)] bg-[var(--surface-1)] p-5 space-y-4 shadow-xs">
+      <div className="lg:col-span-5 rounded-2xl border border-[var(--border-color)] bg-[var(--surface-1)] p-4 sm:p-5 space-y-4 shadow-xs">
         <div className="flex items-center gap-3 pb-3.5 border-b border-[var(--border-color)]">
           <AccountAvatar name={user?.name || user?.username} />
           <div className="min-w-0">
@@ -1507,6 +1509,42 @@ export function AccountSecurityPanel({
             </p>
           </div>
         </div>
+
+        {typeof onOpenTwoFactor === 'function' && (
+          <div className="rounded-xl border border-[var(--border-color)] bg-[var(--surface-2)]/60 p-3.5 space-y-2.5">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div className="inline-flex items-center gap-2">
+                <ShieldCheck
+                  size={15}
+                  className={twoFactorEnabled ? 'text-emerald-500' : 'text-amber-500'}
+                />
+                <span className="text-xs font-bold text-[var(--text-primary)]">
+                  Email Two-Factor Auth (2FA)
+                </span>
+              </div>
+              <span
+                className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                  twoFactorEnabled
+                    ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                    : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                }`}
+              >
+                {twoFactorEnabled ? 'Active' : 'Off'}
+              </span>
+            </div>
+            <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed">
+              Protect logins with a 6-digit one-time verification code sent to your registered email.
+            </p>
+            <button
+              type="button"
+              onClick={onOpenTwoFactor}
+              className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-primary/30 bg-primary/10 px-3 py-2 text-xs font-bold text-primary hover:bg-primary/15 transition cursor-pointer"
+            >
+              <ShieldCheck size={14} />
+              <span>{twoFactorEnabled ? 'Manage 2FA Settings' : 'Enable Email 2FA'}</span>
+            </button>
+          </div>
+        )}
 
         <div className="space-y-2.5 text-xs">
           <h4 className="font-bold text-[var(--text-primary)]">Security Guidelines</h4>

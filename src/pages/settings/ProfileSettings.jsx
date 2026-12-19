@@ -877,15 +877,23 @@ const ProfileSettings = () => {
                 </div>
               </div>
 
-              {/* Email reset fallback */}
-              <div className="pt-1 flex items-center justify-between">
+              {/* Email OTP & 2FA quick actions */}
+              <div className="pt-1 flex flex-wrap items-center justify-between gap-2">
                 <button
                   type="button"
                   onClick={handleResetRequest}
                   disabled={isResetting}
                   className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer disabled:opacity-50"
                 >
-                  {isResetting ? "Sending reset email..." : "Forgot password? Send email link"}
+                  {isResetting ? "Sending verification OTP..." : "Send password reset OTP to email"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate("/settings/password-security?tab=two-factor")}
+                  className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer inline-flex items-center gap-1"
+                >
+                  <ShieldCheck size={12} />
+                  <span>Manage 2FA</span>
                 </button>
               </div>
             </div>
@@ -1034,8 +1042,52 @@ const ProfileSettings = () => {
             </div>
           </div>
 
+          {/* Two-Factor Authentication Summary Banner */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+            <div className="flex items-start sm:items-center gap-3 min-w-0">
+              <div
+                className={`size-9 rounded-xl flex items-center justify-center shrink-0 ${
+                  p.twoFactorEnabled
+                    ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400"
+                    : "bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400"
+                }`}
+              >
+                <ShieldCheck size={18} />
+              </div>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-xs font-bold text-slate-800 dark:text-slate-100">
+                    Two-Factor Authentication (Email OTP)
+                  </p>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                      p.twoFactorEnabled
+                        ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                        : "bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                    }`}
+                  >
+                    {p.twoFactorEnabled ? "Enabled" : "Disabled"}
+                  </span>
+                </div>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  {p.twoFactorEnabled
+                    ? "Your account requires a 6-digit verification email code on each sign-in."
+                    : "Require a 6-digit Email OTP during login to protect against unauthorized access."}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate("/settings/password-security?tab=two-factor")}
+              className="w-full sm:w-auto shrink-0 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 font-bold text-xs transition cursor-pointer"
+            >
+              <ShieldCheck size={13} />
+              <span>{p.twoFactorEnabled ? "Manage 2FA" : "Enable 2FA"}</span>
+            </button>
+          </div>
+
           {/* Quick Edit Guidance Note */}
-          <div className="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800">
             <div className="flex items-center gap-2.5">
               <Sparkles size={16} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
               <p className="text-xs text-slate-600 dark:text-slate-400">
@@ -1045,7 +1097,7 @@ const ProfileSettings = () => {
             <button
               type="button"
               onClick={handleStartEdit}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-xs transition cursor-pointer"
+              className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-xs transition cursor-pointer"
             >
               <Edit3 size={13} />
               <span>Edit Profile</span>

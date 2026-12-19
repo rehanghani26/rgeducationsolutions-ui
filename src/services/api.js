@@ -27,12 +27,15 @@ const api = axios.create({
 // ─── 3. Public routes (no login needed) ─────────────────────────────────────
 const publicApiPaths = [
   "/auth/login",
+  "/auth/login/verify-otp",
+  "/auth/login/resend-otp",
   "/auth/signup",
   "/auth/school-check",
   "/auth/setup-status",
   "/auth/has-users",
   "/auth/send-otp",
   "/auth/verify-otp",
+  "/auth/forgot-password",
   "/auth/forgot",
   "/auth/reset",
   "/auth/refresh",
@@ -292,9 +295,13 @@ api.interceptors.response.use(
       status === 401 &&
       originalRequest &&
       !originalRequest._retry &&
+      !originalRequest.skipAuthRefresh &&
       getToken() &&
       !requestUrl.includes("/auth/login") &&
-      !requestUrl.includes("/auth/refresh");
+      !requestUrl.includes("/auth/forgot-password") &&
+      !requestUrl.includes("/auth/refresh") &&
+      !requestUrl.includes("/profile/two-factor/") &&
+      !requestUrl.includes("/profile/change-password");
 
     if (!canRefresh) {
       if (!originalRequest?.localErrorUi) notifyApiError(error);

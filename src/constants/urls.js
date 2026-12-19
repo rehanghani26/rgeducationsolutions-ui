@@ -12,11 +12,18 @@
 
 // ─── Auth ────────────────────────────────────────────────────────────────────
 export const AUTH_URLS = {
-  LOGIN:   '/auth/login',
-  LOGOUT:  '/auth/logout',
-  SIGNUP:  '/auth/signup',
-  REFRESH: '/auth/refresh',
-  ME:      '/auth/me',
+  LOGIN:                      '/auth/login',
+  LOGIN_VERIFY_OTP:           '/auth/login/verify-otp',
+  LOGIN_VERIFY_BACKUP_CODE:   '/auth/login/verify-backup-code',
+  LOGIN_RESEND_OTP:           '/auth/login/resend-otp',
+  FORGOT_SEND_OTP:      '/auth/forgot-password/send-otp',
+  FORGOT_VERIFY_OTP:    '/auth/forgot-password/verify-otp',
+  FORGOT_RESEND_OTP:    '/auth/forgot-password/resend-otp',
+  FORGOT_RESET:         '/auth/forgot-password/reset',
+  LOGOUT:               '/auth/logout',
+  SIGNUP:               '/auth/signup',
+  REFRESH:              '/auth/refresh',
+  ME:                   '/auth/me',
 };
 
 // ─── Students ─────────────────────────────────────────────────────────────────

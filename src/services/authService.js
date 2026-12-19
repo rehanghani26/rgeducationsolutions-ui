@@ -1,27 +1,101 @@
 /**
  * @file authService.js
- * @description Authentication API service following the EODSrc/services pattern.
- *
- * Uses the shared API client to report request errors,
- * plus default authService export for backward compatibility.
+ * @description Authentication API service for login, 2FA Email OTP, and OTP password reset.
  */
 
 import { toast } from 'react-toastify';
 import api, { clearStoredAuth, storeSchoolContext } from './api.js';
 import { AUTH_URLS } from '../constants/urls.js';
 
-export async function loginUser(credentials) {
-  const response = await api.post(AUTH_URLS.LOGIN, credentials);
-  const school = response.data?.school || response.data?.data?.school;
+function persistSchoolFromAuth(data, fallbackIdentifier = '') {
+  const school = data?.school || data?.data?.school;
   const fallbackId =
-    response.data?.schoolId ||
-    response.data?.data?.schoolId ||
-    credentials?.collectionName?.toLowerCase().trim() ||
+    data?.schoolId ||
+    data?.data?.schoolId ||
+    fallbackIdentifier?.toLowerCase().trim() ||
     '';
   if (school || fallbackId) {
     storeSchoolContext(school, fallbackId);
   }
+}
+
+export async function loginUser(credentials) {
+  const response = await api.post(AUTH_URLS.LOGIN, credentials, { localErrorUi: true });
+  const data = response.data;
+  if (data?.requiresTwoFactor) {
+    return data;
+  }
+  persistSchoolFromAuth(data, credentials?.collectionName);
   toast.success('Login successful!');
+  return data;
+}
+
+export async function verifyLoginOtp({ twoFactorToken, otp }) {
+  const response = await api.post(
+    AUTH_URLS.LOGIN_VERIFY_OTP,
+    { twoFactorToken, otp },
+    { localErrorUi: true }
+  );
+  const data = response.data;
+  persistSchoolFromAuth(data);
+  toast.success('Two-factor verification successful!');
+  return data;
+}
+
+export async function verifyLoginBackupCode({ twoFactorToken, backupCode }) {
+  const response = await api.post(
+    AUTH_URLS.LOGIN_VERIFY_BACKUP_CODE,
+    { twoFactorToken, backupCode },
+    { localErrorUi: true }
+  );
+  const data = response.data;
+  persistSchoolFromAuth(data);
+  toast.success('Backup recovery code accepted!');
+  return data;
+}
+
+export async function resendLoginOtp({ twoFactorToken }) {
+  const response = await api.post(
+    AUTH_URLS.LOGIN_RESEND_OTP,
+    { twoFactorToken },
+    { localErrorUi: true }
+  );
+  return response.data;
+}
+
+export async function forgotPasswordSendOtp({ identifier, schoolCode = '' }) {
+  const response = await api.post(
+    AUTH_URLS.FORGOT_SEND_OTP,
+    { identifier, ...(schoolCode ? { schoolCode } : {}) },
+    { localErrorUi: true }
+  );
+  return response.data;
+}
+
+export async function forgotPasswordVerifyOtp({ challengeToken, otp }) {
+  const response = await api.post(
+    AUTH_URLS.FORGOT_VERIFY_OTP,
+    { challengeToken, otp },
+    { localErrorUi: true }
+  );
+  return response.data;
+}
+
+export async function forgotPasswordResendOtp({ challengeToken }) {
+  const response = await api.post(
+    AUTH_URLS.FORGOT_RESEND_OTP,
+    { challengeToken },
+    { localErrorUi: true }
+  );
+  return response.data;
+}
+
+export async function forgotPasswordReset({ resetToken, newPassword, confirmPassword }) {
+  const response = await api.post(
+    AUTH_URLS.FORGOT_RESET,
+    { resetToken, newPassword, confirmPassword },
+    { localErrorUi: true }
+  );
   return response.data;
 }
 
@@ -64,6 +138,13 @@ export async function getMe() {
 
 const authService = {
   login: loginUser,
+  verifyLoginOtp,
+  verifyLoginBackupCode,
+  resendLoginOtp,
+  forgotPasswordSendOtp,
+  forgotPasswordVerifyOtp,
+  forgotPasswordResendOtp,
+  forgotPasswordReset,
   signup: signupUser,
   logout: logoutUser,
   refresh: refreshToken,

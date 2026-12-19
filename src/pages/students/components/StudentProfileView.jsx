@@ -842,11 +842,27 @@ export default function StudentProfileView({ authUser: propAuthUser = null }) {
                 </span>
               </div>
 
-              <div className="flex items-center justify-between p-2.5 sm:p-3.5 bg-slate-50 dark:bg-slate-950/60 rounded-xl sm:rounded-2xl border border-slate-200/80 dark:border-slate-800/80">
+              <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 sm:p-3.5 bg-slate-50 dark:bg-slate-950/60 rounded-xl sm:rounded-2xl border border-slate-200/80 dark:border-slate-800/80">
                 <span className="text-xs text-slate-600 dark:text-slate-400 font-medium">Two-Factor Auth (2FA)</span>
-                <span className="font-bold text-slate-700 dark:text-slate-300 text-xs">
-                  {student?.twoFactorEnabled ? 'Enabled' : 'Disabled'}
-                </span>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span
+                    className={`font-bold text-xs ${
+                      student?.twoFactorEnabled
+                        ? 'text-emerald-600 dark:text-emerald-400'
+                        : 'text-slate-700 dark:text-slate-300'
+                    }`}
+                  >
+                    {student?.twoFactorEnabled ? 'Enabled (Email OTP)' : 'Disabled'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/settings/password-security?tab=two-factor')}
+                    className="inline-flex items-center gap-1 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/30 px-2 py-1 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 transition cursor-pointer"
+                  >
+                    <ShieldCheck size={12} />
+                    <span>{student?.twoFactorEnabled ? 'Manage 2FA' : 'Configure 2FA'}</span>
+                  </button>
+                </div>
               </div>
 
               <button

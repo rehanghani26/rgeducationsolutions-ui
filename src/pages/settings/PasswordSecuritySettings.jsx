@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
+import { useSearchParams } from 'react-router-dom';
 import { format } from 'date-fns';
 import {
   CheckCircle2,
@@ -18,6 +19,7 @@ import { toast } from 'react-toastify';
 
 import { getUserFromStorage, normalizeRole, useRoleAccess } from '../../config/access.jsx';
 import { notifyApiError } from '../../services/apiErrors.js';
+import { updateUserProfile } from '../../store/slices/authSlice.js';
 import {
   cancelPasswordChangeRequest,
   changeOwnPassword,
@@ -39,6 +41,7 @@ import {
   RequestHistoryTable,
   ReviewRequestModal,
 } from './PasswordSecurityPanels.jsx';
+import TwoFactorSettingsPanel from './TwoFactorSettingsPanel.jsx';
 
 function getAuthorityInfo(role, { canReview, canDirectReset }) {
   const norm = normalizeRole(role);
@@ -107,6 +110,9 @@ function escapeCsvCell(value) {
 }
 
 export default function PasswordSecuritySettings() {
+  const dispatch = useDispatch();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedTab = searchParams.get('tab');
   const authUserFromStore = useSelector((state) => state.auth?.user);
   const { can, hasModule, policy } = useRoleAccess();
 
@@ -125,13 +131,22 @@ export default function PasswordSecuritySettings() {
   const hasAdminView = canReview || canDirectReset;
   const canFetchRequests = Boolean(hasProfileAccess && (canReview || canDirectReset || canRequestReset));
 
-  const initialTab = canReview
+  const fallbackDefaultTab = canReview
     ? 'pending'
     : canDirectReset
       ? 'direct-reset'
       : canRequestReset || canChangeOwn
         ? 'account-security'
-        : 'history';
+        : hasProfileAccess
+          ? 'two-factor'
+          : 'history';
+
+  const initialTab =
+    requestedTab === 'two-factor' && hasProfileAccess
+      ? 'two-factor'
+      : requestedTab === 'account-security' && (canRequestReset || canChangeOwn)
+        ? 'account-security'
+        : fallbackDefaultTab;
 
   const [activeTab, setActiveTab] = useState(initialTab);
   const [requests, setRequests] = useState([]);
@@ -256,23 +271,54 @@ export default function PasswordSecuritySettings() {
 
   useEffect(() => {
     if (!isPolicyReady) return;
+    if (requestedTab === 'two-factor' && hasProfileAccess) {
+      setActiveTab('two-factor');
+    } else if (requestedTab === 'account-security' && (canRequestReset || canChangeOwn)) {
+      setActiveTab('account-security');
+    }
+  }, [isPolicyReady, requestedTab, hasProfileAccess, canRequestReset, canChangeOwn]);
+
+  useEffect(() => {
+    if (!isPolicyReady) return;
     const fallbackTab = canReview
       ? 'pending'
       : canDirectReset
         ? 'direct-reset'
         : canRequestReset || canChangeOwn
           ? 'account-security'
-          : 'history';
+          : hasProfileAccess
+            ? 'two-factor'
+            : 'history';
 
     if (
       (activeTab === 'pending' && !canReview) ||
       (activeTab === 'direct-reset' && !canDirectReset) ||
       (activeTab === 'history' && !canFetchRequests) ||
-      (activeTab === 'account-security' && !canRequestReset && !canChangeOwn)
+      (activeTab === 'account-security' && !canRequestReset && !canChangeOwn) ||
+      (activeTab === 'two-factor' && !hasProfileAccess)
     ) {
       setActiveTab(fallbackTab);
     }
-  }, [isPolicyReady, activeTab, canReview, canDirectReset, canFetchRequests, canRequestReset, canChangeOwn]);
+  }, [isPolicyReady, activeTab, canReview, canDirectReset, canFetchRequests, canRequestReset, canChangeOwn, hasProfileAccess]);
+
+  const handleTabSelect = useCallback(
+    (tabId) => {
+      setActiveTab(tabId);
+      if (searchParams.has('tab')) {
+        const nextParams = new URLSearchParams(searchParams);
+        nextParams.set('tab', tabId);
+        setSearchParams(nextParams, { replace: true });
+      }
+    },
+    [searchParams, setSearchParams]
+  );
+
+  const handleTwoFactorSynced = useCallback(
+    (patch) => {
+      dispatch(updateUserProfile(patch));
+    },
+    [dispatch]
+  );
 
   useEffect(() => {
     if (isSuperAdmin) {
@@ -669,7 +715,7 @@ export default function PasswordSecuritySettings() {
   ).length;
 
   const canShowPersonalTab = canRequestReset || canChangeOwn;
-  const canShowAnyFeature = canFetchRequests || canChangeOwn;
+  const canShowAnyFeature = Boolean(hasProfileAccess || canFetchRequests || canChangeOwn);
 
   const kpiCards = [
     {
@@ -729,6 +775,12 @@ export default function PasswordSecuritySettings() {
           ? 'Submit Password Request'
           : 'My Password & Request',
       Icon: isSuperAdmin ? KeyRound : Send,
+    },
+    hasProfileAccess && {
+      id: 'two-factor',
+      label: 'Two-Factor Auth (2FA)',
+      Icon: ShieldCheck,
+      badge: user?.twoFactorEnabled ? 'ON' : null,
     },
   ].filter(Boolean);
 
@@ -837,7 +889,7 @@ export default function PasswordSecuritySettings() {
             <button
               key={id}
               type="button"
-              onClick={() => setActiveTab(id)}
+              onClick={() => handleTabSelect(id)}
               className={`inline-flex items-center gap-2 px-3.5 py-2.5 text-[13px] font-semibold border-b-2 transition cursor-pointer whitespace-nowrap ${
                 isActive
                   ? 'border-orange-500 text-orange-600 dark:text-orange-400'
@@ -970,7 +1022,13 @@ export default function PasswordSecuritySettings() {
           onSubmitSelfChange={handleSelfPasswordChange}
           showPwd={showPwd}
           onTogglePwd={(field) => setShowPwd((prev) => ({ ...prev, [field]: !prev[field] }))}
+          twoFactorEnabled={Boolean(user?.twoFactorEnabled)}
+          onOpenTwoFactor={() => handleTabSelect('two-factor')}
         />
+      )}
+
+      {hasProfileAccess && activeTab === 'two-factor' && (
+        <TwoFactorSettingsPanel onTwoFactorSynced={handleTwoFactorSynced} />
       )}
 
       <ReviewRequestModal

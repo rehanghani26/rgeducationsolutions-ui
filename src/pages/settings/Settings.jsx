@@ -509,8 +509,9 @@ const Settings = () => {
   const [isSaving, setSaving] = useState(false);
   const [isLoadingInitial, setLoadingInitial] = useState(true);
 
-  // Backward compatibility: redirect query param ?tab=XYZ to sub-route /settings/XYZ
+  // Backward compatibility: redirect query param ?tab=XYZ only on the bare /settings index route
   useEffect(() => {
+    if (outlet) return;
     const tabFromUrl = searchParams.get("tab");
     if (tabFromUrl) {
       const targetPath = Object.hasOwn(legacySettingsPaths, tabFromUrl)
@@ -518,7 +519,7 @@ const Settings = () => {
         : tabFromUrl;
       navigate(`/settings/${targetPath}`, { replace: true });
     }
-  }, [searchParams, navigate]);
+  }, [outlet, searchParams, navigate]);
 
   // Load initial settings and synchronize school branding
   const refreshSettings = useCallback(() => {

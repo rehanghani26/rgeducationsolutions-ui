@@ -247,11 +247,11 @@ export const SETTINGS_ITEMS = [
     path: "password-security",
     priority: 17,
     category: "account",
-    label: "My Password & Security",
+    label: "Password, Security & 2FA",
     icon: () => securitySVG,
-    badge: "Security",
+    badge: "2FA & Security",
     description:
-      "Send password change requests to the Super Admin, write notes, track approval status, and inspect security history.",
+      "Configure Two-Factor Authentication (Email OTP 2FA), change passwords, manage password reset requests, and inspect security history.",
   },
 ];
 
