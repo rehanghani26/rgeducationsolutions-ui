@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import {
+  AlertTriangle,
   ArrowLeft,
   Code2,
   KeyRound,
@@ -12,6 +13,7 @@ import {
   PanelLeftOpen,
   PanelRightClose,
   PanelRightOpen,
+  Power,
   RefreshCw,
   RotateCcw,
   Send,
@@ -194,6 +196,10 @@ function EmailModuleWorkspace() {
   const enabledRulesCount = moduleEvents.filter(
     (e) => !draft.disabledEvents.includes(e.key)
   ).length;
+  const isModuleEnabled = !(draft.disabledModules || []).includes(type.id);
+  const isSchoolEmailEnabled = initial.emailEnabled !== false;
+  const isPlatformPaused = initial.platformPolicy?.enabled === false || Boolean(initial.platformPolicy?.held);
+  const canModuleSendEmail = isSchoolEmailEnabled && isModuleEnabled && !isPlatformPaused;
   const showRightTemplateSidebar = tab === "templates" && isRightSidebarOpen;
 
   function updatePresetState(activeId, updates = {}) {
@@ -315,6 +321,42 @@ function EmailModuleWorkspace() {
 
           {/* Open/Close Controls for Both Sidebars */}
           <div className="flex flex-wrap items-center gap-2">
+            {/* Module Email Delivery Enable/Disable Switch */}
+            <div
+              className={`flex items-center gap-2.5 rounded-xl border px-3 py-1.5 transition ${
+                canModuleSendEmail
+                  ? "border-emerald-500/35 bg-emerald-500/10"
+                  : "border-rose-500/35 bg-rose-500/10"
+              }`}
+            >
+              <Power
+                size={13}
+                className={canModuleSendEmail ? "text-emerald-600 dark:text-emerald-400" : "text-rose-500"}
+              />
+              <span className="text-xs font-extrabold text-[var(--text-primary)]">
+                {isModuleEnabled ? "Module Enabled" : "Module Disabled"}
+              </span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={isModuleEnabled}
+                aria-label={`${isModuleEnabled ? "Disable" : "Enable"} ${type.label} emails`}
+                disabled={studio.togglingKey === type.id}
+                onClick={() => studio.toggleModuleEmail(type.id, !isModuleEnabled, type.label)}
+                className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border transition focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 ${
+                  isModuleEnabled
+                    ? "border-emerald-600 bg-emerald-500"
+                    : "border-rose-500/60 bg-rose-500/80"
+                }`}
+              >
+                <span
+                  className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                    isModuleEnabled ? "translate-x-4" : "translate-x-0.5"
+                  }`}
+                />
+              </button>
+            </div>
+
             <button
               type="button"
               onClick={() => setLeftSidebarOpen((v) => !v)}
@@ -348,6 +390,21 @@ function EmailModuleWorkspace() {
             )}
           </div>
         </div>
+        {!canModuleSendEmail && (
+          <div
+            role="status"
+            className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-rose-500/35 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-700 dark:text-rose-300"
+          >
+            <AlertTriangle size={15} className="shrink-0" />
+            <span>
+              {isPlatformPaused
+                ? "Platform administration has paused email for this school."
+                : !isSchoolEmailEnabled
+                  ? "School email delivery is disabled on Email Home. Enable Email globally before sending."
+                  : `${type.label} emails are disabled. Turn on the Module Enabled switch above to allow sending.`}
+            </span>
+          </div>
+        )}
       </section>
 
       {/* Modern Module Tabs */}
@@ -682,15 +739,19 @@ function EmailModuleWorkspace() {
                   <button
                     type="button"
                     className="mail-primary h-9"
-                    disabled={!recipient.trim() || !initial.ready || !preview || !!studio.busy}
+                    disabled={!recipient.trim() || !initial.ready || !canModuleSendEmail || !preview || !!studio.busy}
                     title={
-                      !initial.ready
-                        ? `Server email SMTP is not configured${initial.missingEnv?.length ? `: ${initial.missingEnv.join(", ")}` : "."}`
-                        : !recipient.trim()
-                          ? "Enter a test recipient email address"
-                          : !preview
-                            ? "Wait for email preview to finish rendering"
-                            : "Send test email"
+                      !canModuleSendEmail
+                        ? !isSchoolEmailEnabled
+                          ? "Enable Email on Email Home before sending test emails"
+                          : `Enable the ${type.label} module toggle before sending test emails`
+                        : !initial.ready
+                          ? `Server email SMTP is not configured${initial.missingEnv?.length ? `: ${initial.missingEnv.join(", ")}` : "."}`
+                          : !recipient.trim()
+                            ? "Enter a test recipient email address"
+                            : !preview
+                              ? "Wait for email preview to finish rendering"
+                              : "Send test email"
                     }
                     onClick={() =>
                       studio.sendTestEmail({
@@ -704,12 +765,19 @@ function EmailModuleWorkspace() {
                     <span>{studio.busy === "test" ? "Sending test…" : "Send test email"}</span>
                   </button>
                 </div>
-                {!initial.ready && (
+                {(!initial.ready || !canModuleSendEmail) && (
                   <p className="mail-muted mt-2" role="status">
-                    Test sending is disabled because the backend server is missing or has placeholder SMTP configuration
-                    {initial.missingEnv?.length
-                      ? ` (${initial.missingEnv.join(", ")})`
-                      : " (SES_SMTP_HOST, SES_SMTP_USER, SES_SMTP_PASS, EMAIL_FROM)"}.
+                    {!canModuleSendEmail
+                      ? `Test sending is disabled because ${
+                          !isSchoolEmailEnabled
+                            ? "school email delivery is turned off on Email Home"
+                            : `${type.label} emails are turned off`
+                        }.`
+                      : `Test sending is disabled because the backend server is missing or has placeholder SMTP configuration${
+                          initial.missingEnv?.length
+                            ? ` (${initial.missingEnv.join(", ")})`
+                            : " (SES_SMTP_HOST, SES_SMTP_USER, SES_SMTP_PASS, EMAIL_FROM)"
+                        }.`}
                   </p>
                 )}
               </section>

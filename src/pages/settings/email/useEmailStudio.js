@@ -21,6 +21,7 @@ export function useEmailStudio() {
   const [conflict, setConflict] = useState(false);
   const [overviewStats, setOverviewStats] = useState(null);
   const [monitoringRefresh, setMonitoringRefresh] = useState(0);
+  const [togglingKey, setTogglingKey] = useState("");
 
   const reload = useCallback(() => {
     setRevision((v) => v + 1);
@@ -131,6 +132,83 @@ export function useEmailStudio() {
     [draft, refreshMonitoring]
   );
 
+  const toggleGlobalEmail = useCallback(
+    async (nextEnabled) => {
+      if (togglingKey) return false;
+      setTogglingKey("global");
+      setActionError("");
+      try {
+        const { data } = await api.patch(EMAIL_API_ENDPOINT + "/toggle", {
+          emailEnabled: Boolean(nextEnabled),
+        });
+        const payload = data.data;
+        setInitial((prev) =>
+          prev ? { ...prev, emailEnabled: payload.emailEnabled } : prev
+        );
+        toast.success(
+          payload.emailEnabled
+            ? "School email delivery enabled."
+            : "School email delivery disabled — all outgoing email is paused."
+        );
+        return true;
+      } catch (err) {
+        const msg = err.response?.data?.message || err.message;
+        setActionError(msg);
+        toast.error(msg);
+        return false;
+      } finally {
+        setTogglingKey("");
+      }
+    },
+    [togglingKey]
+  );
+
+  const toggleModuleEmail = useCallback(
+    async (moduleId, nextEnabled, moduleLabel = "Module") => {
+      if (!moduleId || togglingKey) return false;
+      setTogglingKey(moduleId);
+      setActionError("");
+      try {
+        const { data } = await api.patch(EMAIL_API_ENDPOINT + "/toggle", {
+          moduleId,
+          enabled: Boolean(nextEnabled),
+        });
+        const nextConfig = data.data.configuration;
+        const applySync = (prev) =>
+          prev
+            ? {
+                ...prev,
+                version: nextConfig.version,
+                disabledModules: nextConfig.disabledModules || [],
+              }
+            : prev;
+        setSaved(applySync);
+        setDraft(applySync);
+        setInitial((prev) =>
+          prev
+            ? {
+                ...prev,
+                emailEnabled: data.data.emailEnabled,
+                configuration: nextConfig,
+              }
+            : prev
+        );
+        toast.success(
+          `${moduleLabel} emails ${nextEnabled ? "enabled" : "disabled"}.`
+        );
+        return true;
+      } catch (err) {
+        const msg = err.response?.data?.message || err.message;
+        setActionError(msg);
+        toast.error(msg);
+        return false;
+      } finally {
+        setTogglingKey("");
+      }
+    },
+    [togglingKey]
+  );
+
   return {
     user,
     initial,
@@ -145,6 +223,9 @@ export function useEmailStudio() {
     saveChanges,
     hasUnsavedChanges,
     busy,
+    togglingKey,
+    toggleGlobalEmail,
+    toggleModuleEmail,
     actionError,
     setActionError,
     conflict,

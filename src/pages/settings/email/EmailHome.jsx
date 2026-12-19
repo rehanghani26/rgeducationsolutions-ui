@@ -2,12 +2,15 @@ import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   Activity,
+  AlertTriangle,
   ArrowRight,
   Image as ImageIcon,
   Mail,
+  Power,
   RefreshCw,
   Search,
   Send,
+  ShieldOff,
 } from "lucide-react";
 import { Input } from "../../../components/ui/FormControls.jsx";
 import { SpinnerLoader } from "../../../components/ui/Loader.jsx";
@@ -26,6 +29,7 @@ import EmailBrandingPanel from "./components/EmailBrandingPanel.jsx";
 import SchoolEmailComposer from "./components/SchoolEmailComposer.jsx";
 import EmailRulesPanel from "./components/EmailRulesPanel.jsx";
 import EmailMonitoring from "./components/EmailMonitoring.jsx";
+import EmailQuotaCard from "./components/EmailQuotaCard.jsx";
 import { EmailStickySaveBar } from "./components/EmailEditBar.jsx";
 import "./emailStudio.css";
 
@@ -104,16 +108,32 @@ function EmailHome() {
   const branding = { ...DEFAULT_BRANDING, ...(draft.branding || {}) };
   const layouts = initial.layouts || [];
   const usage = overviewStats?.school?.usage || {};
-  const policy = overviewStats?.school?.policy || { dailyLimit: null, monthlyLimit: null };
+  const fallbackPolicy = initial.platformPolicy || {
+    enabled: true,
+    dailyLimit: null,
+    monthlyLimit: null,
+    overallLimit: null,
+    held: false,
+  };
+  const policy = overviewStats?.school?.policy
+    ? { ...fallbackPolicy, ...overviewStats.school.policy }
+    : fallbackPolicy;
   const moduleStatsMap = new Map((overviewStats?.byModule || []).map((m) => [m.key, m]));
+  const disabledModules = draft.disabledModules || [];
+  const platformPaused = policy.enabled === false || Boolean(overviewStats?.school?.held || policy.held);
+  const schoolEmailEnabled = initial.emailEnabled !== false;
+  const canDeliverEmail = initial.ready && schoolEmailEnabled && !platformPaused;
+
+  const dailyUsed = overviewStats?.school?.daily ?? initial.quota?.daily ?? usage.today ?? 0;
+  const monthlyUsed = overviewStats?.school?.monthly ?? initial.quota?.monthly ?? usage.month ?? 0;
+  const overallUsed = overviewStats?.school?.overall ?? initial.quota?.overall ?? usage.accepted ?? 0;
 
   const totalEnabledRules = initial.events.filter(
     (e) => !draft.disabledEvents.includes(e.key)
   ).length;
-  const dailyLimitLabel =
-    policy.dailyLimit == null ? "Unlimited" : Number(policy.dailyLimit).toLocaleString("en-IN");
-  const monthlyLimitLabel =
-    policy.monthlyLimit == null ? "Unlimited" : Number(policy.monthlyLimit).toLocaleString("en-IN");
+  const enabledModulesCount = initial.types.filter(
+    (t) => !disabledModules.includes(t.id)
+  ).length;
 
   const activeCategoryObj = CATEGORY_FILTERS.find((c) => c.id === category);
   const query = search.trim().toLowerCase();
@@ -148,12 +168,20 @@ function EmailHome() {
                 <h2>{initial.schoolName || "School"} Email Studio</h2>
                 <span
                   className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
-                    initial.ready && initial.emailEnabled
+                    canDeliverEmail
                       ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-                      : "bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                      : !schoolEmailEnabled || platformPaused
+                        ? "bg-rose-500/15 text-rose-700 dark:text-rose-300"
+                        : "bg-amber-500/15 text-amber-700 dark:text-amber-300"
                   }`}
                 >
-                  {initial.ready && initial.emailEnabled ? "Delivery Ready" : "Action Needed"}
+                  {canDeliverEmail
+                    ? "Delivery Ready"
+                    : platformPaused
+                      ? "Paused by Platform Admin"
+                      : !schoolEmailEnabled
+                        ? "Email Disabled"
+                        : "SMTP Setup Needed"}
                 </span>
                 {initial.hasSchoolLogo && (
                   <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-color)] bg-[var(--surface-2)] px-2.5 py-0.5 text-[10px] font-bold text-[var(--text-secondary)]">
@@ -163,16 +191,78 @@ function EmailHome() {
                 )}
               </div>
               <p className="mt-0.5">
-                Central email configuration, module templates, HTML editor, branding, bulk mailing, and live delivery monitoring.
+                Central email configuration, module controls, HTML editor, branding, bulk mailing, and live quota monitoring.
               </p>
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--text-secondary)]">
+                <span>
+                  <strong className="text-[var(--text-primary)]">Sender:</strong>{" "}
+                  {branding.senderName
+                    ? `${branding.senderName} (${initial.sender || "Unconfigured"})`
+                    : initial.sender || "Sender unconfigured"}
+                </span>
+                <span>
+                  <strong className="text-[var(--text-primary)]">Reply-To:</strong>{" "}
+                  {branding.replyTo || "Default sender address"}
+                </span>
+              </div>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
+            {/* Master Email Delivery Enable/Disable Switch */}
+            <div
+              className={`flex items-center gap-3 rounded-xl border px-3.5 py-2 transition ${
+                schoolEmailEnabled && !platformPaused
+                  ? "border-emerald-500/35 bg-emerald-500/10"
+                  : "border-rose-500/35 bg-rose-500/10"
+              }`}
+            >
+              <div className="min-w-0">
+                <span className="flex items-center gap-1.5 text-xs font-extrabold text-[var(--text-primary)]">
+                  <Power
+                    size={13}
+                    className={
+                      schoolEmailEnabled && !platformPaused ? "text-emerald-600 dark:text-emerald-400" : "text-rose-500"
+                    }
+                  />
+                  <span>{schoolEmailEnabled ? "Email Enabled" : "Email Disabled"}</span>
+                </span>
+                <span className="block text-[10px] font-medium text-[var(--text-secondary)]">
+                  {platformPaused
+                    ? "Locked by platform admin"
+                    : schoolEmailEnabled
+                      ? "All enabled modules can send"
+                      : "All outgoing email blocked"}
+                </span>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={schoolEmailEnabled}
+                aria-label="Enable or disable school email delivery"
+                disabled={platformPaused || studio.togglingKey === "global"}
+                onClick={() => studio.toggleGlobalEmail(!schoolEmailEnabled)}
+                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 ${
+                  platformPaused
+                    ? "cursor-not-allowed border-[var(--border-color)] bg-stone-400/40 opacity-60"
+                    : schoolEmailEnabled
+                      ? "cursor-pointer border-emerald-600 bg-emerald-500"
+                      : "cursor-pointer border-rose-500/60 bg-rose-500/80"
+                }`}
+              >
+                <span
+                  className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
+                    schoolEmailEnabled ? "translate-x-6" : "translate-x-1"
+                  }`}
+                />
+              </button>
+            </div>
+
             <button
               type="button"
+              disabled={!schoolEmailEnabled || platformPaused}
               onClick={() => handleTabChange("compose")}
-              className="mail-button"
+              className="mail-button disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Send size={14} className="text-orange-500" />
               <span>Compose Email</span>
@@ -188,42 +278,37 @@ function EmailHome() {
           </div>
         </div>
 
-        {/* Essential School Email Details Strip */}
-        <div className="grid gap-2.5 border-t border-[var(--border-color)] pt-3.5 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-xl border border-[var(--border-color)] bg-[var(--surface-2)]/50 px-3 py-2">
-            <span className="block text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-              Sender Identity
+        {(!schoolEmailEnabled || platformPaused) && (
+          <div
+            role="status"
+            className="flex flex-wrap items-center gap-2.5 rounded-xl border border-rose-500/35 bg-rose-500/10 px-3.5 py-2.5 text-xs font-semibold text-rose-700 dark:text-rose-300"
+          >
+            {platformPaused ? <ShieldOff size={16} className="shrink-0" /> : <AlertTriangle size={16} className="shrink-0" />}
+            <span>
+              {platformPaused
+                ? "Platform administration has paused outgoing email for this school. Contact your RGES administrator to re-enable email delivery."
+                : "School email delivery is disabled. No automated notifications, fee alerts, notices, verification OTPs, test sends, or bulk mailings will trigger in any case until Email is enabled."}
             </span>
-            <p className="truncate text-xs font-bold text-[var(--text-primary)]">
-              {branding.senderName
-                ? `${branding.senderName} (${initial.sender || "Unconfigured"})`
-                : initial.sender || "Sender unconfigured"}
-            </p>
           </div>
-          <div className="rounded-xl border border-[var(--border-color)] bg-[var(--surface-2)]/50 px-3 py-2">
-            <span className="block text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-              Reply-To Address
-            </span>
-            <p className="truncate text-xs font-bold text-[var(--text-primary)]">
-              {branding.replyTo || "Default sender address"}
-            </p>
-          </div>
-          <div className="rounded-xl border border-[var(--border-color)] bg-[var(--surface-2)]/50 px-3 py-2">
-            <span className="block text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-              Daily Quota (IST)
-            </span>
-            <p className="text-xs font-bold tabular-nums text-[var(--text-primary)]">
-              {Number(overviewStats?.school?.daily ?? usage.today ?? 0).toLocaleString("en-IN")} / {dailyLimitLabel}
-            </p>
-          </div>
-          <div className="rounded-xl border border-[var(--border-color)] bg-[var(--surface-2)]/50 px-3 py-2">
-            <span className="block text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-              Monthly Quota (IST)
-            </span>
-            <p className="text-xs font-bold tabular-nums text-[var(--text-primary)]">
-              {Number(overviewStats?.school?.monthly ?? usage.month ?? 0).toLocaleString("en-IN")} / {monthlyLimitLabel}
-            </p>
-          </div>
+        )}
+
+        {/* Live Quota Progress Bars (Admin-Configured Daily / Monthly / Overall Limits) */}
+        <div className="grid gap-3 border-t border-[var(--border-color)] pt-3.5 sm:grid-cols-3">
+          <EmailQuotaCard
+            label="Daily Quota (Today IST)"
+            used={dailyUsed}
+            limit={policy.dailyLimit}
+          />
+          <EmailQuotaCard
+            label="Monthly Quota (This Month IST)"
+            used={monthlyUsed}
+            limit={policy.monthlyLimit}
+          />
+          <EmailQuotaCard
+            label="Overall Quota (Lifetime Cap)"
+            used={overallUsed}
+            limit={policy.overallLimit}
+          />
         </div>
       </section>
 
@@ -312,9 +397,14 @@ function EmailHome() {
           <section className="mail-panel space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3>Configure by Email Module</h3>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3>Configure by Email Module</h3>
+                  <span className="rounded-full border border-[var(--border-color)] bg-[var(--surface-2)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--text-secondary)]">
+                    {enabledModulesCount}/{initial.types.length} modules active
+                  </span>
+                </div>
                 <p className="mail-muted">
-                  Click any module below to open its dedicated workspace with 10 layout templates, HTML editor, rules, composer, and module monitoring.
+                  Enable or disable email per module directly below, or open any module to customize its 10 templates, HTML editor, rules, and monitoring.
                 </p>
               </div>
               <div className="w-full sm:w-64">
@@ -362,37 +452,88 @@ function EmailHome() {
                 ).length;
                 const modSent = moduleStatsMap.get(item.id)?.accepted || 0;
                 const targetUrl = `${basePath}/${moduleSlugFor(item.id)}`;
+                const isModuleEnabled = !disabledModules.includes(item.id);
+                const isModuleToggling = studio.togglingKey === item.id;
+                const effectiveActive = schoolEmailEnabled && !platformPaused && isModuleEnabled;
 
                 return (
-                  <button
+                  <div
                     key={item.id}
-                    type="button"
-                    onClick={() => navigate(targetUrl)}
-                    className="group flex flex-col justify-between gap-3 rounded-2xl border border-[var(--border-color)] bg-[var(--surface-2)]/35 p-4 text-left transition hover:border-orange-500/60 hover:bg-orange-500/5 hover:shadow-sm"
+                    className={`group flex flex-col justify-between gap-3 rounded-2xl border p-4 transition ${
+                      isModuleEnabled
+                        ? "border-[var(--border-color)] bg-[var(--surface-2)]/35 hover:border-orange-500/60 hover:bg-orange-500/5 hover:shadow-sm"
+                        : "border-[var(--border-color)] bg-[var(--surface-2)]/15 opacity-80 hover:border-stone-400/50"
+                    }`}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-3">
-                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-orange-500/12 text-orange-600 dark:text-orange-400">
+                      <button
+                        type="button"
+                        onClick={() => navigate(targetUrl)}
+                        className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                      >
+                        <span
+                          className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${
+                            effectiveActive
+                              ? "bg-orange-500/12 text-orange-600 dark:text-orange-400"
+                              : "bg-stone-500/15 text-[var(--text-secondary)]"
+                          }`}
+                        >
                           <ModIcon size={18} />
                         </span>
-                        <div>
-                          <div className="text-sm font-extrabold text-[var(--text-primary)] group-hover:text-orange-600 dark:group-hover:text-orange-400">
+                        <div className="min-w-0">
+                          <div className="truncate text-sm font-extrabold text-[var(--text-primary)] group-hover:text-orange-600 dark:group-hover:text-orange-400">
                             {item.label}
                           </div>
-                          <div className="text-[11px] font-semibold text-[var(--text-secondary)]">
+                          <div className="truncate text-[11px] font-semibold text-[var(--text-secondary)]">
                             {modPreset.name} · {modLayout?.name || `Layout #${modLayoutId}`}
                           </div>
                         </div>
+                      </button>
+
+                      {/* Inline Module Enable/Disable Switch */}
+                      <div className="flex shrink-0 items-center gap-2 pt-0.5">
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                            !isModuleEnabled
+                              ? "bg-rose-500/15 text-rose-700 dark:text-rose-300"
+                              : !schoolEmailEnabled || platformPaused
+                                ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                                : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                          }`}
+                        >
+                          {!isModuleEnabled ? "Disabled" : !schoolEmailEnabled || platformPaused ? "Global Off" : "Enabled"}
+                        </span>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={isModuleEnabled}
+                          aria-label={`${isModuleEnabled ? "Disable" : "Enable"} ${item.label} emails`}
+                          disabled={isModuleToggling}
+                          onClick={() =>
+                            studio.toggleModuleEmail(item.id, !isModuleEnabled, item.label)
+                          }
+                          className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border transition focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 ${
+                            isModuleEnabled
+                              ? "border-emerald-600 bg-emerald-500"
+                              : "border-[var(--border-color)] bg-stone-400/50 dark:bg-stone-600"
+                          } ${isModuleToggling ? "opacity-60" : ""}`}
+                        >
+                          <span
+                            className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                              isModuleEnabled ? "translate-x-4" : "translate-x-0.5"
+                            }`}
+                          />
+                        </button>
                       </div>
-                      <ArrowRight
-                        size={16}
-                        className="mt-1 shrink-0 text-[var(--text-secondary)] transition group-hover:translate-x-0.5 group-hover:text-orange-500"
-                      />
                     </div>
 
-                    <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                    <button
+                      type="button"
+                      onClick={() => navigate(targetUrl)}
+                      className="text-left text-xs leading-relaxed text-[var(--text-secondary)]"
+                    >
                       {MODULE_DESCRIPTIONS[item.id]}
-                    </p>
+                    </button>
 
                     <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-color)] pt-2.5 text-[11px]">
                       <div className="flex items-center gap-1.5">
@@ -409,11 +550,16 @@ function EmailHome() {
                           </span>
                         )}
                       </div>
-                      <span className="font-mono font-bold text-[var(--text-primary)]">
-                        {modSent.toLocaleString("en-IN")} sent
-                      </span>
+                      <button
+                        type="button"
+                        onClick={() => navigate(targetUrl)}
+                        className="inline-flex items-center gap-1 font-mono font-bold text-[var(--text-primary)] hover:text-orange-500"
+                      >
+                        <span>{modSent.toLocaleString("en-IN")} sent</span>
+                        <ArrowRight size={13} />
+                      </button>
                     </div>
-                  </button>
+                  </div>
                 );
               })}
             </div>

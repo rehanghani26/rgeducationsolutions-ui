@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { Activity, ArrowLeft, CheckCircle2, Eye, RefreshCw, Send, Users } from "lucide-react";
 import api from "../../../../services/api.js";
@@ -81,11 +81,14 @@ function SchoolEmailComposer({
     .map((item) => ({ value: item.id, label: item.label }));
   const people = directory.map((p) => ({
     value: p.id,
-    label: `${p.name} Â· ${p.email} (${p.group})`,
+    label: `${p.name} · ${p.email} (${p.group})`,
   }));
+  const disabledModules = initial?.configuration?.disabledModules || [];
+  const isTypeDisabled = disabledModules.includes(type);
   const canReview =
     initial.ready &&
     initial.emailEnabled &&
+    !isTypeDisabled &&
     title.trim() &&
     message.trim() &&
     (group !== "selected" || ids.length > 0);
@@ -154,7 +157,7 @@ function SchoolEmailComposer({
             <div>
               <h3 className="text-sm font-extrabold">{job.title}</h3>
               <p className="text-xs text-[var(--text-secondary)]">
-                {isFinished ? "Campaign delivery completed" : "Sending batches via AWS SESâ€¦"}
+                {isFinished ? "Campaign delivery completed" : "Sending batches via AWS SES…"}
               </p>
             </div>
           </div>
@@ -190,7 +193,7 @@ function SchoolEmailComposer({
           {!isFinished && (
             <button className="mail-primary" disabled={busy} onClick={() => deliver(job)}>
               <RefreshCw size={14} className={busy ? "animate-spin" : ""} />
-              <span>{busy ? "Sendingâ€¦" : "Resume sending"}</span>
+              <span>{busy ? "Sending…" : "Resume sending"}</span>
             </button>
           )}
           <button
@@ -325,19 +328,23 @@ function SchoolEmailComposer({
         label="Message content"
         value={message}
         onChange={(e) => setMessage(e.target.value)}
-        placeholder="Write the full announcement or notice for recipientsâ€¦"
+        placeholder="Write the full announcement or notice for recipients…"
       />
 
-      {(!initial.ready || !initial.emailEnabled) && (
+      {(!initial.ready || !initial.emailEnabled || isTypeDisabled) && (
         <p className="rounded-xl border border-amber-500/35 bg-amber-500/10 px-3.5 py-2.5 text-xs font-semibold text-amber-700 dark:text-amber-300">
-          Enable school email alerts in Notification Settings and configure server SMTP credentials to send.
+          {!initial.emailEnabled
+            ? "School email delivery is disabled on Email Home. Enable Email before composing or sending."
+            : isTypeDisabled
+              ? "Email delivery is currently disabled for the selected template module. Enable it in Email Studio first."
+              : "Configure server SMTP credentials in Notification Settings before sending."}
         </p>
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button className="mail-primary" disabled={!canReview || busy} onClick={prepare}>
           <Eye size={15} />
-          <span>{busy ? "Preparing previewâ€¦" : "Review recipients & preview email"}</span>
+          <span>{busy ? "Preparing preview…" : "Review recipients & preview email"}</span>
         </button>
       </div>
 

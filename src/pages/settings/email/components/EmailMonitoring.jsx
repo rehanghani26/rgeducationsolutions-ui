@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import PropTypes from "prop-types";
 import {
   Activity,
@@ -6,8 +6,10 @@ import {
   Ban,
   Calendar,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   Clock,
   Filter,
   Layers,
@@ -32,6 +34,7 @@ import {
 import api from "../../../../services/api.js";
 import { Input, SelectInput } from "../../../../components/ui/FormControls.jsx";
 import { SpinnerLoader } from "../../../../components/ui/Loader.jsx";
+import EmailQuotaCard from "./EmailQuotaCard.jsx";
 
 const MONITORING_ENDPOINT = "/erp/settings/email/monitoring";
 
@@ -112,11 +115,11 @@ function formatNumber(val) {
 }
 
 function formatDate(date) {
-  if (!date) return "â€”";
+  if (!date) return "—";
   try {
     return istDateFormatter.format(new Date(date));
   } catch {
-    return "â€”";
+    return "—";
   }
 }
 
@@ -139,42 +142,6 @@ function initialsOf(name = "SY") {
     .join("");
 }
 
-function QuotaProgress({ label, used, limit }) {
-  const hasLimit = limit !== null && limit !== undefined;
-  const pct = hasLimit && limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0;
-  const isNear = hasLimit && limit > 0 && pct >= 85;
-  const isReached = hasLimit && used >= limit;
-
-  return (
-    <div className="space-y-1.5 rounded-xl border border-[var(--border-color)] bg-[var(--surface-2)]/60 p-3">
-      <div className="flex items-center justify-between text-xs">
-        <span className="font-bold text-[var(--text-primary)]">{label}</span>
-        <span className="font-mono font-bold tabular-nums text-[var(--text-secondary)]">
-          {formatNumber(used)} / {hasLimit ? formatNumber(limit) : "Unlimited"}
-        </span>
-      </div>
-      {hasLimit ? (
-        <div className="h-2 overflow-hidden rounded-full bg-[var(--border-color)]">
-          <div
-            className={`h-full rounded-full transition-all ${
-              isReached ? "bg-rose-500" : isNear ? "bg-amber-500" : "bg-gradient-to-r from-orange-500 to-amber-500"
-            }`}
-            style={{ width: `${Math.max(used > 0 ? 3 : 0, pct)}%` }}
-          />
-        </div>
-      ) : (
-        <div className="text-[11px] text-[var(--text-secondary)]">No platform cap configured for this period.</div>
-      )}
-    </div>
-  );
-}
-
-QuotaProgress.propTypes = {
-  label: PropTypes.string.isRequired,
-  used: PropTypes.number,
-  limit: PropTypes.number,
-};
-
 function TimelineMessageItem({ mail, isLast }) {
   const [isExpanded, setExpanded] = useState(false);
   const meta = STATUS_META[mail.status] || STATUS_META.unknown;
@@ -183,110 +150,123 @@ function TimelineMessageItem({ mail, isLast }) {
   const rejectedSet = new Set((mail.rejected || []).map((r) => String(r).toLowerCase()));
   const relative = formatRelative(mail.createdAt);
   const actorName = mail.actor?.name || "System Automation";
-  const actorRole = mail.actor?.role ? mail.actor.role.replaceAll("-", " ") : "system";
+  const actorRole = String(mail.actor?.role || "system").replaceAll("-", " ");
   const sourceBadge = SOURCE_BADGES[mail.source] || SOURCE_BADGES.automated;
+  const subjectText = mail.subject || mail.event || "Email notification";
+  const showDistinctEntity =
+    mail.entityLabel &&
+    !subjectText.toLowerCase().includes(String(mail.entityLabel).trim().toLowerCase());
 
   return (
-    <li className="relative flex gap-3.5 px-4 py-4 transition-colors hover:bg-[var(--surface-2)]/50 sm:px-5">
-      <div className="relative flex shrink-0 flex-col items-center">
-        <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full border ${meta.node}`}>
+    <li className="group relative flex gap-3.5 px-4 py-4 transition-colors hover:bg-[var(--surface-2)]/40 sm:px-5">
+      <div className="relative flex shrink-0 flex-col items-center pt-0.5">
+        <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full border shadow-2xs ${meta.node}`}>
           <StatusIcon size={16} aria-hidden="true" />
         </span>
         {!isLast && <span className="mt-2 w-px flex-1 bg-[var(--border-color)]" aria-hidden="true" />}
       </div>
 
-      <div className="min-w-0 flex-1 space-y-2.5">
+      <div className="min-w-0 flex-1 space-y-2.5 rounded-2xl border border-[var(--border-color)] bg-[var(--surface-1)] p-3.5 shadow-2xs transition group-hover:border-orange-500/35">
         <div className="flex flex-wrap items-start justify-between gap-2">
-          <div className="min-w-0 space-y-1">
+          <div className="min-w-0 space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
               <strong className="break-words text-sm font-extrabold text-[var(--text-primary)]">
-                {mail.subject || mail.event || "Email notification"}
+                {subjectText}
               </strong>
               <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold ${meta.badge}`}>
-                {meta.short} Â· {mail.acceptedCount ?? 0}/{mail.count ?? recipients.length}
+                {meta.short} · {mail.acceptedCount ?? 0}/{mail.count ?? recipients.length}
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+            <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--text-secondary)]">
               <span className={`inline-flex items-center rounded-md border px-2 py-0.5 font-bold ${sourceBadge}`}>
                 {mail.sourceLabel || mail.source || "Automated"}
               </span>
-              <span className="inline-flex items-center rounded-md border border-[var(--border-color)] bg-[var(--surface-2)] px-2 py-0.5 font-semibold text-[var(--text-primary)]">
-                Where: {mail.moduleLabel || mail.module || "General"}
+              <span className="font-semibold text-[var(--text-primary)]">
+                {mail.moduleLabel || mail.module || "General"}
               </span>
               {mail.templateName && (
-                <span className="inline-flex items-center rounded-md border border-[var(--border-color)] bg-[var(--surface-1)] px-2 py-0.5 font-medium text-[var(--text-secondary)]">
-                  Template: {mail.templateName}
-                </span>
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span>Template: {mail.templateName}</span>
+                </>
               )}
-              {mail.entityLabel && (
-                <span className="inline-flex items-center rounded-md border border-orange-500/20 bg-orange-500/10 px-2 py-0.5 font-semibold text-orange-700 dark:text-orange-300">
-                  {mail.entityLabel}
-                </span>
+              {showDistinctEntity && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="rounded-md bg-orange-500/10 px-1.5 py-0.5 font-semibold text-orange-700 dark:text-orange-300">
+                    {mail.entityLabel}
+                  </span>
+                </>
               )}
             </div>
           </div>
 
-          <div className="shrink-0 text-right">
+          <div className="flex shrink-0 flex-col items-end gap-0.5 text-right">
             <time
               dateTime={new Date(mail.createdAt).toISOString()}
-              className="block text-xs font-semibold tabular-nums text-[var(--text-secondary)]"
+              className="text-xs font-semibold tabular-nums text-[var(--text-secondary)]"
             >
-              {relative ? `${relative} Â· ` : ""}
+              {relative ? `${relative} · ` : ""}
               {formatDate(mail.createdAt)} IST
             </time>
             {mail.durationMs != null && (
-              <span className="text-[11px] tabular-nums text-[var(--text-secondary)]">
-                Processed in {mail.durationMs} ms
+              <span className="rounded-md bg-[var(--surface-2)] px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-[var(--text-secondary)]">
+                {mail.durationMs} ms
               </span>
             )}
           </div>
         </div>
 
         {mail.previewText && (
-          <p className="rounded-lg border-l-2 border-orange-500/50 bg-[var(--surface-2)]/70 px-3 py-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+          <p className="rounded-xl border border-[var(--border-color)] bg-[var(--surface-2)]/55 px-3 py-2 text-xs leading-relaxed text-[var(--text-secondary)]">
             {mail.previewText}
           </p>
         )}
 
         {mail.reason && (
-          <p className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-700 dark:text-rose-300">
-            Outcome note: {mail.reason}
+          <p className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-700 dark:text-rose-300">
+            {mail.reason}
           </p>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-xs">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-[var(--border-color)] bg-[var(--surface-2)] text-[10px] font-extrabold text-[var(--text-primary)]">
-              {initialsOf(actorName)}
-            </span>
-            <span className="font-bold text-[var(--text-primary)]">Who: {actorName}</span>
-            <span className="rounded-md border border-[var(--border-color)] bg-[var(--surface-2)] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-              {actorRole}
-            </span>
-            {mail.actor?.email && (
-              <span className="hidden text-[11px] text-[var(--text-secondary)] sm:inline">
-                ({mail.actor.email})
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-color)] pt-2.5 text-xs">
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-color)] bg-[var(--surface-2)]/70 py-0.5 pl-1 pr-2.5">
+              <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-orange-500/15 text-[10px] font-extrabold text-orange-600 dark:text-orange-400">
+                {initialsOf(actorName)}
               </span>
-            )}
-            <span className="text-[var(--text-secondary)]">â†’</span>
-            <span className="font-semibold text-[var(--text-primary)]">
-              To: {recipients[0] || "â€”"}
-              {recipients.length > 1 ? ` +${recipients.length - 1} more` : ""}
+              <span className="font-bold text-[var(--text-primary)]">{actorName}</span>
+              <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+                ({actorRole})
+              </span>
+            </div>
+
+            <span className="text-[var(--text-secondary)]" aria-hidden="true">→</span>
+
+            <span className="inline-flex max-w-full items-center gap-1 truncate rounded-full border border-[var(--border-color)] bg-[var(--surface-2)]/50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--text-primary)]">
+              <span className="font-sans text-[10px] font-bold uppercase text-[var(--text-secondary)]">To</span>
+              <span className="truncate">{recipients[0] || "—"}</span>
+              {recipients.length > 1 && (
+                <span className="rounded bg-orange-500/15 px-1 text-[10px] font-bold text-orange-600 dark:text-orange-300">
+                  +{recipients.length - 1}
+                </span>
+              )}
             </span>
           </div>
 
           <button
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
-            className="text-[11px] font-bold text-orange-600 hover:underline dark:text-orange-400"
+            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-color)] bg-[var(--surface-2)]/70 px-2.5 py-1 text-[11px] font-bold text-orange-600 transition hover:border-orange-500/45 hover:bg-orange-500/10 dark:text-orange-400"
           >
-            {isExpanded ? "Hide full details" : "Inspect full trace"}
+            <span>{isExpanded ? "Hide trace" : "Inspect trace"}</span>
+            {isExpanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
           </button>
         </div>
 
         {isExpanded && (
-          <div className="space-y-2.5 rounded-xl border border-[var(--border-color)] bg-[var(--surface-2)]/70 p-3 text-xs">
+          <div className="space-y-2.5 rounded-xl border border-[var(--border-color)] bg-[var(--surface-2)]/65 p-3 text-xs">
             <div>
               <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                 Recipients ({recipients.length})
@@ -454,7 +434,7 @@ function EmailMonitoring({ refreshToken = 0, moduleScope = "", moduleLabel = "",
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-sm font-extrabold">
-                  {moduleScope ? `${moduleLabel || moduleScope} â€” Email Monitoring` : "Overall School Email Monitoring"}
+                  {moduleScope ? `${moduleLabel || moduleScope} — Email Monitoring` : "Overall School Email Monitoring"}
                 </h3>
                 {moduleScope && (
                   <span className="rounded-full border border-orange-500/30 bg-orange-500/10 px-2 py-0.5 text-[10px] font-bold text-orange-600 dark:text-orange-300">
@@ -533,9 +513,10 @@ function EmailMonitoring({ refreshToken = 0, moduleScope = "", moduleLabel = "",
         </div>
 
         {school && (
-          <div className="grid gap-3 sm:grid-cols-2">
-            <QuotaProgress label="Daily Recipient Quota (Today IST)" used={school.daily ?? usage.today} limit={policy.dailyLimit} />
-            <QuotaProgress label="Monthly Recipient Quota (This Month IST)" used={school.monthly ?? usage.month} limit={policy.monthlyLimit} />
+          <div className="grid gap-3 sm:grid-cols-3">
+            <EmailQuotaCard label="Daily Recipient Quota (Today IST)" used={school.daily ?? usage.today} limit={policy.dailyLimit} />
+            <EmailQuotaCard label="Monthly Recipient Quota (This Month IST)" used={school.monthly ?? usage.month} limit={policy.monthlyLimit} />
+            <EmailQuotaCard label="Overall Quota (Lifetime Cap)" used={school.overall ?? usage.accepted} limit={policy.overallLimit} />
           </div>
         )}
       </section>
@@ -739,7 +720,7 @@ function EmailMonitoring({ refreshToken = 0, moduleScope = "", moduleLabel = "",
                 label="Search recipient, subject, sender or ID"
                 value={draftSearch}
                 onChange={(e) => setDraftSearch(e.target.value)}
-                placeholder="Search email, subject, actorâ€¦"
+                placeholder="Search email, subject, actor…"
                 icon={<Search size={14} />}
               />
             </div>
@@ -797,7 +778,7 @@ function EmailMonitoring({ refreshToken = 0, moduleScope = "", moduleLabel = "",
 
         {isLoading && !data ? (
           <div className="flex items-center justify-center gap-2 p-10 text-xs text-[var(--text-secondary)]">
-            <SpinnerLoader size="sm" text="Loading email timelineâ€¦" />
+            <SpinnerLoader size="sm" text="Loading email timeline…" />
           </div>
         ) : messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-2 p-10 text-center">
@@ -816,7 +797,7 @@ function EmailMonitoring({ refreshToken = 0, moduleScope = "", moduleLabel = "",
           </div>
         ) : (
           <>
-            <ol className="divide-y divide-[var(--border-color)]">
+            <ol className="space-y-1 p-2 sm:p-3">
               {messages.map((mail, idx) => (
                 <TimelineMessageItem
                   key={mail._id || `${mail.createdAt}-${idx}`}

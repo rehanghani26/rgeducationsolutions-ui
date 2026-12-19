@@ -159,6 +159,7 @@ export function serializeEmailConfig(cfg) {
     version: cfg?.version ?? 0,
     template: cfg?.template || {},
     disabledEvents: [...(cfg?.disabledEvents || [])].sort(),
+    disabledModules: [...(cfg?.disabledModules || [])].sort(),
     byType: cfg?.byType || {},
     branding: { ...DEFAULT_BRANDING, ...(cfg?.branding || {}) },
   });
