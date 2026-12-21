@@ -2,7 +2,7 @@ import React from "react";
 import { Zap, Radio } from "lucide-react";
 
 export default function AIProviderStatus({
-  providerName = "NVIDIA AI",
+  providerName = "RGES AI",
   variant = "badge", // "badge" | "footer"
 }) {
   if (variant === "badge") {

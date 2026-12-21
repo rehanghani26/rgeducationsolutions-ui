@@ -546,17 +546,23 @@ const DataTable = ({
               <span>
                 Showing{" "}
                 <strong className="text-slate-800 dark:text-slate-200">
-                  {totalCount === 0
-                    ? 0
-                    : (effectivePage - 1) * effectiveLimit + 1}
+                  {(() => {
+                    const effectiveTotal = totalCount > 0 ? totalCount : displayData.length;
+                    return effectiveTotal === 0
+                      ? 0
+                      : (effectivePage - 1) * effectiveLimit + 1;
+                  })()}
                 </strong>{" "}
                 to{" "}
                 <strong className="text-slate-800 dark:text-slate-200">
-                  {Math.min(effectivePage * effectiveLimit, totalCount)}
+                  {Math.min(
+                    effectivePage * effectiveLimit,
+                    totalCount > 0 ? totalCount : displayData.length
+                  )}
                 </strong>{" "}
                 of{" "}
                 <strong className="text-slate-800 dark:text-slate-200">
-                  {totalCount}
+                  {totalCount > 0 ? totalCount : displayData.length}
                 </strong>{" "}
                 entries
               </span>

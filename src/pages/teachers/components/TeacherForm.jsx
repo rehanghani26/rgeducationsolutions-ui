@@ -19,10 +19,15 @@ const steps = [
   { id: 'review', name: 'Review', title: 'Review teacher profile', icon: FileCheck },
 ];
 
-function TeacherFileField({ kind, file, record, error, onChoose, uploading }) {
+function TeacherFileField({ kind, file, record, form, error, onChoose, uploading }) {
   const photo = kind === 'photo';
   const label = photo ? 'Profile photo' : 'Aadhaar PDF';
   const existing = photo ? record?.photoName : record?.aadhaarFileName;
+  const previewTeacher = record || {
+    firstName: form?.firstName,
+    lastName: form?.lastName,
+    name: [form?.firstName, form?.lastName].filter(Boolean).join(' ').trim(),
+  };
   const handleInputChange = (event) => {
     if (event.target.files[0]) onChoose(kind, event.target.files[0]);
     event.target.value = '';
@@ -30,7 +35,7 @@ function TeacherFileField({ kind, file, record, error, onChoose, uploading }) {
 
   return <div className="teacher-file-card">
     <label htmlFor={'teacher-' + kind}><strong>{label}</strong></label>
-    {photo && <TeacherAvatar teacher={record} file={file} />}
+    {photo && <TeacherAvatar teacher={previewTeacher} file={file} />}
     <input id={'teacher-' + kind} type="file" accept={photo ? 'image/jpeg,image/png,image/webp' : 'application/pdf,.pdf'}
       onChange={handleInputChange} disabled={uploading} />
     <p className="teacher-note">{photo ? 'JPG, PNG, or WebP. Up to 1 MB.' : 'PDF. Up to 1 MB.'}</p>
@@ -112,7 +117,10 @@ export default function TeacherForm({ form, onChange, files, onFilesChange, reco
     patch({ password, confirmPassword: password });
   };
 
-  const handleConfirmChange = async () => { await onSave(); setConfirm(false); };
+  const handleConfirmChange = async () => {
+    setConfirm(false);
+    await onSave();
+  };
 
   return <div className="teacher-form">
     <nav className="teacher-nav teacher-steps" aria-label="Teacher registration steps">
@@ -159,8 +167,8 @@ export default function TeacherForm({ form, onChange, files, onFilesChange, reco
         </>}
         {step.id === 'documents' && <>
           <div className="teacher-fields teacher-documents">
-            <TeacherFileField kind="photo" file={files.photo} record={record} error={fileErrors.photo} onChoose={chooseFile} uploading={uploading.photo} />
-            <TeacherFileField kind="aadhaar" file={files.aadhaar} record={record} error={fileErrors.aadhaar} onChoose={chooseFile} uploading={uploading.aadhaar} />
+            <TeacherFileField kind="photo" file={files.photo} record={record} form={form} error={fileErrors.photo} onChoose={chooseFile} uploading={uploading.photo} />
+            <TeacherFileField kind="aadhaar" file={files.aadhaar} record={record} form={form} error={fileErrors.aadhaar} onChoose={chooseFile} uploading={uploading.aadhaar} />
           </div>
           <div className="teacher-fields">
             <Input label="Aadhaar number" inputMode="numeric" hint="Optional, 12 digits." {...field('aadhaarNumber')} />
@@ -188,7 +196,9 @@ export default function TeacherForm({ form, onChange, files, onFilesChange, reco
           ['Name', [form.firstName, form.lastName].join(' ')], ['Login email', form.email], ['Phone', form.phone],
           ['Designation', form.designation], ['Department', form.department || '—'], ['Employment type', form.employmentType || '—'],
           ['Qualification', form.qualification || '—'], ['Specialization', form.specialization || '—'],
-          ['Joining date', form.joiningDate || '—'], ['Faculty role', TEACHER_ROLE_OPTIONS.find(({ value }) => value === form.role)?.label],
+          ['Joining date', form.joiningDate || '—'],
+          ['Monthly salary', form.salary !== '' && form.salary != null ? `₹${Number(form.salary).toLocaleString('en-IN')}` : '—'],
+          ['Faculty role', TEACHER_ROLE_OPTIONS.find(({ value }) => value === form.role)?.label],
           ['Profile photo', files.photo?.name || record?.photoName || '—'], ['Aadhaar PDF', files.aadhaar?.name || record?.aadhaarFileName || '—'],
           ['Aadhaar number', form.aadhaarNumber ? 'Ending in ' + form.aadhaarNumber.replace(/[\s-]/g, '').slice(-4) : '—'],
         ]} />}

@@ -12,7 +12,7 @@ export default function AIHeader({
   onToggleVoiceMode,
   isListening = false,
   isSpeaking = false,
-  providerName = "NVIDIA AI",
+  providerName = "RGES AI",
 }) {
   const navigate = useNavigate();
 

@@ -384,7 +384,6 @@
 }
 
 .dashboard-header-identity {
-  position: relative;
   display: flex;
   align-items: center;
 }

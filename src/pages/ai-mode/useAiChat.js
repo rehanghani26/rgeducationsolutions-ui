@@ -9,15 +9,27 @@ const DEFAULT_SESSION = {
   createdAt: Date.now(),
 };
 
+const createFreshSession = () => ({
+  id: `session-${Date.now()}`,
+  title: "New Conversation",
+  messages: [],
+  createdAt: Date.now(),
+});
+
 export function useAiChat({ onAiResponse, scope } = {}) {
   const storageKey = scope && STORAGE_KEY_SESSIONS + ':' + scope;
-  /* ── Sessions State ── */
+  /* ── Sessions State (always open a fresh chat on entering AI Mode while keeping history) ── */
   const [sessions, setSessions] = useState(() => {
+    const fresh = createFreshSession();
     try {
       const saved = storageKey && localStorage.getItem(storageKey);
-      return saved ? JSON.parse(saved) : [{ ...DEFAULT_SESSION }];
+      const parsed = saved ? JSON.parse(saved) : [];
+      const history = Array.isArray(parsed)
+        ? parsed.filter((s) => Array.isArray(s?.messages) && s.messages.length > 0)
+        : [];
+      return [fresh, ...history];
     } catch {
-      return [{ ...DEFAULT_SESSION }];
+      return [fresh];
     }
   });
 
@@ -29,7 +41,7 @@ export function useAiChat({ onAiResponse, scope } = {}) {
   const [inputPrompt, setInputPrompt] = useState("");
   const [isLoading, setLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [providerName, setProviderName] = useState("NVIDIA AI");
+  const [providerName, setProviderName] = useState("RGES AI");
 
   /* ── Refs ── */
   const messagesEndRef = useRef(null);
@@ -45,17 +57,17 @@ export function useAiChat({ onAiResponse, scope } = {}) {
       )
     : sessions;
 
-  /* ── Check AI Health & Provider Name ── */
+  /* ── Check AI Health & Branding ── */
   useEffect(() => {
     let isMounted = true;
     fetchAiHealth()
-      .then((res) => {
-        if (isMounted && res?.provider) {
-          setProviderName(`${res.provider} AI`);
+      .then(() => {
+        if (isMounted) {
+          setProviderName("RGES AI");
         }
       })
       .catch(() => {
-        // Keep fallback "NVIDIA AI"
+        // Keep fallback "RGES AI"
       });
     return () => {
       isMounted = false;

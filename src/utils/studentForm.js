@@ -192,10 +192,20 @@ export function validateStudentStep(step, form, editing) {
   const email = (name, label) => {
     if (!missing(name) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form[name].trim())) errors[name] = `Enter a valid ${label}.`;
   };
+  const phone = (name, label) => {
+    const raw = String(form[name] ?? '').trim();
+    if (!raw) return;
+    const digits = raw.replace(/\D/g, '');
+    if (!/^[+\d\s\-()]+$/.test(raw) || digits.length < 10 || digits.length > 15) {
+      errors[name] = `Enter a valid ${label} (10–15 digits).`;
+    }
+  };
 
   if (step === 'profile') {
     require('firstName', 'First name');
     if (form.dob && form.dob > today()) errors.dob = 'Date of birth must be today or earlier.';
+    phone('contactNumber', 'phone number');
+    phone('alternatePhone', 'alternate phone number');
   }
   if (step === 'enrollment' && !editing) {
     require('admissionDate', 'Admission date');
@@ -203,6 +213,8 @@ export function validateStudentStep(step, form, editing) {
   if (step === 'family') {
     require('parentName', 'Parent or guardian name');
     require('parentContact', 'Parent or guardian phone');
+    phone('parentContact', 'phone number');
+    phone('motherContact', "mother's phone number");
     email('parentEmail', 'guardian email address');
   }
   if (step === 'documents') {

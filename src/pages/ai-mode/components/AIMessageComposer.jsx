@@ -45,9 +45,7 @@ export default function AIMessageComposer({
     <div className="flex-shrink-0 border-t border-white/[0.08] bg-[#121214]/95 px-3.5 pb-4 pt-2.5 backdrop-blur-xl sm:px-6 z-20">
       <div className="max-w-4xl mx-auto space-y-2.5">
         {/* Quick Actions Chips for All ERP Modules (shown during active conversation) */}
-        {!hideQuickActions && (
-          <AIQuickActions onSelectAction={onSendMessage} />
-        )}
+        {!hideQuickActions && <AIQuickActions onSelectAction={onSendMessage} />}
 
         {/* Live Voice Status Pill when active */}
         <AnimatePresence>
@@ -63,7 +61,9 @@ export default function AIMessageComposer({
                 {isSpeaking ? (
                   <>
                     <Volume2 className="h-3.5 w-3.5 flex-shrink-0 text-emerald-400 animate-pulse" />
-                    <span className="truncate font-medium">Reading ERP response in voice...</span>
+                    <span className="truncate font-medium">
+                      Reading ERP response in voice...
+                    </span>
                   </>
                 ) : (
                   <>
@@ -109,7 +109,7 @@ export default function AIMessageComposer({
             placeholder={
               isListening
                 ? "Listening... Speak your ERP inquiry or command now..."
-                : "Ask anything or command an ERP action across any module (e.g. 'Show Class 10 attendance', 'Show pending fees', 'List teachers')..."
+                : " Ask anythings ...."
             }
             rows={1}
             disabled={loading}
@@ -127,15 +127,15 @@ export default function AIMessageComposer({
                 isListening
                   ? "bg-rose-500 text-white shadow-lg shadow-rose-500/40 hover:bg-rose-600"
                   : isVoiceMode
-                  ? "bg-[#FF7900]/20 text-[#FFA000] border border-[#FF7900]/40 hover:bg-[#FF7900]/30"
-                  : "border border-white/[0.08] bg-[#141416] text-[#A1A1AA] hover:text-white hover:border-[#FF7900]/40"
+                    ? "bg-[#FF7900]/20 text-[#FFA000] border border-[#FF7900]/40 hover:bg-[#FF7900]/30"
+                    : "border border-white/[0.08] bg-[#141416] text-[#A1A1AA] hover:text-white hover:border-[#FF7900]/40"
               }`}
               title={
                 isListening
                   ? "Stop listening"
                   : isVoiceMode
-                  ? "Voice mode active (Click to mute)"
-                  : "Speak query (Speech-to-text)"
+                    ? "Voice mode active (Click to mute)"
+                    : "Speak query (Speech-to-text)"
               }
             >
               {isListening ? (
@@ -171,7 +171,15 @@ export default function AIMessageComposer({
         </div>
 
         <p className="text-[11px] text-center text-[#71717A]">
-          Press <kbd className="px-1.5 py-0.5 rounded bg-white/[0.06] border border-white/[0.08] text-[10px] font-mono text-[#A1A1AA]">Enter</kbd> to send, <kbd className="px-1.5 py-0.5 rounded bg-white/[0.06] border border-white/[0.08] text-[10px] font-mono text-[#A1A1AA]">Shift+Enter</kbd> for new line. Controls all school ERP modules.
+          Press{" "}
+          <kbd className="px-1.5 py-0.5 rounded bg-white/[0.06] border border-white/[0.08] text-[10px] font-mono text-[#A1A1AA]">
+            Enter
+          </kbd>{" "}
+          to send,{" "}
+          <kbd className="px-1.5 py-0.5 rounded bg-white/[0.06] border border-white/[0.08] text-[10px] font-mono text-[#A1A1AA]">
+            Shift+Enter
+          </kbd>{" "}
+          for new line. Controls all school ERP modules.
         </p>
       </div>
     </div>

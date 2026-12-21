@@ -184,6 +184,22 @@ function refreshAccessToken() {
         await normalizeApiError(error);
         clearStoredAuth();
 
+        const msg = String(
+          error?.response?.data?.message || error?.message || ""
+        ).toLowerCase();
+        const isMissingRefreshToken =
+          error?.response?.status === 401 &&
+          (msg.includes("refresh token missing") ||
+            msg.includes("no refresh token") ||
+            msg.includes("missing refresh"));
+
+        if (isMissingRefreshToken) {
+          if (!window.location.pathname.includes("/login")) {
+            window.location.replace("/login");
+          }
+          throw error;
+        }
+
         if (window.location.pathname.includes("/login")) {
           notifyApiError(error);
         } else {

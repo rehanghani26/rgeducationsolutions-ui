@@ -107,7 +107,7 @@ export default function AIRightPanel({
   isOpen,
   onClose,
   onAskAiPrompt,
-  providerName = "NVIDIA AI",
+  providerName = "RGES AI",
   userRole = "Administrator",
   userName = "User",
   messageCount = 0,
@@ -236,15 +236,15 @@ export default function AIRightPanel({
                           {providerName}
                         </div>
                         <div className="text-[10px] text-[#A1A1AA] truncate">
-                          Llama 3.3 70B &middot; Function Calling
+                          School Intelligence &middot; Smart Assistant
                         </div>
                       </div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-2 text-[10.5px]">
                       <div className="rounded-lg bg-[#141416] p-2 border border-white/[0.04]">
-                        <span className="text-[#71717A] block">Failover Engine</span>
-                        <span className="text-[#D4D4D8] font-semibold truncate block">Gemini 2.0 Flash</span>
+                        <span className="text-[#71717A] block">Reliability</span>
+                        <span className="text-[#D4D4D8] font-semibold truncate block">Auto Failover</span>
                       </div>
                       <div className="rounded-lg bg-[#141416] p-2 border border-white/[0.04]">
                         <span className="text-[#71717A] block">Tool Execution</span>

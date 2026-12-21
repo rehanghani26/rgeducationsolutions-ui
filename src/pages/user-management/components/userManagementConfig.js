@@ -280,9 +280,7 @@ export const isTeachingStaff = (user) => {
   const role = normalizeStaffRole(user?.role);
   return (
     Boolean(user?.isClassTeacher) ||
-    ['teacher', 'class-teacher', 'principal', 'head-teacher', 'hod', 'coordinator'].includes(
-      role
-    )
+    ['teacher', 'class-teacher', 'head-teacher', 'hod'].includes(role)
   );
 };
 

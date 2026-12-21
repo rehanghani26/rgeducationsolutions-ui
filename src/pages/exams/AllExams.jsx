@@ -279,7 +279,15 @@ const AllExams = () => {
           _id: `ex-${Date.now()}`,
         };
         // Optimistically put newly created exam at the top of the table!
-        setExams((prev) => [createdExam, ...prev.filter((e) => (e._id || e.id) !== (createdExam._id || createdExam.id))]);
+        setExams((prev) => {
+          const next = [createdExam, ...prev.filter((e) => (e._id || e.id) !== (createdExam._id || createdExam.id))];
+          setPagination((p) => ({
+            ...p,
+            total: Math.max(Number(p.total) || 0, next.length),
+            pages: Math.max(Number(p.pages) || 1, Math.ceil(next.length / 20) || 1),
+          }));
+          return next;
+        });
         setShowCreate(false);
         setForm(blankExam);
         setTeacherSearch('');

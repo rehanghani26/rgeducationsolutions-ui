@@ -129,7 +129,7 @@ export default function AISidebar({
   onRenameSession,
   searchQuery = "",
   onSearchChange,
-  providerName = "NVIDIA AI",
+  providerName = "RGES AI",
   onAskAiPrompt,
   userRole = "Administrator",
   userName = "User",
@@ -478,7 +478,7 @@ export default function AISidebar({
                         {providerName}
                       </div>
                       <div className="text-[9.5px] text-[#A1A1AA] truncate">
-                        Llama 3.3 70B &bull; Native Function Call
+                        RGES AI &bull; School Intelligence
                       </div>
                     </div>
                   </div>

@@ -604,6 +604,25 @@ const Settings = () => {
         }
       }
 
+      if (pathname.includes("/academic")) {
+        const passVal = settings.defaultPassingPercentage;
+        if (passVal !== "" && passVal !== null && passVal !== undefined) {
+          const num = Number(passVal);
+          if (!Number.isFinite(num) || num < 0 || num > 100) {
+            toast.error("Default Passing Percentage must be between 0% and 100%.");
+            return false;
+          }
+        }
+        const gpaVal = settings.gradePointScale;
+        if (gpaVal !== "" && gpaVal !== null && gpaVal !== undefined) {
+          const num = Number(gpaVal);
+          if (!Number.isFinite(num) || num < 1 || num > 10) {
+            toast.error("Grade Point Scale (GPA) must be between 1 and 10.");
+            return false;
+          }
+        }
+      }
+
       setSaving(true);
       try {
         const {

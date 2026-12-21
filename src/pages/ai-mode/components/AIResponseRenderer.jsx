@@ -84,12 +84,15 @@ export default function AIResponseRenderer({
     const cleanError = (content || "")
       .replace(/^⚠️\s*\*\*Unable to reach AI Provider\*\*\s*/i, "")
       .replace(/^AI Assistant Notice:\s*/i, "")
+      .replace(/AI service temporarily unavailable\s*\([^)]*\)/gi, "RGES AI is temporarily unavailable. Please try again in a moment.")
+      .replace(/\b(NVIDIA|Groq|Gemini|Nemotron|Llama|OpenAI)(\s*NIM|\s*AI)?\b/gi, "RGES AI")
+      .replace(/\b[A-Z0-9_]*API_KEY\b/g, "RGES AI configuration")
       .replace(/Please update the API key in the server \.env file\./i, "Please try again shortly.")
       .trim();
 
     return (
       <div className="text-[13px] leading-relaxed text-[#D4D4D8]">
-        {cleanError || "I am currently unable to complete that request right now. Please try again in a moment."}
+        {cleanError || "RGES AI is currently unable to complete that request right now. Please try again in a moment."}
       </div>
     );
   }

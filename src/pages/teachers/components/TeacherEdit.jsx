@@ -64,7 +64,13 @@ function TeacherProfileEditor({ teacherId, initialStep }) {
       const { data } = teacherId ? await updateTeacher(teacherId, profile, files) : await createTeacher(profile, files);
       const id = data.teacher?._id || data.teacher?.id || teacherId;
       if (!data.success || !id) throw new Error(data.message || 'Teacher profile could not be saved.');
-      if (!teacherId && data.accountCreated) setLogin({ ...data.accountCreated, id });
+      if (!teacherId && data.accountCreated) {
+        const displayName =
+          data.accountCreated.name ||
+          data.teacher?.name ||
+          [form.firstName, form.lastName].filter(Boolean).join(' ').trim();
+        setLogin({ ...data.accountCreated, name: displayName, id });
+      }
       else navigate(ROUTES.TEACHERS.detail(id));
     } catch (error) {
       setSaveError(error);

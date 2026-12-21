@@ -27,7 +27,7 @@ import { useConfirmation } from '../../hooks/useConfirmation.jsx';
 const initialCreateForm = {
   className: '',
   sectionName: SECTION_OPTIONS[0].name,
-  room: 'Room 101',
+  room: '',
   capacity: 40,
   classTeacherId: '',
 };
@@ -465,7 +465,21 @@ const AllClasses = () => {
                         </h4>
                       </div>
                       <p className="text-[11px] font-mono text-slate-400 font-semibold">
-                        Code: {cls.classCode || 'N/A'}-{cls.sectionCode || 'A'} · {cls.sessionName}
+                        Code: {(() => {
+                          const rawClass = String(cls.classCode || cls.className || '').trim();
+                          const classCode = rawClass
+                            ? rawClass
+                                .replace(/^CLASS_/i, 'C')
+                                .replace(/^NURSERY$/i, 'NUR')
+                                .replace(/^PRE_NURSERY$/i, 'PNUR')
+                                .toUpperCase()
+                            : 'N/A';
+                          const rawSection = String(cls.sectionCode || cls.sectionName || '').trim();
+                          const sectionCode = rawSection
+                            ? rawSection.replace(/^SECTION_/i, '').toUpperCase()
+                            : 'A';
+                          return `${classCode}-${sectionCode}`;
+                        })()} · {cls.sessionName}
                       </p>
                     </div>
 

@@ -40,6 +40,13 @@ export function teacherDraftFromRecord(teacher, defaults = blankTeacherForm) {
 }
 
 const trim = (value) => String(value ?? '').trim();
+const isValidPhone = (value) => {
+  const raw = trim(value);
+  if (!raw) return true;
+  if (!/^[+\d\s\-()]+$/.test(raw)) return false;
+  const digits = raw.replace(/\D/g, '');
+  return digits.length >= 10 && digits.length <= 15;
+};
 
 export function payloadFromForm(form, editing = false) {
   const profile = Object.fromEntries(Object.keys(blankTeacherForm)
@@ -62,6 +69,9 @@ export function validateTeacherStep(step, form, editing) {
     require('firstName', 'a first name');
     require('lastName', 'a last name');
     require('phone', 'a phone number');
+    if (trim(form.phone) && !isValidPhone(form.phone)) errors.phone = 'Enter a valid phone number (10–15 digits).';
+    if (trim(form.alternatePhone) && !isValidPhone(form.alternatePhone)) errors.alternatePhone = 'Enter a valid alternate phone number (10–15 digits).';
+    if (trim(form.emergencyContactPhone) && !isValidPhone(form.emergencyContactPhone)) errors.emergencyContactPhone = 'Enter a valid emergency phone number (10–15 digits).';
     require('email', 'a login email');
     if (trim(form.email) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trim(form.email))) errors.email = 'Enter a valid email address.';
   }

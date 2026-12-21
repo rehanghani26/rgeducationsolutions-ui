@@ -379,6 +379,7 @@ const AllStudents = () => {
   const [selectedClass, setSelectedClass] = useState("");
   const [selectedSection, setSelectedSection] = useState("");
   const [students, setStudents] = useState([]);
+  const [studentStats, setStudentStats] = useState(null);
   const [pagination, setPagination] = useState({
     total: 0,
     page: 1,
@@ -465,13 +466,17 @@ const AllStudents = () => {
       if (res?.students) {
         setStudents(res.students);
         if (res.pagination) setPagination(res.pagination);
+        setStudentStats(res.stats || res.data?.stats || null);
       } else if (res?.data?.students) {
         setStudents(res.data.students);
         if (res.data.pagination) setPagination(res.data.pagination);
+        setStudentStats(res.data.stats || null);
       } else if (Array.isArray(res)) {
         setStudents(res);
+        setStudentStats(null);
       } else {
         setStudents([]);
+        setStudentStats(null);
       }
     } catch (err) {
       console.error("fetchStudents error:", err);
@@ -909,6 +914,7 @@ const AllStudents = () => {
               {isLoading && !students.length ? (
                 <Loader variant="skeleton" className="h-6 w-14 mt-1" accent />
               ) : (
+                studentStats?.active ??
                 students.filter((s) => (s.status || "active") === "active")
                   .length
               )}
@@ -929,6 +935,7 @@ const AllStudents = () => {
               {isLoading && !students.length ? (
                 <Loader variant="skeleton" className="h-6 w-14 mt-1" accent />
               ) : (
+                studentStats?.aadhaarVerified ??
                 students.filter((s) => Boolean(s.aadhaarNumber)).length
               )}
             </p>
@@ -948,6 +955,7 @@ const AllStudents = () => {
               {isLoading && !students.length ? (
                 <Loader variant="skeleton" className="h-6 w-14 mt-1" accent />
               ) : (
+                studentStats?.passout ??
                 students.filter((s) =>
                   (s.status || "").toLowerCase().includes("passout")
                 ).length
