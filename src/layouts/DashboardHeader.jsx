@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
-  Bell, BellRing, CalendarCheck, CalendarDays, CheckCheck, ChevronDown, LogOut, Maximize2,
+  Bell, BellRing, Cake, CalendarCheck, CalendarDays, CheckCheck, ChevronDown, LogOut, Maximize2,
   Megaphone, Menu, Minimize2, Palmtree, Settings, ShieldCheck, Sparkles, User,
 } from 'lucide-react';
 import { useNotifications } from '../context/NotificationContext.jsx';
@@ -79,7 +79,9 @@ function HeaderNotifications({ onClose, motionProps }) {
               ? Palmtree
               : module === 'security'
                 ? ShieldCheck
-                : Bell,
+                : module === 'birthday'
+                  ? Cake
+                  : Bell,
       time: isValidDate(date) ? formatDateTime(date) : '',
     };
   });

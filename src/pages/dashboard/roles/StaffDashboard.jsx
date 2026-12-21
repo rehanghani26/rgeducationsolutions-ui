@@ -23,6 +23,7 @@ import { getUserFromStorage } from "../../../config/access.jsx";
 import { formatCurrency } from "../../../utils";
 import { Skeleton } from "../../../components/ui/Loader.jsx";
 import LatestNoticesWidget from "../../../components/notices/LatestNoticesWidget.jsx";
+import BirthdaysWidget from "../components/BirthdaysWidget.jsx";
 
 const StaffDashboard = () => {
   const navigate = useNavigate();
@@ -303,6 +304,7 @@ const StaffDashboard = () => {
       </div>
 
       <LatestNoticesWidget title="Staff Notice Board" limit={4} />
+      <BirthdaysWidget title="Campus Birthdays" />
     </div>
   );
 };

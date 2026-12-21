@@ -26,6 +26,7 @@ import {
   monthLabel,
 } from '../components/DashboardOverview.jsx';
 import { attendanceSeries } from '../components/InsightCharts.jsx';
+import BirthdaysWidget from '../components/BirthdaysWidget.jsx';
 
 const compactCurrency = new Intl.NumberFormat('en-IN', {
   style: 'currency',
@@ -253,6 +254,8 @@ export default function HomeTab() {
           </OverviewPanel>
         )}
       </div>
+
+      <BirthdaysWidget title="Campus Birthdays" />
     </div>
   );
 }

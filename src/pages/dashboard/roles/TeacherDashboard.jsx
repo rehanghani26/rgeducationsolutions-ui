@@ -4,6 +4,7 @@ import { useSelector } from "react-redux";
 import { BookOpen, Users, CalendarCheck, FileText, Clock } from "lucide-react";
 import StatCard from "../components/StatCard.jsx";
 import SectionCard from "../components/SectionCard.jsx";
+import BirthdaysWidget from "../components/BirthdaysWidget.jsx";
 import api from "../../../services/api.js";
 import { getUserFromStorage } from "../../../config/access.jsx";
 import { DAY_NAMES_LOWER } from "../../../constants";
@@ -182,6 +183,8 @@ const TeacherDashboard = () => {
           </SectionCard>
         </div>
       </div>
+
+      <BirthdaysWidget title="Campus Birthdays" />
     </div>
   );
 };

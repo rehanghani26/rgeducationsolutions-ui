@@ -84,6 +84,7 @@ const STATUS_META = {
 };
 
 const SOURCE_BADGES = {
+  direct: "bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/20",
   automated: "bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/20",
   mailing: "bg-orange-500/10 text-orange-700 dark:text-orange-300 border-orange-500/20",
   verification: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20",
@@ -97,6 +98,7 @@ const STATUS_OPTIONS = [
 
 const SOURCE_OPTIONS = [
   { value: "", label: "All sources" },
+  { value: "direct", label: "Direct Email" },
   { value: "automated", label: "Automated Trigger" },
   { value: "mailing", label: "Bulk Composer" },
   { value: "verification", label: "Verification OTP" },

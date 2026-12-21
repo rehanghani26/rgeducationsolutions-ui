@@ -5,6 +5,7 @@ import {
   Bell,
   BellOff,
   BellRing,
+  Cake,
   CalendarCheck,
   Check,
   CheckCheck,
@@ -31,6 +32,7 @@ const MODULE_TABS = [
   { key: 'security', label: 'Security' },
   { key: 'academic', label: 'Academic' },
   { key: 'finance', label: 'Finance' },
+  { key: 'birthday', label: 'Birthdays' },
   { key: 'general', label: 'General' },
 ];
 
@@ -301,7 +303,9 @@ export default function NotificationsManagement() {
                     ? Palmtree
                     : mod === 'security'
                       ? ShieldCheck
-                      : Bell;
+                      : mod === 'birthday'
+                        ? Cake
+                        : Bell;
             const formattedDate = formatDate(item.date || item.createdAt);
 
             return (

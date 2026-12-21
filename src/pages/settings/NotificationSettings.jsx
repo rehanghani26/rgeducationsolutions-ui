@@ -4,6 +4,7 @@ import { toast } from "react-toastify";
 import {
   Bell,
   BellRing,
+  Cake,
   CalendarCheck,
   CheckCircle2,
   Mail,
@@ -157,6 +158,13 @@ export default function NotificationSettings({
     onDirectReset: true,
     onOwnChange: true,
     ...(moduleSettings.security || {}),
+  };
+  const birthdayCfg = {
+    enabled: true,
+    inApp: true,
+    email: true,
+    push: true,
+    ...(moduleSettings.birthday || {}),
   };
 
   const updateModuleFlag = useCallback(
@@ -705,6 +713,53 @@ export default function NotificationSettings({
                 checked={securityCfg.onOwnChange !== false}
                 onChange={(e) =>
                   updateModuleFlag("security", "onOwnChange", e.target.checked)
+                }
+                className="w-full justify-between text-xs"
+              />
+            </div>
+          </div>
+
+          {/* Birthday Wishes Rules */}
+          <div className="space-y-2.5 rounded-xl border border-[var(--border-color)] bg-[var(--surface-1)] p-4 md:col-span-2">
+            <div className="flex items-center justify-between">
+              <span className="flex items-center gap-2 text-sm font-bold">
+                <Cake size={16} className="text-orange-500" /> Birthday Wishes
+                (Students, Teachers &amp; Staff)
+              </span>
+              <StatusPill
+                ready={birthdayCfg.enabled !== false}
+                label={birthdayCfg.enabled !== false ? "Active" : "Paused"}
+              />
+            </div>
+
+            <div className="grid gap-2.5 sm:grid-cols-3">
+              <SwitchInput
+                name="birthday_enabled"
+                disabled={!canEditGlobal}
+                label="Enable automatic birthday wishes"
+                checked={birthdayCfg.enabled !== false}
+                onChange={(e) =>
+                  updateModuleFlag("birthday", "enabled", e.target.checked)
+                }
+                className="w-full justify-between text-xs"
+              />
+              <SwitchInput
+                name="birthday_email"
+                disabled={!canEditGlobal}
+                label="Send birthday wish emails"
+                checked={birthdayCfg.email !== false}
+                onChange={(e) =>
+                  updateModuleFlag("birthday", "email", e.target.checked)
+                }
+                className="w-full justify-between text-xs"
+              />
+              <SwitchInput
+                name="birthday_inapp"
+                disabled={!canEditGlobal}
+                label="Send in-app & push wishes"
+                checked={birthdayCfg.inApp !== false}
+                onChange={(e) =>
+                  updateModuleFlag("birthday", "inApp", e.target.checked)
                 }
                 className="w-full justify-between text-xs"
               />

@@ -5,6 +5,7 @@ import api from "../../../services/api.js";
 import { formatCurrency } from "../../../utils";
 import { Skeleton } from "../../../components/ui/Loader.jsx";
 import LatestNoticesWidget from "../../../components/notices/LatestNoticesWidget.jsx";
+import BirthdaysWidget from "../components/BirthdaysWidget.jsx";
 
 const AccountantDashboard = () => {
   const [finance, setFinance] = useState(null);
@@ -78,6 +79,7 @@ const AccountantDashboard = () => {
       )}
 
       <LatestNoticesWidget title="Accounts & School Notices" limit={4} />
+      <BirthdaysWidget title="Campus Birthdays" />
     </div>
   );
 };

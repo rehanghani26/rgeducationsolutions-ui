@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import { Users, UserCheck, Clock, Briefcase } from "lucide-react";
 import StatCard from "../components/StatCard.jsx";
 import SectionCard from "../components/SectionCard.jsx";
+import BirthdaysWidget from "../components/BirthdaysWidget.jsx";
 import { DashboardSkeleton } from "../../../components/ui/Loader.jsx";
 import api from "../../../services/api.js";
 import { SHORT_MONTH_NAMES } from "../../../constants";
@@ -155,6 +156,8 @@ const StaffTab = () => {
           )}
         </SectionCard>
       </div>
+
+      <BirthdaysWidget title="Teachers & Staff Birthdays" defaultCategory="teacher" />
     </div>
   );
 };

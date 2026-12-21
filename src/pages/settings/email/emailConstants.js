@@ -2,6 +2,7 @@ import {
   Activity,
   Bell,
   BookOpen,
+  Cake,
   CalendarCheck,
   FileText,
   GraduationCap,
@@ -31,6 +32,7 @@ export const MODULE_ICONS = {
   attendance: CalendarCheck,
   leave: FileText,
   security: ShieldCheck,
+  birthday: Cake,
 };
 
 export const MODULE_SLUGS = {
@@ -45,6 +47,7 @@ export const MODULE_SLUGS = {
   attendance: "attendance",
   leave: "leave",
   security: "security",
+  birthday: "birthday",
 };
 
 const SLUG_ALIASES = {
@@ -66,6 +69,8 @@ const SLUG_ALIASES = {
   attendance: "attendance",
   leave: "leave",
   security: "security",
+  birthday: "birthday",
+  "birthday-wishes": "birthday",
 };
 
 export function moduleSlugFor(typeId) {
@@ -90,6 +95,7 @@ export const MODULE_DESCRIPTIONS = {
   attendance: "Student and staff absence or late arrival alerts.",
   leave: "Leave request submissions, approvals, rejections, and syncs.",
   security: "Password change alerts, reset requests, and security notices.",
+  birthday: "Automated birthday wish emails for students, teachers, and staff.",
 };
 
 export const TEMPLATE_COPY_FIELDS = [
