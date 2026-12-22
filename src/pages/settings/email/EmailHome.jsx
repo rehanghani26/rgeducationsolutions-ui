@@ -37,7 +37,7 @@ const CATEGORY_FILTERS = [
   { id: "all", label: "All Modules" },
   { id: "finance", label: "Fees & Finance", ids: ["feeReminder", "fees"] },
   { id: "academics", label: "Exams & Academics", ids: ["exams", "results", "attendance"] },
-  { id: "communication", label: "Notices & Messaging", ids: ["notices", "teachers", "custom"] },
+  { id: "communication", label: "Notices & Messaging", ids: ["notices", "teachers", "custom", "birthday"] },
   { id: "security", label: "Leave & Security", ids: ["leave", "verification", "security"] },
 ];
 

@@ -10,6 +10,7 @@ import {
 } from '../components/DashboardOverview.jsx';
 
 import CampusStudentCharts from '../components/CampusStudentCharts.jsx';
+import BirthdaysWidget from '../components/BirthdaysWidget.jsx';
 
 export default function StudentsTab() {
   const { data, error, loading, reload } = useDashboardOverview('/dashboard/campus-overview?view=students');
@@ -56,6 +57,8 @@ export default function StudentsTab() {
       <OverviewPanel title="Recent admissions" icon={UserPlus}>
         <OverviewDates items={recent} empty="No student admissions have been recorded." />
       </OverviewPanel>
+
+      <BirthdaysWidget title="Student Birthdays" defaultCategory="student" />
     </div>
   );
 }

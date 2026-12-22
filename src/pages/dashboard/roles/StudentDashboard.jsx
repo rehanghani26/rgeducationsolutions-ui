@@ -13,6 +13,7 @@ import {
 } from '../components/DashboardOverview.jsx';
 
 import StudentCharts from '../components/StudentCharts.jsx';
+import BirthdaysWidget from '../components/BirthdaysWidget.jsx';
 import { SelectInput } from '../../../components/ui/FormControls.jsx';
 
 const attendanceLabels = { present: 'Present', late: 'Late', absent: 'Absent', halfDay: 'Half day', leave: 'Leave' };
@@ -178,6 +179,8 @@ export default function StudentDashboard() {
       <OverviewPanel title="School notices" icon={ClipboardList} link={{ label: 'Open notice board', to: ROUTES.NOTICES }}>
         <OverviewDates items={notices.map((item) => ({ ...item, detail: item.message }))} empty="No notices for students." />
       </OverviewPanel>
+
+      <BirthdaysWidget title="School Birthdays" />
     </div>
   );
 }

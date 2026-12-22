@@ -58,6 +58,7 @@ import {
 } from './components/TeacherProfileParts.jsx';
 import ResetTeacherPasswordModal from './components/ResetTeacherPasswordModal.jsx';
 import TeacherOverviewTab from './components/TeacherOverviewTab.jsx';
+import EntityEmailSection from '../../components/email/EntityEmailSection.jsx';
 import {
   TeacherCertificatesTab,
   TeacherDocumentsTab,
@@ -268,6 +269,12 @@ function TeacherProfilePage({ id }) {
         label: 'Payroll & Salary',
         shortLabel: 'Payroll',
         icon: Wallet,
+      },
+      {
+        id: 'email',
+        label: 'Email & History',
+        shortLabel: 'Email',
+        icon: Mail,
       },
       {
         id: 'activity',
@@ -787,6 +794,25 @@ function TeacherProfilePage({ id }) {
             teacher={teacher}
             teacherId={resolvedId}
             canViewPayroll={canViewPayroll}
+          />
+        )}
+
+        {activeTab === 'email' && (
+          <EntityEmailSection
+            entityType="teacher"
+            entityId={resolvedId}
+            entityName={fullName}
+            entityEmail={teacher.email || ''}
+            isEmailVerified={Boolean(teacher.isEmailVerified)}
+            canManage={canManage}
+            onServiceChanged={(enabled) =>
+              setProfile((prev) => ({
+                ...prev,
+                teacher: prev.teacher
+                  ? { ...prev.teacher, emailServiceEnabled: enabled }
+                  : prev.teacher,
+              }))
+            }
           />
         )}
 

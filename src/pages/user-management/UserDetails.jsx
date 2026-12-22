@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import { CanButton } from '../../config/access.jsx';
+import { CanButton, useRoleAccess } from '../../config/access.jsx';
 import { useAcademicSession } from '../../context/AcademicSessionContext.jsx';
 import { userService } from '../../services/userService.js';
 import { notifyApiError } from '../../services/apiErrors.js';
@@ -54,8 +54,9 @@ import {
   UserRoleTab,
   UserSecurityTab,
 } from './components/UserProfileTabs.jsx';
+import EntityEmailSection from '../../components/email/EntityEmailSection.jsx';
 
-const VALID_TABS = new Set(['personal', 'academic', 'role', 'security']);
+const VALID_TABS = new Set(['personal', 'academic', 'role', 'security', 'email']);
 
 const formatInputDate = (value) => {
   if (!value) return '';
@@ -99,6 +100,8 @@ export default function UserDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  const { can } = useRoleAccess();
+  const canManageEmail = can('UPDATE_USER');
   const { classOptions = [], combinedClassOptions = [] } = useAcademicSession() || {};
   const currentAuthUser = useSelector((state) => state.auth?.user);
   const currentUserId = getUserId(currentAuthUser);
@@ -374,6 +377,12 @@ export default function UserDetails() {
         label: 'Role & Promotion',
         shortLabel: 'Role',
         icon: ShieldCheck,
+      },
+      {
+        id: 'email',
+        label: 'Email & History',
+        shortLabel: 'Email',
+        icon: Mail,
       },
       {
         id: 'security',
@@ -728,6 +737,22 @@ export default function UserDetails() {
             onSelectRole={setSelectedRole}
             onSaveRole={handleSaveRole}
             onGoToAcademicTab={() => handleTabChange('academic')}
+          />
+        )}
+
+        {activeTab === 'email' && (
+          <EntityEmailSection
+            entityType="user"
+            entityId={userId}
+            entityName={user.name || user.username || ''}
+            entityEmail={user.email || ''}
+            isEmailVerified={Boolean(user.isEmailVerified)}
+            canManage={canManageEmail}
+            onServiceChanged={(enabled) =>
+              setUser((prev) =>
+                prev ? { ...prev, emailServiceEnabled: enabled } : prev
+              )
+            }
           />
         )}
 

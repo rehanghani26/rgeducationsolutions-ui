@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { useSelector } from "react-redux";
 import { useOutletContext } from "react-router-dom";
 import { LayoutDashboard, Megaphone } from "lucide-react";
+import { BirthdayProvider, useBirthdays } from "./context/BirthdayContext.jsx";
+import BirthdayCelebrationBanner from "./components/BirthdayCelebrationBanner.jsx";
 import GreetingBanner from "./components/GreetingBanner.jsx";
 import DashboardTabBar from "./components/DashboardTabBar.jsx";
 import AdminDashboard from "./roles/AdminDashboard.jsx";
@@ -14,8 +16,9 @@ import NoticeBoardTab from "./tabs/NoticeBoardTab.jsx";
 import { getUserFromStorage, getUserRole, useRoleAccess } from "../../config/access.jsx";
 import { ROLES, ADMIN_ROLES } from "../../constants/roles.js";
 
-const Dashboard = () => {
+const DashboardContent = () => {
   const authUser = useSelector((state) => state.auth?.user);
+  const { data: birthdays } = useBirthdays();
   const user =
     authUser ||
     getUserFromStorage() || { name: "Administrator", role: "super-admin" };
@@ -94,6 +97,7 @@ const Dashboard = () => {
     <div className="space-y-2 sm:space-y-4 pb-4 sm:pb-8 font-sans text-slate-900 dark:text-slate-100">
       {/* 1. Welcome Card */}
       <GreetingBanner user={user} />
+      <BirthdayCelebrationBanner birthday={birthdays?.myBirthday} />
 
       {/* 2. Dashboard Navigation Tabs */}
       {isAdminRole ? (
@@ -134,5 +138,11 @@ const Dashboard = () => {
     </div>
   );
 };
+
+const Dashboard = () => (
+  <BirthdayProvider>
+    <DashboardContent />
+  </BirthdayProvider>
+);
 
 export default Dashboard;

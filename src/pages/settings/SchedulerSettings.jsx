@@ -28,8 +28,15 @@ const jobs = [
     path: '/settings/session',
     link: 'Manage rollover times',
   },
+  {
+    key: 'birthday',
+    title: 'Birthday wish scheduler',
+    description: 'Send automatic birthday wish emails and in-app alerts to students, teachers, and staff.',
+    path: '/settings/email/birthday',
+    link: 'Customize birthday email',
+  },
 ];
-// Describe the three school background jobs and link to their existing module settings.
+// Describe the school background jobs and link to their existing module settings.
 
 export default function SchedulerSettings() {
   const [form, setForm] = useState(null);
@@ -108,7 +115,7 @@ export default function SchedulerSettings() {
       </div>
 
       {/* Edit the on/off switch and the time between runs independently for each job. */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         {jobRows.map(({ key, title, description, path, link, status }) => (
           <section key={key} className="rounded-xl border border-[var(--border-color)] bg-[var(--surface-1)] p-4 space-y-4">
             <SwitchInput

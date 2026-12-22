@@ -91,6 +91,7 @@ import StudentTransport from "../transport/components/StudentTransport.jsx";
 import StudentLibraryPanel from "../library/components/StudentLibraryPanel.jsx";
 import StudentFeeLedgerPanel from "../fees/components/StudentFeeLedgerPanel.jsx";
 import StudentFeesView from "../fees/components/StudentFeesView.jsx";
+import EntityEmailSection from "../../components/email/EntityEmailSection.jsx";
 import {
   getStudentById,
   getStudentActivity,
@@ -605,6 +606,9 @@ const StudentDetails = () => {
       icon: Calendar,
     },
     ...(hasModule("fees") ? [{ id: "fees", label: "Fee & Dues", shortLabel: "Fees", icon: IndianRupee }] : []),
+    ...(!["student", "parent"].includes(userRole.replaceAll("_", "-")) && hasModule("students")
+      ? [{ id: "email", label: "Email & History", shortLabel: "Email", icon: Mail }]
+      : []),
     {
       id: "activity",
       label: "Audit Timeline",
@@ -2678,6 +2682,23 @@ const StudentDetails = () => {
                 compact
               />
             )
+          )}
+
+          {/* ── EMAIL & HISTORY TAB ──────────────────────────────────────── */}
+          {activeTab === "email" && (
+            <EntityEmailSection
+              entityType="student"
+              entityId={student._id || student.id || studentId}
+              entityName={student.name || ""}
+              entityEmail={student.email || ""}
+              isEmailVerified={Boolean(student.isEmailVerified)}
+              canManage={canManage && !isSessionReadOnly}
+              onServiceChanged={(enabled) =>
+                setStudent((prev) =>
+                  prev ? { ...prev, emailServiceEnabled: enabled } : prev
+                )
+              }
+            />
           )}
 
           {/* ── 8. ACTIVITY TIMELINE TAB ─────────────────────────────────── */}
