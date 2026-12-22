@@ -153,7 +153,7 @@ function resolveClassEnum(value, classes) {
 
 function resolveSectionEnum(value) {
   const input = asText(value);
-  if (!input) return SECTION_OPTIONS[0].name;
+  if (!input) return '';
   return normalizeSectionEnum(input) || '';
 }
 
@@ -218,9 +218,10 @@ function normalizeStudentRow(raw, date1904, classes) {
   if (!classes.some((grade) => grade.name === studentClass)) {
     throw new Error('Class "' + (values.class || studentClass) + '" is outside the school class range.');
   }
-  const studentSection = resolveSectionEnum(values.section);
-  if (!SECTION_OPTIONS.some((item) => item.name === studentSection)) {
-    throw new Error('Section "' + (values.section || '') + '" must be SECTION_A through SECTION_Z.');
+  const hasRawSection = Boolean(asText(values.section));
+  const studentSection = hasRawSection ? resolveSectionEnum(values.section) : 'SECTION_A';
+  if (!studentSection) {
+    throw new Error('Section "' + values.section + '" is invalid. Use a created section or leave blank for Section A.');
   }
   return {
     ...values,

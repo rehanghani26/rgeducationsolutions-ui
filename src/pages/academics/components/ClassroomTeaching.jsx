@@ -57,7 +57,7 @@ export default function ClassroomTeaching({ rooms, roomId, onRoomChange, teacher
         room={currentRoom} subject={subject} syllabusVersion={data.data.syllabusVersion} canAssign={data.data.canAssign}
         teachers={teachers} onSaved={data.reload} />}
     </> : <AcademicState title={data.data.syllabusVersion ? 'No subjects assigned to you' : 'Syllabus is awaiting publication'}
-      action={manage && <Link className="academic-btn academic-btn-primary" to={'/academics/syllabus?class=' + currentRoom.className}>Open class syllabus</Link>} />)}
+      action={manage && <Link className="academic-btn academic-btn-primary" to={'/academics/classes/' + encodeURIComponent(currentRoom.className) + '?tab=syllabus'}>Open class syllabus</Link>} />)}
   </div>;
 }
 

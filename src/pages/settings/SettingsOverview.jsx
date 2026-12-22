@@ -25,7 +25,6 @@ import SettingsCard from "./SettingsCard";
 import {
   schoolSVG,
   periodSVG,
-  timetableSVG,
   sessionSVG,
   syllabusSVG,
   academicSVG,
@@ -79,17 +78,6 @@ export const SETTINGS_ITEMS = [
     stepNum: 2,
     description:
       "Define daily period structure — school timings, bell intervals, Regular & Exam timetable slots inherited by all classes.",
-  },
-  {
-    path: "class-timetable",
-    priority: 4,
-    category: "academic",
-    label: "Class Timetable Builder",
-    icon: () => timetableSVG,
-    stepBadge: "Timetable",
-    stepNum: 3,
-    description:
-      "Assign subjects and teachers to each class period slot per class-section — with real-time teacher conflict detection.",
   },
   {
     path: "academic",
@@ -456,7 +444,7 @@ const SettingsOverview = () => {
   const filteredItems = SETTINGS_ITEMS.filter((item) => {
     const module = {
       'my-profile': 'profile', 'password-security': 'profile', session: 'sessions',
-      'master-period': 'academics', 'class-timetable': 'academics', syllabus: 'syllabus',
+      'master-period': 'academics', syllabus: 'syllabus',
       'budget-allocation': 'budget', portal: 'portal', notice: 'notifications',
       'role-access': 'role-access', 'audit-logs': 'audit-logs',
     }[item.path] || 'settings';
@@ -515,7 +503,6 @@ const SettingsOverview = () => {
     if (item.path === "profile") return profileDone;
     if (item.path === "session") return step1Done;
     if (item.path === "master-period") return step2Done;
-    if (item.path === "class-timetable") return step3Done;
     if (item.path === "academic") return academicRulesDone;
     if (item.path === "finance") return financePoliciesDone;
     return false;
@@ -532,8 +519,8 @@ const SettingsOverview = () => {
         }
       : !step3Done
         ? {
-            label: "Build Class Timetables",
-            path: "/settings/class-timetable",
+            label: "Build Class Timetables in Academics",
+            path: "/academics",
             num: 3,
           }
         : null;
@@ -830,9 +817,9 @@ const SettingsOverview = () => {
               },
               {
                 num: 4,
-                key: "class-timetable",
-                label: "Timetables",
-                path: "/settings/class-timetable",
+                key: "academics-timetables",
+                label: "Academics",
+                path: "/academics",
               },
               {
                 num: 5,
@@ -854,7 +841,7 @@ const SettingsOverview = () => {
                     ? step1Done
                     : s.key === "master-period"
                       ? step2Done
-                      : s.key === "class-timetable"
+                      : s.key === "academics-timetables"
                         ? step3Done
                         : s.key === "academic"
                           ? academicRulesDone

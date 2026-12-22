@@ -130,7 +130,7 @@ export default function SessionDetails({
         )}
         {session.isCurrent && <>
           <Link className="proc-btn proc-btn-sm" to="/settings/master-period"><Bell size={14} /> Bell Schedule</Link>
-          <Link className="proc-btn proc-btn-sm" to="/settings/class-timetable"><LayoutGrid size={14} /> Class Timetable</Link>
+          <Link className="proc-btn proc-btn-sm" to="/academics"><LayoutGrid size={14} /> Academics & Timetables</Link>
         </>}
         {canShowStudents && <button type="button" className="proc-btn proc-btn-sm" aria-expanded={view === 'students'}
           onClick={() => open('students')} disabled={busy}>

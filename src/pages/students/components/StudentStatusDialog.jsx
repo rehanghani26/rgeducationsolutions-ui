@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Button from '../../../components/ui/Button.jsx';
 import Modal from '../../../components/ui/Modal.jsx';
-import { SECTION_OPTIONS } from '../../../constants/academicOptions.js';
+import { resolveClassSectionSelector } from '../../../constants/academicOptions.js';
 import { STUDENT_STATUS_OPTIONS, studentStatusLabel } from '../../../constants/studentOptions.js';
 import { useAcademicSession } from '../../../context/AcademicSessionContext.jsx';
+import { getSections } from '../../../services/erpService.js';
 import { updateStudentStatus } from '../../../services/studentService.js';
 import { formatDate } from '../../../utils';
 
@@ -21,11 +22,30 @@ export default function StudentStatusDialog({ student, onClose, onSaved }) {
   const [comment, setComment] = useState('');
   const [selectedClass, setSelectedClass] = useState('');
   const [selectedSection, setSelectedSection] = useState('');
+  const [sections, setSections] = useState([]);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState('');
   const current = student.status || 'active';
   const needsPlacement = status === 'active' && (student.needsPlacement ||
     (classOptions.length > 0 && !classOptions.some(({ name }) => name === (student.class || student.className))));
+  const sectionSelector = selectedClass ? resolveClassSectionSelector(sections, selectedClass) : { options: [], lockedDefault: false, defaultSection: '' };
+  const sectionLocked = Boolean(selectedClass && sectionSelector.lockedDefault);
+
+  useEffect(() => {
+    if (!needsPlacement) return;
+    let active = true;
+    getSections()
+      .then((res) => { if (active) setSections(res?.sections || res?.data?.sections || []); })
+      .catch(() => { if (active) setSections([]); });
+    return () => { active = false; };
+  }, [needsPlacement]);
+
+  useEffect(() => {
+    if (!selectedClass) return;
+    if (sectionSelector.lockedDefault && selectedSection !== 'SECTION_A') {
+      setSelectedSection('SECTION_A');
+    }
+  }, [selectedClass, selectedSection, sectionSelector.lockedDefault]);
   const history = (student.statusHistory || []).slice().reverse();
   const isCommentRequired = status === 'transferred';
   const isSaveDisabled = isSaving || !status || (isCommentRequired && !comment.trim()) ||
@@ -67,16 +87,36 @@ export default function StudentStatusDialog({ student, onClose, onSaved }) {
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="space-y-1 text-xs font-semibold">
               <span>Class</span>
-              <select className={inputStyle} value={selectedClass} onChange={(event) => setSelectedClass(event.target.value)} required>
+              <select
+                className={inputStyle}
+                value={selectedClass}
+                onChange={(event) => {
+                  const nextClass = event.target.value;
+                  const nextSel = resolveClassSectionSelector(sections, nextClass);
+                  setSelectedClass(nextClass);
+                  setSelectedSection(nextSel.defaultSection || '');
+                }}
+                required
+              >
                 <option value="">Choose a class</option>
                 {classOptions.map(({ name, label }) => <option key={name} value={name}>{label || name}</option>)}
               </select>
             </label>
             <label className="space-y-1 text-xs font-semibold">
               <span>Section</span>
-              <select className={inputStyle} value={selectedSection} onChange={(event) => setSelectedSection(event.target.value)} required>
-                <option value="">Choose a section</option>
-                {SECTION_OPTIONS.map(({ name, label }) => <option key={name} value={name}>{label || name}</option>)}
+              <select
+                className={inputStyle}
+                value={selectedSection}
+                onChange={(event) => setSelectedSection(event.target.value)}
+                required
+                disabled={!selectedClass || sectionLocked}
+              >
+                {!sectionLocked && (
+                  <option value="">{!selectedClass ? 'Choose a class first' : 'Choose a section'}</option>
+                )}
+                {sectionSelector.options.map((sec) => (
+                  <option key={sec.value} value={sec.value}>{sec.label}</option>
+                ))}
               </select>
             </label>
           </div>

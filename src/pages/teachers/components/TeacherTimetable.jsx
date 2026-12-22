@@ -218,9 +218,9 @@ export default function TeacherTimetable({
         {canManage && (
           <Link
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-50 dark:bg-orange-950/60 hover:bg-orange-100 dark:hover:bg-orange-900/50 text-orange-600 dark:text-orange-400 border border-orange-200/60 dark:border-orange-800/40 text-xs font-bold transition"
-            to="/settings/class-timetable"
+            to="/academics"
           >
-            <span>Class Timetable</span>
+            <span>Academics & Timetables</span>
             <ArrowUpRight size={14} aria-hidden="true" />
           </Link>
         )}

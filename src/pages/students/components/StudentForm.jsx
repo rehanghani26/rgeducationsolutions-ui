@@ -1,7 +1,12 @@
 import { useAcademicSession } from '../../../context/AcademicSessionContext.jsx';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Bookmark, ClipboardCheck, FileText, GraduationCap, KeyRound, UserRound, UsersRound } from 'lucide-react';
-import { SECTION_OPTIONS, formatClassLabel, formatSectionLabel } from '../../../constants/academicOptions.js';
+import {
+  formatClassLabel,
+  formatSectionLabel,
+  normalizeSectionEnum,
+  resolveClassSectionSelector,
+} from '../../../constants/academicOptions.js';
 import { getClasses } from '../../../services/erpService.js';
 import { validateStudentStep } from '../../../utils/studentForm.js';
 import StudentFormFields from './StudentFormFields.jsx';
@@ -23,14 +28,6 @@ const retainSelection = (items, value, label) => (
     : items
 );
 const options = (records) => records.map(({ name, label, value }) => ({ value: String(value || name), label: label || name }));
-const extendOptions = (records, rows) => {
-  const merged = new Map(records.map(({ name, label, value }) => [(value || name).toLowerCase(), { value: value || name, label: label || name }]));
-  for (const { name, label, value } of rows) {
-    const val = value || name;
-    if (val && !merged.has(val.toLowerCase())) merged.set(val.toLowerCase(), { value: val, label: label || val });
-  }
-  return [...merged.values()];
-};
 
 function Review({ form, onEdit }) {
   const sections = [
@@ -72,6 +69,7 @@ export default function StudentForm({
 }) {
   const { classOptions } = useAcademicSession();
   const [rooms, setRooms] = useState([]);
+  const [roomsLoaded, setRoomsLoaded] = useState(false);
   const [errors, setErrors] = useState({});
   const formRef = useRef(null);
   const headingRef = useRef(null);
@@ -82,9 +80,15 @@ export default function StudentForm({
 
   useEffect(() => {
     let active = true;
-    getClasses().then((result) => {
-      if (active) setRooms(result?.classes || result?.data?.classes || []);
-    });
+    getClasses()
+      .then((result) => {
+        if (!active) return;
+        setRooms(result?.classes || result?.data?.classes || []);
+        setRoomsLoaded(true);
+      })
+      .catch(() => {
+        if (active) setRoomsLoaded(true);
+      });
     return () => { active = false; };
   }, []);
 
@@ -100,19 +104,41 @@ export default function StudentForm({
   }, [stepIndex, errors]);
 
   const classes = options(classOptions);
-  const matchingRooms = rooms.filter((room) => form.class && room.className === form.class);
-  const roomSections = matchingRooms
-    .map((room) => ({
-      name: room.sectionName,
-      label: SECTION_OPTIONS.find((option) => option.name === room.sectionName)?.label || formatSectionLabel(room.sectionName),
-    }))
-    .filter(({ name }) => Boolean(name));
-  const sections = roomSections.length ? extendOptions([], roomSections) : options(SECTION_OPTIONS);
+  const sectionSelector = useMemo(
+    () => (roomsLoaded ? resolveClassSectionSelector(rooms, form.class) : { options: [], lockedDefault: false, defaultSection: '' }),
+    [rooms, roomsLoaded, form.class]
+  );
+  const sections = sectionSelector.options;
+  const hasHistoricalOtherSection = editing && form.section && normalizeSectionEnum(form.section) !== 'SECTION_A';
+  const sectionLocked = Boolean(
+    form.class &&
+    roomsLoaded &&
+    sectionSelector.lockedDefault &&
+    (!editing || !hasHistoricalOtherSection)
+  );
+
+  useEffect(() => {
+    if (!roomsLoaded || !form.class) return;
+    if (sectionSelector.lockedDefault && (!editing || !form.section)) {
+      if (form.section !== 'SECTION_A') {
+        setForm((current) => ({ ...current, section: 'SECTION_A' }));
+      }
+      return;
+    }
+    if (!editing && !form.section && sectionSelector.defaultSection) {
+      setForm((current) => ({ ...current, section: sectionSelector.defaultSection }));
+    }
+  }, [roomsLoaded, form.class, form.section, sectionSelector, editing, setForm]);
 
   function patch(changes) {
     setForm((current) => ({ ...current, ...changes }));
     setErrors((current) => Object.fromEntries(Object.entries(current).filter(([key]) => !(key in changes))));
     if (submitError) onClearError();
+  }
+
+  function handleClassChange(nextClass) {
+    const nextSelector = roomsLoaded ? resolveClassSectionSelector(rooms, nextClass) : { defaultSection: '' };
+    patch({ class: nextClass, section: nextSelector.defaultSection || '' });
   }
 
   function goTo(index) {
@@ -172,7 +198,10 @@ export default function StudentForm({
           {isReview ? <Review form={form} onEdit={goTo} /> : (
             <StudentFormFields key={step.id} step={step.id} form={form} patch={patch} errors={errors} editing={editing} locked={locked}
               classes={editing ? retainSelection(classes, form.class, formatClassLabel(form.class)) : classes}
-              sections={retainSelection(sections, form.section, formatSectionLabel(form.section))} onBusy={(key, value) => setBusy((current) => ({ ...current, [key]: value }))} />
+              sections={retainSelection(sections, form.section, formatSectionLabel(form.section))}
+              sectionLocked={sectionLocked}
+              onClassChange={handleClassChange}
+              onBusy={(key, value) => setBusy((current) => ({ ...current, [key]: value }))} />
           )}
         </div>
         {submitError && <p className="student-submit-error student-error" role="alert">{submitError}</p>}

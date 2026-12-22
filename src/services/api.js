@@ -5,7 +5,7 @@ import {
   notifyApiError,
 } from "./apiErrors.js";
 
-// ─── 1. API URLs ────────────────────────────────────────────────────────────
+// ─── 1. API URLs ──────────────────────────────────────── ────────────────────
 const localUrl = "http://localhost:5000/api/v1";
 const devUrl = "https://api.rgeducationsolutions.in/api/v1";
 const prodUrl = "https://api.rgeducationsolutions.in/api/v1"; // put your prod URL here

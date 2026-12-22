@@ -8,7 +8,7 @@ import studentService from '../../../services/studentService.js';
 import { clearStudentDraft, emptyStudentForm, getStudentDraft, saveStudentDraft, studentAddressFields, studentFormPayload, studentToForm } from '../../../utils/studentForm.js';
 import StudentForm from './StudentForm.jsx';
 import { useAcademicSession } from '../../../context/AcademicSessionContext.jsx';
-import { SECTION_OPTIONS, normalizeClassEnum, normalizeSectionEnum } from '../../../constants/academicOptions.js';
+import { normalizeClassEnum, normalizeSectionEnum } from '../../../constants/academicOptions.js';
 
 function formFromIntake(intake) {
   const [firstName, ...lastName] = intake.name.trim().split(/\s+/);
@@ -53,11 +53,10 @@ function StudentEditor({ studentId }) {
     const grade = classOptions.find(({ name }) => name === intakeClass || name === intake.class);
     if (!grade) return;
     const intakeSection = normalizeSectionEnum(intake.sectionName || intake.section);
-    const section = SECTION_OPTIONS.find(({ name }) => name === intakeSection || name === intake.section);
     setForm((current) => current.class ? current : {
       ...current,
       class: grade.name,
-      section: section?.name || '',
+      section: intakeSection || '',
     });
   }, [classOptions, editing, state]);
 

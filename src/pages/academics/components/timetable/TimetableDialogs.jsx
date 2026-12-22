@@ -1,10 +1,11 @@
 import { useId, useState } from 'react';
 import { BookOpen, ExternalLink, Trash2 } from 'lucide-react';
-import Modal from '../../../components/ui/Modal.jsx';
-import { Empty, ErrorMessage, Field, Pending } from '../../../components/ui/ProcurementUI.jsx';
-import { timeRange } from '../masterPeriods/masterPeriodValues.js';
+import Modal from '../../../../components/ui/Modal.jsx';
+import { Empty, ErrorMessage, Field, Pending } from '../../../../components/ui/ProcurementUI.jsx';
+import { formatClassLabel } from '../../../../constants/academicOptions.js';
+import { timeRange } from '../../../settings/masterPeriods/masterPeriodValues.js';
 import { emptyAllocation, hasAssignment, textKey } from './timetableValues.js';
-import { SelectInput } from '../../../components/ui/FormControls.jsx';
+import { SelectInput } from '../../../../components/ui/FormControls.jsx';
 
 export function AssignmentDialog({ selection, assignment, options, canCopy, onRetry, onApply, onClose }) {
   const subjectList = useId();
@@ -92,7 +93,7 @@ export function AssignmentDialog({ selection, assignment, options, canCopy, onRe
 export function SyllabusDialog({ className, options, onClose, onRetry, onOpenSettings }) {
   const subjects = options.syllabus?.subjects || [];
   return (
-    <Modal open onClose={onClose} title={className + ' syllabus and books'} size="xl" className="ct-dialog"
+    <Modal open onClose={onClose} title={(formatClassLabel(className) || className) + ' syllabus and books'} size="xl" className="ct-dialog"
       footer={<>
         <button type="button" className="proc-btn" onClick={onOpenSettings}><ExternalLink size={15} /> Syllabus settings</button>
         <button type="button" className="proc-btn" onClick={onClose}>Close</button>
