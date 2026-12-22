@@ -211,20 +211,24 @@ export const SYLLABUS_URLS = {
 
 // ─── ClassRooms & Sessions ────────────────────────────────────────────────────
 export const CLASSROOM_URLS = {
-  BASE:             '/classes',
-  BY_ID:            (id) => `/classes/${id}`,
-  BY_SESSION:       (sessionId) => `/classes/session/${sessionId}`,
-  STUDENT_HISTORY:  (studentId) => `/classes/student/${studentId}/history`,
-  TEACHER_HISTORY:  (teacherId) => `/classes/teacher/${teacherId}/class-history`,
-  STUDENTS:         (id) => `/classes/${id}/students`,
-  TIMETABLE:        (id) => `/classes/${id}/timetable`,
-  TEACHER_LOGS:     (id) => `/classes/${id}/teacher-history`,
-  ASSIGN_TEACHER:   (id) => `/classes/${id}/assign-teacher`,
-  REMOVE_TEACHER:   (id) => `/classes/${id}/remove-teacher`,
-  ASSIGN_TIMETABLE: (id) => `/classes/${id}/assign-timetable`,
-  ENROLL:           (id) => `/classes/${id}/enroll`,
-  REMOVE_STUDENT:   (id, studentId) => `/classes/${id}/students/${studentId}`,
-  PROMOTE:          (id) => `/classes/${id}/promote`,
+  BASE:                 '/classes',
+  BY_ID:                (id) => `/classes/${id}`,
+  BY_SESSION:           (sessionId) => `/classes/session/${sessionId}`,
+  CLASS_STUDENTS:       (className) => `/classes/by-class/${encodeURIComponent(className)}/students`,
+  BULK_ASSIGN_TEACHER:  '/classes/bulk-assign-teacher',
+  STUDENT_HISTORY:      (studentId) => `/classes/student/${studentId}/history`,
+  TEACHER_HISTORY:      (teacherId) => `/classes/teacher/${teacherId}/class-history`,
+  STUDENTS:             (id) => `/classes/${id}/students`,
+  MOVE_STUDENT:         (id, studentId) => `/classes/${id}/students/${studentId}/move`,
+  BULK_MOVE_STUDENTS:   (id) => `/classes/${id}/students/move`,
+  TIMETABLE:            (id) => `/classes/${id}/timetable`,
+  TEACHER_LOGS:         (id) => `/classes/${id}/teacher-history`,
+  ASSIGN_TEACHER:       (id) => `/classes/${id}/assign-teacher`,
+  REMOVE_TEACHER:       (id) => `/classes/${id}/remove-teacher`,
+  ASSIGN_TIMETABLE:     (id) => `/classes/${id}/assign-timetable`,
+  ENROLL:               (id) => `/classes/${id}/enroll`,
+  REMOVE_STUDENT:       (id, studentId) => `/classes/${id}/students/${studentId}`,
+  PROMOTE:              (id) => `/classes/${id}/promote`,
 };
 
 // ─── Documents (Certificates & ID Cards) ──────────────────────────────────────

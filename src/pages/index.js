@@ -18,7 +18,6 @@ export * from './results/index.js';
 export * from './settings/index.js';
 export * from './students/index.js';
 export * from './teachers/index.js';
-export * from './timetable/index.js';
 export * from './transport/index.js';
 export * from './user-management/index.js';
 export * from './vendors/index.js';

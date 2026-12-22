@@ -14,8 +14,8 @@ import {
   resetStudentPassword,
   updateStudent,
 } from '../../../store/slices/erpSlice.js';
-import { formatClassLabel, formatSectionLabel } from '../../../constants/academicOptions.js';
-import { SECTION_OPTIONS } from '../../../constants/academicOptions.js';
+import { formatClassLabel, formatSectionLabel, normalizeSectionEnum, resolveClassSectionSelector } from '../../../constants/academicOptions.js';
+import { getSections } from '../../../services/erpService.js';
 import Modal from '../../../components/ui/Modal.jsx';
 import { CheckboxInput, Input, SelectInput, TextareaInput } from '../../../components/ui/FormControls.jsx';
 import { useConfirmation } from '../../../hooks/useConfirmation.jsx';
@@ -58,6 +58,7 @@ const StudentManagement = () => {
   const [shouldShowForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(blankForm);
+  const [createdSections, setCreatedSections] = useState([]);
 
   const { students, loading } = useSelector((state) => state.erp);
   const { user } = useSelector((state) => state.auth);
@@ -66,7 +67,21 @@ const StudentManagement = () => {
 
   useEffect(() => {
     dispatch(fetchStudents());
+    let active = true;
+    getSections()
+      .then((res) => { if (active) setCreatedSections(res?.sections || res?.data?.sections || []); })
+      .catch(() => { if (active) setCreatedSections([]); });
+    return () => { active = false; };
   }, [dispatch]);
+  const sectionSelector = useMemo(
+    () => (form.class ? resolveClassSectionSelector(createdSections, form.class) : { options: [], lockedDefault: false, defaultSection: '' }),
+    [createdSections, form.class]
+  );
+  const sectionLocked = Boolean(
+    form.class &&
+    sectionSelector.lockedDefault &&
+    (!editing || !form.section || normalizeSectionEnum(form.section) === 'SECTION_A')
+  );
 
   const filteredStudents = useMemo(() => {
     const term = search.toLowerCase();
@@ -322,7 +337,11 @@ const StudentManagement = () => {
                     <SelectInput
                       className={inputCls}
                       value={form.class}
-                      onChange={(e) => updateField('class', e.target.value)}
+                      onChange={(e) => {
+                        const nextClass = e.target.value;
+                        const nextSel = resolveClassSectionSelector(createdSections, nextClass);
+                        setForm((current) => ({ ...current, class: nextClass, section: nextSel.defaultSection || '' }));
+                      }}
                     >
                       <option value="">Select Class</option>
                       {classOptions.map((c) => (
@@ -335,11 +354,15 @@ const StudentManagement = () => {
                     <SelectInput
                       className={inputCls}
                       value={form.section}
+                      disabled={!form.class || sectionLocked}
+                      preserveValue
                       onChange={(e) => updateField('section', e.target.value)}
                     >
-                      <option value="">Select Section</option>
-                      {SECTION_OPTIONS.map((s) => (
-                        <option key={s.name} value={s.name}>{s.label || s.name}</option>
+                      {!sectionLocked && (
+                        <option value="">{!form.class ? 'Select Class First' : 'Select Section'}</option>
+                      )}
+                      {sectionSelector.options.map((s) => (
+                        <option key={s.value} value={s.value}>{s.label}</option>
                       ))}
                     </SelectInput>
                   </div>

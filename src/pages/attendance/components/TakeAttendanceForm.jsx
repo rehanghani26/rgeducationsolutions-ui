@@ -26,7 +26,7 @@ import {
   updateAttendance,
 } from "../../../services";
 import { getActiveLeavesOnDate } from "../../../services/leaveService.js";
-import { DEPARTMENT_OPTIONS, SECTION_OPTIONS, formatClassLabel, formatSectionLabel } from "../../../constants";
+import { DEPARTMENT_OPTIONS, formatClassLabel, formatSectionLabel } from "../../../constants";
 import { SelectInput } from "../../../components/ui/FormControls.jsx";
 import { SpinnerLoader, TableSkeleton } from "../../../components/ui/Loader.jsx";
 import {
@@ -207,7 +207,7 @@ const TakeAttendanceForm = ({
     };
   }, [attendeeType]);
 
-  // Build dynamic section dropdown options for the chosen class
+  // Build dynamic section dropdown options strictly from created sections for the chosen class
   const sectionChoices = useMemo(() => {
     const classMatch = (statusInfo.classSections || []).filter(
       (cs) => !attClass || cs.className.toLowerCase() === attClass.toLowerCase()
@@ -221,17 +221,6 @@ const TakeAttendanceForm = ({
         taken: cs.taken,
         configured: true,
       });
-    });
-    SECTION_OPTIONS.forEach((sec) => {
-      if (!byName.has(sec.name)) {
-        byName.set(sec.name, {
-          name: sec.name,
-          label: sec.label || sec.name,
-          studentCount: null,
-          taken: false,
-          configured: false,
-        });
-      }
     });
     return Array.from(byName.values());
   }, [statusInfo.classSections, attClass]);

@@ -23,12 +23,14 @@ const move = (rows, index, direction) => {
   return next;
 };
 
-export function SyllabusEditor({ className, onClassChange, refreshWorkspace }) {
+export function SyllabusEditor({ className, onClassChange, refreshWorkspace, hideClassPicker = false, refreshTrigger = 0 }) {
   const { classOptions, sessionId, readOnly, sessionsLoading, sessionsError } = useAcademicSession();
   const [choice, choose] = useState('');
   const current = classOptions.find(({ name }) => name === (className || choice))?.name || classOptions[0]?.name;
-  const data = useAcademicData(sessionId && sessionId !== 'legacy' && current ? sessionId + '/' + current : '',
-    (signal) => getSyllabusDraft(current, signal));
+  const data = useAcademicData(
+    sessionId && sessionId !== 'legacy' && current ? `${sessionId}/${current}/${refreshTrigger}` : '',
+    (signal) => getSyllabusDraft(current, signal)
+  );
   if (sessionsLoading || sessionsError || data.loading || data.error) {
     return <AcademicLoad state={sessionsError ? { error: sessionsError } : data} />;
   }
@@ -37,7 +39,7 @@ export function SyllabusEditor({ className, onClassChange, refreshWorkspace }) {
   const handleSyllabusDraftSaved = () => { data.reload(); refreshWorkspace?.(); };
 
   return <SyllabusDraft key={sessionId + '/' + current + '/' + (data.data.draft.revision || 0)} record={data.data}
-    classPicker={<SelectInput label="Class" options={classOptions.map(formatClass)} value={current}
+    classPicker={hideClassPicker ? null : <SelectInput label="Class" options={classOptions.map(formatClass)} value={current}
       onChange={(event) => onClassChange ? onClassChange(event.target.value) : choose(event.target.value)} />}
     readOnly={readOnly} onSaved={handleSyllabusDraftSaved} />;
 }
@@ -157,23 +159,37 @@ function SyllabusDraft({ record, classPicker, readOnly, onSaved }) {
       })}
     </SelectInput>}
     <section className="syllabus-subjects academic-panel">
-      <div className="academic-panel-head"><h2>Subjects</h2></div>
-      {!!rows.length && <nav className="syllabus-subject-nav" aria-label="Syllabus subjects">{rows.map((row, index) =>
-        <button type="button" key={row.subjectId || index} aria-pressed={index === selectedIndex}
-          onClick={() => pickSubject(index)}>{subjectName(row)}</button>)}</nav>}
+      <div className="academic-panel-head">
+        <h2>Subjects ({rows.length})</h2>
+        <span className="academic-muted">Class-wise syllabus applies across all sections of {formatClassLabel(draft.className) || draft.className}</span>
+      </div>
+      {!!rows.length && <nav className="syllabus-subject-nav" aria-label="Syllabus subjects">{rows.map((row, index) => {
+        const chCount = row.chapters?.length || 0;
+        return (
+          <button
+            type="button"
+            key={row.subjectId || index}
+            aria-pressed={index === selectedIndex}
+            onClick={() => pickSubject(index)}
+          >
+            <span>{subjectName(row)}</span>
+            <small className="syllabus-subject-count">{chCount} ch</small>
+          </button>
+        );
+      })}</nav>}
       {!isPreviewing && !readOnly && available.length > 0 && <details className="syllabus-add-subject" open={subjects.length ? undefined : true}>
-        <summary><Plus size={15} /> Add subject</summary>
+        <summary><Plus size={15} /> Add subject to {formatClassLabel(draft.className) || 'class'}</summary>
         <div className="syllabus-add-controls"><SelectInput label="Subject Master" value={newSubjectId} onChange={(event) => setNewSubjectId(event.target.value)}>
           <option value="">Choose a subject</option>
           {available.map((row) => <option key={row.id} value={row.id}>{row.name} · {row.code}</option>)}
-        </SelectInput><button type="button" className="academic-btn" disabled={!newSubjectId} onClick={addSubject}>Add to syllabus</button></div>
+        </SelectInput><button type="button" className="academic-btn academic-btn-primary" disabled={!newSubjectId} onClick={addSubject}>Add to syllabus</button></div>
       </details>}
     </section>
     <div className="syllabus-layout">
       <section className="syllabus-content academic-panel" aria-labelledby={headingId}>
         <div className="syllabus-content-head"><BookOpen size={23} aria-hidden="true" /><div>
           <h2 id={headingId}>{subject ? subjectName(subject) : 'Class syllabus'}</h2>
-          {subject && <p>{countLabel(chapters.length, 'chapter')} · {countLabel(subject.books?.length || 0, 'book')}</p>}
+          {subject && <p>{countLabel(chapters.length, 'chapter')} · {countLabel(subject.books?.length || 0, 'book')} · {subject.maxMarks ?? 100} marks (Pass {subject.passMarks ?? 35})</p>}
         </div></div>
         <div className="syllabus-content-body academic-compact">
           {subject ? <SubjectFields key={(isPreviewing ? 'published' : 'draft') + selectedIndex + '/' + historyVersion} subject={subject} books={books}

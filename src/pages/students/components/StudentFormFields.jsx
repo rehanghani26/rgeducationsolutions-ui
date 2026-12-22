@@ -240,7 +240,9 @@ function PortalEmail({ form, patch, error, onBusy }) {
   );
 }
 
-export default function StudentFormFields({ step, form, patch, errors, editing, classes, sections, onBusy, locked }) {
+export default function StudentFormFields({
+  step, form, patch, errors, editing, classes, sections, sectionLocked = false, onClassChange, onBusy, locked,
+}) {
   const [shouldShowPassword, setShowPassword] = useState(false);
   const field = (name, label, props = {}) => (
     <Field key={name} name={name} label={label} value={form[name]} error={errors[name]}
@@ -287,11 +289,22 @@ export default function StudentFormFields({ step, form, patch, errors, editing, 
         <Toggle name="isLegacyStudent" label="Legacy student" description="Turn on for a student carried over from an earlier register."
           checked={form.isLegacyStudent} onChange={(value) => patch({ isLegacyStudent: value })} />
         {field('class', 'Class', { options: classes, onChange: (value) => {
-          patch({ class: value, section: '' });
+          if (onClassChange) onClassChange(value);
+          else patch({ class: value, section: '' });
         } })}
-        {field('section', 'Section', { options: sections, onChange: (value) => {
-          patch({ section: value });
-        } })}
+        {field('section', 'Section', {
+          options: sections,
+          disabled: !form.class || sectionLocked || !sections.length,
+          placeholder: !form.class ? 'Choose a class first' : sectionLocked ? 'Section A' : 'Choose a section',
+          onChange: (value) => {
+            if (!sectionLocked) patch({ section: value });
+          },
+        })}
+        {form.class && sectionLocked && (
+          <p className="student-hint student-wide">
+            Default <strong>Section A</strong> is selected automatically (no additional sections created for this class).
+          </p>
+        )}
         {field('admissionDate', 'Admission date', { type: 'date', required: !editing })}
         {field('joiningDate', 'Joining date', { type: 'date' })}
         {field('admissionType', 'Admission type', { options: ADMISSION_TYPE_OPTIONS })}

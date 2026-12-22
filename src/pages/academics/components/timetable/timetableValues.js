@@ -4,10 +4,10 @@ import {
   formatSectionLabel,
   normalizeClassEnum,
   normalizeSectionEnum,
-} from '../../../constants/academicOptions.js';
-import { DAYS_OF_WEEK, WEEKDAYS } from '../../../constants/dateTime.js';
-import { getSlotTypeMeta } from '../../timetable/timetableUtils.js';
-import { periodTypes } from '../masterPeriods/masterPeriodValues.js';
+} from '../../../../constants/academicOptions.js';
+import { DAYS_OF_WEEK, WEEKDAYS } from '../../../../constants/dateTime.js';
+import { getSlotTypeMeta } from '../../../timetable/timetableUtils.js';
+import { periodTypes } from '../../../settings/masterPeriods/masterPeriodValues.js';
 
 export const scheduleType = 'regular';
 export const textKey = (value) => String(value ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
@@ -32,19 +32,20 @@ export function classesWithAvailableSections(classes, timetables, rooms = []) {
     const { className, sectionName } = timetableClass(timetable, classes);
     if (!className || !sectionName) continue;
     if (!savedSections.has(className)) savedSections.set(className, new Set());
-    savedSections.get(className).add(sectionName);
+    savedSections.get(className).add(textKey(sectionName));
   }
   return classes.map((grade) => {
-    const configured = rooms.filter((room) => room.className === grade.name && room.status !== 'archived')
+    const configured = rooms
+      .filter((room) => room.className === grade.name && room.status !== 'archived')
       .map((room) => ({
+        id: room._id || room.id,
         name: room.sectionName,
         label: formatSectionLabel(room.sectionName) || room.sectionName,
       }));
-    const sections = configured.length ? configured : SECTION_OPTIONS;
     return {
       ...grade,
       hasSavedSections: Boolean(savedSections.get(grade.name)?.size),
-      sections: sections.filter(({ name }) => !savedSections.get(grade.name)?.has(name)),
+      sections: configured.filter(({ name }) => !savedSections.get(grade.name)?.has(textKey(name))),
     };
   }).filter((grade) => grade.sections.length > 0);
 }

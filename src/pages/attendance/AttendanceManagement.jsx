@@ -39,7 +39,6 @@ import {
   CLASS_OPTIONS,
   MONTH_OPTIONS_WITH_ALL as MONTH_OPTIONS,
   ROLES,
-  SECTION_OPTIONS,
   YEAR_OPTIONS_WITH_ALL as YEAR_OPTIONS,
   formatClassLabel,
   formatSectionLabel,
@@ -274,8 +273,7 @@ const AttendanceManagement = () => {
   const availableSections = useMemo(() => {
     const fromOverview = (dailyOverview.classSections || []).map((cs) => cs.sectionName);
     const fromApi = availableFilterOptions.sections || [];
-    const fromConstants = SECTION_OPTIONS.map((s) => s.name);
-    return Array.from(new Set([...fromOverview, ...fromApi, ...fromConstants].filter(Boolean))).sort();
+    return Array.from(new Set([...fromOverview, ...fromApi].filter(Boolean))).sort();
   }, [dailyOverview.classSections, availableFilterOptions.sections]);
 
   const handleClearFilters = () => {

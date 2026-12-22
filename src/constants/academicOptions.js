@@ -82,19 +82,30 @@ export function formatClassLabel(value) {
   return String(value).trim();
 }
 
+const CUSTOM_SECTION_PATTERN = /^[A-Za-z0-9][A-Za-z0-9 ._\-/&()]{0,39}$/;
+
 export function normalizeSectionEnum(value) {
   if (!value) return '';
   if (typeof value === 'object') {
     return normalizeSectionEnum(value.sectionName || value.name || value.value || value.label || '');
   }
-  const raw = String(value).trim();
+  const raw = String(value).trim().replace(/\s+/g, ' ');
   if (!raw) return '';
   const upper = raw.toUpperCase().replace(/[\s-]+/g, '_');
   if (SECTION_ENUM.includes(upper)) return upper;
   if (upper === 'ALL_SECTIONS' || raw.toLowerCase() === 'all sections') return 'ALL_SECTIONS';
+  if (/^(?:n\/a|null|undefined|section_id)$/i.test(raw)) return '';
 
-  const match = raw.match(/^(?:section|sec)?[\s._-]*([a-z])$/i);
-  if (match) return `SECTION_${match[1].toUpperCase()}`;
+  const letterMatch = raw.match(/^(?:section|sec)?[\s._-]*([a-z])$/i);
+  if (letterMatch) return `SECTION_${letterMatch[1].toUpperCase()}`;
+
+  const numberMatch = raw.match(/^(?:section|sec)?[\s._-]*(\d{1,2})$/i);
+  if (numberMatch) {
+    const num = Number(numberMatch[1]);
+    if (num >= 1 && num <= 99) return `SECTION_${num}`;
+  }
+
+  if (CUSTOM_SECTION_PATTERN.test(raw)) return raw;
   return '';
 }
 
@@ -103,10 +114,13 @@ export function formatSectionLabel(value) {
   if (typeof value === 'object') {
     return value.label || formatSectionLabel(value.sectionName || value.name || value.value || '');
   }
-  const normalized = normalizeSectionEnum(value);
+  const raw = String(value).trim();
+  const normalized = normalizeSectionEnum(raw);
   if (normalized === 'ALL_SECTIONS') return 'All Sections';
   if (normalized && SECTION_LABELS[normalized]) return SECTION_LABELS[normalized];
-  return String(value).trim();
+  const numberMatch = /^SECTION_(\d{1,2})$/.exec(normalized || '');
+  if (numberMatch) return `Section ${numberMatch[1]}`;
+  return normalized || raw;
 }
 
 export const CLASS_OPTIONS = CLASS_ENUM.map((name, sortOrder) => ({
@@ -134,6 +148,47 @@ export const CLASS_SECTION_COMBINED_OPTIONS = CLASS_OPTIONS.flatMap((cls) =>
     key: `${cls.name}_${sec.name}`,
   }))
 );
+
+export function resolveClassSectionSelector(rooms = [], selectedClass = '') {
+  if (!selectedClass) {
+    return { options: [], lockedDefault: false, defaultSection: '' };
+  }
+  const normalizedClass = normalizeClassEnum(selectedClass) || selectedClass;
+  const seen = new Map();
+  for (const room of rooms) {
+    const roomClass = normalizeClassEnum(room.className || room.class) || room.className || room.class;
+    if (roomClass !== normalizedClass) continue;
+    const rawName = room.sectionName || room.name || room.value || '';
+    const canonical = normalizeSectionEnum(rawName) || rawName;
+    if (!canonical) continue;
+    const key = canonical.toLowerCase();
+    if (!seen.has(key)) {
+      seen.set(key, {
+        value: canonical,
+        label: room.label || formatSectionLabel(canonical) || canonical,
+      });
+    }
+  }
+  const createdOptions = [...seen.values()].sort((a, b) =>
+    a.label.localeCompare(b.label, undefined, { numeric: true })
+  );
+  const onlyDefaultA =
+    createdOptions.length === 0 ||
+    (createdOptions.length === 1 && createdOptions[0].value === 'SECTION_A');
+
+  if (onlyDefaultA) {
+    return {
+      options: [{ value: 'SECTION_A', label: 'Section A' }],
+      lockedDefault: true,
+      defaultSection: 'SECTION_A',
+    };
+  }
+  return {
+    options: createdOptions,
+    lockedDefault: false,
+    defaultSection: createdOptions.length === 1 ? createdOptions[0].value : '',
+  };
+}
 
 export default {
   CLASS_ENUM,

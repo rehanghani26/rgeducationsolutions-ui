@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AlertCircle, ArrowRight, BookOpen } from 'lucide-react';
+import { formatClassLabel, formatSectionLabel } from '../../../constants/academicOptions.js';
 import Loader from '../../../components/ui/Loader.jsx';
 import './academics.css';
 
@@ -10,7 +11,7 @@ export const statusLabels = {
   upcoming: 'Upcoming', 'in-progress': 'In progress', completed: 'Completed',
 };
 export const formatDate = (value) => value ? new Date(value).toLocaleDateString(undefined, { dateStyle: 'medium' }) : '';
-export const roomLabel = (room) => [room.className, room.sectionName].filter(Boolean).join(' · ');
+export const roomLabel = (room) => [formatClassLabel(room.className), formatSectionLabel(room.sectionName)].filter(Boolean).join(' · ');
 export const newAcademicId = () => crypto.getRandomValues(new Uint32Array(4)).join('-');
 
 export function useAcademicData(key, load) {
@@ -64,8 +65,9 @@ export function AcademicHero({ icon: Icon = BookOpen, title, description, action
 
 export function AcademicTabs({ tabs, active, change, label = 'Academic views' }) {
   return <nav className="academic-tabs academic-no-print" aria-label={label}>
-    {tabs.map(({ id, label: name, icon: Icon }) => <button type="button" key={id} aria-current={active === id ? 'page' : undefined}
-      onClick={() => change(id)}>{Icon && <Icon size={16} aria-hidden="true" />}{name}</button>)}
+    {tabs.map(({ id, label: name, icon: Icon, badge }) => <button type="button" key={id} aria-current={active === id ? 'page' : undefined}
+      onClick={() => change(id)}>{Icon && <Icon size={16} aria-hidden="true" />}<span>{name}</span>
+      {badge !== undefined && <span className="academic-tab-badge">{badge}</span>}</button>)}
   </nav>;
 }
 
@@ -88,7 +90,14 @@ export function ActionFeedback({ action }) {
 }
 
 export function Status({ value, children }) {
-  return <span className={'academic-status' + (['published', 'completed', 'in-review', 'in-progress'].includes(value) ? ' academic-status-current' : '')}>
+  const tone = ['published', 'completed', 'in-review', 'in-progress'].includes(value)
+    ? ' academic-status-current'
+    : value === 'pending'
+      ? ' academic-status-pending'
+      : value === 'ok'
+        ? ' academic-status-ok'
+        : '';
+  return <span className={`academic-status${tone}`}>
     {children || statusLabels[value] || value}
   </span>;
 }

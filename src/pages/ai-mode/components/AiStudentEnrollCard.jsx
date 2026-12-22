@@ -1,13 +1,12 @@
 import { addressValue } from "../../../utils/addressReference.js";
 import AddressPicker from "../../../components/ui/AddressPicker.jsx";
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   UserPlus,
   ArrowRight,
   User,
   GraduationCap,
   Phone,
-  Mail,
   Calendar,
   Droplet,
   Sparkles,
@@ -15,13 +14,13 @@ import {
 import { bg, border, text, shadow } from "@/theme/color";
 import { useNavigate } from "react-router-dom";
 import { ROUTES } from "../../../routes/routes.js";
+import { getSections } from "../../../services/erpService.js";
 import {
   CLASS_OPTIONS,
-  SECTION_OPTIONS,
   formatClassLabel,
-  formatSectionLabel,
   normalizeClassEnum,
   normalizeSectionEnum,
+  resolveClassSectionSelector,
 } from "../../../constants/academicOptions.js";
 
 const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"];
@@ -29,9 +28,9 @@ const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"];
 export default function AiStudentEnrollCard({
   defaultValues = {},
   availableClasses = CLASS_OPTIONS,
-  availableSections = SECTION_OPTIONS,
 }) {
   const navigate = useNavigate();
+  const [createdSections, setCreatedSections] = useState([]);
   const [formData, setFormData] = useState({
     name: defaultValues.name || "",
     class: normalizeClassEnum(defaultValues.class || defaultValues.className) || "CLASS_10",
@@ -51,8 +50,37 @@ export default function AiStudentEnrollCard({
 
   const [errorMsg, setErrorMsg] = useState("");
 
+  useEffect(() => {
+    let active = true;
+    getSections()
+      .then((res) => {
+        if (active) setCreatedSections(res?.sections || res?.data?.sections || []);
+      })
+      .catch(() => {
+        if (active) setCreatedSections([]);
+      });
+    return () => { active = false; };
+  }, []);
+
+  const sectionSelector = useMemo(
+    () => resolveClassSectionSelector(createdSections, formData.class),
+    [createdSections, formData.class]
+  );
+
+  useEffect(() => {
+    if (!formData.class) return;
+    if (sectionSelector.lockedDefault && formData.section !== "SECTION_A") {
+      setFormData((prev) => ({ ...prev, section: "SECTION_A" }));
+    }
+  }, [formData.class, formData.section, sectionSelector.lockedDefault]);
+
   const handleChange = (field, val) => {
-    setFormData((prev) => ({ ...prev, [field]: val }));
+    if (field === "class") {
+      const next = resolveClassSectionSelector(createdSections, val);
+      setFormData((prev) => ({ ...prev, class: val, section: next.defaultSection || "" }));
+    } else {
+      setFormData((prev) => ({ ...prev, [field]: val }));
+    }
     if (errorMsg) setErrorMsg("");
   };
 
@@ -172,18 +200,18 @@ export default function AiStudentEnrollCard({
             </label>
             <select
               value={formData.section}
+              disabled={!formData.class || sectionSelector.lockedDefault}
               onChange={(e) => handleChange("section", e.target.value)}
-              className={`w-full rounded-xl border ${border.default} ${bg.input} px-3 py-2 text-xs ${text.primary} focus:border-orange-500 focus:outline-hidden`}
+              className={`w-full rounded-xl border ${border.default} ${bg.input} px-3 py-2 text-xs ${text.primary} focus:border-orange-500 focus:outline-hidden disabled:opacity-65 disabled:cursor-not-allowed`}
             >
-              {availableSections.map((sec) => {
-                const val = typeof sec === "string" ? sec : sec.name;
-                const lbl = typeof sec === "string" ? (formatSectionLabel(sec) || sec) : (sec.label || sec.name);
-                return (
-                  <option key={val} value={val}>
-                    {lbl}
-                  </option>
-                );
-              })}
+              {!sectionSelector.lockedDefault && (
+                <option value="">Choose a section</option>
+              )}
+              {sectionSelector.options.map((sec) => (
+                <option key={sec.value} value={sec.value}>
+                  {sec.label}
+                </option>
+              ))}
             </select>
           </div>
 

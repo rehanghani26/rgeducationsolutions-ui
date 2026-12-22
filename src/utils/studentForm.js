@@ -208,6 +208,8 @@ export function validateStudentStep(step, form, editing) {
     phone('alternatePhone', 'alternate phone number');
   }
   if (step === 'enrollment' && !editing) {
+    require('class', 'Class');
+    require('section', 'Section');
     require('admissionDate', 'Admission date');
   }
   if (step === 'family') {

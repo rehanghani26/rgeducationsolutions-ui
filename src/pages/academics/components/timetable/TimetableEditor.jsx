@@ -1,15 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, BookOpen, Clock, Download, Grid3x3, Layers, List, Pencil, Save, User } from 'lucide-react';
+import { ArrowLeft, BookOpen, Clock, Copy, Download, Grid3x3, Layers, List, Pencil, Save, User } from 'lucide-react';
 import { toast } from 'react-toastify';
-import ConfirmationBox from '../../../components/ui/ConfirmationBox.jsx';
-import { ErrorMessage, Pending } from '../../../components/ui/ProcurementUI.jsx';
-import api from '../../../services/api.js';
-import { notifyApiError } from '../../../services/apiErrors.js';
-import { getSyllabusByClass } from '../../../services/syllabusService.js';
-import { getTeachers } from '../../../services/teacherService.js';
-import { recordId } from '../../../utils/procurement.js';
-import { masterScheduleForTimetable } from '../../timetable/timetableUtils.js';
+import ConfirmationBox from '../../../../components/ui/ConfirmationBox.jsx';
+import { ErrorMessage, Pending } from '../../../../components/ui/ProcurementUI.jsx';
+import api from '../../../../services/api.js';
+import { notifyApiError } from '../../../../services/apiErrors.js';
+import { getSyllabusByClass } from '../../../../services/syllabusService.js';
+import { getTeachers } from '../../../../services/teacherService.js';
+import { recordId } from '../../../../utils/procurement.js';
+import { masterScheduleForTimetable } from '../../../timetable/timetableUtils.js';
 import { AssignmentDialog, SyllabusDialog } from './TimetableDialogs.jsx';
 import { DaySchedule, TeacherSchedule, WeekSchedule } from './TimetableGrid.jsx';
 import {
@@ -37,7 +37,7 @@ async function getTeacherOptions(signal) {
 
 export default function TimetableEditor({
   timetable, identity, sections = [], startEditing, master, sessionId, canEdit, onReloadMaster,
-  onClose, onSaved, onCreateConflict,
+  onClose, onSaved, onCreateConflict, backLabel = 'All timetables', onCopyToSections, onOpenSyllabus,
 }) {
   const navigate = useNavigate();
   const heading = useRef(null);
@@ -174,7 +174,11 @@ export default function TimetableEditor({
   function openAssignment(selectedDay, selectedSlot) { setSlot({ day: selectedDay, slot: selectedSlot }); }
   const gridProps = { days, assignments, editing, disabled: isSaving, onAssign: openAssignment };
 
-  const handleNavigate = () => { setShowSyllabus(false); leave(() => navigate('/settings/syllabus')); };
+  const handleNavigate = () => {
+    setShowSyllabus(false);
+    if (onOpenSyllabus) leave(onOpenSyllabus);
+    else leave(() => navigate('/academics/classes/' + encodeURIComponent(classIdentifier) + '?tab=syllabus'));
+  };
 
   const handleConfirmationChange = () => { setConfirmation(null); confirmation.action(); };
 
@@ -183,7 +187,7 @@ export default function TimetableEditor({
       <div className="ct-editor-heading">
         <div>
           <button type="button" className="ct-back" onClick={() => leave(onClose)} disabled={isSaving}>
-            <ArrowLeft size={15} /> All timetables
+            <ArrowLeft size={15} /> {backLabel}
           </button>
           <h2 id="ct-editor-title" ref={heading} tabIndex={-1}>{name}</h2>
         </div>
@@ -194,9 +198,14 @@ export default function TimetableEditor({
             <button type="button" className="proc-btn proc-primary" disabled={isSaving || !hasSchedule} onClick={save}>
               <Save size={15} /> {isSaving ? 'Saving…' : bulk ? 'Save ' + sections.length + ' timetables' : 'Save timetable'}
             </button>
-          </> : canEdit && hasSchedule && (
+          </> : canEdit && hasSchedule && <>
+            {onCopyToSections && recordId(timetable) && (
+              <button type="button" className="proc-btn" onClick={() => onCopyToSections(timetable)}>
+                <Copy size={15} /> Copy to sections
+              </button>
+            )}
             <button type="button" className="proc-btn proc-primary" onClick={() => setDraft(saved)}><Pencil size={15} /> Edit timetable</button>
-          )}
+          </>}
         </div>
       </div>
 
@@ -205,7 +214,7 @@ export default function TimetableEditor({
         <div>
           <strong>Sections included</strong>
           <ul aria-label="Sections included">
-            {sections.map((section) => <li key={section.id}>{section.name}</li>)}
+            {sections.map((section) => <li key={section.id || section.name}>{section.label || section.name}</li>)}
           </ul>
           <p>Each section starts with these assignments. Edit each timetable separately after saving.</p>
         </div>

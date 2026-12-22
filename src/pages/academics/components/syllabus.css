@@ -30,14 +30,30 @@
 .syllabus-tools > .form-field { width: 10.5rem; }
 .syllabus-add-controls > .form-field { flex: 1 1 12rem; max-width: 24rem; }
 .syllabus-subjects { display: grid; gap: 12px; padding-block: 16px; }
-.syllabus-subject-nav { display: flex; flex-wrap: wrap; gap: 6px; }
+.syllabus-subject-nav { display: flex; flex-wrap: wrap; gap: 8px; }
 .syllabus-subject-nav button, .syllabus-add-subject summary {
-  padding: 7px 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px;
   border: 1px solid var(--syllabus-edge);
-  border-radius: 8px;
+  border-radius: 10px;
   font-size: .82rem;
   font-weight: 650;
   overflow-wrap: anywhere;
+  transition: all .15s ease;
+}
+.syllabus-subject-count {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  font-size: .7rem;
+  font-weight: 700;
+}
+.syllabus-subject-nav button[aria-pressed=true] .syllabus-subject-count {
+  background: var(--surface-1);
+  color: var(--academic-accent);
 }
 .syllabus-subject-nav button:hover, .syllabus-outline button:hover, .syllabus-chapter-row:hover { background: var(--surface-2); }
 .syllabus-subject-nav button[aria-pressed=true], .syllabus-outline button[aria-current] {

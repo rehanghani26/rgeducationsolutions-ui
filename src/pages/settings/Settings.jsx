@@ -19,7 +19,6 @@ import api from "../../services/api.js";
 import {
   SchoolProfileSettings,
   MasterPeriodSettings,
-  ClassTimetableSettings,
   SessionManagementSettings,
   ClassSyllabusSettings,
   AcademicSettings,
@@ -294,15 +293,6 @@ export const settingPageRoutes = [
       title: "Master Period & Bell Schedule",
     }),
     title: "Master Period & Bell Schedule",
-  },
-  {
-    path: "class-timetable",
-    module: 'academics',
-    Component: withSettingsWrapper(ClassTimetableSettings, {
-      selfManaged: true,
-      title: "Class Timetable Builder",
-    }),
-    title: "Class Timetable Builder",
   },
   {
     path: "syllabus",

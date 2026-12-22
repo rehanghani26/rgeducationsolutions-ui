@@ -47,7 +47,8 @@ import {
   getStudentCredentials,
   exportStudentsCsv,
 } from "../../services";
-import { SECTION_OPTIONS, formatClassLabel, formatSectionLabel } from "../../constants/academicOptions.js";
+import { getSections } from "../../services/erpService.js";
+import { formatClassLabel, formatSectionLabel } from "../../constants/academicOptions.js";
 import { studentStatusLabel } from "../../constants/studentOptions.js";
 import Loader from "../../components/ui/Loader.jsx";
 import { CanButton } from "../../config/buttonAccess.jsx";
@@ -378,7 +379,30 @@ const AllStudents = () => {
   const [status, setStatus] = useState("");
   const [selectedClass, setSelectedClass] = useState("");
   const [selectedSection, setSelectedSection] = useState("");
+  const [createdSections, setCreatedSections] = useState([]);
   const [students, setStudents] = useState([]);
+
+  useEffect(() => {
+    if (isStudent) return;
+    let active = true;
+    getSections()
+      .then((res) => { if (active) setCreatedSections(res?.sections || res?.data?.sections || []); })
+      .catch(() => { if (active) setCreatedSections([]); });
+    return () => { active = false; };
+  }, [isStudent]);
+
+  const filterSectionOptions = useMemo(() => {
+    const matching = selectedClass
+      ? createdSections.filter((s) => s.className === selectedClass)
+      : createdSections;
+    const unique = new Map();
+    for (const s of matching) {
+      if (s?.name && !unique.has(s.name)) {
+        unique.set(s.name, { value: s.name, label: s.label || formatSectionLabel(s.name) });
+      }
+    }
+    return [...unique.values()].sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }));
+  }, [createdSections, selectedClass]);
   const [studentStats, setStudentStats] = useState(null);
   const [pagination, setPagination] = useState({
     total: 0,
@@ -996,10 +1020,7 @@ const AllStudents = () => {
               },
               options: [
                 { value: "", label: "All Sections" },
-                ...SECTION_OPTIONS.map((s) => ({
-                  value: s.name,
-                  label: s.label || s.name,
-                })),
+                ...filterSectionOptions,
               ],
             },
             {

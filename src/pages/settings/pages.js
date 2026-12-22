@@ -6,7 +6,6 @@
 
 export { default as SchoolProfileSettings }     from "./SchoolProfileSettings";
 export { default as MasterPeriodSettings }      from "./MasterPeriodSettings";
-export { default as ClassTimetableSettings }    from "./ClassTimetableSettings";
 export { default as SessionManagementSettings }  from "./SessionManagementSettings";
 export { default as ClassSyllabusSettings }     from "./ClassSyllabusSettings";
 export { default as AcademicSettings }          from "./AcademicSettings";

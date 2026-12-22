@@ -1,8 +1,8 @@
 import { BookOpen, Copy, MapPin, Pencil, Plus, User } from 'lucide-react';
-import { Empty, Field } from '../../../components/ui/ProcurementUI.jsx';
-import { timeRange } from '../masterPeriods/masterPeriodValues.js';
+import { Empty, Field } from '../../../../components/ui/ProcurementUI.jsx';
+import { timeRange } from '../../../settings/masterPeriods/masterPeriodValues.js';
 import { hasAssignment, textKey } from './timetableValues.js';
-import { SelectInput } from '../../../components/ui/FormControls.jsx';
+import { SelectInput } from '../../../../components/ui/FormControls.jsx';
 
 function PeriodDetails({ slot, assignment, editing }) {
   return (

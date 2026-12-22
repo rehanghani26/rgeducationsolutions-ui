@@ -100,6 +100,59 @@ export async function deleteClassRoom(id) {
 }
 
 /**
+ * Bulk-assign one class teacher to all sections of a class, or section-wise teachers
+ */
+export async function bulkAssignClassTeacher(payload) {
+  const res = await api.patch(CLASSROOM_URLS.BULK_ASSIGN_TEACHER, payload);
+  toast.success(res.data?.message || 'Class teacher assignments saved');
+  return res.data;
+}
+
+/**
+ * Fetch all students enrolled in a class across all created sections
+ */
+export async function getStudentsByClass(className, signal) {
+  const res = await api.get(CLASSROOM_URLS.CLASS_STUDENTS(className), { signal });
+  return res.data;
+}
+
+/**
+ * Move a student from one section to another section in the same class
+ */
+export async function moveStudentSection(sourceClassRoomId, studentId, targetClassRoomId) {
+  const res = await api.patch(CLASSROOM_URLS.MOVE_STUDENT(sourceClassRoomId, studentId), {
+    targetClassRoomId,
+  });
+  toast.success(res.data?.message || 'Student moved to target section');
+  return res.data;
+}
+
+/**
+ * Move multiple students from one section to another section in the same class
+ */
+export async function bulkMoveStudents(sourceClassRoomId, studentIds, targetClassRoomId) {
+  const res = await api.post(CLASSROOM_URLS.BULK_MOVE_STUDENTS(sourceClassRoomId), {
+    studentIds,
+    targetClassRoomId,
+  });
+  toast.success(res.data?.message || 'Students moved to target section');
+  return res.data;
+}
+
+/**
+ * Copy a saved section timetable to other created sections in the same class
+ */
+export async function copyClassTimetable({ sourceTimetableId, targetClassRoomIds, overwrite = false, sessionId }) {
+  const res = await api.post(
+    '/periods/timetable/copy',
+    { sourceTimetableId, targetClassRoomIds, overwrite },
+    { params: { sessionId: sessionId || undefined } }
+  );
+  toast.success(res.data?.message || 'Timetable applied to selected sections');
+  return res.data;
+}
+
+/**
  * Assign class teacher to classroom (from Teacher module)
  */
 export async function assignClassTeacher(classRoomId, { teacherId, notes = '' }) {
@@ -261,6 +314,11 @@ export default {
   removeClassTeacher,
   getClassTeacherHistory,
   getTeacherClassHistory,
+  bulkAssignClassTeacher,
+  getStudentsByClass,
+  moveStudentSection,
+  bulkMoveStudents,
+  copyClassTimetable,
   enrollStudents,
   removeStudentFromClass,
   getClassStudents,
