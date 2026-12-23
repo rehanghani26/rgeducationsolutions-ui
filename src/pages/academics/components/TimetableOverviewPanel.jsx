@@ -74,6 +74,7 @@ export default function TimetableOverviewPanel({ classes, rooms, readOnly, onWor
   const [timetables, setTimetables] = useState([]);
   const [masterSchedules, setMasterSchedules] = useState([]);
   const [isLoading, setLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [loadError, setLoadError] = useState(null);
   const [tick, setTick] = useState(0);
 
@@ -101,6 +102,7 @@ export default function TimetableOverviewPanel({ classes, rooms, readOnly, onWor
         if (controller.signal.aborted) return;
         setTimetables(ttRes?.data?.data?.timetables ?? ttRes?.data?.timetables ?? []);
         setMasterSchedules(masters || []);
+        setHasLoaded(true);
         setLoading(false);
       })
       .catch((error) => {
@@ -272,7 +274,7 @@ export default function TimetableOverviewPanel({ classes, rooms, readOnly, onWor
     reload();
   }
 
-  if (isLoading || loadError) {
+  if ((isLoading && !hasLoaded) || loadError) {
     return <AcademicLoad state={{ loading: isLoading, error: loadError, reload }} />;
   }
 

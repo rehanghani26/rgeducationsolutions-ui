@@ -1,7 +1,7 @@
 import { DAYS_OF_WEEK, WORKING_DAYS } from '../../../constants/dateTime.js';
 import { clientKey, recordId } from '../../../utils/procurement.js';
 import {
-  calcSlotDuration, minutesToTime, timeToMinutes, TIMETABLE_TEMPLATES,
+  calcSlotDuration, minutesToTime, timeToMinutes,
 } from '../../timetable/timetableUtils.js';
 
 export const scheduleTypes = [
@@ -76,23 +76,9 @@ export function fitPeriods(periods, startTime, endTime) {
   });
 }
 
-export const masterPeriodTemplates = TIMETABLE_TEMPLATES.map((template) => ({
-  ...template,
-  schoolStartTime: template.id === 'tpl-regular-day' ? '07:30' : template.schoolStartTime,
-}));
-
-export function templateSchedule(template) {
-  const { name, scheduleType, schoolStartTime, schoolEndTime, days, slots } = template;
-  const periods = fitPeriods(
-    slots.map((slot) => ({ ...slot, type: typeAliases[slot.type] || slot.type })),
-    schoolStartTime, schoolEndTime,
-  );
-  return { name, scheduleType, schoolStartTime, schoolEndTime, days, periods };
-}
-
 export function scheduleDraft(saved, duplicate = false) {
-  const dayStart = saved?.schoolStartTime || '08:00';
-  const dayEnd = saved?.schoolEndTime || '14:30';
+  const dayStart = saved?.schoolStartTime || '';
+  const dayEnd = saved?.schoolEndTime || '';
   const days = saved?.days?.length ? saved.days : weekdayIds;
   return {
     _id: !duplicate ? recordId(saved) : '',
@@ -126,9 +112,12 @@ export function copyDay(source, target) {
 
 export function newPeriod(day) {
   const periods = [...day.periods];
-  const start = periods.at(-1)?.endTime || day.schoolStartTime;
+  const start = periods.at(-1)?.endTime || (validTime(day.schoolStartTime) ? day.schoolStartTime : '');
   const classCount = periods.filter((period) => period.type === 'class').length;
   const period = { key: clientKey(), type: 'class', customLabel: 'Period ' + (classCount + 1), startTime: start, endTime: '' };
+  if (!validTime(day.schoolStartTime) || !validTime(day.schoolEndTime) || day.schoolEndTime <= day.schoolStartTime) {
+    return [...periods, period];
+  }
   const available = calcSlotDuration(start, day.schoolEndTime);
   if (available > 0) {
     return [...periods, { ...period, endTime: minutesToTime(timeToMinutes(start) + Math.min(40, available)) }];

@@ -7,27 +7,23 @@ import { CheckboxInput, Input } from '../../../components/ui/FormControls.jsx';
 import { notifyApiError } from '../../../services/apiErrors.js';
 import { SpinnerLoader, TableSkeleton } from '../../../components/ui/Loader.jsx';
 
-const STANDARD_8_PERIODS = [
-  { periodNumber: 1, name: 'Period 1', startTime: '08:00', endTime: '08:45', isBreak: false },
-  { periodNumber: 2, name: 'Period 2', startTime: '08:45', endTime: '09:30', isBreak: false },
-  { periodNumber: 3, name: 'Period 3', startTime: '09:30', endTime: '10:15', isBreak: false },
-  { periodNumber: 4, name: 'Period 4', startTime: '10:15', endTime: '11:00', isBreak: false },
-  { periodNumber: 5, name: 'Recess / Lunch', startTime: '11:00', endTime: '11:35', isBreak: true },
-  { periodNumber: 6, name: 'Period 5', startTime: '11:35', endTime: '12:20', isBreak: false },
-  { periodNumber: 7, name: 'Period 6', startTime: '12:20', endTime: '13:05', isBreak: false },
-  { periodNumber: 8, name: 'Period 7', startTime: '13:05', endTime: '13:50', isBreak: false },
-  { periodNumber: 9, name: 'Period 8', startTime: '13:50', endTime: '14:30', isBreak: false },
-];
+const createEmptyPeriod = (periodNumber = 1, startTime = '') => ({
+  periodNumber,
+  name: '',
+  startTime,
+  endTime: '',
+  isBreak: false,
+});
 
 export default function Step3MasterPeriods({ onComplete, onNext }) {
   const [isLoading, setLoading] = useState(false);
   const [isInitialLoading, setInitialLoading] = useState(true);
   const [existingPeriods, setExistingPeriods] = useState([]);
 
-  const [scheduleName, setScheduleName] = useState('Standard Daily Bell Schedule');
-  const [schoolStartTime, setSchoolStartTime] = useState('08:00');
-  const [schoolEndTime, setSchoolEndTime] = useState('14:30');
-  const [periods, setPeriods] = useState(STANDARD_8_PERIODS);
+  const [scheduleName, setScheduleName] = useState('');
+  const [schoolStartTime, setSchoolStartTime] = useState('');
+  const [schoolEndTime, setSchoolEndTime] = useState('');
+  const [periods, setPeriods] = useState(() => [createEmptyPeriod(1)]);
 
   const loadExisting = async () => {
     try {
@@ -37,14 +33,14 @@ export default function Step3MasterPeriods({ onComplete, onNext }) {
       if (list.length > 0) {
         const active = list.find((schedule) => schedule.isDefault);
         if (active) {
-          setScheduleName(active.name || 'Standard Daily Bell Schedule');
-          setSchoolStartTime(active.schoolStartTime || '08:00');
-          setSchoolEndTime(active.schoolEndTime || '14:30');
+          setScheduleName(active.name || '');
+          setSchoolStartTime(active.schoolStartTime || '');
+          setSchoolEndTime(active.schoolEndTime || '');
           if (Array.isArray(active.periods) && active.periods.length > 0) {
             setPeriods(active.periods.map((period, index) => ({
               ...period,
               periodNumber: index + 1,
-              name: period.customLabel,
+              name: period.customLabel || '',
               isBreak: ['recess', 'lunch'].includes(period.type),
             })));
           }
@@ -72,13 +68,7 @@ export default function Step3MasterPeriods({ onComplete, onNext }) {
   const addPeriod = () => {
     setPeriods((prev) => [
       ...prev,
-      {
-        periodNumber: prev.length + 1,
-        name: `Period ${prev.length + 1}`,
-        startTime: '14:30',
-        endTime: '15:15',
-        isBreak: false,
-      },
+      createEmptyPeriod(prev.length + 1, prev.at(-1)?.endTime || schoolStartTime || ''),
     ]);
   };
 
@@ -173,6 +163,7 @@ export default function Step3MasterPeriods({ onComplete, onNext }) {
           <Input
             type="text"
             value={scheduleName}
+            placeholder="e.g. Regular Bell Schedule"
             onChange={(e) => setScheduleName(e.target.value)}
             className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-amber-500 outline-none"
             required
@@ -239,6 +230,7 @@ export default function Step3MasterPeriods({ onComplete, onNext }) {
                     <Input
                       type="text"
                       value={p.name}
+                      placeholder={`Period ${idx + 1}`}
                       onChange={(e) => handlePeriodChange(idx, 'name', e.target.value)}
                       className="w-full px-2 py-1 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
                     />

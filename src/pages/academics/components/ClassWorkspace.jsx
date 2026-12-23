@@ -27,6 +27,7 @@ import {
   normalizeClassEnum,
   normalizeSectionEnum,
 } from '../../../constants/academicOptions.js';
+import { SUBJECT_OPTIONS, findSubjectOption } from '../../../constants/subject.js';
 import { useAcademicSession } from '../../../context/AcademicSessionContext.jsx';
 import api from '../../../services/api.js';
 import { notifyApiError } from '../../../services/apiErrors.js';
@@ -1233,10 +1234,27 @@ export default function ClassWorkspace() {
               <div className="academic-panel-head">
                 <div>
                   <h3>Add Subject to Subject Master</h3>
-                  <p className="academic-muted">New subjects immediately become available in {classLabelText} syllabus.</p>
+                  <p className="academic-muted">Pick from {SUBJECT_OPTIONS.length} standard subjects or enter a custom subject.</p>
                 </div>
                 <button type="button" className="academic-btn" onClick={() => setAddingSubject(false)}>Cancel</button>
               </div>
+              <SelectInput
+                label="Quick-pick from subject catalog (optional)"
+                value={findSubjectOption(subjectForm.code)?.value || ''}
+                onChange={(event) => {
+                  const preset = findSubjectOption(event.target.value);
+                  if (preset) {
+                    setSubjectForm({ name: preset.label, code: preset.code, type: preset.type });
+                  }
+                }}
+              >
+                <option value="">Choose from {SUBJECT_OPTIONS.length} preset subjects (or type below)</option>
+                {SUBJECT_OPTIONS.map((item) => (
+                  <option key={item.code} value={item.value}>
+                    {item.label} ({item.code} · {item.type === 'practical' ? 'Practical' : 'Theory'})
+                  </option>
+                ))}
+              </SelectInput>
               <div className="academic-fields">
                 <Input
                   label="Subject name"

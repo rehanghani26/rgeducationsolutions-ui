@@ -1,6 +1,6 @@
 import { CanButton } from '../../config/access.jsx';
 import { useEffect, useState } from 'react';
-import { ArrowRight, CalendarDays, ChevronDown, Clock, Copy, HelpCircle, Pencil, Plus, Star } from 'lucide-react';
+import { ChevronDown, Clock, Copy, HelpCircle, Pencil, Plus, Star } from 'lucide-react';
 import { useSelector } from 'react-redux';
 import { MotionConfig } from 'framer-motion';
 import { toast } from 'react-toastify';
@@ -13,7 +13,7 @@ import { getMasterPeriods, makeDefaultMasterPeriod } from '../../services/master
 import { recordId } from '../../utils/procurement.js';
 import MasterScheduleEditor, { BellTimeline } from './masterPeriods/MasterScheduleEditor.jsx';
 import {
-  masterPeriodTemplates, periodLabel, scheduleDraft, templateSchedule, timeRange, typeLabel,
+  periodLabel, scheduleDraft, timeRange, typeLabel,
 } from './masterPeriods/masterPeriodValues.js';
 import './masterPeriods/masterPeriods.css';
 
@@ -157,7 +157,7 @@ export default function MasterPeriodSettings() {
 
       <section id="bell-guide" className="bell-guide" hidden={!isHelpOpen} aria-label="How master schedules work">
         <p>A master schedule sets the school hours, working days, and bell times. Class timetables add subjects, teachers, and rooms to those periods.</p>
-        <p>Start with a template or build a day from scratch. Change its hours to fit the teaching periods around fixed breaks. Copy the day to other working days, or edit those days individually.</p>
+        <p>Create a new schedule and build each day from your school timings. Change its hours to fit the teaching periods around fixed breaks, copy the day to other working days, or edit days individually.</p>
         <p>Set a default for regular and exam days. New class timetables start from that default. Saved timetables use their saved period times.</p>
       </section>
 
@@ -168,21 +168,6 @@ export default function MasterPeriodSettings() {
         <MasterScheduleEditor initial={editor} setBusy={setBusy} onCancel={() => setEditor(null)}
           onSaved={handleUpdateList} />
       ) : <>
-        {canManage && <section className="bell-template-section" aria-labelledby="bell-templates-title">
-          <h2 id="bell-templates-title" className="bell-section-title">Schedule Templates</h2>
-          <div className="bell-template-grid">
-            {masterPeriodTemplates.map((template) => (
-              <CanButton id="ADD_PERIOD_SLOT"><button type="button" className="bell-template" key={template.id} disabled={loading || isBusy || Boolean(error)}
-                onClick={() => openEditor(templateSchedule(template))}>
-                <span className="bell-template-icon"><CalendarDays size={18} aria-hidden="true" /></span>
-                <strong>{template.name.replace(/ Schedule$/, '')}</strong>
-                <span className="bell-template-hours">{timeRange(template.schoolStartTime, template.schoolEndTime)}</span>
-                <ArrowRight className="bell-template-arrow" size={15} aria-hidden="true" />
-              </button></CanButton>
-            ))}
-          </div>
-        </section>}
-
         <section className="proc-panel bell-library" aria-labelledby="bell-library-title">
           <div className="bell-section-heading bell-library-header">
             <h2 id="bell-library-title" className="bell-section-title">Saved Schedules</h2>
@@ -200,7 +185,7 @@ export default function MasterPeriodSettings() {
             tableLayout={columns} data={visible} openedRow={opened ? [opened] : []} collapseAttribute="_id"
             onRowClick={toggle} loadingTableContent={loading && !schedules.length}
             noRecordText={error ? 'Schedules unavailable' : 'No saved schedules'}
-            noRecordDescription={canManage && !error ? 'Choose a template or create a new schedule.' : ''}
+            noRecordDescription={canManage && !error ? 'Create a new schedule to configure periods and bell timings.' : ''}
             Collapse={(item) => <ScheduleDetails key={recordId(item)} item={item} canManage={canManage} busy={isBusy}
               onEdit={openEditor} onDuplicate={(item) => openEditor(item, true)} onDefault={chooseDefault} />} />
         </section>

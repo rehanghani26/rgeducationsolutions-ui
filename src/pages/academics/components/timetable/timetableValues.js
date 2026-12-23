@@ -19,7 +19,7 @@ export function timetableClass(row, classes) {
   const normalizedSection = normalizeSectionEnum(row.sectionName || keySection);
   const section = SECTION_OPTIONS.find((item) => item.name === normalizedSection);
   return {
-    className: grade?.name || normalizedClass || (keySection ? keyClass : row.className || keyClass) || 'CLASS_1',
+    className: grade?.name || normalizedClass || (keySection ? keyClass : row.className || keyClass) || '',
     classLabel: grade?.label || formatClassLabel(grade?.name || normalizedClass || row.className || keyClass),
     sectionName: section?.name || normalizedSection || row.sectionName || keySection || '',
     sectionLabel: section?.label || formatSectionLabel(section?.name || normalizedSection || row.sectionName || keySection),

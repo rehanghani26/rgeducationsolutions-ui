@@ -4,6 +4,7 @@
  */
 
 import { optionsFromValues } from '../utils/formOptions.js';
+import { SUBJECT_OPTIONS } from './subject.js';
 
 export const DESIGNATION_OPTIONS = optionsFromValues([
   'Teacher',
@@ -110,17 +111,6 @@ export const TEACHER_EMPLOYMENT_FIELDS = [
   { name: 'qualification', label: 'Qualification', options: QUALIFICATION_OPTIONS },
   { name: 'specialization', label: 'Specialization', options: SPECIALIZATION_OPTIONS },
   { name: 'experience', label: 'Experience', options: EXPERIENCE_OPTIONS },
-];
-
-export const SUBJECT_OPTIONS = [
-  { value: "ISL-101 Quranic Studies & Tajweed", label: "ISL-101 Quranic Studies & Tajweed" },
-  { value: "ARB-102 Arabic Grammar & Literature", label: "ARB-102 Arabic Grammar & Literature" },
-  { value: "MTH-103 Mathematics", label: "MTH-103 Mathematics" },
-  { value: "PHY-104 Physics & Chemistry Lab", label: "PHY-104 Physics & Chemistry Lab" },
-  { value: "ENG-105 English Language & Literature", label: "ENG-105 English Language & Literature" },
-  { value: "CS-106 Computer Science & Coding", label: "CS-106 Computer Science & Coding" },
-  { value: "HIS-107 History & Social Sciences", label: "HIS-107 History & Social Sciences" },
-  { value: "URD-108 Urdu Language & Grammar", label: "URD-108 Urdu Language & Grammar" },
 ];
 
 export const TEACHER_ROLE_OPTIONS = [

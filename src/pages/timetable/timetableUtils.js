@@ -1,4 +1,4 @@
-// Timetable Utilities, Predefined Templates, and Timing Validation Helpers
+// Timetable Utilities and Timing Validation Helpers
 import { DAYS_OF_WEEK, WEEKDAYS } from "../../constants/dateTime.js";
 
 export const SLOT_TYPES = [
@@ -181,102 +181,6 @@ export function masterScheduleForTimetable(schedules, timetable) {
     periods: primary.periods,
   } : base;
 }
-
-// ─── 5 Standard Predefined Selectable Timetable Templates ─────────────────────────
-export const TIMETABLE_TEMPLATES = [
-  {
-    id: "tpl-regular-day",
-    name: "Regular Day Schedule",
-    scheduleType: "regular",
-    tagline: "Standard full-day institutional schedule (7 Hours)",
-    badge: "Default / Popular",
-    schoolStartTime: "07:00",
-    schoolEndTime: "14:00",
-    days: ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday"],
-    slots: [
-      { name: "Morning Assembly & Prayer", type: "prayer", startTime: "07:00", endTime: "07:30" },
-      { name: "Period 1", type: "class", startTime: "07:30", endTime: "08:30" },
-      { name: "Period 2", type: "class", startTime: "08:30", endTime: "09:30" },
-      { name: "Period 3", type: "class", startTime: "09:30", endTime: "10:30" },
-      { name: "Lunch Break", type: "lunch", startTime: "10:30", endTime: "11:30" },
-      { name: "Period 4", type: "class", startTime: "11:30", endTime: "12:30" },
-      { name: "Period 5", type: "class", startTime: "12:30", endTime: "13:30" },
-      { name: "Club / Activity Session", type: "activity", startTime: "13:30", endTime: "14:00" },
-    ],
-  },
-  {
-    id: "tpl-short-day",
-    name: "Short Day Schedule",
-    scheduleType: "regular",
-    tagline: "Condensed 5-hour academic schedule with recess",
-    badge: "5 Hours",
-    schoolStartTime: "08:00",
-    schoolEndTime: "13:00",
-    days: ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday"],
-    slots: [
-      { name: "Morning Prayer", type: "prayer", startTime: "08:00", endTime: "08:30" },
-      { name: "Period 1", type: "class", startTime: "08:30", endTime: "09:30" },
-      { name: "Period 2", type: "class", startTime: "09:30", endTime: "10:30" },
-      { name: "Recess Break", type: "recess", startTime: "10:30", endTime: "11:00" },
-      { name: "Period 3", type: "class", startTime: "11:00", endTime: "12:00" },
-      { name: "Period 4", type: "class", startTime: "12:00", endTime: "13:00" },
-    ],
-  },
-  {
-    id: "tpl-summer-schedule",
-    name: "Summer Schedule",
-    scheduleType: "regular",
-    tagline: "Early morning start to avoid midday heat (6 Hours)",
-    badge: "Summer / Early",
-    schoolStartTime: "06:30",
-    schoolEndTime: "12:30",
-    days: ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday"],
-    slots: [
-      { name: "Morning Assembly", type: "assembly", startTime: "06:30", endTime: "07:00" },
-      { name: "Period 1", type: "class", startTime: "07:00", endTime: "08:00" },
-      { name: "Period 2", type: "class", startTime: "08:00", endTime: "09:00" },
-      { name: "Hydration & Recess", type: "recess", startTime: "09:00", endTime: "09:30" },
-      { name: "Period 3", type: "class", startTime: "09:30", endTime: "10:30" },
-      { name: "Period 4", type: "class", startTime: "10:30", endTime: "11:30" },
-      { name: "Period 5", type: "class", startTime: "11:30", endTime: "12:30" },
-    ],
-  },
-  {
-    id: "tpl-half-day",
-    name: "Half Day Schedule",
-    scheduleType: "regular",
-    tagline: "Weekend or test day compressed routine (3.5 Hours)",
-    badge: "Half Day",
-    schoolStartTime: "08:00",
-    schoolEndTime: "11:30",
-    days: ["saturday"],
-    slots: [
-      { name: "Morning Prayer", type: "prayer", startTime: "08:00", endTime: "08:30" },
-      { name: "Period 1", type: "class", startTime: "08:30", endTime: "09:30" },
-      { name: "Quick Recess", type: "recess", startTime: "09:30", endTime: "09:45" },
-      { name: "Period 2", type: "class", startTime: "09:45", endTime: "10:45" },
-      { name: "Period 3", type: "class", startTime: "10:45", endTime: "11:30" },
-    ],
-  },
-  {
-    id: "tpl-activity-sports-day",
-    name: "Activity / Sports Day Schedule",
-    scheduleType: "regular",
-    tagline: "Dedicated sports drills, athletic coaching, and club sessions (6 Hours)",
-    badge: "Sports & Activity",
-    schoolStartTime: "08:00",
-    schoolEndTime: "14:00",
-    days: ["saturday"],
-    slots: [
-      { name: "Morning Assembly", type: "assembly", startTime: "08:00", endTime: "08:30" },
-      { name: "Morning Academic Session", type: "class", startTime: "08:30", endTime: "10:00" },
-      { name: "Fruit Recess", type: "recess", startTime: "10:00", endTime: "10:30" },
-      { name: "Athletic & Sports Drills", type: "sports", startTime: "10:30", endTime: "12:00" },
-      { name: "Lunch Break", type: "lunch", startTime: "12:00", endTime: "12:45" },
-      { name: "Co-Curricular / Club Activities", type: "activity", startTime: "12:45", endTime: "14:00" },
-    ],
-  },
-];
 
 // ─── Schedule Statistics Calculator ─────────────────────────────────────────────
 export const calculateScheduleStats = (schoolStartTime, schoolEndTime, slots = []) => {

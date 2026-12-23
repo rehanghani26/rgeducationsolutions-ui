@@ -1,30 +1,69 @@
-import { useId, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { BookOpen, ExternalLink, Trash2 } from 'lucide-react';
 import Modal from '../../../../components/ui/Modal.jsx';
 import { Empty, ErrorMessage, Field, Pending } from '../../../../components/ui/ProcurementUI.jsx';
 import { formatClassLabel } from '../../../../constants/academicOptions.js';
+import { SUBJECT_OPTIONS, findSubjectOption } from '../../../../constants/subject.js';
 import { timeRange } from '../../../settings/masterPeriods/masterPeriodValues.js';
 import { emptyAllocation, hasAssignment, textKey } from './timetableValues.js';
 import { SelectInput } from '../../../../components/ui/FormControls.jsx';
+import ReactSelect from '../../../../components/ui/ReactSelect.jsx';
 
 export function AssignmentDialog({ selection, assignment, options, canCopy, onRetry, onApply, onClose }) {
-  const subjectList = useId();
   const [draft, setDraft] = useState(assignment || emptyAllocation);
+  const [pendingInput, setPendingInput] = useState('');
   const [shouldCopy, setCopy] = useState(false);
   const { day, slot } = selection;
   const syllabus = options.syllabus?.subjects || [];
-  const names = new Map([...syllabus.map((item) => item.subjectName), ...options.subjects]
-    .filter(Boolean).map((name) => [textKey(name), name]));
+
+  const subjectGroups = useMemo(() => {
+    const seen = new Set();
+    const takeUnique = (items) =>
+      items.filter((item) => {
+        const key = textKey(item.value);
+        if (!key || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+
+    const syllabusGroup = takeUnique(
+      syllabus
+        .map((item) => item.subjectName)
+        .filter(Boolean)
+        .map((name) => ({ value: name, label: name }))
+    );
+    const masterGroup = takeUnique(
+      (options.subjects || [])
+        .filter(Boolean)
+        .map((name) => ({ value: name, label: name }))
+    );
+    const catalogGroup = takeUnique(
+      SUBJECT_OPTIONS.map((item) => ({ value: item.label, label: item.label }))
+    );
+
+    return [
+      syllabusGroup.length && { label: 'Class Syllabus', options: syllabusGroup },
+      masterGroup.length && { label: 'Subject Master', options: masterGroup },
+      catalogGroup.length && { label: `Standard Subjects (${catalogGroup.length})`, options: catalogGroup },
+    ].filter(Boolean);
+  }, [syllabus, options.subjects]);
+
   const subject = syllabus.find((item) => textKey(item.subjectName) === textKey(draft.subject));
+  const catalogMatch = findSubjectOption(draft.subject);
   const book = draft.bookName || subject?.bookName;
   const savedTeacher = draft.teacherId || (draft.teacherName ? 'saved-teacher' : '');
   const fallbackTeacher = savedTeacher && !options.teachers.some((item) => String(item._id || item.id) === String(savedTeacher));
   const optionError = options.syllabusError || options.teachersError || options.subjectsError;
 
   function changeSubject(value) {
-    const match = syllabus.find((item) => textKey(item.subjectName) === textKey(value));
+    const text = String(value || '');
+    const match = syllabus.find((item) => textKey(item.subjectName) === textKey(text));
+    const preset = findSubjectOption(text);
     setDraft((previous) => ({
-      ...previous, subject: value, bookName: match?.bookName || '', subjectCode: match?.subjectCode || '',
+      ...previous,
+      subject: text,
+      bookName: match?.bookName || '',
+      subjectCode: match?.subjectCode || preset?.code || '',
     }));
   }
 
@@ -33,13 +72,19 @@ export function AssignmentDialog({ selection, assignment, options, canCopy, onRe
     setDraft((previous) => ({ ...previous, teacherId: teacher ? value : '', teacherName: teacher?.name || '' }));
   }
 
+  const effectiveSubject = (draft.subject || pendingInput).trim();
+  const canApply = hasAssignment({ ...draft, subject: effectiveSubject });
+
   function apply() {
+    const chosenSubject = effectiveSubject;
+    const match = syllabus.find((item) => textKey(item.subjectName) === textKey(chosenSubject));
+    const preset = findSubjectOption(chosenSubject);
     onApply({
       ...draft,
-      subject: draft.subject.trim(),
+      subject: chosenSubject,
       roomNo: draft.roomNo.trim(),
-      bookName: book || '',
-      subjectCode: draft.subjectCode || subject?.subjectCode || '',
+      bookName: draft.bookName || match?.bookName || '',
+      subjectCode: draft.subjectCode || match?.subjectCode || preset?.code || '',
     }, shouldCopy);
   }
 
@@ -48,7 +93,7 @@ export function AssignmentDialog({ selection, assignment, options, canCopy, onRe
       <Trash2 size={15} /> Clear period
     </button>}
     <button type="button" className="proc-btn" onClick={onClose}>Cancel</button>
-    <button type="button" className="proc-btn proc-primary" disabled={!hasAssignment(draft)} onClick={apply}>Apply assignment</button>
+    <button type="button" className="proc-btn proc-primary" disabled={!canApply} onClick={apply}>Apply assignment</button>
   </>;
 
   return (
@@ -58,15 +103,46 @@ export function AssignmentDialog({ selection, assignment, options, canCopy, onRe
     >
       <div className="ct-assignment-fields">
         {optionError && <ErrorMessage error={optionError} onRetry={onRetry} />}
-        <Field label="Subject" hint="Choose a suggestion or type a custom subject.">
-          <input type="text" className="ct-control" list={subjectList} value={draft.subject} onChange={(event) => changeSubject(event.target.value)} autoFocus />
+        <Field label="Subject" hint={`Choose from ${SUBJECT_OPTIONS.length}+ subjects or type a custom subject.`}>
+          <ReactSelect
+            creatable
+            isClearable
+            openMenuOnFocus={false}
+            openMenuOnClick
+            className="form-control form-control--default ct-control"
+            value={draft.subject ? { value: draft.subject, label: draft.subject } : null}
+            options={subjectGroups}
+            placeholder="Select or type a subject…"
+            formatCreateLabel={(input) => `Use custom subject "${input}"`}
+            isValidNewOption={(input) => {
+              const key = textKey(input);
+              return Boolean(key) && !subjectGroups.some((g) => g.options.some((o) => textKey(o.value) === key));
+            }}
+            onInputChange={(input, meta) => {
+              if (meta.action === 'input-change') setPendingInput(input);
+              else if (meta.action === 'set-value') setPendingInput('');
+            }}
+            onChange={(option) => {
+              setPendingInput('');
+              changeSubject(option ? option.value : '');
+            }}
+            onBlur={() => {
+              const typed = pendingInput.trim();
+              if (typed) {
+                setPendingInput('');
+                changeSubject(typed);
+              }
+            }}
+          />
         </Field>
-        <datalist id={subjectList}>
-          {[...names.values()].map((name) => <option value={name} key={name} />)}
-        </datalist>
         {book && <div className="ct-book-note"><BookOpen size={16} /><div><strong>{book}</strong>
           <p>{[subject?.author, subject?.publisher].filter(Boolean).join(' · ') || 'Prescribed book'}</p>
         </div></div>}
+        {!book && catalogMatch && (
+          <p className="text-xs text-[var(--text-secondary)]">
+            Code: <strong className="font-mono">{catalogMatch.code}</strong> · {catalogMatch.type === 'practical' ? 'Practical' : 'Theory'} ({catalogMatch.category})
+          </p>
+        )}
         <div className="ct-assignment-pair">
           <Field label="Teacher">
             <SelectInput className="ct-control" value={savedTeacher} onChange={(event) => changeTeacher(event.target.value)}>

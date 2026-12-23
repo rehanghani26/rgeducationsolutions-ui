@@ -33,7 +33,7 @@ export function BellTimeline({ day }) {
 
 export default function MasterScheduleEditor({ initial, onSaved, onCancel, setBusy }) {
   const [draft, setDraft] = useState(initial);
-  const [dayId, setDayId] = useState(initial.days[0]);
+  const [dayId, setDayId] = useState(() => initial.days[0] || DAYS_OF_WEEK[0].id);
   const [error, setError] = useState(null);
   const [isSaving, setSaving] = useState(false);
   const heading = useRef(null);
